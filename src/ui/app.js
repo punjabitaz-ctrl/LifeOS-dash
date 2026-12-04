@@ -103,6 +103,8 @@
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
+  // SEC-145: notes on this device that did not open are saved as a file before a restored backup's notes replace them.
+  function saveNotesFile(text, name) { download(name, text, 'application/json'); return Promise.resolve(); }
   function readFile(file, max) {
     if (!file) return Promise.reject(new Error('Choose a file first.'));
     if (file.size > (max || MAX_FILE)) return Promise.reject(new Error('That file is larger than ' + Math.round((max || MAX_FILE) / 1048576) + ' MB.'));
@@ -244,11 +246,11 @@
     if (name !== 'archive' && L.archive) L.archive.closeArchive();
     var e2 = Object.assign({}, extra || {}); delete e2.name;
     // v2.5.0: a note to open is handed to the Notes screen, never kept on the view (the view goes into the browser history by name only).
-    var openNote = e2.open; delete e2.open;
+    var openNote = e2.open, openPriv = e2.openPriv; delete e2.open; delete e2.openPriv;
     Object.keys(e2).forEach(function (k) { if (e2[k] === undefined) delete e2[k]; });
     if (view.name === 'notes' && name !== 'notes' && L.notesUI) L.notesUI.left();
     view = Object.assign({ name: name }, e2);
-    if (name === 'notes' && L.notesUI) L.notesUI.arrive(openNote);
+    if (name === 'notes' && L.notesUI) L.notesUI.arrive(openNote, openPriv);
     notice = null; csvPending = null; ai = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null;
     render();
     window.scrollTo(0, 0);
@@ -552,7 +554,7 @@
           act(function () {
             var np = secret;
             if (byKey) { checkPass(n1.value); if (n1.value !== n2.value) throw new Error('The two passphrases do not match.'); np = n1.value; }
-            return L.vault.importBackup(secret, text).then(function (state) { return L.store.createFromBackup(np, state); }).then(function () { secret = null; if (n1) { n1.value = ''; n2.value = ''; } return enterNew('restore from backup'); });
+            return L.vault.importBackup(secret, text).then(function (state) { return L.store.createFromBackup(np, state, { saveNotes: saveNotesFile }); }).then(function () { secret = null; if (n1) { n1.value = ''; n2.value = ''; } return enterNew('restore from backup'); });
           }).then(function () { restorePick = null; });
         }, 'pri', { id: 'rs-use' }), btn('Cancel', function () { restorePick = null; out.replaceChildren(); }, '', { id: 'rs-cancel' }))));
       setNotice('ok', 'Backup file verified.');
@@ -2537,7 +2539,7 @@
   }
   // A tap on a search result: a note opens in Notes (its id stays out of the history), anything else jumps to its screen
   function openHit(g, x) {
-    if (g.area === 'notes') { go('notes', { open: x.id }); return; }
+    if (g.area === 'notes') { go('notes', { open: x.id, openPriv: !!x.priv }); return; }
     goKey(g.key); focusRecord(x.label);
   }
 
@@ -5015,7 +5017,9 @@
                     h('li', { text: 'Home: ' + (state.properties || []).length + ' properties, ' + (state.vehicles || []).length + ' vehicles, ' + (state.maintenance || []).length + ' maintenance items' }),
                     h('li', { text: 'Admin: ' + (state.renewals || []).length + ' renewals, ' + (state.documents || []).length + ' documents, ' + (state.taxItems || []).length + ' tax items' }),
                     h('li', { text: 'Daily checks: ' + (state.habits || []).length + ', training cycle: ' + (state.cycle ? 'set' : 'not set') }),
-                    h('li', { id: 'bk-notes', text: state.notesData ? 'Notes in this backup: ' + state.notesData.notes.length + '. On this device now: ' + (L.notes ? L.notes.publicCount() : 0) + '. The backup\'s notes replace this device\'s notes.' : 'Notes: none in this backup. The notes on this device stay as they are.' }),
+                    h('li', { id: 'bk-notes', text: !state.notesData ? 'Notes: none in this backup. The notes on this device stay as they are.'
+                      : L.notes && L.notes.status() === 'error' ? 'Notes in this backup: ' + state.notesData.notes.length + '. The notes on this device could not be opened: a copy of them is saved to a file first, then the backup\'s notes replace them.'
+                        : 'Notes in this backup: ' + state.notesData.notes.length + '. On this device now: ' + (L.notes ? L.notes.publicCount() : 0) + '. The backup\'s notes replace this device\'s notes.' }),
                     h('li', { id: 'bk-priv', text: 'Private vault in this backup: ' + (state.priv ? 'yes' : 'no') + '. In this vault now: ' + (cur.priv ? 'yes' : 'no') + '.' }),
                     h('li', { text: 'Approved insights: ' + nAppr }),
                     h('li', { text: 'Lessons: ' + state.memory.lessons.length }),
@@ -5027,7 +5031,7 @@
                   h('p', { class: 'mut', text: 'This replaces everything in this vault with the backup. It cannot be undone.' })],
                 onYes: function () {
                   var next = rr.checked ? L.memory.demoteApproved(state) : state;
-                  return L.store.replaceState(next, { allowWorkLoss: !!(ack && ack.checked) }).then(function () { return commit(null, 'import'); }).then(function () { setNotice('ok', 'Backup restored.'); render(); });
+                  return L.store.replaceState(next, { allowWorkLoss: !!(ack && ack.checked), saveNotes: saveNotesFile }).then(function () { return commit(null, 'import'); }).then(function () { setNotice('ok', 'Backup restored.'); render(); });
                 }
               });
             });

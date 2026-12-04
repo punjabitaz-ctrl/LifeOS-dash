@@ -32,6 +32,7 @@
   // Errors: a fixed message (shown to the owner as is) and a stable code. Nothing from a note, a file or a reply is ever copied in.
   function err(code, message) { const e = new Error(message); e.code = code; return e; }
   const invalid = (m) => err('NOTES_INVALID', 'Invalid note: ' + m);
+  const UNREADABLE_FIRST = 'Your notes on this device could not be opened. A copy of them must be saved to a file before a backup\'s notes replace them, so nothing was replaced.';
 
   // ---------------------------------------------------------------- validation
   const strip = (s) => s.replace(BIDI, '');
@@ -340,39 +341,42 @@
 
   // The current key, made on the first save that needs one: a new random key is written into the main vault first (the main save
   // happens before any record is sealed under it, so a record never exists under a key the vault does not hold).
+  // SEC-148: keys imported while LifeOS locked are never kept (the lock has already dropped everything).
   async function currentKey() {
     if (!keys.length) {
+      const g = gen;
       await S().commit((st) => { if (!Array.isArray(st.notesKeys) || !st.notesKeys.length) st.notesKeys = [newKeyB64()]; });
-      keys = await importKeys(mainKeys());
-      if (!keys.length) throw err('NOTES_INVALID', 'The notes key could not be made.');
+      const ks = await importKeys(mainKeys());
+      if (g !== gen) throw new Error('LOCKED');
+      if (!ks.length) throw err('NOTES_INVALID', 'The notes key could not be made.');
+      keys = ks;
     }
     return keys[0];
   }
   // One write of the notes record: fn changes a copy of the data (and local bookkeeping); it is checked, sealed and stored, then swapped in.
-  function write(fn) {
-    return serial(async () => {
-      requireReady();
-      const g = gen;
-      const work = clone(data), loc = clone(local);
-      const r = await fn(work, loc);
-      if (g !== gen) throw new Error('LOCKED');
-      const clean = cleanData(work);
-      const k = await currentKey();
-      if (g !== gen) throw new Error('LOCKED');
-      const m = { rev: meta.rev + 1, updatedAt: new Date().toISOString(), deviceId };
-      const rec = await seal(k, Object.assign({}, clean, { local: cleanLocal(loc) }), m);
-      if (g !== gen) throw new Error('LOCKED');
-      await adapter().set(REC, rec);
-      if (g !== gen) throw new Error('LOCKED');
-      data = clean; local = cleanLocal(loc); meta = m;
-      if (L.search) L.search.invalidate();
-      return r;
-    });
+  // writeIn runs inside the serial queue already (a move between the notes store and the private vault is one queued task, SEC-149).
+  async function writeIn(fn) {
+    requireReady();
+    const g = gen;
+    const work = clone(data), loc = clone(local);
+    const r = await fn(work, loc);
+    if (g !== gen) throw new Error('LOCKED');
+    const clean = cleanData(work);
+    const k = await currentKey();
+    if (g !== gen) throw new Error('LOCKED');
+    const m = { rev: meta.rev + 1, updatedAt: new Date().toISOString(), deviceId };
+    const rec = await seal(k, Object.assign({}, clean, { local: cleanLocal(loc) }), m);
+    if (g !== gen) throw new Error('LOCKED');
+    await adapter().set(REC, rec);
+    if (g !== gen) throw new Error('LOCKED');
+    data = clean; local = cleanLocal(loc); meta = m;
+    if (L.search) L.search.invalidate();
+    return r;
   }
+  const write = (fn) => serial(() => writeIn(fn));
 
   // ---------------------------------------------------------------- reading
   const now = () => new Date().toISOString();
-  const pubById = (id) => (data ? data.notes.find((n) => n.id === id) : null);
   const privList = () => { if (!L.priv || !L.priv.isOpen() || !L.priv.getNotes) return []; try { return L.priv.getNotes(); } catch (e) { return []; } };
   // Every note this screen may show: the public ones, and the private ones while the private vault is open. Each carries `priv`.
   function list() {
@@ -381,7 +385,9 @@
     for (const n of privList()) out.push(Object.assign(n, { priv: true }));
     return out;
   }
-  function get(id) { return list().find((n) => n.id === id) || null; }
+  // priv: true for the private copy, false for the public one; left out, the first found. A note can have a copy on each side with the
+  // same id (a move cut short, or a note made private here and edited elsewhere), so the screen always says which one it shows (SEC-150).
+  function get(id, priv) { return list().find((n) => n.id === id && (typeof priv !== 'boolean' || n.priv === priv)) || null; }
   const sortNotes = (a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : a.title.localeCompare(b.title));
   // filter: { q, type ('' | 'inbox' | 'pinned' | a type), folder, tag, archived }
   function find(f) {
@@ -446,6 +452,12 @@
     return L.priv.commit((inner) => { inner.notes = Array.isArray(inner.notes) ? inner.notes : []; return fn(inner.notes); });
   }
   const isPrivNote = (id) => privList().some((n) => n.id === id);
+  // Which copy a change is for: opts.priv when given (the screen always gives it), else the private copy when there is one.
+  const onPriv = (id, opts) => (opts && typeof opts.priv === 'boolean' ? opts.priv : isPrivNote(id));
+  // A note's content, compared without any await (the fields a fingerprint covers).
+  const contentKey = (n) => JSON.stringify([n.title, n.body, n.type, n.folder, n.tags, n.pinned, n.archived]);
+  // SEC-146: the private vault holds notes and is closed, so which notes were made private here cannot be checked.
+  const privHidden = () => { if (!S() || !S().isUnlocked()) return false; try { return !!(L.priv && !L.priv.isOpen() && L.priv.marks(S().getState()).includes('notes')); } catch (e) { return true; } };
   // New note. opts.priv: save it inside the private vault (it must be open).
   async function create(input, opts) {
     if (!isObj(input)) throw invalid('nothing to save');
@@ -468,21 +480,25 @@
     return { title: first.slice(0, cut).trim(), body: (first.slice(cut).trim() + (rest ? '\n' + rest : '')) };
   }
   function capture(text, opts) { const p = splitCapture(text); return create({ title: p.title, body: p.body, type: 'capture' }, opts); }
-  async function update(id, patch) {
+  // opts.priv: which copy (see get). opts.base: the title and text the editor started from. When the note's text changed since (a sync
+  // brought in an edit from another device), that text is always kept in the history, whatever its age (SEC-151).
+  async function update(id, patch, opts) {
     if (!isObj(patch)) throw invalid('nothing to save');
-    if (isPrivNote(id)) {
-      await privCommit((list) => { const i = list.findIndex((n) => n.id === id); if (i < 0) throw err('NOTES_GONE', 'That note is no longer here.'); list[i] = applyPatch(cleanNote(list[i]), patch).note; });
+    const base = opts && isObj(opts.base) ? opts.base : null;
+    const apply = (n) => applyPatch(n, patch, !!base && (n.title !== base.title || n.body !== base.body)).note;
+    if (onPriv(id, opts)) {
+      await privCommit((list) => { const i = list.findIndex((n) => n.id === id); if (i < 0) throw err('NOTES_GONE', 'That note is no longer here.'); list[i] = apply(cleanNote(list[i])); });
       if (L.search) L.search.invalidate();
       return;
     }
     await write((d) => {
       const i = d.notes.findIndex((n) => n.id === id);
       if (i < 0) throw err('NOTES_GONE', 'That note is no longer here. It may have been deleted on another device.');
-      d.notes[i] = applyPatch(d.notes[i], patch).note;
+      d.notes[i] = apply(d.notes[i]);
     });
   }
-  async function remove(id) {
-    if (isPrivNote(id)) {
+  async function remove(id, opts) {
+    if (onPriv(id, opts)) {
       await privCommit((list) => { const i = list.findIndex((n) => n.id === id); if (i >= 0) list.splice(i, 1); });
       if (L.search) L.search.invalidate();
       return;
@@ -495,9 +511,9 @@
     });
   }
   // Restore a version: the current title and text join the history first, then the chosen version becomes current.
-  async function restoreVersion(id, kept) {
+  async function restoreVersion(id, kept, opts) {
     const pick = (n) => { const v = n.versions.find((x) => x.kept === kept); if (!v) throw err('NOTES_GONE', 'That version is no longer in the history.'); return applyPatch(n, { title: v.title, body: v.body }, true).note; };
-    if (isPrivNote(id)) {
+    if (onPriv(id, opts)) {
       await privCommit((list) => { const i = list.findIndex((n) => n.id === id); if (i < 0) throw err('NOTES_GONE', 'That note is no longer here.'); list[i] = pick(cleanNote(list[i])); });
       if (L.search) L.search.invalidate();
       return;
@@ -506,58 +522,91 @@
   }
   // Moves between the notes store and the private vault. The note is saved on its new side first, then removed from the old one: a
   // failure in between leaves two copies, never none. A note leaving the public store gets a delete marker so other devices drop it.
-  async function makePrivate(id) {
-    if (!L.priv || !L.priv.isOpen()) throw new Error('The private vault is closed.');
-    requireReady();
-    const n = pubById(id);
-    if (!n) throw err('NOTES_GONE', 'That note is no longer here.');
-    const copy = clone(n);
-    await privCommit((list) => {
-      if (list.length >= PRIV_NOTES_MAX) throw err('NOTES_FULL', 'The private vault holds ' + PRIV_NOTES_MAX.toLocaleString('en-US') + ' notes, the most it keeps.');
-      if (!list.some((x) => x.id === copy.id)) list.push(copy);
-    });
-    await write((d) => {
-      const i = d.notes.findIndex((x) => x.id === id);
-      if (i >= 0) d.notes.splice(i, 1);
-      d.tomb = pruneTomb(d.tomb.filter((t) => t.id !== id).concat([{ id, at: now() }]));
-    });
+  // SEC-149: each move is one task in the notes queue, so the note copied is the one stored (a sync running at that moment finishes
+  // first). SEC-150: when the other side already holds a note with this id and other content, the moved note comes in under a new id,
+  // so neither text is lost. Resolves to the moved note's id.
+  function makePrivate(id) {
+    return serial(async () => {
+      if (!L.priv || !L.priv.isOpen()) throw new Error('The private vault is closed.');
+      requireReady();
+      const g = gen;
+      const n = data.notes.find((x) => x.id === id);
+      if (!n) throw err('NOTES_GONE', 'That note is no longer here.');
+      const copy = clone(n);
+      let newId = id;
+      await privCommit((list) => {
+        const i = list.findIndex((x) => x.id === id);
+        if (i >= 0 && contentKey(list[i]) === contentKey(copy)) return;
+        if (list.length >= PRIV_NOTES_MAX) throw err('NOTES_FULL', 'The private vault holds ' + PRIV_NOTES_MAX.toLocaleString('en-US') + ' notes, the most it keeps.');
+        if (i >= 0) { newId = S().newId(); copy.id = newId; }
+        list.push(copy);
+      });
+      if (g !== gen) throw new Error('LOCKED');
+      await writeIn((d) => {
+        const i = d.notes.findIndex((x) => x.id === id);
+        if (i >= 0) d.notes.splice(i, 1);
+        d.tomb = pruneTomb(d.tomb.filter((t) => t.id !== id).concat([{ id, at: now() }]));
+      });
+      return newId;
+    }).then((r) => { if (L.search) L.search.invalidate(); return r; });
   }
-  async function makePublic(id) {
-    if (!L.priv || !L.priv.isOpen()) throw new Error('The private vault is closed.');
-    requireReady();
-    const n = privList().find((x) => x.id === id);
-    if (!n) throw err('NOTES_GONE', 'That note is no longer here.');
-    const copy = cleanNote(n);
-    await write((d) => {
-      if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
-      if (!d.notes.some((x) => x.id === id)) d.notes.push(copy);
-      d.tomb = d.tomb.filter((t) => t.id !== id);
-    });
-    await privCommit((list) => { const i = list.findIndex((x) => x.id === id); if (i >= 0) list.splice(i, 1); });
-    if (L.search) L.search.invalidate();
+  function makePublic(id) {
+    return serial(async () => {
+      if (!L.priv || !L.priv.isOpen()) throw new Error('The private vault is closed.');
+      requireReady();
+      const g = gen;
+      const n = privList().find((x) => x.id === id);
+      if (!n) throw err('NOTES_GONE', 'That note is no longer here.');
+      const copy = cleanNote(n), was = contentKey(copy);
+      let newId = id;
+      await writeIn((d) => {
+        const i = d.notes.findIndex((x) => x.id === id);
+        if (i >= 0 && contentKey(d.notes[i]) === was) return;
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
+        if (i >= 0) { newId = S().newId(); copy.id = newId; }
+        d.notes.push(copy);
+        if (i < 0) d.tomb = d.tomb.filter((t) => t.id !== id);
+      });
+      if (g !== gen) throw new Error('LOCKED');
+      // Removed from the private vault only as it was copied: a change made there meanwhile keeps both copies.
+      await privCommit((list) => { const i = list.findIndex((x) => x.id === id); if (i >= 0 && contentKey(list[i]) === was) list.splice(i, 1); });
+      return newId;
+    }).then((r) => { if (L.search) L.search.invalidate(); return r; });
   }
 
   // ---------------------------------------------------------------- backups
   // The public notes as plaintext for a backup file (the backup is sealed under its own passphrase). Private notes travel inside the
   // private vault, which is part of the main state. Null when this device has no readable notes (nothing is added then).
   function forBackup() { return status === 'ready' && data.notes.length + data.tomb.length ? { schema: 1, notes: clone(data.notes), tomb: clone(data.tomb) } : null; }
-  // A restored backup's notes replace this device's notes (checked first). Works on a device whose own record did not open.
-  function replaceAll(plain) {
+  // A restored backup's notes replace this device's notes (checked first). Works on a device whose own record did not open: that record
+  // is saved to a file first (opts.saveBackup(text, name)), as Start over does, and without opts.saveBackup nothing is written (SEC-145).
+  function replaceAll(plain, opts) {
     const clean = cleanData(plain);
+    const save = opts && typeof opts.saveBackup === 'function' ? opts.saveBackup : null;
     return serial(async () => {
       if (status === 'closed') throw new Error('LOCKED');
       const g = gen;
       // The restore may have brought keys with it: always use the main state's list as it is now.
-      keys = await importKeys(mainKeys());
+      let ks = await importKeys(mainKeys());
       if (g !== gen) throw new Error('LOCKED');
-      if (status === 'error') { local = emptyLocal(); meta = { rev: 0, updatedAt: '', deviceId: deviceId || S().newId() }; }
+      if (status === 'error') {
+        const old = await adapter().get(REC);
+        if (g !== gen) throw new Error('LOCKED');
+        if (old) {
+          if (!save) throw err('NEED_BACKUP', UNREADABLE_FIRST);
+          await save(JSON.stringify(old), 'lifeos-notes-unreadable-' + now().slice(0, 10) + '.json');
+          if (g !== gen) throw new Error('LOCKED');
+        }
+        local = emptyLocal(); meta = { rev: 0, updatedAt: '', deviceId: deviceId || S().newId() };
+      }
       // A restore starts the sync bookkeeping over: the restored notes are merged with each copy as new, so nothing there is lost.
       const loc = emptyLocal();
-      if (!keys.length) {
+      if (!ks.length) {
         await S().commit((st) => { if (!Array.isArray(st.notesKeys) || !st.notesKeys.length) st.notesKeys = [newKeyB64()]; });
-        keys = await importKeys(mainKeys());
+        ks = await importKeys(mainKeys());
       }
       if (g !== gen) throw new Error('LOCKED');
+      keys = ks;
       const m = { rev: meta.rev + 1, updatedAt: now(), deviceId: deviceId || S().newId() };
       const rec = await seal(keys[0], Object.assign({}, clean, { local: loc }), m);
       if (g !== gen) throw new Error('LOCKED');
@@ -588,7 +637,7 @@
     for (const [id, at] of lt) tomb.set(id, at);
     for (const [id, at] of rt) if (!tomb.has(id) || tomb.get(id) < at) tomb.set(id, at);
     for (const id of ids) {
-      const l = lm.get(id), r = rm.get(id), b = base[id];
+      const inBase = Object.prototype.hasOwnProperty.call(base, id), l = lm.get(id), r = rm.get(id), b = inBase ? base[id] : undefined;
       if (l && r) {
         const hl = await fpOf(l), hr = await fpOf(r);
         if (hl === hr) { out.push(l); continue; }
@@ -611,6 +660,10 @@
       }
       const changed = (await fpOf(r)) !== b;
       if (lt.has(id) && !changed) continue; // deleted here, unchanged there: stays deleted
+      // SEC-147: here at the last sync and gone from here since, unchanged there: deleted (or made private) here, even when its marker
+      // has already expired. A note leaves this device only with a marker or in a merge (which moves the base on), so nothing else
+      // matches. The marker is set again, so the delete reaches the other devices too.
+      if (inBase && !changed) { if (!tomb.has(id)) tomb.set(id, t); continue; }
       out.push(r); stats.incoming++;
     }
     const present = new Set(out.map((n) => n.id));
@@ -626,8 +679,8 @@
     try { o = JSON.parse(text); } catch (e) { throw err('NOTES_INVALID', 'The notes copy is not valid.'); }
     return o;
   }
-  async function openRemote(text) {
-    const o = await openRecord(decodeRemote(text), keys);
+  async function openRemote(text, ks) {
+    const o = await openRecord(decodeRemote(text), ks || keys);
     const d = cleanData({ schema: o.plain.schema, notes: o.plain.notes, tomb: o.plain.tomb });
     return { data: d, meta: o.meta };
   }
@@ -651,6 +704,7 @@
           const k = await currentKey();
           const rec = await seal(k, { schema: 1, notes: data.notes, tomb: data.tomb }, { rev, updatedAt: now(), deviceId });
           try { await target.put(JSON.stringify(rec), null); } catch (e) { if (e && e.code === 'REMOTE_CHANGED' && attempt < 2) continue; throw e; }
+          if (g !== gen) throw new Error('LOCKED');
           await saveBook(name, rev, await fpMap(data.notes), g);
           return { kind: 'uploaded', incoming: 0, outgoing: data.notes.length, conflicts: 0 };
         }
@@ -703,6 +757,7 @@
       const g = gen;
       const book = (local.sync && local.sync[name]) || { rev: 0, base: {} };
       const remote = await target.get();
+      if (g !== gen) throw new Error('LOCKED');
       if (!remote) throw err('BAD_DECISION', 'There is no notes copy there now. Run sync again.');
       let older = false, remoteRev = 0;
       try { const r = await openRemote(remote.text); remoteRev = r.meta.rev; older = r.meta.rev < book.rev; }
@@ -714,6 +769,7 @@
       const k = await currentKey();
       const rec = await seal(k, { schema: 1, notes: data.notes, tomb: data.tomb }, { rev, updatedAt: now(), deviceId });
       await target.put(JSON.stringify(rec), remote.tag);
+      if (g !== gen) throw new Error('LOCKED');
       await saveBook(name, rev, await fpMap(data.notes), g);
       return { kind: 'uploaded', incoming: 0, outgoing: data.notes.length, conflicts: 0 };
     });
@@ -721,24 +777,31 @@
   // Bring back the notes in a notes file LifeOS saved (start over, Replace the notes copy). Nothing here is lost: a note that is not here
   // is added; one that is here with other text comes in as a copy titled "(from file)"; text already here is not added twice; a note
   // deleted or made private here since is left out (its marker is here); the file's delete markers delete nothing here. A file under a
-  // notes key this vault does not hold is refused (restore the backup or vault copy from that time first). Resolves to counts only.
+  // notes key this vault does not hold is refused (restore the backup or vault copy from that time first), and so is any file while the
+  // private vault holds notes and is closed (SEC-146). Resolves to counts only.
   const FROM_FILE = ' (from file)';
+  const PRIV_FIRST = 'Open the private vault first, so a note you made private is not brought back as a public note. Nothing changed.';
   const sameText = (n) => n.title.replace(/ \((?:conflict copy|from file)\)$/, '') + '\u0000' + n.body;
   function mergeFile(text) {
     if (typeof text !== 'string' || !text) return Promise.reject(err('NOTES_INVALID', 'This is not a LifeOS notes file. Nothing changed.'));
+    if (privHidden()) return Promise.reject(err('PRIV_CLOSED', PRIV_FIRST));
     return write(async (d) => {
-      keys = await importKeys(mainKeys());
+      // SEC-148: the keys for this file are held here only, never kept in the module after a lock.
+      const ks = await importKeys(mainKeys());
       let r;
-      try { r = await openRemote(text); }
+      try { r = await openRemote(text, ks); }
       catch (e) {
         if (e && e.code === 'NOTES_KEY') throw err('NOTES_KEY', 'This notes file was locked with a notes key this vault does not hold, so nothing changed. Restore the backup or vault copy from that time, then try again.');
         if (e && e.code === 'NOTES_TAMPER') throw e;
         throw err('NOTES_INVALID', 'This is not a LifeOS notes file, or it is damaged. Nothing changed.');
       }
+      // SEC-146: which notes are private is read once, while the private vault is open (checked again here, as it may have closed).
+      if (privHidden()) throw err('PRIV_CLOSED', PRIV_FIRST);
+      const privIds = new Set(privList().map((n) => n.id));
       const have = new Map(d.notes.map((n) => [n.id, n])), gone = new Set(d.tomb.map((x) => x.id)), seen = new Set(d.notes.map(sameText));
       const st = { added: 0, copies: 0, same: 0, left: 0 }, t = now();
       for (const n of r.data.notes) {
-        if (gone.has(n.id) || isPrivNote(n.id)) { st.left++; continue; }
+        if (gone.has(n.id) || privIds.has(n.id)) { st.left++; continue; }
         const l = have.get(n.id);
         if (l && (await fpOf(l)) === (await fpOf(n))) { st.same++; continue; }
         if (seen.has(sameText(n))) { st.same++; continue; }
@@ -920,5 +983,7 @@
     list, get, find, folders, tags, counts, publicCount, create, capture, update, remove, restoreVersion, makePrivate, makePublic,
     forBackup, replaceAll, mergeFile, sync, replaceRemote, syncLine, parseMarkdown, safeUrl,
     _merge: merge, _fp: fpOf, _parseRecord: parseRecord, _openRecord: openRecord, _importKeys: importKeys, _seal: seal, _kidOf: kidOf, _newKey: newKeyB64,
+    // Tests only: whether any notes key or notes data is held in this module (nothing may be after a lock).
+    _held: () => keys !== null || data !== null || local !== null,
   };
 })();

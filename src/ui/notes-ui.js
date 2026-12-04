@@ -10,8 +10,11 @@
   var CHIPS = [['', 'All'], ['inbox', 'Inbox'], ['pinned', 'Pinned'], ['note', 'Notes'], ['project', 'Projects'], ['area', 'Areas'], ['resource', 'Resources']];
 
   // The screen's state. mode: 'list' | 'read' | 'edit' | 'history'. draft: the editor's fields while open (id null for a new note).
+  // openPriv: which copy of the open note is shown (true private, false public, null either): a note can have a copy on each side with
+  // the same id, and every button acts on the copy shown (SEC-150). orphan: the note being edited went away, and the draft is kept as a
+  // new note (SEC-151).
   var ui = fresh(), capText = '', fileMsg = '';
-  function fresh() { return { f: { q: '', type: '', folder: '', tag: '', archived: false }, mode: 'list', open: null, draft: null, kept: false }; }
+  function fresh() { return { f: { q: '', type: '', folder: '', tag: '', archived: false }, mode: 'list', open: null, openPriv: null, draft: null, kept: false, orphan: false }; }
   function reset() { if (ui.draft) wipeDraft(); ui = fresh(); capText = ''; fileMsg = ''; }
   function wipeDraft() { ui.draft.title = ''; ui.draft.body = ''; ui.draft.base = null; ui.draft = null; }
 
@@ -24,7 +27,8 @@
   }
   function typeLabel(t) { return L.notes.TYPE_LABELS[t] || t; }
   function preview(s) { var t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > PREVIEW ? t.slice(0, PREVIEW - 1) + '…' : t; }
-  function current() { return ui.open ? L.notes.get(ui.open) : null; }
+  function current() { return ui.open ? L.notes.get(ui.open, ui.openPriv) : null; }
+  var sideOf = function (n) { return { priv: !!n.priv }; };
   function isDirty() {
     var d = ui.draft;
     if (!d || !d.base) return false;
@@ -127,7 +131,7 @@
     if (n.tags.length) meta.push(n.tags.map(function (t) { return '#' + t; }).join(' '));
     meta.push('changed ' + when(n.updatedAt));
     if (n.archived) meta.push('archived');
-    return h('li', { class: 'noterow' }, h('button', { type: 'button', class: 'notebtn', 'data-note': n.id, onclick: function () { openNote(c, n.id); } },
+    return h('li', { class: 'noterow' }, h('button', { type: 'button', class: 'notebtn', 'data-note': n.id, onclick: function () { openNote(c, n.id, n.priv); } },
       h('span', { class: 'notetitle' }, n.priv ? c.lockIcon('Private note', 'lockmark privbadge') : null, n.priv ? ' ' : null, n.pinned ? h('span', { class: 'chip', text: 'Pinned' }) : null, h('span', { text: n.title })),
       h('span', { class: 'small mut', text: meta.join(' · ') }),
       n.body ? h('span', { class: 'small notepre', text: preview(n.body) }) : null));
@@ -183,9 +187,9 @@
   }
 
   // ---------------------------------------------------------------- one note
-  function openNote(c, id) { ui.open = id; ui.mode = 'read'; c.render(); window.scrollTo(0, 0); }
-  function toList(c) { ui.open = null; ui.mode = 'list'; c.render(); }
-  function gone(c) { ui.open = null; ui.mode = 'list'; c.setNotice('err', 'That note is no longer here.'); }
+  function openNote(c, id, priv) { ui.open = id; ui.openPriv = typeof priv === 'boolean' ? priv : null; ui.mode = 'read'; c.render(); window.scrollTo(0, 0); }
+  function toList(c) { ui.open = null; ui.openPriv = null; ui.mode = 'list'; c.render(); }
+  function gone(c) { ui.open = null; ui.openPriv = null; ui.mode = 'list'; c.setNotice('err', 'That note is no longer here.'); }
   function saveThen(c, p, msg, after) {
     return c.act(function () { return p(); }, msg).then(function () { if (after) after(); c.render(); });
   }
@@ -196,16 +200,16 @@
     meta.push('changed ' + whenLong(n.updatedAt));
     if (n.archived) meta.push('archived');
     var acts = [
-      c.btn('Edit', function () { startEdit(c, n.id); }, 'pri sm', { id: 'note-edit' }),
-      c.btn(n.pinned ? 'Unpin' : 'Pin', function () { saveThen(c, function () { return L.notes.update(n.id, { pinned: !n.pinned }); }, n.pinned ? 'Unpinned.' : 'Pinned.'); }, 'sm', { id: 'note-pin' }),
-      c.btn(n.archived ? 'Unarchive' : 'Archive', function () { saveThen(c, function () { return L.notes.update(n.id, { archived: !n.archived }); }, n.archived ? 'Back with your notes.' : 'Archived. Show archived brings it back into view.'); }, 'sm', { id: 'note-archive' }),
-      privOpen && !n.priv ? c.btn('Make private', function () { saveThen(c, function () { return L.notes.makePrivate(n.id); }, 'Moved into the private vault.'); }, 'sm', { id: 'note-private' }) : null,
+      c.btn('Edit', function () { startEdit(c, n.id, n.priv); }, 'pri sm', { id: 'note-edit' }),
+      c.btn(n.pinned ? 'Unpin' : 'Pin', function () { saveThen(c, function () { return L.notes.update(n.id, { pinned: !n.pinned }, sideOf(n)); }, n.pinned ? 'Unpinned.' : 'Pinned.'); }, 'sm', { id: 'note-pin' }),
+      c.btn(n.archived ? 'Unarchive' : 'Archive', function () { saveThen(c, function () { return L.notes.update(n.id, { archived: !n.archived }, sideOf(n)); }, n.archived ? 'Back with your notes.' : 'Archived. Show archived brings it back into view.'); }, 'sm', { id: 'note-archive' }),
+      privOpen && !n.priv ? c.btn('Make private', function () { saveThen(c, function () { return L.notes.makePrivate(n.id).then(function (id) { ui.open = id; ui.openPriv = true; }); }, 'Moved into the private vault.'); }, 'sm', { id: 'note-private' }) : null,
       privOpen && n.priv ? c.btn('Make public', function () { publicDialog(c, n); }, 'sm', { id: 'note-public' }) : null,
       c.btn('History' + (n.versions.length ? ' (' + n.versions.length + ')' : ''), function () { ui.mode = 'history'; c.render(); }, 'sm', { id: 'note-history' }),
       c.btn('Delete', function () { deleteDialog(c, n); }, 'bad sm', { id: 'note-delete' })
     ];
     var file = n.type === 'capture' ? h('div', { class: 'row wrap small', id: 'note-file' }, h('span', { class: 'mut', text: 'File it as:' }),
-      ['note', 'project', 'area', 'resource'].map(function (t) { return c.btn(typeLabel(t), function () { saveThen(c, function () { return L.notes.update(n.id, { type: t }); }, 'Filed as ' + typeLabel(t).toLowerCase() + '.'); }, 'sm', { 'data-file': t }); })) : null;
+      ['note', 'project', 'area', 'resource'].map(function (t) { return c.btn(typeLabel(t), function () { saveThen(c, function () { return L.notes.update(n.id, { type: t }, sideOf(n)); }, 'Filed as ' + typeLabel(t).toLowerCase() + '.'); }, 'sm', { 'data-file': t }); })) : null;
     return [
       h('div', { class: 'row' }, c.btn('Back to notes', function () { toList(c); }, 'sm', { id: 'note-back' })),
       h('article', { class: 'card note', id: 'note-read', 'data-note': n.id },
@@ -221,14 +225,14 @@
     c.openDialog({
       title: 'Delete this note?', yes: 'Delete', danger: true,
       body: [c.h('p', { text: n.priv ? 'It is removed from the private vault, with its history.' : 'It is removed from this device with its history, and from your other devices at their next sync.' })],
-      onYes: function () { return L.notes.remove(n.id).then(function () { ui.open = null; ui.mode = 'list'; c.closeDialog(); c.render(); c.setNotice('ok', 'Note deleted.'); return false; }); }
+      onYes: function () { return L.notes.remove(n.id, sideOf(n)).then(function () { ui.open = null; ui.openPriv = null; ui.mode = 'list'; c.closeDialog(); c.render(); c.setNotice('ok', 'Note deleted.'); return false; }); }
     });
   }
   function publicDialog(c, n) {
     c.openDialog({
       title: 'Make this note public?', yes: 'Make public',
       body: [c.h('p', { text: 'It moves out of the private vault into your notes: it shows while the private vault is closed and syncs with your other notes (encrypted, like them).' })],
-      onYes: function () { return L.notes.makePublic(n.id).then(function () { c.closeDialog(); c.render(); c.setNotice('ok', 'The note is public now.'); return false; }); }
+      onYes: function () { return L.notes.makePublic(n.id).then(function (id) { ui.open = id; ui.openPriv = false; c.closeDialog(); c.render(); c.setNotice('ok', 'The note is public now.'); return false; }); }
     });
   }
   function historyView(c, n) {
@@ -239,7 +243,7 @@
         h('strong', { text: v.title }),
         v.body ? h('span', { class: 'small notepre', text: preview(v.body) }) : h('span', { class: 'small mut', text: 'No text.' }),
         h('div', { class: 'row' }, c.btn('Restore', function () {
-          saveThen(c, function () { return L.notes.restoreVersion(n.id, v.kept); }, 'Restored. The text it replaced is the newest version in the history.', function () { ui.mode = 'read'; });
+          saveThen(c, function () { return L.notes.restoreVersion(n.id, v.kept, sideOf(n)); }, 'Restored. The text it replaced is the newest version in the history.', function () { ui.mode = 'read'; });
         }, 'sm', { 'data-restore': String(i) })));
     });
     return [
@@ -251,14 +255,14 @@
   }
 
   // ---------------------------------------------------------------- the editor
-  function startEdit(c, id) {
-    var n = id ? L.notes.get(id) : null;
+  function startEdit(c, id, priv) {
+    var n = id ? L.notes.get(id, priv) : null;
     if (id && !n) { gone(c); c.render(); return; }
     var base = n ? { title: n.title, body: n.body, type: n.type, folder: n.folder, tags: n.tags.join(' '), pinned: n.pinned }
       : { title: '', body: '', type: 'note', folder: ui.f.folder || '', tags: ui.f.tag || '', pinned: false };
     if (ui.draft) wipeDraft();
-    ui.draft = Object.assign({ id: id || null, base: Object.assign({}, base) }, base);
-    ui.open = id || null; ui.mode = 'edit'; ui.kept = false;
+    ui.draft = Object.assign({ id: id || null, priv: n ? !!n.priv : null, base: Object.assign({}, base) }, base);
+    ui.open = id || null; ui.openPriv = n ? !!n.priv : null; ui.mode = 'edit'; ui.kept = false; ui.orphan = false;
     c.render();
     var t = document.getElementById(id ? 'nedit-body' : 'nedit-title');
     if (t) t.focus();
@@ -272,9 +276,15 @@
     });
   }
   function editView(c) {
-    var h = c.h, d = ui.draft, isNew = !d.id;
-    var n = d.id ? L.notes.get(d.id) : null;
-    if (d.id && !n) { wipeDraft(); gone(c); return listView(c); }
+    var h = c.h, d = ui.draft;
+    var n = d.id ? L.notes.get(d.id, d.priv) : null;
+    if (d.id && !n) {
+      if (!isDirty()) { wipeDraft(); gone(c); return listView(c); }
+      // SEC-151: the note went away while it was being edited (deleted, or moved, on another device). What was typed is kept as a new
+      // note on the same side (Add note saves it), never dropped.
+      d.id = null; ui.open = null; ui.openPriv = null; ui.orphan = true;
+    }
+    var isNew = !d.id;
     var fs = L.notes.folders();
     var title = h('input', { type: 'text', id: 'nedit-title', maxlength: String(L.notes.TITLE_MAX), required: true, value: d.title, oninput: function (e) { d.title = e.target.value; } });
     var body = h('textarea', { id: 'nedit-body', rows: '14', class: 'notetext', maxlength: String(L.notes.BODY_MAX), value: d.body, oninput: function (e) { d.body = e.target.value; } });
@@ -286,16 +296,19 @@
     var form = h('form', { class: 'card', id: 'note-form', novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       var patch = { title: d.title, body: d.body, type: d.type, folder: d.folder, tags: d.tags, pinned: d.pinned };
-      var priv = isNew && c.newPriv();
+      var priv = isNew && (d.priv === true || c.newPriv());
+      // SEC-151: the text the editor started from goes with the save, so text changed elsewhere meanwhile is kept in the history.
+      var side = { priv: d.priv === true, base: { title: d.base.title, body: d.base.body } };
       c.act(function () {
-        return (isNew ? L.notes.create(patch, { priv: priv }) : L.notes.update(d.id, patch)).then(function (newId) {
+        return (isNew ? L.notes.create(patch, { priv: priv }) : L.notes.update(d.id, patch, side)).then(function (newId) {
           var id = isNew ? newId : d.id;
-          wipeDraft(); ui.open = id; ui.mode = 'read';
+          wipeDraft(); ui.open = id; ui.openPriv = isNew ? !!priv : side.priv; ui.mode = 'read'; ui.orphan = false;
         });
       }, isNew ? (priv ? 'Saved in the private vault.' : 'Note saved.') : 'Saved.').then(function () { c.render(); });
     } },
       h('h2', { text: isNew ? 'New note' : 'Edit note' }),
       ui.kept ? h('p', { class: 'small warn', id: 'nedit-kept', text: 'Your unsaved changes to this note are still here.' }) : null,
+      ui.orphan ? h('p', { class: 'small warn', id: 'nedit-orphan', role: 'status', text: 'This note is no longer here. It may have been deleted on another device. What you typed is kept here as a new note: Add note saves it.' }) : null,
       c.field('Title', title),
       c.field('Text', body, 'Markdown works: # heading, **bold**, *italic*, - list, - [ ] task, > quote, `code`, [words](https://address).'),
       h('div', { class: 'row wrap' }, c.field('Type', type), c.field('Folder', folder, 'Up to three levels, split with /.'), dl),
@@ -324,12 +337,12 @@
   }
   // Navigated to Notes (a tab, More, a search hit, the back button). open: a note to show. Unsaved changes are never dropped here: the
   // editor comes back with them (app.js asks before any in-app move away from them; the back button cannot be asked, so they wait).
-  function arrive(open) {
+  function arrive(open, priv) {
     fileMsg = '';
     if (isDirty()) { ui.mode = 'edit'; ui.kept = true; return; }
     if (ui.draft) wipeDraft();
-    ui.kept = false;
-    if (open && typeof open === 'string') { ui.open = open; ui.mode = 'read'; } else { ui.open = null; ui.mode = 'list'; }
+    ui.kept = false; ui.orphan = false;
+    if (open && typeof open === 'string') { ui.open = open; ui.openPriv = typeof priv === 'boolean' ? priv : null; ui.mode = 'read'; } else { ui.open = null; ui.openPriv = null; ui.mode = 'list'; }
   }
   // Leaving the Notes screen: a draft with nothing changed is dropped; one with changes waits for the next visit.
   function left() { if (ui.draft && !isDirty()) { wipeDraft(); ui.mode = ui.open ? 'read' : 'list'; } }

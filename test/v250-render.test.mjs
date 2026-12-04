@@ -338,9 +338,9 @@ test('wiring: Notes tab after Overview, Notes in More, routes, search hits, the 
   assert.ok(nav.KEYS.has('notes')); assert.deepEqual(nav.viewOf('notes'), { name: 'notes' }); assert.equal(nav.keyOf({ name: 'notes', open: 'x' }), 'notes');
   assert.ok(app.includes(": view.name === 'notes' && L.notesUI ? L.notesUI.screen(notesCtx())"));
   assert.ok(/notes: 'notes'/.test(app), 'diagnostics area');
-  assert.ok(app.includes("if (g.area === 'notes') { go('notes', { open: x.id }); return; }"), 'a search hit opens its note');
+  assert.ok(app.includes("if (g.area === 'notes') { go('notes', { open: x.id, openPriv: !!x.priv }); return; }"), 'a search hit opens its note (the copy it found, SEC-150)');
   assert.ok(/L\.notesUI\.isDirty\(\) && \(name !== 'notes' \|\| \(extra && extra\.open\)\)\) \{\n\s+L\.notesUI\.leave\(notesCtx\(\), function \(\) \{ go\(name, extra\); \}\);/.test(app), 'leaving unsaved changes asks');
-  assert.ok(/var openNote = e2\.open; delete e2\.open;/.test(app), 'the note id never goes into the history entry');
+  assert.ok(/var openNote = e2\.open, openPriv = e2\.openPriv; delete e2\.open; delete e2\.openPriv;/.test(app), 'the note id (and its side) never goes into the history entry');
   assert.ok(/privNew = false; goalMemo = new Map\(\); searchQ = ''; eatDay = '';\n\s+if \(L\.notesUI\) L\.notesUI\.reset\(\);/.test(app), 'lock drops drafts');
   assert.ok(/searchQ = '';\n\s+if \(L\.notesUI\) L\.notesUI\.reset\(\);/.test(app), 'closing the private vault drops drafts');
   assert.ok(app.includes("built.capture = L.notesUI ? L.notesUI.captureCard(notesCtx()) : null;"));

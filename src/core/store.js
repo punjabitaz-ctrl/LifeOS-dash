@@ -1300,15 +1300,20 @@
   }
   // A restored backup's notes (vault.importBackup attaches them, not enumerable, as `notesData`) replace this device's notes after the
   // state write, outside the store's queue (a first notes key is made with a commit). A backup without a notes part leaves them alone.
-  async function applyNotesData(src) {
+  // SEC-145: notes on this device that did not open are saved to a file first (opts.saveNotes(text, name)), as Start over does.
+  async function applyNotesData(src, opts) {
     const nd = src && src.notesData;
     if (!nd || !L.notes) return;
     await L.notes.reloadKeys();
-    await L.notes.replaceAll(nd);
+    await L.notes.replaceAll(nd, { saveBackup: opts && typeof opts.saveNotes === 'function' ? opts.saveNotes : null });
   }
   async function replaceState(next, opts) {
+    // SEC-145: refused before anything is written when this device's notes did not open and there is no way to save them to a file.
+    if (next && next.notesData && L.notes && L.notes.status() === 'error' && !(opts && typeof opts.saveNotes === 'function')) {
+      const e = new Error('Your notes on this device could not be opened. A copy of them must be saved to a file before a backup\'s notes replace them, so nothing was replaced.'); e.code = 'NEED_BACKUP'; throw e;
+    }
     await replaceStateRaw(next, opts);
-    await applyNotesData(next);
+    await applyNotesData(next, opts);
   }
   function replaceStateRaw(next, opts) {
     return serial(async () => {
@@ -1432,9 +1437,9 @@
     return clean;
   }
   // Restore a verified backup (the state importBackup returned) as this device's new vault under `passphrase`.
-  async function createFromBackup(passphrase, backupState) {
+  async function createFromBackup(passphrase, backupState, opts) {
     const st = await createFromBackupRaw(passphrase, backupState);
-    await applyNotesData(backupState);
+    await applyNotesData(backupState, opts);
     return st;
   }
   function createFromBackupRaw(passphrase, backupState) {

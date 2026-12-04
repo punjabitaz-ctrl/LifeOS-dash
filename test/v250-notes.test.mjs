@@ -666,9 +666,11 @@ test('bring back a saved notes file on the vault that made it, after starting ov
   assert.deepEqual(st, { added: 0, copies: 0, same: 2, left: 1 });
   assert.equal(N.list().filter((n) => n.title === 'Soon private').length, 1, 'only the private one');
   assert.ok(N.list().find((n) => n.title === 'Soon private').priv);
-  // with the private vault closed, the public marker still keeps it out
+  // with the private vault closed (it holds notes), a file is refused and nothing changes (SEC-146: once the public marker has expired,
+  // only the open private vault can tell which notes were made private here)
   P.close();
-  st = await N.mergeFile(saved);
-  assert.equal(st.left, 1);
+  const before = N.list().map((n) => n.id).sort();
+  await assert.rejects(N.mergeFile(saved), (e) => e.code === 'PRIV_CLOSED' && /Open the private vault first/.test(e.message));
+  assert.deepEqual(N.list().map((n) => n.id).sort(), before);
   assert.equal(N.list().filter((n) => n.title === 'Soon private').length, 0);
 });

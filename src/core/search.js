@@ -67,7 +67,7 @@
     for (const para of String(text || '').split(/\n\s*\n/)) {
       for (let i = 0; i < para.length || (i === 0 && !para.length); i += PIECE) {
         const bit = para.slice(i, i + PIECE);
-        if (!bit.trim()) break;
+        if (!bit.trim()) continue; // SEC-152: a long run of spaces is skipped, and the words after it are still found
         if (cur && cur.length + bit.length + 2 > PIECE) { out.push(cur); cur = ''; }
         cur = cur ? cur + '\n\n' + bit : bit;
       }
