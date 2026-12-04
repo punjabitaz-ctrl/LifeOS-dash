@@ -188,9 +188,10 @@
   function isAddForm(f) { var b = f && f.querySelector && f.querySelector('button[type=submit]'); return !!(b && ADD_RE.test(b.textContent)); }
   var ADD_RE = /^(Add (?!category|type|date|fact)|Log |Save budget|Save balance|Save cycle)/;
   document.addEventListener('submit', function (e) { if (isAddForm(e.target)) markAddIntent(); }, true);
-  function commit(fn, action, from) {
+  function commit(fn, action, from, extra) {
     var o = newPriv() ? { newPrivate: true } : (from && L.priv.isOpen() ? { from: from } : null);
     if (o && o.newPrivate && !addIntent) o = from && L.priv.isOpen() ? { from: from } : null;
+    if (extra) o = Object.assign({}, o || {}, extra);
     return L.priv.write(function (s) { if (fn) fn(s); if (action) addAudit(s, action); }, o);
   }
   // The "New items are private" toggle only means anything while the vault is open; closed, it is off and ignored.
@@ -6151,7 +6152,8 @@
         hist.length ? h('div', { class: 'small', id: 'pg-history' }, h('p', { class: 'mut', text: 'Stage history' }), h('ul', null, hist)) : null,
         h('div', { class: 'row' }, movePrivBtn('progress', x),
           btn(x.archived ? 'Show again' : 'Archive', function () {
-            act(function () { return commit(function (s) { P.setArchived(s, x.id, !x.archived); }, 'progress archive').then(function () { closeDialog(); setNotice('ok', x.archived ? 'Project shown again.' : 'Project archived.'); render(); }); });
+            var was = !!x.archived;
+            act(function () { return commit(function (s) { P.setArchived(s, x.id, !was); }, 'progress archive').then(function () { closeDialog(); setNotice('ok', was ? 'Project shown again.' : 'Project archived.'); render(); }); });
           }, 'sm', { id: 'pge-archive' }),
           btn('Delete', function () {
             openDialog({ title: 'Delete this project?', yes: 'Delete', danger: true, body: [h('p', { class: 'mut', text: x.name }), h('p', { class: 'small', text: 'Its stage history and notes go too. A later progress update may offer it again as a new project.' })],
@@ -6180,27 +6182,33 @@
         prev ? btn('Back to ' + P.STAGE_LABEL[prev], function () { move(-1); }, 'sm pg-back', { 'aria-label': 'Move ' + x.name + ' back to ' + P.STAGE_LABEL[prev] }) : null,
         nxt ? btn('Forward to ' + P.STAGE_LABEL[nxt], function () { move(1); }, 'sm pg-fwd', { 'aria-label': 'Move ' + x.name + ' forward to ' + P.STAGE_LABEL[nxt] }) : null));
   }
-  // Reading a progress update: refused while private projects are hidden, so it can never add a second copy of one.
+  // Private projects are hidden while the private vault is closed.
+  function pgHidden() { return !L.priv.isOpen() && L.priv.marks(mainState()).indexOf('progress') >= 0; }
+  var PG_HIDDEN = 'Some projects are in the private vault. Open it first, so the update can find them.';
+  // Reading a progress update: refused while private projects are hidden, so it can never add a second copy of one. An update older
+  // than the last one applied starts with nothing ticked.
   function pgRead(text) {
     var P = L.progress;
     return Promise.resolve().then(function () {
-      if (!L.priv.isOpen() && L.priv.marks(mainState()).indexOf('progress') >= 0) throw new Error('Some projects are in the private vault. Open it first, so the update can find them.');
+      if (pgHidden()) throw new Error(PG_HIDDEN);
       return P.decode(text);
     }).then(function (u) {
-      var p = P.plan(st(), u);
-      pgUpd = { u: u, adds: {}, moves: {}, notes: true };
-      p.adds.forEach(function (a) { pgUpd.adds[a.key] = true; });
-      p.moves.forEach(function (m) { pgUpd.moves[m.id] = true; });
-      setNotice(null);
+      var p = P.plan(st(), u, today()), on = !p.older;
+      pgUpd = { u: u, adds: {}, moves: {}, notes: on };
+      p.adds.forEach(function (a) { pgUpd.adds[a.key] = on; });
+      p.moves.forEach(function (m) { pgUpd.moves[m.id] = on; });
+      var n = p.adds.length + p.moves.length + p.notes.length;
+      setNotice('ok', n ? 'Update read: ' + n + (n === 1 ? ' change to look at' : ' changes to look at') + ' below. Nothing is saved until you press Apply.' : 'Update read: everything already matches.');
       render();
     });
   }
   function pgUpdateCard(s, t) {
-    var code = h('textarea', { id: 'pg-code', rows: '3', maxlength: '200000', 'aria-label': 'Progress code' });
+    var code = h('textarea', { id: 'pg-code', rows: '3', 'aria-label': 'Progress code' });
     var file = h('input', { type: 'file', id: 'pg-file', accept: '.json,.txt,application/json,text/plain' });
     var ps = L.progress.settingsOf(mainState());
     return details('pg-upd', 'Update from a progress code', [
       h('p', { class: 'mut small', text: 'Paste the line that starts with ' + L.progress.PREFIX + ', or choose a progress .json file. You see every change it suggests before anything is saved.' }),
+      pgHidden() ? h('p', { class: 'warn small', id: 'pg-hidden', text: PG_HIDDEN }) : null,
       ps.updateOn ? h('p', { class: 'small', id: 'pg-last', text: 'Last update applied: written ' + ps.updateOn + ', applied ' + pgWhen(ps.appliedOn, t) + '.' }) : null,
       field('Progress code', code), h('div', { class: 'row' }, btn('Read update', function () { act(function () { return pgRead(code.value).then(function () { code.value = ''; }); }); }, 'pri sm', { id: 'pg-read' })),
       field('Or a progress file', file), h('div', { class: 'row' }, btn('Read file', function () { act(function () { return readFile(file.files && file.files[0], 1048576).then(pgRead); }); }, 'sm', { id: 'pg-read-file' })),
@@ -6211,7 +6219,7 @@
   function pgPlanCard(s, t) {
     if (!pgUpd) return null;
     var P = L.progress, p;
-    try { p = P.plan(s, pgUpd.u); } catch (e) { pgUpd = null; return h('p', { class: 'notice err', text: friendly(e) }); }
+    try { p = P.plan(s, pgUpd.u, t); } catch (e) { pgUpd = null; return h('p', { class: 'notice err', text: friendly(e) }); }
     var any = p.adds.length + p.moves.length + p.notes.length;
     function tick(id, on, label, set) { return h('label', { class: 'pick pg-pick' }, h('input', { type: 'checkbox', id: id, checked: on, onchange: function (e) { set(!!e.target.checked); } }), h('span', { text: label })); }
     var rows = [];
@@ -6221,10 +6229,17 @@
     if (p.moves.length) rows.push(h('h3', { text: 'Stage moves' }), p.moves.map(function (m, i) {
       return tick('pg-m-' + i, pgUpd.moves[m.id] !== false, m.name + ': ' + P.STAGE_LABEL[m.from] + ' to ' + P.STAGE_LABEL[m.to], function (v) { pgUpd.moves[m.id] = v; });
     }));
-    if (p.notes.length) rows.push(h('h3', { text: 'Next steps and where things stand' }), tick('pg-notes', pgUpd.notes, 'Refresh next step, waiting on and where it stands for ' + p.notes.length + (p.notes.length === 1 ? ' project: ' : ' projects: ') + p.notes.map(function (n) { return n.name; }).join(', '), function (v) { pgUpd.notes = v; }));
+    var LBL = { next: 'Next step', waitingOn: 'Waiting on', status: 'Where it stands' };
+    function val(k, v) { return k === 'waitingOn' ? P.WAITING_LABEL[v].toLowerCase() : v ? '"' + v + '"' : 'empty'; }
+    if (p.notes.length) rows.push(h('h3', { text: 'Next steps and where things stand' }),
+      tick('pg-notes', pgUpd.notes, 'Take the new text for ' + p.notes.length + (p.notes.length === 1 ? ' project' : ' projects') + ' (your notes are never changed)', function (v) { pgUpd.notes = v; }),
+      h('ul', { class: 'small pg-changes', id: 'pg-note-list' }, p.notes.map(function (n) {
+        return h('li', null, h('strong', { text: n.name + ': ' }), n.fields.map(function (k) { return LBL[k] + ' becomes ' + val(k, n.to[k]) + ', was ' + val(k, n.from[k]); }).join('. ') + '.');
+      })));
     var info = [];
     if (p.unchanged) info.push(p.unchanged + (p.unchanged === 1 ? ' project already matches.' : ' projects already match.'));
     if (p.held.length) info.push(p.held.length + (p.held.length === 1 ? ' stage move you said no to stays held.' : ' stage moves you said no to stay held.'));
+    if (p.clashes.length) info.push((p.clashes.length === 1 ? 'One new project is left out because a project with its name is already here: ' : p.clashes.length + ' new projects are left out because projects with their names are already here: ') + p.clashes.map(function (c) { return c.name; }).join(', ') + '. Rename one to take it.');
     if (p.skipped.length) info.push(p.skipped.length + (p.skipped.length === 1 ? ' project you skipped before is left out.' : ' projects you skipped before are left out.'));
     if (p.archived) info.push(p.archived + (p.archived === 1 ? ' archived project is left as it is.' : ' archived projects are left as they are.'));
     if (p.notInUpdate) info.push(p.notInUpdate + (p.notInUpdate === 1 ? ' project is not in this update and stays as it is.' : ' projects are not in this update and stay as they are.'));
@@ -6236,12 +6251,13 @@
       h('div', { class: 'row' },
         btn(any ? 'Apply selected' : 'Mark as checked', function () {
           act(function () {
-            if (!L.priv.isOpen() && L.priv.marks(mainState()).indexOf('progress') >= 0) throw new Error('Some projects are in the private vault. Open it first, so the update can find them.');
+            if (pgHidden()) throw new Error(PG_HIDDEN);
             // The picks follow what the list shows now: a row with no answer yet shows ticked, so it counts as ticked.
-            var u = pgUpd.u, now = P.plan(st(), u), res = null, picks = {
+            var u = pgUpd.u, now = P.plan(st(), u, today()), res = null, picks = {
               adds: now.adds.filter(function (a) { return pgUpd.adds[a.key] !== false; }).map(function (a) { return a.key; }),
               moves: now.moves.filter(function (m) { return pgUpd.moves[m.id] !== false; }).map(function (m) { return m.id; }), notes: pgUpd.notes };
-            return commit(function (x) { res = P.apply(x, u, picks, today()); }, 'progress update').then(function () {
+            // New projects come only from the update's own text, so they are not made private because this write also updates private ones.
+            return commit(function (x) { res = P.apply(x, u, picks, today()); }, 'progress update', null, { noInherit: ['progress'] }).then(function () {
               pgUpd = null;
               setNotice('ok', any ? 'Update applied: ' + res.added + ' added, ' + res.moved + ' moved, ' + res.refreshed + ' refreshed.' : 'Marked as checked.');
               render();
@@ -6252,6 +6268,8 @@
   }
   function progressScreen(s) {
     var P = L.progress, t = today(), sum = P.summary(s), all = s.progress || [];
+    var archN = all.filter(function (x) { return x.archived; }).length;
+    if (!archN) pgArchived = false;
     var shown = P.sorted(all.filter(function (x) {
       if (x.archived !== pgArchived) return false;
       return pgFilter === 'all' ? true : pgFilter === 'you' ? x.waitingOn === 'you' : x.kind === pgFilter;
@@ -6260,7 +6278,6 @@
     var form = h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { var input = f.read(); return commit(function (x) { P.add(x, input, t); }, 'progress add').then(function () { setNotice('ok', 'Project added.'); render(); }); }); } },
       f.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'pga-add', text: 'Add project' }));
     var filters = [['all', 'All'], ['app', 'Apps'], ['website', 'Websites'], ['other', 'Other'], ['you', 'Waiting on you']];
-    var archN = all.filter(function (x) { return x.archived; }).length;
     return h('div', { id: 'progress' }, btn('Back to overview', function () { go('dashboard'); }, 'sm back'),
       h('div', { class: 'row sp' }, h('h1', { text: 'Progress' }), lockMark(['progress'])),
       h('p', { class: 'mut small', text: 'Every app, website and project on the way from Idea to Launched: Idea, Spec, Building, Built, Your test, Fixes, Launched.' }),
@@ -6271,14 +6288,15 @@
         return h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': pgFilter === x[0] ? 'true' : 'false', 'data-filter': x[0], onclick: function () { pgFilter = x[0]; render(); }, text: x[1] });
       }), archN ? h('button', { type: 'button', class: 'chipbtn', id: 'pg-show-arch', 'aria-pressed': pgArchived ? 'true' : 'false', onclick: function () { pgArchived = !pgArchived; render(); }, text: 'Archived (' + archN + ')' }) : null) : null,
       h('div', { id: 'pg-list' }, shown.length ? shown.map(function (x) { return pgCard(s, x, t); })
-        : h('p', { class: 'mut', id: 'pg-none', text: all.length ? 'Nothing to show with this filter.' : 'No projects yet. Add one below, or read a progress update.' })),
+        : h('p', { class: 'mut', id: 'pg-none', text: all.length ? 'Nothing to show with this filter.' : pgHidden() ? 'Your projects are in the private vault. Open it to see them.' : 'No projects yet. Add one below, or read a progress update.' })),
       pgUpdateCard(s, t),
       details('pg-new', 'Add a project', form, !all.length && !pgUpd));
   }
   // The Overview card: the projects waiting on the owner first, then the furthest along; six at most.
   function progressMod(s) {
     var P = L.progress, xs = P.sorted(P.active(s)), sum = P.summary(s);
-    if (!xs.length) return h('div', { class: 'card', id: 'ov-progress' }, h('h2', { text: 'Project progress' }), h('p', { class: 'mut small', text: 'No projects yet.' }), btn('Open Progress', function () { go('progress'); }, 'sm'));
+    if (!xs.length) return h('div', { class: 'card', id: 'ov-progress' }, h('div', { class: 'row sp' }, h('h2', { text: 'Project progress' }), lockMark(['progress'])),
+      h('p', { class: 'mut small', text: pgHidden() ? 'Your projects are in the private vault.' : 'No projects yet.' }), btn('Open Progress', function () { go('progress'); }, 'sm'));
     return h('div', { class: 'card', id: 'ov-progress' }, h('div', { class: 'row sp' }, h('h2', { text: 'Project progress' }), lockMark(['progress'])),
       h('p', { class: 'small mut', text: sum.launched + ' of ' + sum.total + ' launched' + (sum.needsYou ? ', ' + sum.needsYou + ' waiting on you.' : '.') }),
       h('ul', { class: 'pg-mini' }, xs.slice(0, 6).map(function (x) {

@@ -136,7 +136,8 @@ test('progress codes: a round trip through the short code and through plain JSON
   assert.ok(code.startsWith(G.PREFIX)); assert.ok(/^LIFEOS-PROGRESS-1:[A-Za-z0-9_-]+$/.test(code));
   const back = await G.decode(code);
   assert.deepEqual(back, G.cleanUpdate(u));
-  assert.equal(back.projects[1].waitingOn, 'none'); assert.equal(back.projects[1].next, '');
+  // optional fields the update leaves out stay out (an update never blanks what it does not send)
+  assert.ok(!('waitingOn' in back.projects[1]) && !('next' in back.projects[1]) && !('status' in back.projects[1]));
   // the code may sit inside a longer message, and a .json file holds the same update as plain JSON
   assert.deepEqual(await G.decode('Daily progress for Friday\n\n' + code + '\n\nPaste this in LifeOS.'), back);
   assert.deepEqual(await G.decode(JSON.stringify(u)), back);
@@ -156,7 +157,8 @@ test('progress codes: damaged, cut, empty, newer, oversized or unreadable update
   await assert.rejects(G.decode(JSON.stringify({ v: 2, on: DAY, projects: [] })), /newer version/);
   await assert.rejects(G.decode(JSON.stringify({ v: 1, on: 'yesterday', projects: [] })), /no valid date/);
   await assert.rejects(G.decode(JSON.stringify({ v: 1, on: DAY })), /lists no projects/);
-  await assert.rejects(G.decode('x'.repeat(200001)), /too large/);
+  await assert.rejects(G.decode(G.PREFIX + 'x'.repeat(200001)), /too large/);
+  await assert.rejects(G.decode('{' + ' '.repeat(512001) + '}'), /too large/);
   // a small code that unpacks to more than 512 KB (a compression bomb) stops while it unpacks
   const bomb = await G.encode(upd([{ key: 'a', name: 'A', kind: 'app', stage: 'idea' }])).then(async () => {
     const bytes = new TextEncoder().encode('{"v":1,"on":"' + DAY + '","projects":[],"pad":"' + 'x'.repeat(600000) + '"}');
@@ -195,7 +197,9 @@ test('plan: lists new projects, stage moves and changed notes; links a project w
   assert.equal(JSON.stringify(s), before, 'planning changes nothing');
   assert.deepEqual(p.adds.map((x) => x.key), ['podcast-tool']);
   assert.deepEqual(p.moves.map((x) => [x.name, x.from, x.to]), [['Channel tool', 'test', 'fixes']]);
-  assert.deepEqual(p.notes.map((x) => [x.name, x.fields]), [['Channel tool', ['next', 'waitingOn', 'status']]]);
+  // status is not in the update, so it is not proposed (it would have blanked the owner's text)
+  assert.deepEqual(p.notes.map((x) => [x.name, x.fields]), [['Channel tool', ['next', 'waitingOn']]]);
+  assert.deepEqual(p.notes[0].from, { next: 'Run it on the PC', waitingOn: 'you' }); assert.deepEqual(p.notes[0].to, { next: 'Fix the import', waitingOn: 'claude' });
   assert.equal(p.unchanged, 1); assert.equal(p.archived, 1, 'an archived project is never changed by an update');
   assert.equal(p.notInUpdate, 0); assert.equal(p.older, false); assert.equal(p.full, false);
 });
@@ -314,4 +318,95 @@ test('wiring: the build, the private vault list, the tour step and plain words w
   const strings = (block + core).match(/'[^'\n]*'/g) || [];
   for (const t of strings) assert.ok(!/—|–/.test(t), 'no dash in ' + t);
   assert.ok(/Apply selected/.test(block) && /pg-plan/.test(block));
+});
+
+test('scripts/progress-code.mjs prints a code LifeOS reads, and refuses an invalid update with the reason', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const script = new URL('../scripts/progress-code.mjs', import.meta.url).pathname;
+  const u = upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'test', waitingOn: 'you', next: 'Run it on the PC' }]);
+  const ok = spawnSync(process.execPath, [script], { input: JSON.stringify(u), encoding: 'utf8' });
+  assert.equal(ok.status, 0, ok.stderr);
+  const line = ok.stdout.trim();
+  assert.ok(line.startsWith(G.PREFIX) && !/\s/.test(line));
+  assert.deepEqual(await G.decode(line), G.cleanUpdate(u));
+  const bad = spawnSync(process.execPath, [script], { input: JSON.stringify(upd([{ key: 'x', name: 'X', kind: 'app', stage: 'shipped' }])), encoding: 'utf8' });
+  assert.equal(bad.status, 1); assert.equal(bad.stdout, ''); assert.match(bad.stderr, /unknown stage/);
+});
+
+test('audit fixes: left-out fields stay, "" clears, a taken name is left out, edit keeps a clashing name, control characters go', () => {
+  const s = world(), ch = byName(s, 'Channel tool');
+  // an update that sends only the stage leaves next, waiting on and status as the owner typed them
+  G.apply(s, upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'test' }]), { notes: true }, DAY);
+  assert.equal(ch.next, 'Run it on the PC'); assert.equal(ch.waitingOn, 'you'); assert.equal(ch.status, 'Built, waiting on a test');
+  // an empty text clears it on purpose, and an empty waitingOn means nobody
+  G.apply(s, upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'test', next: '', waitingOn: '' }]), { notes: true }, DAY);
+  assert.equal(ch.next, ''); assert.equal(ch.waitingOn, 'none'); assert.equal(ch.status, 'Built, waiting on a test');
+  // a changed key for a project already here, or two entries with one name, never make two projects of the same name
+  const u = upd([{ key: 'channel-tool-v2', name: 'Channel Tool', kind: 'app', stage: 'fixes' }, { key: 'new-a', name: 'Twin', kind: 'app', stage: 'idea' }, { key: 'new-b', name: 'twin', kind: 'app', stage: 'spec' }]);
+  const p = G.plan(s, u);
+  assert.deepEqual(p.adds.map((x) => x.key), ['new-a']); assert.deepEqual(p.clashes.map((x) => x.key), ['channel-tool-v2', 'new-b']);
+  const r = G.apply(s, u, { adds: ['new-a', 'new-b', 'channel-tool-v2'] }, DAY);
+  assert.equal(r.added, 1); assert.equal(s.progress.filter((x) => x.name.toLowerCase() === 'twin').length, 1);
+  assert.equal(s.progress.filter((x) => x.name.toLowerCase() === 'channel tool').length, 1);
+  assert.ok(!G.settingsOf(s).declined.includes('new-b'), 'a name clash is not a skip');
+  // two projects that already share a name (an older vault) can still be saved when the name is unchanged
+  s.progress.push(Object.assign(clone(byName(s, 'Advisor site')), { id: 'dup1', key: undefined, name: 'advisor SITE' }));
+  G.edit(s, 'dup1', { name: 'advisor SITE', kind: 'website', waitingOn: 'none', next: 'x' }, DAY);
+  assert.throws(() => G.edit(s, byName(s, 'Twin').id, { name: 'Advisor site', kind: 'app', waitingOn: 'none' }, DAY), /already here/);
+  // control characters from an update or typed text become spaces
+  const c = G.cleanUpdate(upd([{ key: 'k', name: 'Bell\u0007name', kind: 'app', stage: 'idea', next: 'a\u0000b', status: 'x\u001by\u007fz' }]));
+  assert.equal(c.projects[0].name, 'Bell name'); assert.equal(c.projects[0].next, 'a b'); assert.equal(c.projects[0].status, 'x y z');
+  const added = G.add(s, { name: 'Ctl\u0000test', notes: 'line one\nline\u0007two' }, DAY);
+  assert.equal(added.name, 'Ctl test'); assert.equal(added.notes, 'line one\nline two');
+});
+
+test('audit fixes: an update dated after tomorrow is refused; an older one never moves dates back', () => {
+  const s = world();
+  assert.throws(() => G.plan(s, upd([], '2099-01-01'), DAY), /after today/);
+  assert.throws(() => G.apply(s, upd([], '2026-12-06'), {}, DAY), /after today/);
+  assert.doesNotThrow(() => G.plan(s, upd([], '2026-12-05'), DAY), 'tomorrow is fine (time zones)');
+  G.apply(s, upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'test' }], '2026-12-05'), {}, DAY);
+  G.apply(s, upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'test' }], '2026-11-01'), {}, DAY);
+  assert.equal(byName(s, 'Channel tool').checkedOn, '2026-12-05'); assert.equal(G.settingsOf(s).updateOn, '2026-12-05');
+  assert.equal(G.plan(s, upd([], '2026-11-01'), DAY).older, true);
+});
+
+test('audit fixes: codes with padding, a prefix in words before the code, the size the script prints, a browser without deflate-raw', async () => {
+  const u = upd([{ key: 'a', name: 'A', kind: 'app', stage: 'idea' }]), code = await G.encode(u), back = await G.decode(code);
+  const body = code.slice(G.PREFIX.length), padded = G.PREFIX + body + '==='.slice(0, (4 - body.length % 4) % 4);
+  assert.deepEqual(await G.decode(padded), back);
+  assert.deepEqual(await G.decode('Paste the line that starts with ' + G.PREFIX + ' into LifeOS:\n' + code), back);
+  assert.deepEqual(await G.decode('Paste the line that starts with ' + G.PREFIX + ', then press Read.\n\n' + code + '\n'), back);
+  await assert.rejects(G.decode('the line ' + G.PREFIX + ' was cut'), /damaged|not complete/);
+  // what encode prints is never longer than decode reads
+  const noisy = () => Array.from({ length: 40 }, () => String.fromCharCode(0x4e00 + Math.floor(Math.random() * 20000))).join('');
+  const big = upd(Array.from({ length: 200 }, (_, i) => ({ key: 'p' + i, name: noisy().slice(0, 30) + noisy() + noisy().slice(0, 20), kind: 'app', stage: 'idea', next: noisy() + noisy() + noisy() + noisy(), status: noisy() + noisy() + noisy() + noisy() + noisy() + noisy() + noisy() })));
+  await assert.rejects(G.encode(big), /too large for one code/);
+  const D = globalThis.DecompressionStream;
+  try {
+    globalThis.DecompressionStream = class { constructor(f) { if (f === 'deflate-raw') throw new TypeError('Unsupported format'); } };
+    await assert.rejects(G.decode(code), /cannot read progress codes/);
+  } finally { globalThis.DecompressionStream = D; }
+});
+
+test('audit fixes: new projects from an update stay out of the private vault when the update also lists a private project', async () => {
+  await vault(world());
+  await P.setUp(PRIV);
+  await P.moveIn('progress', byName(S.getState(), 'Channel tool').id);
+  const u = upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'fixes' }, { key: 'public-site', name: 'Public site', kind: 'website', stage: 'building' }]);
+  let moveId = null;
+  await P.write((x) => { moveId = byName(x, 'Channel tool').id; G.apply(x, u, { adds: ['public-site'], moves: [moveId] }, DAY); }, { noInherit: ['progress'] });
+  assert.ok(byName(S.getState(), 'Public site'), 'the new project is in the main state');
+  assert.ok(!byName(S.getState(), 'Channel tool'), 'the private project stays private');
+  assert.equal(byName(P.view(S.getState()), 'Channel tool').stage, 'fixes');
+  P.close();
+  assert.ok(byName(S.getState(), 'Public site'), 'still there with the vault closed');
+  // without noInherit the old rule (SEC-62) still makes new records private when the write changes a private record
+  await P.open(PRIV);
+  await P.write((x) => { G.apply(x, upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'launched' }, { key: 'other', name: 'Other site', kind: 'website', stage: 'idea' }]), { adds: ['other'], moves: [byName(x, 'Channel tool').id] }, DAY); });
+  assert.ok(!byName(S.getState(), 'Other site'));
+  // the UI passes noInherit for an update
+  assert.match(src('src/ui/app.js'), /'progress update', null, \{ noInherit: \['progress'\] \}/);
+  // and a backup check counts the projects
+  assert.ok(O.COUNT_KEYS.some((x) => x[0] === 'progress'));
 });

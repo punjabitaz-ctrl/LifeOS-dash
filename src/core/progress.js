@@ -29,7 +29,8 @@
   const stageIndex = (stage) => STAGES.indexOf(stage);
 
   // ---- stored records (store.validateState calls these; messages are "Invalid data: ...") ----
-  const TXT = (v, max, name) => V().str(V().strip(v === undefined || v === null ? '' : String(v)).replace(/\s+/g, ' ').trim(), max, name, true);
+  const CTRL = /[\u0000-\u001f\u007f]+/g;
+  const TXT = (v, max, name) => V().str(V().strip(v === undefined || v === null ? '' : String(v)).replace(CTRL, ' ').replace(/\s+/g, ' ').trim(), max, name, true);
   const NOTE = (v, max, name) => V().str(V().strip(v === undefined || v === null ? '' : String(v)).trim(), max, name, true);
   function cleanHistory(h) {
     if (h === undefined) return [];
@@ -101,7 +102,7 @@
   // ---- writes by the owner (each is called inside a commit) ----
   function text(v, max, name, req, keepLines) {
     const s0 = V().strip(String(v == null ? '' : v));
-    const s = keepLines ? s0.trim() : s0.replace(/\s+/g, ' ').trim();
+    const s = keepLines ? s0.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ').trim() : s0.replace(CTRL, ' ').replace(/\s+/g, ' ').trim();
     if (req && !s) fail('Enter the ' + name + '.');
     if (s.length > max) fail('The ' + name + ' can be up to ' + max + ' characters.');
     if (L.admin && L.admin.looksSecret(s)) fail(SECRET_MESSAGE);
@@ -134,7 +135,7 @@
     const item = find(state, id);
     if (!item) fail('Project not found.');
     const name = text(input.name, NAME_MAX, 'project name', true);
-    if (sameName(state, name, id)) fail('A project with this name is already here.');
+    if (norm(name) !== norm(item.name) && sameName(state, name, id)) fail('A project with this name is already here.');
     const f = {
       name, kind: pick(input.kind, KINDS, 'kind'), next: text(input.next, NEXT_MAX, 'next step'),
       waitingOn: pick(input.waitingOn, WAITING, 'who it waits on'), status: text(input.status, STATUS_MAX, 'where it stands'), notes: text(input.notes, NOTES_MAX, 'notes', false, true),
@@ -199,7 +200,7 @@
       seen.add(p.key);
       const t = (v, max, name, req) => {
         if (v !== undefined && v !== null && typeof v !== 'string') fail(where + ' has a ' + name + ' that is not text.');
-        const s = V().strip(v || '').replace(/\s+/g, ' ').trim();
+        const s = V().strip(v || '').replace(CTRL, ' ').replace(/\s+/g, ' ').trim();
         if (req && !s) fail(where + ' has no ' + name + '.');
         if (s.length > max) fail(where + ' has a ' + name + ' longer than ' + max + ' characters.');
         if (L.admin && L.admin.looksSecret(s)) fail(where + ' holds what looks like an ID number or a card number, so the update was not read.');
@@ -208,9 +209,19 @@
       const name = t(p.name, NAME_MAX, 'name', true);
       if (!KINDS.includes(p.kind)) fail(where + ' (' + name + ') has an unknown kind.');
       if (!STAGES.includes(p.stage)) fail(where + ' (' + name + ') has an unknown stage.');
-      const waitingOn = p.waitingOn === undefined || p.waitingOn === null || p.waitingOn === '' ? 'none' : p.waitingOn;
-      if (!WAITING.includes(waitingOn)) fail(where + ' (' + name + ') says it waits on someone the update cannot name.');
-      return { key: p.key, name, kind: p.kind, stage: p.stage, next: t(p.next, NEXT_MAX, 'next step'), waitingOn, status: t(p.status, STATUS_MAX, 'status') };
+      // next, waitingOn and status are optional: one the update leaves out (or sends as null) stays as it is on the project, and is
+      // empty on a new one.
+      const out = { key: p.key, name, kind: p.kind, stage: p.stage };
+      // An empty text ("") clears it, and an empty waitingOn means nobody.
+      const has = (v) => v !== undefined && v !== null;
+      if (has(p.next)) out.next = t(p.next, NEXT_MAX, 'next step');
+      if (has(p.waitingOn)) {
+        const w = p.waitingOn === '' ? 'none' : p.waitingOn;
+        if (!WAITING.includes(w)) fail(where + ' (' + name + ') says it waits on someone the update cannot name.');
+        out.waitingOn = w;
+      }
+      if (has(p.status)) out.status = t(p.status, STATUS_MAX, 'status');
+      return out;
     });
     return { v: 1, on: o.on, projects };
   }
@@ -242,36 +253,62 @@
     for (const p of parts) { out.set(p, at); at += p.length; }
     return out;
   }
-  // Text pasted or read from a file to a clean update. The code may sit inside a longer message: the first line holding PREFIX is used.
-  async function decode(input) {
-    const s = String(input == null ? '' : input);
-    if (!s.trim()) fail('Paste the progress code first.');
-    if (s.length > TEXT_IN_MAX) fail('The progress update is too large.');
-    let json;
-    const at = s.indexOf(PREFIX);
-    if (at >= 0) {
-      const code = s.slice(at + PREFIX.length).split(/\s/).filter(Boolean)[0] || '';
-      if (typeof DecompressionStream !== 'function') fail('This browser cannot read progress codes. Import the update as a .json file instead.');
-      let bytes;
-      try { bytes = await pipe(fromB64u(code), new DecompressionStream('deflate-raw'), JSON_MAX); } catch (e) {
-        if (/too large|not complete/.test(e.message)) throw e;
-        fail('The progress code is damaged. Copy the whole line and try again.');
-      }
-      json = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-    } else {
-      json = s.trim();
-      if (json.charAt(0) !== '{') fail('This is not a progress code. It starts with ' + PREFIX);
+  function stream(kind, fmt) {
+    const C = kind === 'in' ? globalThis.DecompressionStream : globalThis.CompressionStream;
+    let x = null;
+    try { if (typeof C === 'function') x = new C(fmt); } catch (e) { x = null; }
+    if (!x) fail(kind === 'in' ? 'This browser cannot read progress codes. Import the update as a .json file instead.' : 'This browser cannot write progress codes.');
+    return x;
+  }
+  async function fromCode(code) {
+    const c = code.replace(/=+$/, '');
+    const st = stream('in', 'deflate-raw');
+    let bytes;
+    try { bytes = await pipe(fromB64u(c), st, JSON_MAX); } catch (e) {
+      if (/too large|not complete/.test(e.message)) throw e;
+      fail('The progress code is damaged. Copy the whole line and try again.');
     }
+    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  }
+  function parse(json) {
     if (json.length > JSON_MAX) fail('The progress update is too large.');
     let o;
     try { o = JSON.parse(json); } catch (e) { fail('The progress update could not be read.'); }
     return cleanUpdate(o);
   }
+  // Text pasted or read from a file to a clean update. The code may sit inside a longer message, and the prefix may also appear in
+  // words before it (as in "the line that starts with LIFEOS-PROGRESS-1:"): each place it appears is tried in turn and the first
+  // that reads is used. When none reads, the reason given is the one for the longest candidate, which is most likely the real code.
+  // Plain JSON (a .json file) may be up to JSON_MAX characters; text holding a code up to TEXT_IN_MAX.
+  async function decode(input) {
+    const s = String(input == null ? '' : input);
+    if (!s.trim()) fail('Paste the progress code first.');
+    if (s.indexOf(PREFIX) < 0) {
+      const json = s.trim();
+      if (json.charAt(0) !== '{') fail('This is not a progress code. It starts with ' + PREFIX);
+      return parse(json);
+    }
+    if (s.length > TEXT_IN_MAX) fail('The progress update is too large.');
+    const tries = [];
+    for (let at = s.indexOf(PREFIX); at >= 0; at = s.indexOf(PREFIX, at + PREFIX.length)) {
+      const code = s.slice(at + PREFIX.length).split(/\s/).filter(Boolean)[0] || '';
+      if (code && code.indexOf(PREFIX) < 0) tries.push(code);
+    }
+    if (!tries.length) fail('The progress code is not complete. Copy the whole line and try again.');
+    let best = null;
+    for (const code of tries) {
+      try { return parse(await fromCode(code)); } catch (e) {
+        if (!best || code.length > best.len) best = { len: code.length, err: e };
+      }
+    }
+    throw best.err;
+  }
   async function encode(update) {
     const u = cleanUpdate(update);
-    if (typeof CompressionStream !== 'function') fail('This browser cannot write progress codes.');
-    const bytes = await pipe(new TextEncoder().encode(JSON.stringify(u)), new CompressionStream('deflate-raw'), JSON_MAX);
-    return PREFIX + toB64u(bytes);
+    const bytes = await pipe(new TextEncoder().encode(JSON.stringify(u)), stream('out', 'deflate-raw'), JSON_MAX);
+    const code = PREFIX + toB64u(bytes);
+    if (code.length > TEXT_IN_MAX) fail('The progress update is too large for one code. Share it as a .json file instead.');
+    return code;
   }
 
   // ---- planning and applying an update ----
@@ -279,14 +316,25 @@
   function matchOf(items, u, taken) {
     return items.find((x) => x.key === u.key) || items.find((x) => !x.key && !taken.has(x.id) && norm(x.name) === norm(u.name)) || null;
   }
-  // What the update would do, without changing anything.
-  function plan(state, update) {
+  const nextDay = (iso) => new Date(Date.parse(iso + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+  // What the update would do, without changing anything. With today given, an update dated after tomorrow is refused, so a mistyped
+  // year can never become the last update date that every later update is compared with.
+  function plan(state, update, today) {
     const u = cleanUpdate(update), items = list(state), declined = new Set(settingsOf(state).declined), taken = new Set();
-    const out = { on: u.on, older: !!(settingsOf(state).updateOn && u.on < settingsOf(state).updateOn), adds: [], moves: [], notes: [], skipped: [], held: [], archived: 0, unchanged: 0, notInUpdate: 0, full: false };
+    if (isDate(today) && u.on > nextDay(today)) fail('This progress update is dated ' + u.on + ', which is after today. Check the date it was written.');
+    const out = { on: u.on, older: !!(settingsOf(state).updateOn && u.on < settingsOf(state).updateOn), adds: [], moves: [], notes: [], skipped: [], held: [], clashes: [], archived: 0, unchanged: 0, notInUpdate: 0, full: false };
     const keys = new Set(u.projects.map((p) => p.key));
+    // A new project whose name is already taken (by a project here, or by an earlier new one in this update) is left out and named,
+    // so an update with a changed key never makes two projects of the same name.
+    const names = new Set(items.map((x) => norm(x.name)));
     for (const p of u.projects) {
       const m = matchOf(items, p, taken);
-      if (!m) { if (declined.has(p.key)) out.skipped.push({ key: p.key, name: p.name }); else out.adds.push(p); continue; }
+      if (!m) {
+        if (declined.has(p.key)) out.skipped.push({ key: p.key, name: p.name });
+        else if (names.has(norm(p.name))) out.clashes.push({ key: p.key, name: p.name });
+        else { out.adds.push(p); names.add(norm(p.name)); }
+        continue;
+      }
       taken.add(m.id);
       if (m.archived) { out.archived++; continue; }
       let changed = false;
@@ -295,8 +343,15 @@
         else out.moves.push({ id: m.id, key: p.key, name: m.name, from: m.stage, to: p.stage });
         changed = true;
       }
-      const fields = ['next', 'waitingOn', 'status'].filter((k) => (m[k] || '') !== p[k]);
-      if (fields.length) { out.notes.push({ id: m.id, key: p.key, name: m.name, fields }); changed = true; }
+      // Only the fields the update sends: one it leaves out is never blanked.
+      const was = { next: m.next || '', waitingOn: m.waitingOn || 'none', status: m.status || '' };
+      const fields = ['next', 'waitingOn', 'status'].filter((k) => p[k] !== undefined && was[k] !== p[k]);
+      if (fields.length) {
+        const from = {}, to = {};
+        for (const k of fields) { from[k] = was[k]; to[k] = p[k]; }
+        out.notes.push({ id: m.id, key: p.key, name: m.name, fields, from, to });
+        changed = true;
+      }
       if (!changed) out.unchanged++;
     }
     out.notInUpdate = items.filter((x) => !x.archived && !taken.has(x.id) && !(x.key && keys.has(x.key))).length;
@@ -306,7 +361,7 @@
   // picks: { adds: [keys to add], moves: [project ids to move], notes: true to refresh next steps, waiting and status }. Everything the
   // update offered and the owner did not tick is remembered: an unticked stage move is held, an unticked new project is skipped.
   function apply(state, update, picks, today) {
-    const u = cleanUpdate(update), t = day(today), p = plan(state, u), pk = picks || {};
+    const u = cleanUpdate(update), t = day(today), p = plan(state, u, t), pk = picks || {};
     const addKeys = new Set(Array.isArray(pk.adds) ? pk.adds : []), moveIds = new Set(Array.isArray(pk.moves) ? pk.moves : []);
     const byKey = new Map(u.projects.map((x) => [x.key, x]));
     const adds = p.adds.filter((x) => addKeys.has(x.key));
@@ -320,7 +375,7 @@
       taken.add(m.id);
       if (m.archived) continue;
       if (!m.key && !items.some((o) => o.key === x.key)) m.key = x.key;
-      m.checkedOn = u.on;
+      if (!m.checkedOn || m.checkedOn < u.on) m.checkedOn = u.on;
       if (m.held && m.held.stage !== x.stage) delete m.held;
     }
     for (const mv of p.moves) {
@@ -329,13 +384,14 @@
     }
     if (pk.notes === true) for (const n of p.notes) {
       const m = find(state, n.id), x = byKey.get(n.key);
-      m.next = x.next; m.waitingOn = x.waitingOn; m.status = x.status; res.refreshed++;
+      for (const k of n.fields) m[k] = x[k];
+      res.refreshed++;
     }
     const ps = settingsOf(state), declined = ps.declined.slice();
     for (const x of p.adds) {
       if (!addKeys.has(x.key)) { if (!declined.includes(x.key)) declined.push(x.key); res.skipped++; continue; }
       state.progress = list(state).concat([{
-        id: L.store.newId(), key: x.key, name: x.name, kind: x.kind, stage: x.stage, since: t, next: x.next, waitingOn: x.waitingOn, status: x.status,
+        id: L.store.newId(), key: x.key, name: x.name, kind: x.kind, stage: x.stage, since: t, next: x.next || '', waitingOn: x.waitingOn || 'none', status: x.status || '',
         notes: '', archived: false, history: [{ stage: x.stage, on: t, by: 'update' }], checkedOn: u.on, createdOn: t,
       }]);
       res.added++;

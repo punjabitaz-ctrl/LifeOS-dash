@@ -277,6 +277,8 @@
     // derived record (a confirmed recurring item, a carried-over outcome, the next maintenance task or renewal, a person added from
     // an activity, a contact or study session logged for a private person or item). New records inherit when the caller names a
     // private source (ctx.from), when the same write changed or removed a private record, or when they reference a private record.
+    // ctx.noInherit names collections whose new records in this write are built only from outside text (a progress update), never
+    // from a private record: they are not made private just because the same write also changed a private record.
     if (!ctx.newPrivate) {
       const fresh = [];
       for (const c of COLLECTIONS) for (const r of listOf(clean, c)) { const k = keyOf(c, r); if (!ctx.idsBefore[c].has(k) && !isP[c].has(k)) fresh.push([c, k, r]); }
@@ -287,7 +289,7 @@
           more = false;
           for (const [c, k, r] of fresh) {
             if (isP[c].has(k)) continue;
-            const hit = all || refsOf(c).some(([f, tc, isArr]) => (isArr ? Array.isArray(r[f]) && r[f].some((v) => isP[tc].has(v)) : typeof r[f] === 'string' && isP[tc].has(r[f])));
+            const hit = (all && !(ctx.noInherit || []).includes(c)) || refsOf(c).some(([f, tc, isArr]) => (isArr ? Array.isArray(r[f]) && r[f].some((v) => isP[tc].has(v)) : typeof r[f] === 'string' && isP[tc].has(r[f])));
             if (hit) { isP[c].add(k); more = true; }
           }
         }
@@ -588,7 +590,7 @@
   // ---- the single write path ----
   // fn mutates a state-shaped working copy (public and private records together, overlays applied). Afterwards every record is
   // routed to the main state or the inner plaintext by where it lives, in one write. Closed: plain store.commit.
-  // o: { newPrivate, moveIn:{c:Set}, moveOut:{c:Set}, audit }
+  // o: { newPrivate, moveIn:{c:Set}, moveOut:{c:Set}, audit, from, noInherit:[collections] }
   // SEC-65: wellbeing values live only in the private vault. No write may add a wellbeing entry to the main state (earlier thin
   // mood entries already there stay until they are moved in).
   const isWbEntry = (e) => !!e && e.domain === 'wellbeing';
@@ -633,7 +635,7 @@
         if (o.audit) { if (!Array.isArray(work.audit)) work.audit = []; work.audit.push({ ts: new Date().toISOString(), action: o.audit }); while (work.audit.length > 200) work.audit.shift(); }
         delete work.priv;
         const clean = S().validateState(work, PRIVATE_OK);
-        const sp = split(clean, { privKeys: m.privKeys, shadow: m.shadow, idsBefore, moveIn: o.moveIn || {}, moveOut: o.moveOut || {}, newPrivate: !!o.newPrivate, from: Array.isArray(o.from) ? o.from : [], privChanged });
+        const sp = split(clean, { privKeys: m.privKeys, shadow: m.shadow, idsBefore, moveIn: o.moveIn || {}, moveOut: o.moveOut || {}, newPrivate: !!o.newPrivate, from: Array.isArray(o.from) ? o.from : [], noInherit: Array.isArray(o.noInherit) ? o.noInherit.filter((c) => COLLECTIONS.includes(c)) : [], privChanged });
         next = { schema: 1, rev: before.rev + 1, records: sp.records, links: sp.links, wellbeing: next_wb };
         // SEC-85: archiving sets a year's private figures and restoring removes them, in the same write as the records.
         const sums = Object.assign({}, before.summaries ? clone(before.summaries) : {});

@@ -114,7 +114,8 @@ test('a pending progress update shows ticked proposals, what stays as it is, and
   assert.match(t, new RegExp('Progress update of ' + TODAY));
   assert.match(t, /New projects/); assert.match(t, /Podcast tool \(App, Built\)/);
   assert.match(t, /Stage moves/); assert.match(t, /Channel tool: Your test to Fixes/);
-  assert.match(t, /Refresh next step, waiting on and where it stands for 1 project: Channel tool/);
+  assert.match(t, /Take the new text for 1 project \(your notes are never changed\)/);
+  assert.match(t, /Channel tool: Next step becomes "Fix two bugs", was "Run it on the PC"\. Waiting on becomes claude, was you\./);
   assert.match(t, /1 project already matches\./); assert.match(t, /1 project is not in this update and stays as it is\./);
   const boxes = all(plan, (n) => n.tagName === 'input' && n.getAttribute('type') === 'checkbox');
   assert.equal(boxes.length, 3);
@@ -151,4 +152,25 @@ test('a private project shows a lock marker on the Progress screen and on the Ov
   assert.match(t, /2 projects/);
   const mark = (n) => all(n, (x) => x.attrs && x.attrs.class === 'lockmark' && x.attrs['aria-label'] === 'Some private items are hidden').length;
   assert.equal(mark(out), 1); assert.equal(mark(ui.progressMod(S.getState())), 1);
+});
+
+test('audit fixes: the Archived view never gets stuck, hidden private projects are named up front, and the notices read right', async () => {
+  const ui = loadUI(); await vault(world());
+  const s0 = S.getState(), old = s0.progress.find((x) => x.archived);
+  await S.commit((x) => { G.setArchived(x, old.id, false); });
+  ui.setFilter('all', true);
+  const t1 = text(ui.progressScreen(S.getState()));
+  assert.match(t1, /Channel tool/); assert.doesNotMatch(t1, /Nothing to show with this filter/);
+  ui.setFilter('all', false);
+  // every project private and the vault closed: the screen and the card say so before an update is read
+  await P.setUp(PRIV);
+  for (const x of S.getState().progress.slice()) await P.moveIn('progress', x.id);
+  P.close();
+  const out = ui.progressScreen(S.getState()), t2 = text(out);
+  assert.ok(byId(out, 'pg-hidden')); assert.match(t2, /Your projects are in the private vault\. Open it to see them\./);
+  assert.match(text(ui.progressMod(S.getState())), /Your projects are in the private vault\./);
+  const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
+  assert.match(app, /var was = !!x\.archived;[\s\S]{0,300}setNotice\('ok', was \? 'Project shown again\.' : 'Project archived\.'\)/, 'the notice uses the state before the change');
+  assert.match(app, /var p = P\.plan\(st\(\), u, today\(\)\), on = !p\.older;/, 'an older update starts with nothing ticked');
+  assert.doesNotMatch(app, /id: 'pg-code', rows: '3', maxlength/, 'a long paste is never cut silently');
 });

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aAxud3LwsIxlgDWnhxo9PgAgQ4w0sm0IkgvyuXms5gI='; style-src 'sha256-tqo1/RukvENOnU78qKv26jpM8P+57CJa4r/hT560DzU='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5f5nXPV4i/QL4k0sPt7u7J2EtQP4tgIt0TssV7q+QNc='; style-src 'sha256-tqo1/RukvENOnU78qKv26jpM8P+57CJa4r/hT560DzU='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="lifeos-shell" content="2.4.0">
@@ -914,7 +914,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const COUNT_KEYS = [['entries', 'Entries'], ['accounts', 'Accounts'], ['recurring', 'Recurring items'], ['budgets', 'Budgets'], ['projects', 'Projects'], ['pipeline', 'Pipeline items'], ['goals', 'Goals'],
     ['properties', 'Properties'], ['vehicles', 'Vehicles'], ['maintenance', 'Maintenance items'], ['renewals', 'Renewals'], ['documents', 'Documents'], ['taxItems', 'Tax items'],
     ['learningItems', 'Learning items'], ['studySessions', 'Study sessions'], ['takeaways', 'Takeaways'], ['activities', 'Activities'], ['groups', 'Groups'], ['people', 'People'], ['contacts', 'Contacts'],
-    ['payees', 'Payees'], ['invoices', 'Invoices'], ['trips', 'Mileage trips'], ['taxPayments', 'Tax payments'], ['clients', 'Clients'], ['shows', 'Shows'], ['episodes', 'Episodes'], ['platformStats', 'Platform numbers'], ['sites', 'Sites'], ['siteTraffic', 'Site traffic months'], ['habits', 'Daily checks'], ['habitLog', 'Daily check log'], ['meals', 'Saved meals'], ['mealLog', 'Meal log'], ['countryTax', 'Country tax amounts'], ['countryTaxYears', 'Country tax years'], ['archives', 'Archived years']];
+    ['payees', 'Payees'], ['invoices', 'Invoices'], ['trips', 'Mileage trips'], ['taxPayments', 'Tax payments'], ['clients', 'Clients'], ['shows', 'Shows'], ['episodes', 'Episodes'], ['platformStats', 'Platform numbers'], ['sites', 'Sites'], ['siteTraffic', 'Site traffic months'], ['habits', 'Daily checks'], ['habitLog', 'Daily check log'], ['meals', 'Saved meals'], ['mealLog', 'Meal log'], ['countryTax', 'Country tax amounts'], ['countryTaxYears', 'Country tax years'], ['progress', 'Progress projects'], ['archives', 'Archived years']];
   const n = (a) => (Array.isArray(a) ? a.length : 0);
 
   // ---- verify a backup file: decrypt in memory, compare with the live vault, discard. Writes nothing anywhere. ----
@@ -2793,6 +2793,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     // derived record (a confirmed recurring item, a carried-over outcome, the next maintenance task or renewal, a person added from
     // an activity, a contact or study session logged for a private person or item). New records inherit when the caller names a
     // private source (ctx.from), when the same write changed or removed a private record, or when they reference a private record.
+    // ctx.noInherit names collections whose new records in this write are built only from outside text (a progress update), never
+    // from a private record: they are not made private just because the same write also changed a private record.
     if (!ctx.newPrivate) {
       const fresh = [];
       for (const c of COLLECTIONS) for (const r of listOf(clean, c)) { const k = keyOf(c, r); if (!ctx.idsBefore[c].has(k) && !isP[c].has(k)) fresh.push([c, k, r]); }
@@ -2803,7 +2805,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
           more = false;
           for (const [c, k, r] of fresh) {
             if (isP[c].has(k)) continue;
-            const hit = all || refsOf(c).some(([f, tc, isArr]) => (isArr ? Array.isArray(r[f]) && r[f].some((v) => isP[tc].has(v)) : typeof r[f] === 'string' && isP[tc].has(r[f])));
+            const hit = (all && !(ctx.noInherit || []).includes(c)) || refsOf(c).some(([f, tc, isArr]) => (isArr ? Array.isArray(r[f]) && r[f].some((v) => isP[tc].has(v)) : typeof r[f] === 'string' && isP[tc].has(r[f])));
             if (hit) { isP[c].add(k); more = true; }
           }
         }
@@ -3104,7 +3106,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // ---- the single write path ----
   // fn mutates a state-shaped working copy (public and private records together, overlays applied). Afterwards every record is
   // routed to the main state or the inner plaintext by where it lives, in one write. Closed: plain store.commit.
-  // o: { newPrivate, moveIn:{c:Set}, moveOut:{c:Set}, audit }
+  // o: { newPrivate, moveIn:{c:Set}, moveOut:{c:Set}, audit, from, noInherit:[collections] }
   // SEC-65: wellbeing values live only in the private vault. No write may add a wellbeing entry to the main state (earlier thin
   // mood entries already there stay until they are moved in).
   const isWbEntry = (e) => !!e && e.domain === 'wellbeing';
@@ -3149,7 +3151,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         if (o.audit) { if (!Array.isArray(work.audit)) work.audit = []; work.audit.push({ ts: new Date().toISOString(), action: o.audit }); while (work.audit.length > 200) work.audit.shift(); }
         delete work.priv;
         const clean = S().validateState(work, PRIVATE_OK);
-        const sp = split(clean, { privKeys: m.privKeys, shadow: m.shadow, idsBefore, moveIn: o.moveIn || {}, moveOut: o.moveOut || {}, newPrivate: !!o.newPrivate, from: Array.isArray(o.from) ? o.from : [], privChanged });
+        const sp = split(clean, { privKeys: m.privKeys, shadow: m.shadow, idsBefore, moveIn: o.moveIn || {}, moveOut: o.moveOut || {}, newPrivate: !!o.newPrivate, from: Array.isArray(o.from) ? o.from : [], noInherit: Array.isArray(o.noInherit) ? o.noInherit.filter((c) => COLLECTIONS.includes(c)) : [], privChanged });
         next = { schema: 1, rev: before.rev + 1, records: sp.records, links: sp.links, wellbeing: next_wb };
         // SEC-85: archiving sets a year's private figures and restoring removes them, in the same write as the records.
         const sums = Object.assign({}, before.summaries ? clone(before.summaries) : {});
@@ -10025,7 +10027,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const stageIndex = (stage) => STAGES.indexOf(stage);
 
   // ---- stored records (store.validateState calls these; messages are "Invalid data: ...") ----
-  const TXT = (v, max, name) => V().str(V().strip(v === undefined || v === null ? '' : String(v)).replace(/\s+/g, ' ').trim(), max, name, true);
+  const CTRL = /[\u0000-\u001f\u007f]+/g;
+  const TXT = (v, max, name) => V().str(V().strip(v === undefined || v === null ? '' : String(v)).replace(CTRL, ' ').replace(/\s+/g, ' ').trim(), max, name, true);
   const NOTE = (v, max, name) => V().str(V().strip(v === undefined || v === null ? '' : String(v)).trim(), max, name, true);
   function cleanHistory(h) {
     if (h === undefined) return [];
@@ -10097,7 +10100,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // ---- writes by the owner (each is called inside a commit) ----
   function text(v, max, name, req, keepLines) {
     const s0 = V().strip(String(v == null ? '' : v));
-    const s = keepLines ? s0.trim() : s0.replace(/\s+/g, ' ').trim();
+    const s = keepLines ? s0.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ').trim() : s0.replace(CTRL, ' ').replace(/\s+/g, ' ').trim();
     if (req && !s) fail('Enter the ' + name + '.');
     if (s.length > max) fail('The ' + name + ' can be up to ' + max + ' characters.');
     if (L.admin && L.admin.looksSecret(s)) fail(SECRET_MESSAGE);
@@ -10130,7 +10133,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const item = find(state, id);
     if (!item) fail('Project not found.');
     const name = text(input.name, NAME_MAX, 'project name', true);
-    if (sameName(state, name, id)) fail('A project with this name is already here.');
+    if (norm(name) !== norm(item.name) && sameName(state, name, id)) fail('A project with this name is already here.');
     const f = {
       name, kind: pick(input.kind, KINDS, 'kind'), next: text(input.next, NEXT_MAX, 'next step'),
       waitingOn: pick(input.waitingOn, WAITING, 'who it waits on'), status: text(input.status, STATUS_MAX, 'where it stands'), notes: text(input.notes, NOTES_MAX, 'notes', false, true),
@@ -10195,7 +10198,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       seen.add(p.key);
       const t = (v, max, name, req) => {
         if (v !== undefined && v !== null && typeof v !== 'string') fail(where + ' has a ' + name + ' that is not text.');
-        const s = V().strip(v || '').replace(/\s+/g, ' ').trim();
+        const s = V().strip(v || '').replace(CTRL, ' ').replace(/\s+/g, ' ').trim();
         if (req && !s) fail(where + ' has no ' + name + '.');
         if (s.length > max) fail(where + ' has a ' + name + ' longer than ' + max + ' characters.');
         if (L.admin && L.admin.looksSecret(s)) fail(where + ' holds what looks like an ID number or a card number, so the update was not read.');
@@ -10204,9 +10207,19 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       const name = t(p.name, NAME_MAX, 'name', true);
       if (!KINDS.includes(p.kind)) fail(where + ' (' + name + ') has an unknown kind.');
       if (!STAGES.includes(p.stage)) fail(where + ' (' + name + ') has an unknown stage.');
-      const waitingOn = p.waitingOn === undefined || p.waitingOn === null || p.waitingOn === '' ? 'none' : p.waitingOn;
-      if (!WAITING.includes(waitingOn)) fail(where + ' (' + name + ') says it waits on someone the update cannot name.');
-      return { key: p.key, name, kind: p.kind, stage: p.stage, next: t(p.next, NEXT_MAX, 'next step'), waitingOn, status: t(p.status, STATUS_MAX, 'status') };
+      // next, waitingOn and status are optional: one the update leaves out (or sends as null) stays as it is on the project, and is
+      // empty on a new one.
+      const out = { key: p.key, name, kind: p.kind, stage: p.stage };
+      // An empty text ("") clears it, and an empty waitingOn means nobody.
+      const has = (v) => v !== undefined && v !== null;
+      if (has(p.next)) out.next = t(p.next, NEXT_MAX, 'next step');
+      if (has(p.waitingOn)) {
+        const w = p.waitingOn === '' ? 'none' : p.waitingOn;
+        if (!WAITING.includes(w)) fail(where + ' (' + name + ') says it waits on someone the update cannot name.');
+        out.waitingOn = w;
+      }
+      if (has(p.status)) out.status = t(p.status, STATUS_MAX, 'status');
+      return out;
     });
     return { v: 1, on: o.on, projects };
   }
@@ -10238,36 +10251,62 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     for (const p of parts) { out.set(p, at); at += p.length; }
     return out;
   }
-  // Text pasted or read from a file to a clean update. The code may sit inside a longer message: the first line holding PREFIX is used.
-  async function decode(input) {
-    const s = String(input == null ? '' : input);
-    if (!s.trim()) fail('Paste the progress code first.');
-    if (s.length > TEXT_IN_MAX) fail('The progress update is too large.');
-    let json;
-    const at = s.indexOf(PREFIX);
-    if (at >= 0) {
-      const code = s.slice(at + PREFIX.length).split(/\s/).filter(Boolean)[0] || '';
-      if (typeof DecompressionStream !== 'function') fail('This browser cannot read progress codes. Import the update as a .json file instead.');
-      let bytes;
-      try { bytes = await pipe(fromB64u(code), new DecompressionStream('deflate-raw'), JSON_MAX); } catch (e) {
-        if (/too large|not complete/.test(e.message)) throw e;
-        fail('The progress code is damaged. Copy the whole line and try again.');
-      }
-      json = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-    } else {
-      json = s.trim();
-      if (json.charAt(0) !== '{') fail('This is not a progress code. It starts with ' + PREFIX);
+  function stream(kind, fmt) {
+    const C = kind === 'in' ? globalThis.DecompressionStream : globalThis.CompressionStream;
+    let x = null;
+    try { if (typeof C === 'function') x = new C(fmt); } catch (e) { x = null; }
+    if (!x) fail(kind === 'in' ? 'This browser cannot read progress codes. Import the update as a .json file instead.' : 'This browser cannot write progress codes.');
+    return x;
+  }
+  async function fromCode(code) {
+    const c = code.replace(/=+$/, '');
+    const st = stream('in', 'deflate-raw');
+    let bytes;
+    try { bytes = await pipe(fromB64u(c), st, JSON_MAX); } catch (e) {
+      if (/too large|not complete/.test(e.message)) throw e;
+      fail('The progress code is damaged. Copy the whole line and try again.');
     }
+    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  }
+  function parse(json) {
     if (json.length > JSON_MAX) fail('The progress update is too large.');
     let o;
     try { o = JSON.parse(json); } catch (e) { fail('The progress update could not be read.'); }
     return cleanUpdate(o);
   }
+  // Text pasted or read from a file to a clean update. The code may sit inside a longer message, and the prefix may also appear in
+  // words before it (as in "the line that starts with LIFEOS-PROGRESS-1:"): each place it appears is tried in turn and the first
+  // that reads is used. When none reads, the reason given is the one for the longest candidate, which is most likely the real code.
+  // Plain JSON (a .json file) may be up to JSON_MAX characters; text holding a code up to TEXT_IN_MAX.
+  async function decode(input) {
+    const s = String(input == null ? '' : input);
+    if (!s.trim()) fail('Paste the progress code first.');
+    if (s.indexOf(PREFIX) < 0) {
+      const json = s.trim();
+      if (json.charAt(0) !== '{') fail('This is not a progress code. It starts with ' + PREFIX);
+      return parse(json);
+    }
+    if (s.length > TEXT_IN_MAX) fail('The progress update is too large.');
+    const tries = [];
+    for (let at = s.indexOf(PREFIX); at >= 0; at = s.indexOf(PREFIX, at + PREFIX.length)) {
+      const code = s.slice(at + PREFIX.length).split(/\s/).filter(Boolean)[0] || '';
+      if (code && code.indexOf(PREFIX) < 0) tries.push(code);
+    }
+    if (!tries.length) fail('The progress code is not complete. Copy the whole line and try again.');
+    let best = null;
+    for (const code of tries) {
+      try { return parse(await fromCode(code)); } catch (e) {
+        if (!best || code.length > best.len) best = { len: code.length, err: e };
+      }
+    }
+    throw best.err;
+  }
   async function encode(update) {
     const u = cleanUpdate(update);
-    if (typeof CompressionStream !== 'function') fail('This browser cannot write progress codes.');
-    const bytes = await pipe(new TextEncoder().encode(JSON.stringify(u)), new CompressionStream('deflate-raw'), JSON_MAX);
-    return PREFIX + toB64u(bytes);
+    const bytes = await pipe(new TextEncoder().encode(JSON.stringify(u)), stream('out', 'deflate-raw'), JSON_MAX);
+    const code = PREFIX + toB64u(bytes);
+    if (code.length > TEXT_IN_MAX) fail('The progress update is too large for one code. Share it as a .json file instead.');
+    return code;
   }
 
   // ---- planning and applying an update ----
@@ -10275,14 +10314,25 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function matchOf(items, u, taken) {
     return items.find((x) => x.key === u.key) || items.find((x) => !x.key && !taken.has(x.id) && norm(x.name) === norm(u.name)) || null;
   }
-  // What the update would do, without changing anything.
-  function plan(state, update) {
+  const nextDay = (iso) => new Date(Date.parse(iso + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+  // What the update would do, without changing anything. With today given, an update dated after tomorrow is refused, so a mistyped
+  // year can never become the last update date that every later update is compared with.
+  function plan(state, update, today) {
     const u = cleanUpdate(update), items = list(state), declined = new Set(settingsOf(state).declined), taken = new Set();
-    const out = { on: u.on, older: !!(settingsOf(state).updateOn && u.on < settingsOf(state).updateOn), adds: [], moves: [], notes: [], skipped: [], held: [], archived: 0, unchanged: 0, notInUpdate: 0, full: false };
+    if (isDate(today) && u.on > nextDay(today)) fail('This progress update is dated ' + u.on + ', which is after today. Check the date it was written.');
+    const out = { on: u.on, older: !!(settingsOf(state).updateOn && u.on < settingsOf(state).updateOn), adds: [], moves: [], notes: [], skipped: [], held: [], clashes: [], archived: 0, unchanged: 0, notInUpdate: 0, full: false };
     const keys = new Set(u.projects.map((p) => p.key));
+    // A new project whose name is already taken (by a project here, or by an earlier new one in this update) is left out and named,
+    // so an update with a changed key never makes two projects of the same name.
+    const names = new Set(items.map((x) => norm(x.name)));
     for (const p of u.projects) {
       const m = matchOf(items, p, taken);
-      if (!m) { if (declined.has(p.key)) out.skipped.push({ key: p.key, name: p.name }); else out.adds.push(p); continue; }
+      if (!m) {
+        if (declined.has(p.key)) out.skipped.push({ key: p.key, name: p.name });
+        else if (names.has(norm(p.name))) out.clashes.push({ key: p.key, name: p.name });
+        else { out.adds.push(p); names.add(norm(p.name)); }
+        continue;
+      }
       taken.add(m.id);
       if (m.archived) { out.archived++; continue; }
       let changed = false;
@@ -10291,8 +10341,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         else out.moves.push({ id: m.id, key: p.key, name: m.name, from: m.stage, to: p.stage });
         changed = true;
       }
-      const fields = ['next', 'waitingOn', 'status'].filter((k) => (m[k] || '') !== p[k]);
-      if (fields.length) { out.notes.push({ id: m.id, key: p.key, name: m.name, fields }); changed = true; }
+      // Only the fields the update sends: one it leaves out is never blanked.
+      const was = { next: m.next || '', waitingOn: m.waitingOn || 'none', status: m.status || '' };
+      const fields = ['next', 'waitingOn', 'status'].filter((k) => p[k] !== undefined && was[k] !== p[k]);
+      if (fields.length) {
+        const from = {}, to = {};
+        for (const k of fields) { from[k] = was[k]; to[k] = p[k]; }
+        out.notes.push({ id: m.id, key: p.key, name: m.name, fields, from, to });
+        changed = true;
+      }
       if (!changed) out.unchanged++;
     }
     out.notInUpdate = items.filter((x) => !x.archived && !taken.has(x.id) && !(x.key && keys.has(x.key))).length;
@@ -10302,7 +10359,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // picks: { adds: [keys to add], moves: [project ids to move], notes: true to refresh next steps, waiting and status }. Everything the
   // update offered and the owner did not tick is remembered: an unticked stage move is held, an unticked new project is skipped.
   function apply(state, update, picks, today) {
-    const u = cleanUpdate(update), t = day(today), p = plan(state, u), pk = picks || {};
+    const u = cleanUpdate(update), t = day(today), p = plan(state, u, t), pk = picks || {};
     const addKeys = new Set(Array.isArray(pk.adds) ? pk.adds : []), moveIds = new Set(Array.isArray(pk.moves) ? pk.moves : []);
     const byKey = new Map(u.projects.map((x) => [x.key, x]));
     const adds = p.adds.filter((x) => addKeys.has(x.key));
@@ -10316,7 +10373,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       taken.add(m.id);
       if (m.archived) continue;
       if (!m.key && !items.some((o) => o.key === x.key)) m.key = x.key;
-      m.checkedOn = u.on;
+      if (!m.checkedOn || m.checkedOn < u.on) m.checkedOn = u.on;
       if (m.held && m.held.stage !== x.stage) delete m.held;
     }
     for (const mv of p.moves) {
@@ -10325,13 +10382,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     }
     if (pk.notes === true) for (const n of p.notes) {
       const m = find(state, n.id), x = byKey.get(n.key);
-      m.next = x.next; m.waitingOn = x.waitingOn; m.status = x.status; res.refreshed++;
+      for (const k of n.fields) m[k] = x[k];
+      res.refreshed++;
     }
     const ps = settingsOf(state), declined = ps.declined.slice();
     for (const x of p.adds) {
       if (!addKeys.has(x.key)) { if (!declined.includes(x.key)) declined.push(x.key); res.skipped++; continue; }
       state.progress = list(state).concat([{
-        id: L.store.newId(), key: x.key, name: x.name, kind: x.kind, stage: x.stage, since: t, next: x.next, waitingOn: x.waitingOn, status: x.status,
+        id: L.store.newId(), key: x.key, name: x.name, kind: x.kind, stage: x.stage, since: t, next: x.next || '', waitingOn: x.waitingOn || 'none', status: x.status || '',
         notes: '', archived: false, history: [{ stage: x.stage, on: t, by: 'update' }], checkedOn: u.on, createdOn: t,
       }]);
       res.added++;
@@ -13535,9 +13593,10 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function isAddForm(f) { var b = f && f.querySelector && f.querySelector('button[type=submit]'); return !!(b && ADD_RE.test(b.textContent)); }
   var ADD_RE = /^(Add (?!category|type|date|fact)|Log |Save budget|Save balance|Save cycle)/;
   document.addEventListener('submit', function (e) { if (isAddForm(e.target)) markAddIntent(); }, true);
-  function commit(fn, action, from) {
+  function commit(fn, action, from, extra) {
     var o = newPriv() ? { newPrivate: true } : (from && L.priv.isOpen() ? { from: from } : null);
     if (o && o.newPrivate && !addIntent) o = from && L.priv.isOpen() ? { from: from } : null;
+    if (extra) o = Object.assign({}, o || {}, extra);
     return L.priv.write(function (s) { if (fn) fn(s); if (action) addAudit(s, action); }, o);
   }
   // The "New items are private" toggle only means anything while the vault is open; closed, it is off and ignored.
@@ -19498,7 +19557,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         hist.length ? h('div', { class: 'small', id: 'pg-history' }, h('p', { class: 'mut', text: 'Stage history' }), h('ul', null, hist)) : null,
         h('div', { class: 'row' }, movePrivBtn('progress', x),
           btn(x.archived ? 'Show again' : 'Archive', function () {
-            act(function () { return commit(function (s) { P.setArchived(s, x.id, !x.archived); }, 'progress archive').then(function () { closeDialog(); setNotice('ok', x.archived ? 'Project shown again.' : 'Project archived.'); render(); }); });
+            var was = !!x.archived;
+            act(function () { return commit(function (s) { P.setArchived(s, x.id, !was); }, 'progress archive').then(function () { closeDialog(); setNotice('ok', was ? 'Project shown again.' : 'Project archived.'); render(); }); });
           }, 'sm', { id: 'pge-archive' }),
           btn('Delete', function () {
             openDialog({ title: 'Delete this project?', yes: 'Delete', danger: true, body: [h('p', { class: 'mut', text: x.name }), h('p', { class: 'small', text: 'Its stage history and notes go too. A later progress update may offer it again as a new project.' })],
@@ -19527,27 +19587,33 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         prev ? btn('Back to ' + P.STAGE_LABEL[prev], function () { move(-1); }, 'sm pg-back', { 'aria-label': 'Move ' + x.name + ' back to ' + P.STAGE_LABEL[prev] }) : null,
         nxt ? btn('Forward to ' + P.STAGE_LABEL[nxt], function () { move(1); }, 'sm pg-fwd', { 'aria-label': 'Move ' + x.name + ' forward to ' + P.STAGE_LABEL[nxt] }) : null));
   }
-  // Reading a progress update: refused while private projects are hidden, so it can never add a second copy of one.
+  // Private projects are hidden while the private vault is closed.
+  function pgHidden() { return !L.priv.isOpen() && L.priv.marks(mainState()).indexOf('progress') >= 0; }
+  var PG_HIDDEN = 'Some projects are in the private vault. Open it first, so the update can find them.';
+  // Reading a progress update: refused while private projects are hidden, so it can never add a second copy of one. An update older
+  // than the last one applied starts with nothing ticked.
   function pgRead(text) {
     var P = L.progress;
     return Promise.resolve().then(function () {
-      if (!L.priv.isOpen() && L.priv.marks(mainState()).indexOf('progress') >= 0) throw new Error('Some projects are in the private vault. Open it first, so the update can find them.');
+      if (pgHidden()) throw new Error(PG_HIDDEN);
       return P.decode(text);
     }).then(function (u) {
-      var p = P.plan(st(), u);
-      pgUpd = { u: u, adds: {}, moves: {}, notes: true };
-      p.adds.forEach(function (a) { pgUpd.adds[a.key] = true; });
-      p.moves.forEach(function (m) { pgUpd.moves[m.id] = true; });
-      setNotice(null);
+      var p = P.plan(st(), u, today()), on = !p.older;
+      pgUpd = { u: u, adds: {}, moves: {}, notes: on };
+      p.adds.forEach(function (a) { pgUpd.adds[a.key] = on; });
+      p.moves.forEach(function (m) { pgUpd.moves[m.id] = on; });
+      var n = p.adds.length + p.moves.length + p.notes.length;
+      setNotice('ok', n ? 'Update read: ' + n + (n === 1 ? ' change to look at' : ' changes to look at') + ' below. Nothing is saved until you press Apply.' : 'Update read: everything already matches.');
       render();
     });
   }
   function pgUpdateCard(s, t) {
-    var code = h('textarea', { id: 'pg-code', rows: '3', maxlength: '200000', 'aria-label': 'Progress code' });
+    var code = h('textarea', { id: 'pg-code', rows: '3', 'aria-label': 'Progress code' });
     var file = h('input', { type: 'file', id: 'pg-file', accept: '.json,.txt,application/json,text/plain' });
     var ps = L.progress.settingsOf(mainState());
     return details('pg-upd', 'Update from a progress code', [
       h('p', { class: 'mut small', text: 'Paste the line that starts with ' + L.progress.PREFIX + ', or choose a progress .json file. You see every change it suggests before anything is saved.' }),
+      pgHidden() ? h('p', { class: 'warn small', id: 'pg-hidden', text: PG_HIDDEN }) : null,
       ps.updateOn ? h('p', { class: 'small', id: 'pg-last', text: 'Last update applied: written ' + ps.updateOn + ', applied ' + pgWhen(ps.appliedOn, t) + '.' }) : null,
       field('Progress code', code), h('div', { class: 'row' }, btn('Read update', function () { act(function () { return pgRead(code.value).then(function () { code.value = ''; }); }); }, 'pri sm', { id: 'pg-read' })),
       field('Or a progress file', file), h('div', { class: 'row' }, btn('Read file', function () { act(function () { return readFile(file.files && file.files[0], 1048576).then(pgRead); }); }, 'sm', { id: 'pg-read-file' })),
@@ -19558,7 +19624,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function pgPlanCard(s, t) {
     if (!pgUpd) return null;
     var P = L.progress, p;
-    try { p = P.plan(s, pgUpd.u); } catch (e) { pgUpd = null; return h('p', { class: 'notice err', text: friendly(e) }); }
+    try { p = P.plan(s, pgUpd.u, t); } catch (e) { pgUpd = null; return h('p', { class: 'notice err', text: friendly(e) }); }
     var any = p.adds.length + p.moves.length + p.notes.length;
     function tick(id, on, label, set) { return h('label', { class: 'pick pg-pick' }, h('input', { type: 'checkbox', id: id, checked: on, onchange: function (e) { set(!!e.target.checked); } }), h('span', { text: label })); }
     var rows = [];
@@ -19568,10 +19634,17 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (p.moves.length) rows.push(h('h3', { text: 'Stage moves' }), p.moves.map(function (m, i) {
       return tick('pg-m-' + i, pgUpd.moves[m.id] !== false, m.name + ': ' + P.STAGE_LABEL[m.from] + ' to ' + P.STAGE_LABEL[m.to], function (v) { pgUpd.moves[m.id] = v; });
     }));
-    if (p.notes.length) rows.push(h('h3', { text: 'Next steps and where things stand' }), tick('pg-notes', pgUpd.notes, 'Refresh next step, waiting on and where it stands for ' + p.notes.length + (p.notes.length === 1 ? ' project: ' : ' projects: ') + p.notes.map(function (n) { return n.name; }).join(', '), function (v) { pgUpd.notes = v; }));
+    var LBL = { next: 'Next step', waitingOn: 'Waiting on', status: 'Where it stands' };
+    function val(k, v) { return k === 'waitingOn' ? P.WAITING_LABEL[v].toLowerCase() : v ? '"' + v + '"' : 'empty'; }
+    if (p.notes.length) rows.push(h('h3', { text: 'Next steps and where things stand' }),
+      tick('pg-notes', pgUpd.notes, 'Take the new text for ' + p.notes.length + (p.notes.length === 1 ? ' project' : ' projects') + ' (your notes are never changed)', function (v) { pgUpd.notes = v; }),
+      h('ul', { class: 'small pg-changes', id: 'pg-note-list' }, p.notes.map(function (n) {
+        return h('li', null, h('strong', { text: n.name + ': ' }), n.fields.map(function (k) { return LBL[k] + ' becomes ' + val(k, n.to[k]) + ', was ' + val(k, n.from[k]); }).join('. ') + '.');
+      })));
     var info = [];
     if (p.unchanged) info.push(p.unchanged + (p.unchanged === 1 ? ' project already matches.' : ' projects already match.'));
     if (p.held.length) info.push(p.held.length + (p.held.length === 1 ? ' stage move you said no to stays held.' : ' stage moves you said no to stay held.'));
+    if (p.clashes.length) info.push((p.clashes.length === 1 ? 'One new project is left out because a project with its name is already here: ' : p.clashes.length + ' new projects are left out because projects with their names are already here: ') + p.clashes.map(function (c) { return c.name; }).join(', ') + '. Rename one to take it.');
     if (p.skipped.length) info.push(p.skipped.length + (p.skipped.length === 1 ? ' project you skipped before is left out.' : ' projects you skipped before are left out.'));
     if (p.archived) info.push(p.archived + (p.archived === 1 ? ' archived project is left as it is.' : ' archived projects are left as they are.'));
     if (p.notInUpdate) info.push(p.notInUpdate + (p.notInUpdate === 1 ? ' project is not in this update and stays as it is.' : ' projects are not in this update and stay as they are.'));
@@ -19583,12 +19656,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       h('div', { class: 'row' },
         btn(any ? 'Apply selected' : 'Mark as checked', function () {
           act(function () {
-            if (!L.priv.isOpen() && L.priv.marks(mainState()).indexOf('progress') >= 0) throw new Error('Some projects are in the private vault. Open it first, so the update can find them.');
+            if (pgHidden()) throw new Error(PG_HIDDEN);
             // The picks follow what the list shows now: a row with no answer yet shows ticked, so it counts as ticked.
-            var u = pgUpd.u, now = P.plan(st(), u), res = null, picks = {
+            var u = pgUpd.u, now = P.plan(st(), u, today()), res = null, picks = {
               adds: now.adds.filter(function (a) { return pgUpd.adds[a.key] !== false; }).map(function (a) { return a.key; }),
               moves: now.moves.filter(function (m) { return pgUpd.moves[m.id] !== false; }).map(function (m) { return m.id; }), notes: pgUpd.notes };
-            return commit(function (x) { res = P.apply(x, u, picks, today()); }, 'progress update').then(function () {
+            // New projects come only from the update's own text, so they are not made private because this write also updates private ones.
+            return commit(function (x) { res = P.apply(x, u, picks, today()); }, 'progress update', null, { noInherit: ['progress'] }).then(function () {
               pgUpd = null;
               setNotice('ok', any ? 'Update applied: ' + res.added + ' added, ' + res.moved + ' moved, ' + res.refreshed + ' refreshed.' : 'Marked as checked.');
               render();
@@ -19599,6 +19673,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   function progressScreen(s) {
     var P = L.progress, t = today(), sum = P.summary(s), all = s.progress || [];
+    var archN = all.filter(function (x) { return x.archived; }).length;
+    if (!archN) pgArchived = false;
     var shown = P.sorted(all.filter(function (x) {
       if (x.archived !== pgArchived) return false;
       return pgFilter === 'all' ? true : pgFilter === 'you' ? x.waitingOn === 'you' : x.kind === pgFilter;
@@ -19607,7 +19683,6 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var form = h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { var input = f.read(); return commit(function (x) { P.add(x, input, t); }, 'progress add').then(function () { setNotice('ok', 'Project added.'); render(); }); }); } },
       f.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'pga-add', text: 'Add project' }));
     var filters = [['all', 'All'], ['app', 'Apps'], ['website', 'Websites'], ['other', 'Other'], ['you', 'Waiting on you']];
-    var archN = all.filter(function (x) { return x.archived; }).length;
     return h('div', { id: 'progress' }, btn('Back to overview', function () { go('dashboard'); }, 'sm back'),
       h('div', { class: 'row sp' }, h('h1', { text: 'Progress' }), lockMark(['progress'])),
       h('p', { class: 'mut small', text: 'Every app, website and project on the way from Idea to Launched: Idea, Spec, Building, Built, Your test, Fixes, Launched.' }),
@@ -19618,14 +19693,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         return h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': pgFilter === x[0] ? 'true' : 'false', 'data-filter': x[0], onclick: function () { pgFilter = x[0]; render(); }, text: x[1] });
       }), archN ? h('button', { type: 'button', class: 'chipbtn', id: 'pg-show-arch', 'aria-pressed': pgArchived ? 'true' : 'false', onclick: function () { pgArchived = !pgArchived; render(); }, text: 'Archived (' + archN + ')' }) : null) : null,
       h('div', { id: 'pg-list' }, shown.length ? shown.map(function (x) { return pgCard(s, x, t); })
-        : h('p', { class: 'mut', id: 'pg-none', text: all.length ? 'Nothing to show with this filter.' : 'No projects yet. Add one below, or read a progress update.' })),
+        : h('p', { class: 'mut', id: 'pg-none', text: all.length ? 'Nothing to show with this filter.' : pgHidden() ? 'Your projects are in the private vault. Open it to see them.' : 'No projects yet. Add one below, or read a progress update.' })),
       pgUpdateCard(s, t),
       details('pg-new', 'Add a project', form, !all.length && !pgUpd));
   }
   // The Overview card: the projects waiting on the owner first, then the furthest along; six at most.
   function progressMod(s) {
     var P = L.progress, xs = P.sorted(P.active(s)), sum = P.summary(s);
-    if (!xs.length) return h('div', { class: 'card', id: 'ov-progress' }, h('h2', { text: 'Project progress' }), h('p', { class: 'mut small', text: 'No projects yet.' }), btn('Open Progress', function () { go('progress'); }, 'sm'));
+    if (!xs.length) return h('div', { class: 'card', id: 'ov-progress' }, h('div', { class: 'row sp' }, h('h2', { text: 'Project progress' }), lockMark(['progress'])),
+      h('p', { class: 'mut small', text: pgHidden() ? 'Your projects are in the private vault.' : 'No projects yet.' }), btn('Open Progress', function () { go('progress'); }, 'sm'));
     return h('div', { class: 'card', id: 'ov-progress' }, h('div', { class: 'row sp' }, h('h2', { text: 'Project progress' }), lockMark(['progress'])),
       h('p', { class: 'small mut', text: sum.launched + ' of ' + sum.total + ' launched' + (sum.needsYou ? ', ' + sum.needsYou + ' waiting on you.' : '.') }),
       h('ul', { class: 'pg-mini' }, xs.slice(0, 6).map(function (x) {
