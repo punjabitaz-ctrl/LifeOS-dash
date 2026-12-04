@@ -237,14 +237,18 @@
   function areaOf() {
     if (!L.store.isUnlocked() || view.name === 'lock') return 'lock';
     if (view.name === 'domain') return L.ops.AREAS.indexOf(view.domain) >= 0 ? view.domain : 'app';
-    var a = { dashboard: 'dashboard', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets' }[view.name];
+    var a = { dashboard: 'dashboard', notes: 'notes', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets' }[view.name];
     return a || 'app';
   }
   function show(name, extra) {
     if (name !== 'archive' && L.archive) L.archive.closeArchive();
     var e2 = Object.assign({}, extra || {}); delete e2.name;
+    // v2.5.0: a note to open is handed to the Notes screen, never kept on the view (the view goes into the browser history by name only).
+    var openNote = e2.open; delete e2.open;
     Object.keys(e2).forEach(function (k) { if (e2[k] === undefined) delete e2[k]; });
+    if (view.name === 'notes' && name !== 'notes' && L.notesUI) L.notesUI.left();
     view = Object.assign({ name: name }, e2);
+    if (name === 'notes' && L.notesUI) L.notesUI.arrive(openNote);
     notice = null; csvPending = null; ai = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null;
     render();
     window.scrollTo(0, 0);
@@ -252,6 +256,11 @@
     if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
   function go(name, extra) {
+    // v2.5.0: leaving a note with unsaved changes asks first (Discard or Keep editing).
+    if (L.notesUI && view.name === 'notes' && L.store.isUnlocked() && L.notesUI.isDirty() && (name !== 'notes' || (extra && extra.open))) {
+      L.notesUI.leave(notesCtx(), function () { go(name, extra); });
+      return;
+    }
     show(name, extra);
     if (L.store.isUnlocked()) hist.push(view);
   }
@@ -329,6 +338,7 @@
       L.store.lock();
       if (L.recoveryUI) L.recoveryUI.clear(); lockRecover = false;
       privNew = false; goalMemo = new Map(); searchQ = ''; eatDay = '';
+      if (L.notesUI) L.notesUI.reset();
       closeDialog();
       csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
       view = { name: 'lock' };
@@ -375,6 +385,7 @@
     var body;
     try {
       body = view.name === 'domain' ? (view.domain === 'money' ? moneyScreen(s) : view.domain === 'assets' ? assetsScreen(s) : view.domain === 'work' ? (view.jobs ? jobsScreen(s) : view.revenue ? revenueScreen(s) : workScreen(s)) : view.domain === 'health' ? healthScreen(s) : view.domain === 'goals' ? goalsScreen(s) : view.domain === 'home' ? homeScreen(s) : view.domain === 'admin' ? adminScreen(s) : view.domain === 'learning' ? learningScreen(s) : view.domain === 'activities' ? activitiesScreen(s) : view.domain === 'social' ? socialScreen(s) : view.domain === 'wellbeing' ? wellbeingScreen(s) : domainScreen(s))
+        : view.name === 'notes' && L.notesUI ? L.notesUI.screen(notesCtx())
         : view.name === 'review' ? reviewScreen(s)
         : view.name === 'memory' ? memoryScreen(s)
         : view.name === 'settings' ? settingsScreen(s)
@@ -455,7 +466,7 @@
   function screenMark() {
     var colls = null;
     if (view.name === 'domain') { if (view.domain === 'wellbeing') return null; colls = view.jobs ? ['pipeline', 'people', 'contacts'] : DOMAIN_COLLS[view.domain]; }
-    else if (view.name === 'dashboard' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
+    else if (view.name === 'dashboard' || view.name === 'notes' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
     else if (view.name === 'clients' || view.name === 'podcasts' || view.name === 'websites' || view.name === 'countries') return null; // these screens place their own lock markers
     var m = lockMark(colls === undefined ? null : colls);
     return m ? h('p', { class: 'small mut lockrow' }, m, ' Some private items are hidden.') : null;
@@ -464,6 +475,7 @@
   // name a private record, for example "Posted <title>.").
   L.priv.onClose(function () {
     privNew = false; privPick = { coll: 'accounts', q: '' }; notice = null; goalMemo = new Map(); searchQ = '';
+    if (L.notesUI) L.notesUI.reset(); // v2.5.0: an open note, a draft and capture text typed while open do not survive the close
     if (!L.store.isUnlocked() || locking) return;
     closeDialog(); csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; ai = null;
     view = { name: view.name, domain: view.domain };
@@ -621,6 +633,11 @@
       enter: function (action) { return enterNew(action); },
       main: { left: function () { return leftOf(mainFail); }, bad: function () { bumpOf(mainFail); }, ok: function () { mainFail = { n: 0, until: 0 }; } },
       priv: { left: function () { return leftOf(privFail); }, bad: function () { bumpOf(privFail); }, ok: function () { privFail = { n: 0, until: 0 }; } } };
+  }
+  // v2.5.0: what the Notes screen and the Quick capture card need.
+  function notesCtx() {
+    return { h: h, field: field, btn: btn, openDialog: openDialog, closeDialog: closeDialog, setNotice: setNotice, render: render, go: go, act: act, friendly: friendly, download: download,
+      lockIcon: lockIcon, lockMark: lockMark, newPriv: newPriv };
   }
   // What the first-run tour needs: open screens, save its one flag, and know where the app is.
   function tourCtx() {
@@ -823,6 +840,7 @@
     built['rev-net-line'] = revNetLineCard(s, t);
     built['rev-expected'] = revExpectedTile(s, t);
     built['tax-setaside'] = taxSetAsideMod(s); built['tax-next'] = taxNextMod(s); built['inv-open'] = invOpenMod(s); built['budget-pinned'] = budgetPinnedMod(s); built['payees-near'] = payeesNearMod(s);
+    built.capture = L.notesUI ? L.notesUI.captureCard(notesCtx()) : null;
     built.kpis = kpiStrip(s, t);
     built.shortcuts = shortcutStrip(s);
     var due = L.metrics.dueRecurring(s, t).length;
@@ -2517,6 +2535,12 @@
     hit.classList.add('search-hit'); hit.setAttribute('tabindex', '-1');
     if (hit.scrollIntoView) hit.scrollIntoView({ block: 'center' });
   }
+  // A tap on a search result: a note opens in Notes (its id stays out of the history), anything else jumps to its screen
+  function openHit(g, x) {
+    if (g.area === 'notes') { go('notes', { open: x.id }); return; }
+    goKey(g.key); focusRecord(x.label);
+  }
+
   function searchBox(idp, onPick) {
     var out = h('div', { class: 'searchres', id: idp + '-results', role: 'region', 'aria-label': 'Search results', 'aria-live': 'polite' });
     var inp = h('input', { type: 'search', id: idp + '-q', class: 'searchq', maxlength: '100', placeholder: 'Search everything', 'aria-label': 'Search everything', value: searchQ });
@@ -2530,7 +2554,7 @@
       r.groups.forEach(function (g) {
         out.appendChild(h('h3', { class: 'search-area', 'data-area': g.area, text: g.label + ' (' + g.count + ')' }));
         g.items.forEach(function (x) {
-          out.appendChild(h('button', { type: 'button', class: 'btn sm searchhit', 'data-area': g.area, 'data-label': x.label, 'aria-label': g.label + ': ' + x.label, onclick: function () { if (onPick) onPick(); searchQ = ''; goKey(g.key); focusRecord(x.label); } },
+          out.appendChild(h('button', { type: 'button', class: 'btn sm searchhit', 'data-area': g.area, 'data-label': x.label, 'aria-label': g.label + ': ' + x.label, onclick: function () { if (onPick) onPick(); searchQ = ''; openHit(g, x); } },
             x.priv ? lockIcon('Private item', 'lockmark privbadge') : null, h('span', { text: ' ' + x.label + (x.match ? ' - ' + x.match : '') })));
         });
       });
@@ -4991,6 +5015,7 @@
                     h('li', { text: 'Home: ' + (state.properties || []).length + ' properties, ' + (state.vehicles || []).length + ' vehicles, ' + (state.maintenance || []).length + ' maintenance items' }),
                     h('li', { text: 'Admin: ' + (state.renewals || []).length + ' renewals, ' + (state.documents || []).length + ' documents, ' + (state.taxItems || []).length + ' tax items' }),
                     h('li', { text: 'Daily checks: ' + (state.habits || []).length + ', training cycle: ' + (state.cycle ? 'set' : 'not set') }),
+                    h('li', { id: 'bk-notes', text: state.notesData ? 'Notes in this backup: ' + state.notesData.notes.length + '. On this device now: ' + (L.notes ? L.notes.publicCount() : 0) + '. The backup\'s notes replace this device\'s notes.' : 'Notes: none in this backup. The notes on this device stay as they are.' }),
                     h('li', { id: 'bk-priv', text: 'Private vault in this backup: ' + (state.priv ? 'yes' : 'no') + '. In this vault now: ' + (cur.priv ? 'yes' : 'no') + '.' }),
                     h('li', { text: 'Approved insights: ' + nAppr }),
                     h('li', { text: 'Lessons: ' + state.memory.lessons.length }),

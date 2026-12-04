@@ -10,7 +10,9 @@
   const TILE_DOMAINS = [['money', 'Money'], ['assets', 'Assets'], ['work', 'Work'], ['health', 'Health'], ['activities', 'Activities'], ['social', 'Social'], ['learning', 'Learning'], ['home', 'Home'], ['admin', 'Admin'], ['goals', 'Goals'], ['wellbeing', 'Wellbeing']];
   // The default order is the order the dashboard had before: at a glance, priorities, the domain tiles; then the revenue modules.
   // v2.3.0: the Overview's key numbers and shortcuts come first.
+  // v2.5.0: quick capture (notes) comes first of all.
   const MODULES = Object.freeze([
+    mod('capture', 'Quick capture', ['wide', 'small'], 'wide'),
     mod('kpis', 'Key numbers', ['wide'], 'wide'),
     mod('shortcuts', 'Shortcuts', ['wide'], 'wide'),
     mod('glance', 'At a glance', ['wide'], 'wide'),
@@ -48,11 +50,14 @@
     return out;
   }
   // v2.3.0: a layout saved before schema 23 gets the two new Overview modules at the top, where a new vault has them (resolve() alone
-  // would add them at the end). schema is the saved data's schema; without it nothing is added.
-  const NEW_23 = Object.freeze(['kpis', 'shortcuts']);
+  // would add them at the end). v2.5.0: a layout saved before schema 25 gets Quick capture at the very top the same way. schema is the
+  // saved data's schema; without it nothing is added. A module already in the saved list (moved or hidden) is never moved.
+  const NEW_23 = Object.freeze(['kpis', 'shortcuts']), NEW_25 = Object.freeze(['capture']);
   function lift(list, schema) {
-    if (!(Number(schema) < 23) || !list.length) return list;
-    const add = NEW_23.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
+    const n = Number(schema);
+    if (!(n < 25) || !list.length) return list;
+    const ids = NEW_25.concat(n < 23 ? NEW_23 : []);
+    const add = ids.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
     return add.concat(list);
   }
   function cleanLayouts(x, schema) {

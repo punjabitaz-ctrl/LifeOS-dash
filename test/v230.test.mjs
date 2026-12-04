@@ -84,15 +84,15 @@ test('value: every key number works on an empty vault, opens its own area, and a
 });
 
 test('layout: Key numbers and Shortcuts lead the default order; an older saved layout gets them at the top once', () => {
-  assert.deepEqual(Lay.MODULES.slice(0, 2).map((m) => m.id), ['kpis', 'shortcuts']);
+  assert.deepEqual(Lay.MODULES.slice(1, 3).map((m) => m.id), ['kpis', 'shortcuts'], 'right after quick capture (v2.5.0)');
   const old = [{ id: 'priorities', size: 'wide', hidden: false }, { id: 'glance', size: 'wide', hidden: true }];
   const lifted = Lay.cleanLayouts({ narrow: old, wide: [] }, 22);
-  assert.deepEqual(lifted.narrow.map((x) => x.id), ['kpis', 'shortcuts', 'priorities', 'glance']);
+  assert.deepEqual(lifted.narrow.map((x) => x.id), ['capture', 'kpis', 'shortcuts', 'priorities', 'glance']);
   assert.deepEqual(lifted.wide, [], 'an unsaved width stays unsaved and follows the default');
-  assert.equal(lifted.narrow[3].hidden, true, 'hidden modules stay hidden');
+  assert.equal(lifted.narrow[4].hidden, true, 'hidden modules stay hidden');
   // In the current format nothing is moved: a module moved to the bottom stays there.
   const mine = [{ id: 'priorities', size: 'wide', hidden: false }, { id: 'kpis', size: 'wide', hidden: false }];
-  assert.deepEqual(Lay.cleanLayouts({ narrow: mine, wide: [] }, 23).narrow.map((x) => x.id), ['priorities', 'kpis']);
+  assert.deepEqual(Lay.cleanLayouts({ narrow: mine, wide: [] }, 25).narrow.map((x) => x.id), ['priorities', 'kpis']);
 });
 
 test('schema 23: older vaults migrate with the default Overview and lifted layouts; a newer one is refused', async () => {
@@ -105,7 +105,7 @@ test('schema 23: older vaults migrate with the default Overview and lifted layou
     const v = S.validateState(o);
     assert.equal(v.schema, 25, 'from ' + n);
     assert.deepEqual(v.settings.overview, Ov.defaultSettings());
-    if (n >= 11) assert.deepEqual(v.settings.layouts.narrow.map((x) => x.id), ['kpis', 'shortcuts', 'priorities']);
+    if (n >= 11) assert.deepEqual(v.settings.layouts.narrow.map((x) => x.id), ['capture', 'kpis', 'shortcuts', 'priorities']);
   }
   // An older format cannot carry overview choices: they are dropped, not trusted.
   const o22 = clone(S.defaultState()); o22.schema = 22; o22.settings.overview = { custom: true, metrics: ['streak'], shortcuts: [] };
@@ -134,7 +134,7 @@ test('choices persist through a commit, a lock and an unlock, and a backup round
   const st = S.getState();
   assert.deepEqual(Ov.metrics(st.settings), ['jobs-week', 'money']);
   assert.deepEqual(Ov.shortcuts(st.settings), ['v:jobs', 'settings']);
-  assert.equal(Lay.get(st.settings, 'wide')[3].id, 'kpis', 'the moved strip stays where it was put');
+  assert.equal(Lay.get(st.settings, 'wide')[4].id, 'kpis', 'the moved strip stays where it was put (after quick capture, v2.5.0)');
   realKeys();
   const back = await L.vault.importBackup(PASS, await L.vault.exportBackup(PASS, st));
   assert.deepEqual(back.settings.overview, st.settings.overview);

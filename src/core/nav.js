@@ -4,15 +4,15 @@
   // The browser's back button then moves between views, closes the open dialog, and never reaches a view while the app is locked.
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DOMAINS = ['money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing'];
-  const NAMES = ['dashboard', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries'];
+  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries'];
   // The phone bottom bar, and every other area (the More sheet). Each entry is { key, label }; a key is a view key.
   const BAR = Object.freeze([['dashboard', 'Overview'], ['v:money', 'Money'], ['v:work', 'Work'], ['v:health', 'Health']].map(([key, label]) => Object.freeze({ key: key === 'dashboard' ? 'dashboard' : key, label })));
-  const MORE = Object.freeze([['v:assets', 'Assets'], ['countries', 'By country'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['v:goals', 'Goals'], ['v:home', 'Home and property'], ['v:admin', 'Admin'],
+  const MORE = Object.freeze([['notes', 'Notes'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['v:goals', 'Goals'], ['v:home', 'Home and property'], ['v:admin', 'Admin'],
     ['v:learning', 'Learning'], ['v:activities', 'Activities'], ['v:social', 'Social'], ['private', 'Private vault'], ['v:wellbeing', 'Wellbeing'], ['review', 'Review'], ['memory', 'Memory'], ['settings', 'Settings']]
     .map(([key, label]) => Object.freeze({ key, label })));
-  // The tabs across the top on a wide screen: the main areas, in the order of the old desktop bar with the six areas it lacked
+  // The tabs across the top on a wide screen (v2.5.0: Notes right after Overview): the main areas, in the order of the old desktop bar with the six areas it lacked
   // (By country, Job search, Learning, Goals, Admin, Podcasts). Every other area sits behind More, as on the phone.
-  const TABS = Object.freeze([['dashboard', 'Overview'], ['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:work', 'Work'], ['v:jobs', 'Job search'],
+  const TABS = Object.freeze([['dashboard', 'Overview'], ['notes', 'Notes'], ['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:work', 'Work'], ['v:jobs', 'Job search'],
     ['v:health', 'Health'], ['v:learning', 'Learning'], ['v:goals', 'Goals'], ['business', 'Business'], ['v:admin', 'Admin'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'],
     ['review', 'Review'], ['memory', 'Memory'], ['settings', 'Settings']].map(([key, label]) => Object.freeze({ key, label })));
   const TABS_MORE = Object.freeze(MORE.filter((x) => !TABS.some((t) => t.key === x.key)));

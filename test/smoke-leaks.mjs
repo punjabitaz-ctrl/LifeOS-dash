@@ -103,6 +103,19 @@ async function run(label, viewport) {
       }
       for (const n of ['Money', 'Assets', 'Work', 'Health']) { await nav(n); await page.waitForTimeout(50); await grab(n); }
     });
+    await step('v2.5.0 notes: a marked note and a marked capture are drawn as text and kept only in the sealed notes record', async () => {
+      await page.evaluate((m) => (async () => {
+        const N = globalThis.LifeOS.notes;
+        await N.create({ title: m + 'note title', body: '# ' + m + 'head\n\n' + m + 'body [link](https://example.com/' + encodeURIComponent(m) + ')', folder: 'Leak/Mark', tags: 'leakmark' });
+        await N.capture(m + 'capture first line\n' + m + 'capture rest');
+      })(), ADV_MARK);
+      await nav('Notes'); await page.waitForSelector('#notes-list', T);
+      if (!(await page.textContent('main')).includes(ADV_MARK)) throw new Error('marked notes not shown, so the check would prove nothing');
+      await grab('notes list');
+      await page.locator('#notes-list .notebtn').first().click(); await page.waitForSelector('#note-read', T);
+      await grab('note read');
+      await nav('Overview'); await page.waitForSelector('#capture-card', T); await grab('capture card');
+    });
     await step('weekly review prompt (copy/paste mode) holds numbers only', async () => {
       await nav('Review'); await page.waitForSelector('h1:has-text("Weekly review")', T);
       await page.click('button:has-text("Suggest with AI")');

@@ -591,3 +591,15 @@ test('start over leaves a record alone when it opens after all', async () => {
   assert.equal(calls, 0); assert.deepEqual(ad._m.get('notes'), good);
   assert.equal(N.status(), 'ready'); assert.equal(N.list()[0].title, 'fine');
 });
+
+test('layout: Quick capture leads a new Overview; a layout saved before schema 25 gets it at the top once, and a moved or hidden one stays put', () => {
+  const Y = L.layout;
+  assert.equal(Y.MODULES[0].id, 'capture'); assert.equal(Y.label('capture'), 'Quick capture');
+  assert.deepEqual(Y.MODULES[0].sizes, ['wide', 'small']);
+  const old = [{ id: 'kpis', size: 'wide', hidden: false }, { id: 'priorities', size: 'wide', hidden: false }];
+  assert.deepEqual(Y.cleanLayouts({ narrow: old, wide: [] }, 24).narrow.map((x) => x.id), ['capture', 'kpis', 'priorities']);
+  assert.deepEqual(Y.cleanLayouts({ narrow: old, wide: [] }, 24).wide, [], 'an unsaved width stays unsaved');
+  const mine = [{ id: 'kpis', size: 'wide', hidden: false }, { id: 'capture', size: 'small', hidden: true }];
+  assert.deepEqual(Y.cleanLayouts({ narrow: mine, wide: [] }, 24).narrow, [{ id: 'kpis', size: 'wide', hidden: false }, { id: 'capture', size: 'small', hidden: true }]);
+  assert.deepEqual(Y.cleanLayouts({ narrow: old, wide: [] }, 25).narrow.map((x) => x.id), ['kpis', 'priorities'], 'the current format is never moved');
+});

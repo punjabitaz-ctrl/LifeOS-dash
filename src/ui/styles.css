@@ -374,5 +374,29 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .pick{display:flex;align-items:center;gap:10px;flex:1 1 180px;min-height:44px;cursor:pointer}
 .pick input{width:20px;height:20px;accent-color:var(--acc)}
 .dialog:has(.ovp){max-width:560px}
+/* v2.5.0 notes: the list, the reading view (drawn from parsed Markdown) and the editor */
+.notelist{list-style:none;margin:8px 0 0;padding:0}
+.noterow{border-top:1px solid var(--line);padding:4px 0;display:flex;flex-direction:column;gap:4px}
+.noterow:first-child{border-top:0}
+.notebtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:var(--r-sm);padding:10px 8px;min-height:44px;cursor:pointer}
+.notebtn:hover{background:var(--surface2)}
+.notetitle{font-weight:600;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.notepre{color:var(--ink2);overflow-wrap:anywhere}
+.notepick select{width:auto;flex:1 1 160px}
+.notehead{overflow-wrap:anywhere}
+.nbody{overflow-wrap:anywhere;line-height:1.55;margin:12px 0}
+.nbody .nh{margin:16px 0 6px}
+.np{margin:0 0 10px}
+.npre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;overflow-x:auto;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.ncode{background:var(--surface2);border-radius:4px;padding:1px 4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.nquote{border-left:3px solid var(--line-strong);margin:0 0 10px;padding:2px 0 2px 12px;color:var(--ink2)}
+.nlist{margin:0 0 10px;padding-left:22px}
+.ntaskrow{list-style:none;margin-left:-18px}
+.ntask{margin-right:4px;vertical-align:middle}
+.nhr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.naddr{overflow-wrap:anywhere}
+.notetext{min-height:280px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;line-height:1.5}
+.capture textarea{min-height:84px}
+.noteacts{margin-top:12px}
 @media (max-width:819px){.main{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}.pagehead .row .qa-btn{flex:1 1 calc(50% - 8px);min-width:0}h1{font-size:1.75rem}.ov-hero{padding:20px}.ov-hero h1{font-size:2.1rem}.kpi-value{font-size:1.4rem}.top{padding:8px 16px}.brand{font-size:1.35rem}}
 @media (prefers-reduced-motion:reduce){.tile,.rtile,.kpi,.btn,.shortcut,input,select,textarea{transition:none}.tile:hover,.rtile:hover,.kpi:hover{transform:none}}

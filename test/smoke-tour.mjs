@@ -17,7 +17,7 @@ if (!browser) { console.log('SKIPPED: chromium unavailable'); process.exit(0); }
 
 const PASS = 'correct horse battery staple';
 const T = { timeout: 30000 };
-const STEPS = 16;
+const STEPS = 18;
 const problems = [];
 
 async function run(label, viewport) {
