@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NcyYX33nJ+nm4iCHNitn/5IR6uYYpmN4uFNhs/aHCHM='; style-src 'sha256-ssr/rS/imtrOlVPqhKITqXyrw38Oj+f8sex5yMcUNvM='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UWhUEcsG+TbATGGTiCxMkU4Zw40GGYYNswAyW8kJRH8='; style-src 'sha256-ixdn47sub13ZyY3FcvjpomcrFrK8ro0OmborQpmQ/jg='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
-<meta name="lifeos-shell" content="2.4.0">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi40LjD7KI76AAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
+<meta name="lifeos-shell" content="2.5.0">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi41LjD66uTNAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
 <title>LifeOS</title>
 <style>:root{color-scheme:light dark;--bg:#f8f7f3;--card:#fff;--fg:#061325;--mut:#5b6878;--line:#e6e2d7;--acc:#1f55d6;--acc-fg:#fff;--ok:#0e7a4f;--warn:#8a5a12;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(6,19,37,.05);--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071425;--card:#0d1e33;--fg:#f3efe6;--mut:#9aa6b4;--line:#1f3550;--acc:#7aa2ff;--acc-fg:#071425;--ok:#5fd39e;--warn:#f0c060;--bad:#ff9a91;--sh:0 1px 2px rgba(0,0,0,.35)}}
@@ -384,6 +384,30 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .pick{display:flex;align-items:center;gap:10px;flex:1 1 180px;min-height:44px;cursor:pointer}
 .pick input{width:20px;height:20px;accent-color:var(--acc)}
 .dialog:has(.ovp){max-width:560px}
+/* v2.5.0 notes: the list, the reading view (drawn from parsed Markdown) and the editor */
+.notelist{list-style:none;margin:8px 0 0;padding:0}
+.noterow{border-top:1px solid var(--line);padding:4px 0;display:flex;flex-direction:column;gap:4px}
+.noterow:first-child{border-top:0}
+.notebtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:var(--r-sm);padding:10px 8px;min-height:44px;cursor:pointer}
+.notebtn:hover{background:var(--surface2)}
+.notetitle{font-weight:600;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.notepre{color:var(--ink2);overflow-wrap:anywhere}
+.notepick select{width:auto;flex:1 1 160px}
+.notehead{overflow-wrap:anywhere}
+.nbody{overflow-wrap:anywhere;line-height:1.55;margin:12px 0}
+.nbody .nh{margin:16px 0 6px}
+.np{margin:0 0 10px}
+.npre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;overflow-x:auto;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.ncode{background:var(--surface2);border-radius:4px;padding:1px 4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.nquote{border-left:3px solid var(--line-strong);margin:0 0 10px;padding:2px 0 2px 12px;color:var(--ink2)}
+.nlist{margin:0 0 10px;padding-left:22px}
+.ntaskrow{list-style:none;margin-left:-18px}
+.ntask{margin-right:4px;vertical-align:middle}
+.nhr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.naddr{overflow-wrap:anywhere}
+.notetext{min-height:280px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;line-height:1.5}
+.capture textarea{min-height:84px}
+.noteacts{margin-top:12px}
 @media (max-width:819px){.main{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}.pagehead .row .qa-btn{flex:1 1 calc(50% - 8px);min-width:0}h1{font-size:1.75rem}.ov-hero{padding:20px}.ov-hero h1{font-size:2.1rem}.kpi-value{font-size:1.4rem}.top{padding:8px 16px}.brand{font-size:1.35rem}}
 @media (prefers-reduced-motion:reduce){.tile,.rtile,.kpi,.btn,.shortcut,input,select,textarea{transition:none}.tile:hover,.rtile:hover,.kpi:hover{transform:none}}
 
@@ -394,7 +418,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 <body>
 <div id="app"></div>
 <script>globalThis.LifeOS = globalThis.LifeOS || {};
-globalThis.LifeOS.VERSION = "2.4.0";
+globalThis.LifeOS.VERSION = "2.5.0";
 globalThis.LifeOS.HOSTS = {"app":"lifeos.tazabbas.com","sync":"sync.lifeos.tazabbas.com","ai-nas":"ai-nas.lifeos.tazabbas.com","ai-pc":"ai-pc.lifeos.tazabbas.com"};
 Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });
 ;
@@ -676,7 +700,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     checkPassphrase(passphrase);
     const clean = L.store.validateState(L.priv ? L.priv.mainOnly(state) : state);
     const ks = await newKeyset(passphrase, recoveryText || null, true);
-    const out = JSON.stringify(await sealEnvelope(ks, clean));
+    // v2.5.0: the public notes travel in the same sealed file (private notes are inside the private vault, which is part of the state).
+    const notes = L.notes ? L.notes.forBackup() : null;
+    const out = JSON.stringify(await sealEnvelope(ks, notes ? Object.assign({}, clean, { notesData: notes }) : clean));
     if (out.length > MAX_BACKUP) throw new Error('The backup would be larger than 64 MB, so no file was made. Your data on this device is unchanged. Delete old entries, study sessions, takeaways, activities, logged contacts, facts or long notes, then try again.');
     return out;
   }
@@ -688,7 +714,17 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return (await openEnvelope(env, secret, true)).raw;
   }
   async function importBackup(secret, text) {
-    return L.store.validateState(await readBackupRaw(secret, text));
+    const raw = await readBackupRaw(secret, text);
+    const st = L.store.validateState(raw);
+    // v2.5.0: a backup's notes part (schema 25 and later), checked like the notes store, kept beside the state (not enumerable, so it never
+    // reaches the stored state, a fingerprint or another backup). A damaged notes part refuses the whole file.
+    if (isObj(raw) && raw.schema >= 25 && raw.notesData !== undefined && raw.notesData !== null) {
+      if (!L.notes) throw new Error('Invalid data: notes module missing');
+      let nd;
+      try { nd = L.notes.readBackupPart(raw.notesData); } catch (e) { throw new Error('Invalid data: the notes in this backup are not valid'); }
+      Object.defineProperty(st, 'notesData', { value: nd, enumerable: false });
+    }
+    return st;
   }
 
   L.vault = { MAX_BACKUP, ITER, STUB_SCHEMA, newSalt, deriveKey, encrypt, decrypt, exportBackup, importBackup, readBackupRaw, checkPassphrase, makeEnvelope, parseEnvelope, cleanEnvelope, passSaltOf,
@@ -707,10 +743,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const fail = (m) => { throw new Error('Invalid data: ' + m); };
 
   // ---- fixed vocabulary ----
-  const AREAS = Object.freeze(['app', 'lock', 'dashboard', 'money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing', 'business', 'review', 'memory', 'settings', 'private', 'archive', 'sync', 'backup', 'storage', 'csv', 'ai']);
+  const AREAS = Object.freeze(['app', 'lock', 'dashboard', 'money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing', 'business', 'review', 'memory', 'settings', 'private', 'archive', 'sync', 'backup', 'storage', 'csv', 'ai', 'notes']);
   const BASE_CODES = ['UNKNOWN_ERROR', 'RENDER_ERROR', 'DECRYPT_FAIL', 'PRIV_DECRYPT_FAIL', 'STORAGE_QUOTA', 'STORAGE_PERSIST_ERROR', 'STORAGE_ESTIMATE_ERROR', 'BACKUP_EXPORT_FAIL',
     'SYNC_409', 'SYNC_RECONNECT', 'SYNC_CHANGED', 'SYNC_HTTP', 'SYNC_TOO_LARGE', 'SYNC_ROLLBACK', 'SYNC_TAMPER', 'SYNC_INVALID', 'SYNC_OLDER_FORMAT', 'SYNC_LOCAL_CHANGED', 'SYNC_FAIL', 'SYNC_NAS_UNREACHABLE', 'SYNC_NAS_AUTH',
-    'CSV_REJECT', 'AI_TIMEOUT', 'AI_NETWORK', 'AI_HTTP', 'AI_BAD_REPLY', 'AI_FAIL', 'ARCHIVE_FAIL'];
+    'CSV_REJECT', 'AI_TIMEOUT', 'AI_NETWORK', 'AI_HTTP', 'AI_BAD_REPLY', 'AI_FAIL', 'ARCHIVE_FAIL',
+    'NOTES_OPEN_FAIL', 'NOTES_TAMPER', 'NOTES_KEY', 'NOTES_INVALID', 'NOTES_ROLLBACK', 'NOTES_FULL']; // v2.5.0
   const CODES = Object.freeze(BASE_CODES.concat(AREAS.map((a) => 'UNCAUGHT_' + a.toUpperCase()), AREAS.map((a) => 'REJECTION_' + a.toUpperCase())));
   const CODE_SET = new Set(CODES), AREA_SET = new Set(AREAS);
   // Library errors carry a fixed `code`; only these exact keys map to a diagnostic code. Anything else maps to nothing.
@@ -719,7 +756,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     TOO_LARGE: 'SYNC_TOO_LARGE', OLDER_FORMAT: 'SYNC_OLDER_FORMAT', LOCAL_CHANGED: 'SYNC_LOCAL_CHANGED', WRONG_PASSPHRASE: 'DECRYPT_FAIL',
     AI_TIMEOUT: 'AI_TIMEOUT', AI_NETWORK: 'AI_NETWORK', AI_HTTP: 'AI_HTTP', AI_BAD_REPLY: 'AI_BAD_REPLY',
     NAS_UNREACHABLE: 'SYNC_NAS_UNREACHABLE', NAS_AUTH: 'SYNC_NAS_AUTH',
-    ARCHIVE: 'ARCHIVE_FAIL', CSV: 'CSV_REJECT' // SEC-95: archive and CSV failures carry these fixed keys
+    ARCHIVE: 'ARCHIVE_FAIL', CSV: 'CSV_REJECT', // SEC-95: archive and CSV failures carry these fixed keys
+    NOTES_TAMPER: 'NOTES_TAMPER', NOTES_KEY: 'NOTES_KEY', NOTES_INVALID: 'NOTES_INVALID', NOTES_ROLLBACK: 'NOTES_ROLLBACK', NOTES_FULL: 'NOTES_FULL' // v2.5.0
   });
   const PERSIST = Object.freeze(['unknown', 'granted', 'denied', 'unavailable', 'error']);
 
@@ -922,6 +960,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     let state;
     try { state = L.store.validateState(raw); } catch (e) { return bad('INVALID', 'The file decrypted but its contents did not pass the checks, so it is not a usable backup.'); }
     const rows = COUNT_KEYS.map(([k, label]) => ({ key: k, label, backup: n(state[k]), live: live ? n(live[k]) : null })).filter((r) => r.backup > 0 || r.live > 0);
+    // v2.5.0: the notes part (checked like the notes store) and the public notes on this device.
+    let nd = null;
+    if (isObj(raw) && raw.schema >= 25 && raw.notesData !== undefined && raw.notesData !== null) {
+      try { nd = L.notes.readBackupPart(raw.notesData); } catch (e) { return bad('INVALID', 'The file decrypted but its contents did not pass the checks, so it is not a usable backup.'); }
+    }
+    const liveNotes = live && L.notes && L.notes.isReady() ? L.notes.publicCount() : null;
+    if ((nd && nd.notes.length) || liveNotes) rows.push({ key: 'notes', label: 'Notes', backup: nd ? nd.notes.length : 0, live: liveNotes });
     const meta = isObj(raw) && isObj(raw._meta) ? raw._meta : null;
     const rev = state.ops && state.ops.backupRev > 0 ? state.ops.backupRev : (meta && Number.isInteger(meta.rev) ? meta.rev : null);
     const madeOn = state.ops && state.ops.lastBackupAt ? state.ops.lastBackupAt : null;
@@ -939,15 +984,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // The browser's back button then moves between views, closes the open dialog, and never reaches a view while the app is locked.
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DOMAINS = ['money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing'];
-  const NAMES = ['dashboard', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries'];
+  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries'];
   // The phone bottom bar, and every other area (the More sheet). Each entry is { key, label }; a key is a view key.
   const BAR = Object.freeze([['dashboard', 'Overview'], ['v:money', 'Money'], ['v:work', 'Work'], ['v:health', 'Health']].map(([key, label]) => Object.freeze({ key: key === 'dashboard' ? 'dashboard' : key, label })));
-  const MORE = Object.freeze([['v:assets', 'Assets'], ['countries', 'By country'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['v:goals', 'Goals'], ['v:home', 'Home and property'], ['v:admin', 'Admin'],
+  const MORE = Object.freeze([['notes', 'Notes'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['v:goals', 'Goals'], ['v:home', 'Home and property'], ['v:admin', 'Admin'],
     ['v:learning', 'Learning'], ['v:activities', 'Activities'], ['v:social', 'Social'], ['private', 'Private vault'], ['v:wellbeing', 'Wellbeing'], ['review', 'Review'], ['memory', 'Memory'], ['settings', 'Settings']]
     .map(([key, label]) => Object.freeze({ key, label })));
-  // The tabs across the top on a wide screen: the main areas, in the order of the old desktop bar with the six areas it lacked
+  // The tabs across the top on a wide screen (v2.5.0: Notes right after Overview): the main areas, in the order of the old desktop bar with the six areas it lacked
   // (By country, Job search, Learning, Goals, Admin, Podcasts). Every other area sits behind More, as on the phone.
-  const TABS = Object.freeze([['dashboard', 'Overview'], ['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:work', 'Work'], ['v:jobs', 'Job search'],
+  const TABS = Object.freeze([['dashboard', 'Overview'], ['notes', 'Notes'], ['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:work', 'Work'], ['v:jobs', 'Job search'],
     ['v:health', 'Health'], ['v:learning', 'Learning'], ['v:goals', 'Goals'], ['business', 'Business'], ['v:admin', 'Admin'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'],
     ['review', 'Review'], ['memory', 'Memory'], ['settings', 'Settings']].map(([key, label]) => Object.freeze({ key, label })));
   const TABS_MORE = Object.freeze(MORE.filter((x) => !TABS.some((t) => t.key === x.key)));
@@ -1053,8 +1098,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 (function () {
   'use strict';
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
-  const KEY = 'envelope';
-  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 24, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
+  const KEY = 'envelope', NOTES_KEY = 'notes'; // v2.5.0: the notes store is a second record (notes.js)
+  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 25, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
   const HABIT_CAP = 8, HABIT_LOG_CAP = 100000, KIND_CAP = 30;
   const RENEWAL_TOTAL_CAP = 2000;
   const ENTRY_CAP = 50000, INSIGHT_CAP = 5000, REVIEW_CAP = 1000, LESSON_CAP = 30, AUDIT_CAP = 200;
@@ -1779,7 +1824,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function validateStateRaw(o, opts) {
     if (!isObj(o)) fail('state must be an object');
     scan(o, 0, { n: 4e6 });
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, SCHEMA].includes(o.schema)) fail('unsupported schema');
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, SCHEMA].includes(o.schema)) fail('unsupported schema');
     if (!L.metrics) fail('metrics module missing');
     const settings = cleanSettings(o.settings, o.schema), entries = cleanEntries(o.entries);
     const out = { schema: SCHEMA, settings, entries };
@@ -1919,6 +1964,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (o.schema < 10) fail('private vault needs schema 10');
       if (!L.priv) fail('private vault module missing');
       try { out.priv = L.priv.cleanBlob(o.priv); } catch (e) { fail(e.message); }
+    }
+    // Schema 25 (v2.5.0) adds the notes keys: the random keys that seal the notes store (notes.js), newest first. Older formats have none.
+    if (o.schema >= 25 && o.notesKeys !== undefined) {
+      if (!L.notes) fail('notes module missing');
+      out.notesKeys = L.notes.cleanKeys(o.notesKeys);
     }
     // The schema the input was written in, so callers can tell an older-format copy (no work data) from a schema 3 one.
     // Not enumerable: it never reaches the stored state, a backup or the fingerprint.
@@ -2126,6 +2176,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return V().verifySecret(env, p);
   }
   const dropPriv = () => { if (L.priv) L.priv.close('system'); };
+  // v2.5.0: open the notes store with the vault (never throws; a record that does not open leaves the notes unavailable, untouched).
+  const loadNotes = async () => { if (L.notes) await L.notes.load(); };
   async function exists() { return !!(await getAdapter().get(KEY)); }
   async function init(passphrase) {
     V().checkPassphrase(passphrase);
@@ -2136,6 +2188,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const sealed = await seal(k, st, 0);
     await a.set(KEY, sealed.env);
     ks = k; state = st; meta = sealed.m;
+    await loadNotes();
     if (L.search) L.search.build();
     return st;
   }
@@ -2157,11 +2210,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (o.fmt === 1) carryKeySalt(st, o.parsed, k);
     meta = m; deviceId = meta.deviceId || deviceId;
     ks = k; state = st;
+    await loadNotes(); // v2.5.0: the notes store opens with the vault
     if (L.search) L.search.build(); // v1.6.0: built on unlock, in memory only
     return st;
   }
   function lock() {
     dropPriv();
+    if (L.notes) L.notes.drop(); // v2.5.0: the notes plaintext and keys live only while unlocked
     if (L.archive) L.archive.drop();
     if (L.search) L.search.drop(); // v1.6.0: the search index lives only while unlocked
     // Empty the live state object too, so any reference still held elsewhere no longer reaches plaintext.
@@ -2305,6 +2360,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
             const sealed = await seal(nk, st, m.rev + 1);
             await a.set(KEY, sealed.env);
             ks = nk; state = st; meta = sealed.m; live = false; clearTimeout(timer);
+            await loadNotes();
             if (L.search) L.search.build();
             return st;
           }),
@@ -2320,7 +2376,43 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       target.settings.backupReminderDays = local.settings.backupReminderDays; target.settings.syncReminder = local.settings.syncReminder;
     }
   }
-  function replaceState(next, opts) {
+  // v2.5.0: the notes keys of a copy replacing this state, with every key this device knew after them (notes.mergeKeys). True when the
+  // result differs from the copy's own list (so the copy alone could not open this device's notes).
+  function mergeNotesKeys(target, local) {
+    if (!L.notes) return false;
+    const mk = L.notes.mergeKeys(target.notesKeys, local && local.notesKeys);
+    const added = JSON.stringify(mk || null) !== JSON.stringify(target.notesKeys || null);
+    if (mk) target.notesKeys = mk; else delete target.notesKeys;
+    return added;
+  }
+  // v2.5.0: keeping this device's copy in a sync conflict still keeps the other copy's notes keys, so the notes copy the other device
+  // wrote stays readable here. This device's keys stay first, so the key in use does not change. Called outside the store's queue.
+  async function keepNotesKeysOf(other) {
+    if (!L.notes || !other || !Array.isArray(other.notesKeys) || !other.notesKeys.length) return false;
+    const before = JSON.stringify(getState().notesKeys || null);
+    if (JSON.stringify(L.notes.mergeKeys(getState().notesKeys, other.notesKeys) || null) === before) return false;
+    await commit((x) => { const mk = L.notes.mergeKeys(x.notesKeys, other.notesKeys); if (mk) x.notesKeys = mk; }, { quiet: true });
+    await L.notes.reloadKeys();
+    return true;
+  }
+  // A restored backup's notes (vault.importBackup attaches them, not enumerable, as `notesData`) replace this device's notes after the
+  // state write, outside the store's queue (a first notes key is made with a commit). A backup without a notes part leaves them alone.
+  // SEC-145: notes on this device that did not open are saved to a file first (opts.saveNotes(text, name)), as Start over does.
+  async function applyNotesData(src, opts) {
+    const nd = src && src.notesData;
+    if (!nd || !L.notes) return;
+    await L.notes.reloadKeys();
+    await L.notes.replaceAll(nd, { saveBackup: opts && typeof opts.saveNotes === 'function' ? opts.saveNotes : null });
+  }
+  async function replaceState(next, opts) {
+    // SEC-145: refused before anything is written when this device's notes did not open and there is no way to save them to a file.
+    if (next && next.notesData && L.notes && L.notes.status() === 'error' && !(opts && typeof opts.saveNotes === 'function')) {
+      const e = new Error('Your notes on this device could not be opened. A copy of them must be saved to a file before a backup\'s notes replace them, so nothing was replaced.'); e.code = 'NEED_BACKUP'; throw e;
+    }
+    await replaceStateRaw(next, opts);
+    await applyNotesData(next, opts);
+  }
+  function replaceStateRaw(next, opts) {
     return serial(async () => {
       requireUnlocked();
       const st = state;
@@ -2340,6 +2432,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       clean.settings.nas = Object.assign({}, st.settings.nas);
       keepLocalOps(clean, st, src);
       if (src < 20) clean.settings.aiHosts = Object.assign({}, st.settings.aiHosts);
+      // v2.5.0: every notes key this device knew stays (after the copy's own), so this device's notes store still opens.
+      mergeNotesKeys(clean, st);
       const sealed = await seal(ks, clean, meta.rev + 1);
       if (state !== st) throw new Error('LOCKED');
       await getAdapter().set(KEY, sealed.env);
@@ -2404,19 +2498,25 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       requireUnlocked();
       const st = state, e = info.env;
       dropPriv();
-      // Persist only the known envelope fields, never whatever else the remote JSON carried.
-      await getAdapter().set(KEY, V().cleanEnvelope(e));
-      if (state !== st) throw new Error('LOCKED');
-      ks = info.ks; meta = Object.assign({}, info.meta);
       // SEC-94: like a restore, a downloaded copy never replaces this device's ops (diagnostics, storage result, dates, snooze).
       // The sync bookkeeping write that follows every adopt seals this into the stored envelope.
       const next = JSON.parse(JSON.stringify(info.state));
       keepLocalOps(next, st, info.sourceSchema);
       // v2.0.0: the token and bookkeeping belong to this device; a downloaded copy never replaces them.
       if (st.settings && st.settings.nas) next.settings.nas = JSON.parse(JSON.stringify(st.settings.nas));
+      // v2.5.0: a downloaded copy keeps every notes key this device knew. When that adds a key the copy lacks, the merged state is sealed
+      // (under the copy's key set, same revision) and stored in place of the copy, so a stop before the bookkeeping write never leaves a
+      // stored vault that cannot open this device's notes. The fingerprint then differs, so the next sync uploads the key.
+      const added = mergeNotesKeys(next, st);
+      let stored = V().cleanEnvelope(e), m = Object.assign({}, info.meta);
+      if (added) { const sealed = await seal(info.ks, validateState(next), info.meta.rev); stored = sealed.env; m = sealed.m; }
+      // Persist only the known envelope fields, never whatever else the remote JSON carried.
+      await getAdapter().set(KEY, stored);
+      if (state !== st) throw new Error('LOCKED');
+      ks = info.ks; meta = m;
       replaceContents(st, next);
       if (L.search) L.search.invalidate();
-    });
+    }).then(() => (L.notes ? L.notes.reloadKeys() : undefined));
   }
 
   // ---- v1.4.0: first-run paths on the lock screen (no vault exists yet) ----
@@ -2429,11 +2529,17 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (await a.get(KEY)) throw new Error('VAULT_EXISTS');
     await a.set(KEY, sealed.env);
     ks = k; state = clean; meta = sealed.m;
+    await loadNotes();
     if (L.search) L.search.build();
     return clean;
   }
   // Restore a verified backup (the state importBackup returned) as this device's new vault under `passphrase`.
-  function createFromBackup(passphrase, backupState) {
+  async function createFromBackup(passphrase, backupState, opts) {
+    const st = await createFromBackupRaw(passphrase, backupState);
+    await applyNotesData(backupState, opts);
+    return st;
+  }
+  function createFromBackupRaw(passphrase, backupState) {
     return serial(async () => {
       if (state || ks) throw new Error('VAULT_EXISTS');
       V().checkPassphrase(passphrase);
@@ -2470,18 +2576,19 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       st.settings.nas = fresh.settings.nas; // this device registers its own token
       st.ops = fresh.ops; // the device's own dates and diagnostics start empty, as after a restore
       state = st;
+      await loadNotes();
       if (L.search) L.search.build();
       return { meta: Object.assign({}, m), state: st, sourceSchema: raw && raw.schema, salt: parsed.salt };
     });
   }
   async function wipe() {
-    await serial(async () => { await getAdapter().del(KEY); });
+    await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
     lock();
   }
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();
 
 ;
@@ -2527,7 +2634,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     cycle: { single: true, key: () => 'cycle' },
   };
   const COLLECTIONS = Object.keys(COLL);
-  const MARK_NAMES = COLLECTIONS.concat(['wellbeing']);
+  const MARK_NAMES = COLLECTIONS.concat(['wellbeing', 'notes']); // v2.5.0: 'notes' says a private note exists
   // v1.1.0 (amendment item 6): marks 'business' and 'business-YYYY' say that a private business record exists (of that year, or of a
   // year that cannot be told), so tax figures refuse while the vault is closed. They carry no count and no name.
   // SEC-76: 'business-link' says a public record points at a private record in a way that changes a tax figure (its line of work, payee or
@@ -2596,7 +2703,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   function checkInner(p, rev) {
     if (!isObj(p)) throw bad('private data must be an object');
-    for (const k of Object.keys(p)) if (!['schema', 'rev', 'records', 'links', 'wellbeing', 'summaries'].includes(k)) throw bad('private data has an unknown field');
+    for (const k of Object.keys(p)) if (!['schema', 'rev', 'records', 'links', 'wellbeing', 'summaries', 'notes'].includes(k)) throw bad('private data has an unknown field');
     if (p.schema !== 1) throw bad('private data schema');
     if (rev !== undefined && p.rev !== rev) { const e = new Error('The private vault failed its revision check. It may have been altered.'); e.code = 'PRIVATE_REV'; throw e; }
     if (!Number.isInteger(p.rev) || p.rev < 0 || p.rev > 1e9) throw bad('private data revision');
@@ -2622,6 +2729,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       try { p.summaries = L.archive.cleanPrivSummaries(p.summaries); } catch (e) { throw bad('private summaries are not valid'); }
       if (!Object.keys(p.summaries).length) delete p.summaries;
     }
+    // v2.5.0: private notes (the same checks as the notes store, with the private caps).
+    if (p.notes !== undefined) {
+      if (!L.notes) throw bad('private notes');
+      try { p.notes = L.notes.cleanPrivate(p.notes); } catch (e) { throw bad(e && e.code === 'NOTES_FULL' ? e.message : 'private notes are not valid'); }
+      if (!p.notes.length) delete p.notes;
+    }
     return p;
   }
   const keySets = (st) => { const o = {}; for (const c of COLLECTIONS) o[c] = new Set(listOf(st, c).map((r) => keyOf(c, r))); return o; };
@@ -2629,6 +2742,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function marksOf(p, pub) {
     const m = COLLECTIONS.filter((c) => (p.records[c] || []).length > 0);
     if (Object.keys(p.wellbeing || {}).length) m.push('wellbeing');
+    if ((p.notes || []).length) m.push('notes');
     // SEC-85: figures of archived private records still change what the open vault shows, so the closed views keep the marker.
     for (const y of Object.keys(p.summaries || {})) for (const sec of Object.keys(p.summaries[y])) { const c = SUM_MARKS[sec]; if (c && !m.includes(c)) m.push(c); }
     return m.concat(bizMarks(p, pub));
@@ -2814,6 +2928,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (Array.isArray(p.links)) p.links.length = 0;
       if (p.wellbeing) for (const k of Object.keys(p.wellbeing)) delete p.wellbeing[k];
       if (p.summaries) for (const k of Object.keys(p.summaries)) delete p.summaries[k];
+      if (Array.isArray(p.notes)) { for (const n of p.notes) if (n && typeof n === 'object') for (const k of Object.keys(n)) delete n[k]; p.notes.length = 0; }
     } catch (e) { /* ignore */ }
   }
   // Empty working copies (merged views) after a write, so a pending continuation holds no private text.
@@ -3120,6 +3235,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         const clean = S().validateState(work, PRIVATE_OK);
         const sp = split(clean, { privKeys: m.privKeys, shadow: m.shadow, idsBefore, moveIn: o.moveIn || {}, moveOut: o.moveOut || {}, newPrivate: !!o.newPrivate, from: Array.isArray(o.from) ? o.from : [], privChanged });
         next = { schema: 1, rev: before.rev + 1, records: sp.records, links: sp.links, wellbeing: next_wb };
+        if (Array.isArray(before.notes) && before.notes.length) next.notes = clone(before.notes); // v2.5.0: record writes keep the private notes
         // SEC-85: archiving sets a year's private figures and restoring removes them, in the same write as the records.
         const sums = Object.assign({}, before.summaries ? clone(before.summaries) : {});
         if (o.summaries) { for (const y of Object.keys(o.summaries.set || {})) sums[y] = clone(o.summaries.set[y]); for (const y of o.summaries.del || []) delete sums[y]; }
@@ -3169,6 +3285,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     });
   }
   const getWellbeing = () => { if (!isOpen()) throw new Error('The private vault is closed.'); return clone(inner.wellbeing); };
+  // v2.5.0: a copy of the private notes (only while open).
+  const getNotes = () => { if (!isOpen()) throw new Error('The private vault is closed.'); return Array.isArray(inner.notes) ? clone(inner.notes) : []; };
 
   // ---- moving ----
   const CHILDREN = {
@@ -3285,7 +3403,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   L.priv = {
     COLLECTIONS, MARK_NAMES, isSetUp, setUp, open, close, isOpen, view, commit, write, moveIn, moveOut, childrenOf, changePassphrase, hasRecovery, beginRecovery, turnOffRecovery, openWithRecovery, destroy, marks,
-    touch, checkExpiry, onClose, sealBox, openBox, isView, mainOnly, isPrivateRecord, isPrivate, cleanBlob, matches, getWellbeing, secsLeft: () => (isOpen() ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0),
+    touch, checkExpiry, onClose, sealBox, openBox, isView, mainOnly, isPrivateRecord, isPrivate, cleanBlob, matches, getWellbeing, getNotes, secsLeft: () => (isOpen() ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0),
   };
 })();
 
@@ -9716,7 +9834,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const TILE_DOMAINS = [['money', 'Money'], ['assets', 'Assets'], ['work', 'Work'], ['health', 'Health'], ['activities', 'Activities'], ['social', 'Social'], ['learning', 'Learning'], ['home', 'Home'], ['admin', 'Admin'], ['goals', 'Goals'], ['wellbeing', 'Wellbeing']];
   // The default order is the order the dashboard had before: at a glance, priorities, the domain tiles; then the revenue modules.
   // v2.3.0: the Overview's key numbers and shortcuts come first.
+  // v2.5.0: quick capture (notes) comes first of all.
   const MODULES = Object.freeze([
+    mod('capture', 'Quick capture', ['wide', 'small'], 'wide'),
     mod('kpis', 'Key numbers', ['wide'], 'wide'),
     mod('shortcuts', 'Shortcuts', ['wide'], 'wide'),
     mod('glance', 'At a glance', ['wide'], 'wide'),
@@ -9754,11 +9874,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return out;
   }
   // v2.3.0: a layout saved before schema 23 gets the two new Overview modules at the top, where a new vault has them (resolve() alone
-  // would add them at the end). schema is the saved data's schema; without it nothing is added.
-  const NEW_23 = Object.freeze(['kpis', 'shortcuts']);
+  // would add them at the end). v2.5.0: a layout saved before schema 25 gets Quick capture at the very top the same way. schema is the
+  // saved data's schema; without it nothing is added. A module already in the saved list (moved or hidden) is never moved.
+  const NEW_23 = Object.freeze(['kpis', 'shortcuts']), NEW_25 = Object.freeze(['capture']);
   function lift(list, schema) {
-    if (!(Number(schema) < 23) || !list.length) return list;
-    const add = NEW_23.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
+    const n = Number(schema);
+    if (!(n < 25) || !list.length) return list;
+    const ids = NEW_25.concat(n < 23 ? NEW_23 : []);
+    const add = ids.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
     return add.concat(list);
   }
   function cleanLayouts(x, schema) {
@@ -10764,6 +10887,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     for (const i of out.memory.insights) if (i.status === 'approved') { i.status = 'proposed'; delete i.decidedAt; }
     // Keep the format marker from store.validateState so an older-format backup is still recognised after re-queueing.
     if (state && typeof state.sourceSchema === 'number') Object.defineProperty(out, 'sourceSchema', { value: state.sourceSchema, enumerable: false });
+    // v2.5.0: and the backup's notes part (vault.importBackup).
+    if (state && state.notesData) Object.defineProperty(out, 'notesData', { value: state.notesData, enumerable: false });
     return out;
   }
 
@@ -11401,6 +11526,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   // area key -> [label, view key]. The view key is a navigation key (nav.js).
   const AREAS = Object.freeze({
+    notes: ['Notes', 'notes'], // v2.5.0
     money: ['Money', 'v:money'], assets: ['Assets', 'v:assets'], countries: ['By country', 'countries'], work: ['Work', 'v:work'], jobs: ['Job search', 'v:jobs'], health: ['Health', 'v:health'], goals: ['Goals', 'v:goals'],
     home: ['Home and property', 'v:home'], admin: ['Admin', 'v:admin'], learning: ['Learning', 'v:learning'], activities: ['Activities', 'v:activities'], social: ['Social', 'v:social'],
     business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], wellbeing: ['Wellbeing', 'v:wellbeing'],
@@ -11446,6 +11572,21 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return { area, coll, id: typeof rec.id === 'string' ? rec.id : '', label: labelOf(rec) || fields[0].raw.slice(0, LABEL_MAX), fields, priv: !!isPriv };
   }
   const listOf = (s, k) => (s && Array.isArray(s[k]) ? s[k] : []);
+  const PIECE = 2000;
+  function pieces(text) {
+    const out = [];
+    let cur = '';
+    for (const para of String(text || '').split(/\n\s*\n/)) {
+      for (let i = 0; i < para.length || (i === 0 && !para.length); i += PIECE) {
+        const bit = para.slice(i, i + PIECE);
+        if (!bit.trim()) continue; // SEC-152: a long run of spaces is skipped, and the words after it are still found
+        if (cur && cur.length + bit.length + 2 > PIECE) { out.push(cur); cur = ''; }
+        cur = cur ? cur + '\n\n' + bit : bit;
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
 
   // Builds from the live state: the main state alone while the private vault is closed; the merged view (private records included) and
   // the Wellbeing notes while it is open.
@@ -11474,6 +11615,19 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         if (f) docs.push({ area: 'wellbeing', coll: 'wellbeing', id: c.id, label: 'Check-in ' + c.date, fields: [{ raw: c.note, f }], priv: true });
       }
     }
+    // v2.5.0: notes (the public ones, and the private ones while the private vault is open). A long text is split at blank lines into
+    // pieces of at most 2,000 characters, so every part of it is found and the snippet shows the part that matched.
+    if (L.notes && L.notes.isReady()) {
+      for (const n of L.notes.list()) {
+        if (n.priv && !open) continue;
+        const fields = [];
+        addText(n.title, fields);
+        if (n.tags.length) addText(n.tags.map((t) => '#' + t).join(' '), fields);
+        if (n.folder) addText(n.folder, fields);
+        for (const part of pieces(n.body)) addText(part, fields);
+        if (fields.length) docs.push({ area: 'notes', coll: 'notes', id: n.id, label: n.title.slice(0, LABEL_MAX), fields, priv: !!n.priv });
+      }
+    }
     index = { docs, priv: open, stale: false };
     return index;
   }
@@ -11482,6 +11636,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const isBuilt = () => !!index;
   const hasPrivate = () => !!(index && index.priv);
 
+  // A note's snippet: the words around the first plain match (the start of the piece when the match is only found after folding).
+  function around(raw, needle) {
+    const flat = raw.replace(/\s+/g, ' '), at = flat.toLowerCase().indexOf(needle);
+    if (at < 40) return flat.slice(0, SNIP_MAX);
+    const from = flat.lastIndexOf(' ', at - 30);
+    return '...' + flat.slice(from < 0 ? at - 30 : from + 1, (from < 0 ? at - 30 : from + 1) + SNIP_MAX - 3);
+  }
   // query(q): { q, total, truncated, groups:[{ area, label, key, count, items:[{ id, coll, label, match, priv }] }] }
   function query(q) {
     const needle = fold(typeof q === 'string' ? q.slice(0, MAX_QUERY) : '');
@@ -11500,7 +11661,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       g.count++;
       if (g.items.length < PER_AREA && out.total <= TOTAL_CAP * 5) {
         const raw = d.fields[hit].raw;
-        g.items.push({ id: d.id, coll: d.coll, label: d.label, match: raw === d.label ? '' : raw.replace(/\s+/g, ' ').slice(0, SNIP_MAX), priv: d.priv });
+        g.items.push({ id: d.id, coll: d.coll, label: d.label, match: raw === d.label ? '' : d.area === 'notes' ? around(raw, needle) : raw.replace(/\s+/g, ' ').slice(0, SNIP_MAX), priv: d.priv });
       }
     }
     out.groups = ORDER.filter((a) => by.has(a)).map((a) => by.get(a));
@@ -11511,6 +11672,999 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   if (L.priv && typeof L.priv.onClose === 'function') L.priv.onClose(() => { drop(); });
 
   L.search = { AREAS, ORDER, PER_AREA, fold, build, drop, invalidate, isBuilt, hasPrivate, query };
+})();
+
+;
+(function () {
+  'use strict';
+  // v2.5.0: notes, the first part of the second brain (SPEC.md "v2.5.0 addendum: Notes core").
+  // Public notes live in their own encrypted record (IndexedDB key `notes`), not in the main vault, so a note save does not re-encrypt
+  // the vault and a vault save does not re-encrypt the notes. The record is sealed with AES-GCM 256 under a random notes key; the keys
+  // live in the main vault's encrypted state (`notesKeys`, newest first), so the passphrase, a passphrase change and recovery cover notes
+  // with no extra step. Private notes live inside the private vault (inner `notes`, next to Wellbeing). The plaintext and the keys are
+  // held in this module only while LifeOS is unlocked. Nothing here ever reaches the weekly digest, a prompt, the audit log, a
+  // diagnostic, an error message, the console or a URL: errors carry fixed messages only.
+  const L = (globalThis.LifeOS = globalThis.LifeOS || {});
+  const REC = 'notes', KIND = 'lifeos-notes', AAD = 'lifeos-notes-v1:';
+  const TYPES = Object.freeze(['note', 'capture', 'project', 'area', 'resource']);
+  const TYPE_LABELS = Object.freeze({ note: 'Note', capture: 'Capture', project: 'Project', area: 'Area', resource: 'Resource' });
+  const TITLE_MAX = 200, BODY_MAX = 200000, TAGS_MAX = 20, TAG_MAX = 40, PART_MAX = 60, DEPTH_MAX = 3, FOLDERS_MAX = 300;
+  const NOTES_MAX = 10000, VERSIONS_MAX = 20, VERSION_GAP_MS = 10 * 60 * 1000, STORE_MAX = 30000000, TOMB_MAX = 20000, TOMB_DAYS = 730, KEYS_MAX = 8;
+  const PRIV_NOTES_MAX = 1000, PRIV_CHARS_MAX = 4000000;
+  const REMOTE_MAX = 64 * 1024 * 1024;
+  const BIDI = /[؜​-‏‪-‮⁠-⁩﻿]/g;
+  const CTRL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+  const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+  const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
+  const TAG_RE = /^[a-z0-9_-]{1,40}$/;
+  const B64 = /^[A-Za-z0-9+/]*={0,2}$/;
+  const KID_RE = /^[0-9a-f]{16}$/;
+  const BLOCKED = new Set(['__proto__', 'constructor', 'prototype']);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const W = () => L._webcrypto;
+  const sub = () => { const c = W(); if (!c || !c.subtle) throw new Error('WEBCRYPTO_UNAVAILABLE'); return c.subtle; };
+
+  // Errors: a fixed message (shown to the owner as is) and a stable code. Nothing from a note, a file or a reply is ever copied in.
+  function err(code, message) { const e = new Error(message); e.code = code; return e; }
+  const invalid = (m) => err('NOTES_INVALID', 'Invalid note: ' + m);
+  const UNREADABLE_FIRST = 'Your notes on this device could not be opened. A copy of them must be saved to a file before a backup\'s notes replace them, so nothing was replaced.';
+
+  // ---------------------------------------------------------------- validation
+  const strip = (s) => s.replace(BIDI, '');
+  function cleanTitle(v) {
+    if (typeof v !== 'string') throw invalid('the title must be text');
+    const t = strip(v).replace(CTRL, '').replace(/[\r\n\t]+/g, ' ').trim();
+    if (!t) throw invalid('a title is needed');
+    if (t.length > TITLE_MAX) throw invalid('the title can have at most ' + TITLE_MAX + ' characters');
+    return t;
+  }
+  function cleanBody(v) {
+    if (v === undefined || v === null) return '';
+    if (typeof v !== 'string') throw invalid('the text must be text');
+    const b = strip(v).replace(CTRL, '').replace(/\r\n?/g, '\n');
+    if (b.length > BODY_MAX) throw invalid('a note can have at most ' + BODY_MAX.toLocaleString('en-US') + ' characters');
+    return b;
+  }
+  // '' or up to three parts joined by "/", each 1 to 60 characters. Spaces around the parts and empty parts are dropped.
+  function cleanFolder(v) {
+    if (v === undefined || v === null || v === '') return '';
+    if (typeof v !== 'string' || v.length > 400) throw invalid('the folder is not valid');
+    const parts = strip(v).replace(CTRL, '').split('/').map((p) => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (parts.length > DEPTH_MAX) throw invalid('a folder can be at most ' + DEPTH_MAX + ' levels deep');
+    for (const p of parts) if (p.length > PART_MAX) throw invalid('each folder name can have at most ' + PART_MAX + ' characters');
+    return parts.join('/');
+  }
+  // Tags: an array, or text with commas or spaces between tags. Lower case; a leading # is dropped.
+  function cleanTags(v) {
+    if (v === undefined || v === null || v === '') return [];
+    let list;
+    if (typeof v === 'string') { if (v.length > 2000) throw invalid('too many tags'); list = v.split(/[\s,]+/); }
+    else if (Array.isArray(v)) { if (v.length > TAGS_MAX * 2) throw invalid('too many tags'); list = v; }
+    else throw invalid('the tags are not valid');
+    const out = [];
+    for (const raw of list) {
+      if (typeof raw !== 'string') throw invalid('the tags are not valid');
+      const t = strip(raw).trim().replace(/^#+/, '').toLowerCase();
+      if (!t) continue;
+      if (!TAG_RE.test(t)) throw invalid('a tag can have 1 to ' + TAG_MAX + ' letters a to z, digits, "-" and "_"');
+      if (!out.includes(t)) out.push(t);
+    }
+    if (out.length > TAGS_MAX) throw invalid('a note can have at most ' + TAGS_MAX + ' tags');
+    return out;
+  }
+  const cleanIso = (v, name) => { if (typeof v !== 'string' || !ISO.test(v) || !isFinite(Date.parse(v))) throw invalid(name + ' is not a valid time'); return v; };
+  function cleanVersions(list) {
+    if (list === undefined) return [];
+    if (!Array.isArray(list) || list.length > VERSIONS_MAX * 2) throw invalid('the history is not valid');
+    const out = [];
+    for (const x of list) {
+      if (!isObj(x)) throw invalid('the history is not valid');
+      out.push({ at: cleanIso(x.at, 'a version'), kept: cleanIso(x.kept === undefined ? x.at : x.kept, 'a version'), title: cleanTitle(x.title), body: cleanBody(x.body) });
+    }
+    out.sort((a, b) => (a.kept < b.kept ? 1 : a.kept > b.kept ? -1 : 0));
+    return out.slice(0, VERSIONS_MAX);
+  }
+  // One note, rebuilt from its known fields only (anything else a copy carried is dropped).
+  function cleanNote(x) {
+    if (!isObj(x)) throw invalid('a note must be an object');
+    if (typeof x.id !== 'string' || !ID_RE.test(x.id) || BLOCKED.has(x.id)) throw invalid('a note id is not valid');
+    if (!TYPES.includes(x.type)) throw invalid('the type must be one of ' + TYPES.join(', '));
+    const n = {
+      id: x.id, title: cleanTitle(x.title), body: cleanBody(x.body), type: x.type, folder: cleanFolder(x.folder), tags: cleanTags(x.tags),
+      pinned: x.pinned === true, archived: x.archived === true, createdAt: cleanIso(x.createdAt, 'the created time'), updatedAt: cleanIso(x.updatedAt, 'the changed time'),
+      versions: cleanVersions(x.versions),
+    };
+    if (x.pinned !== undefined && typeof x.pinned !== 'boolean') throw invalid('pinned must be true or false');
+    if (x.archived !== undefined && typeof x.archived !== 'boolean') throw invalid('archived must be true or false');
+    return n;
+  }
+  function cleanList(list, max, what) {
+    if (list === undefined) return [];
+    if (!Array.isArray(list)) throw invalid(what + ' must be a list');
+    if (list.length > max) throw invalid('at most ' + max.toLocaleString('en-US') + ' ' + what);
+    const out = [], seen = new Set();
+    for (const x of list) { const n = cleanNote(x); if (seen.has(n.id)) throw invalid('two notes share an id'); seen.add(n.id); out.push(n); }
+    const folders = new Set(out.map((n) => n.folder).filter(Boolean));
+    if (folders.size > FOLDERS_MAX) throw invalid('at most ' + FOLDERS_MAX + ' folders can be in use');
+    return out;
+  }
+  function cleanTomb(list, ids) {
+    if (list === undefined) return [];
+    if (!Array.isArray(list) || list.length > TOMB_MAX * 2) throw invalid('the delete markers are not valid');
+    const by = new Map();
+    for (const t of list) {
+      if (!isObj(t) || typeof t.id !== 'string' || !ID_RE.test(t.id) || BLOCKED.has(t.id)) throw invalid('a delete marker is not valid');
+      const at = cleanIso(t.at, 'a delete marker');
+      if (ids.has(t.id)) continue;
+      if (!by.has(t.id) || by.get(t.id) < at) by.set(t.id, at);
+    }
+    return pruneTomb(Array.from(by, ([id, at]) => ({ id, at })));
+  }
+  function pruneTomb(list, nowMs) {
+    const cut = (nowMs === undefined ? Date.now() : nowMs) - TOMB_DAYS * 86400000;
+    const keep = list.filter((t) => Date.parse(t.at) >= cut);
+    keep.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    return keep.slice(0, TOMB_MAX);
+  }
+  // The notes data: { schema: 1, notes, tomb }. Throws NOTES_INVALID; the size check covers the whole data with history.
+  function cleanData(d) {
+    if (!isObj(d)) throw invalid('the notes data must be an object');
+    if (d.schema !== 1) throw invalid('unknown notes format');
+    const notes = cleanList(d.notes, NOTES_MAX, 'notes');
+    const out = { schema: 1, notes, tomb: cleanTomb(d.tomb, new Set(notes.map((n) => n.id))) };
+    // Counted in UTF-8 bytes, so a sealed copy (base64 of these bytes) always stays under the 64 MB a record may have, whatever the script.
+    const js = JSON.stringify(out);
+    if (js.length > STORE_MAX || (js.length * 3 > STORE_MAX && enc.encode(js).length > STORE_MAX)) throw err('NOTES_FULL', 'Your notes would pass the notes size limit (30 MB with history). Nothing was saved. Delete or shorten old notes first.');
+    return out;
+  }
+  // Private notes (inside the private vault): the same notes, a smaller cap, no delete markers (the private vault syncs with the main vault).
+  function cleanPrivate(list) {
+    const out = cleanList(list, PRIV_NOTES_MAX, 'private notes');
+    if (JSON.stringify(out).length > PRIV_CHARS_MAX) throw err('NOTES_FULL', 'Your private notes would pass their size limit (4 million characters with history). Nothing was saved. Delete or shorten old private notes first.');
+    return out;
+  }
+  // The keys list kept in the main state: base64 of 32 random bytes each, newest first, no repeats, at most KEYS_MAX.
+  function cleanKeys(list) {
+    if (list === undefined) return undefined;
+    if (!Array.isArray(list) || !list.length || list.length > KEYS_MAX) throw new Error('Invalid data: notes keys');
+    const out = [];
+    for (const k of list) {
+      if (typeof k !== 'string' || k.length !== 44 || !B64.test(k) || !k.endsWith('=')) throw new Error('Invalid data: notes keys');
+      let raw;
+      try { raw = atob(k); } catch (e) { throw new Error('Invalid data: notes keys'); }
+      if (raw.length !== 32) throw new Error('Invalid data: notes keys');
+      if (!out.includes(k)) out.push(k);
+    }
+    return out;
+  }
+  // A copy that replaces the main state (a download or a restore) keeps every notes key this device knew, after its own, so a notes
+  // record sealed under any of them still opens. Newest first, at most KEYS_MAX.
+  function mergeKeys(incoming, local) {
+    const out = [];
+    for (const k of (incoming || []).concat(local || [])) if (!out.includes(k)) out.push(k);
+    if (!out.length) return undefined;
+    if (out.length <= KEYS_MAX) return out;
+    // Over the cap: the oldest keys go, but never the key each side uses now (its first), since a record sealed under it must stay readable.
+    const keep = out.slice(0, KEYS_MAX), must = (local || [])[0];
+    if (must && !keep.includes(must)) keep[KEYS_MAX - 1] = must;
+    return keep;
+  }
+
+  // ---------------------------------------------------------------- crypto
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  function unb64(s, max) {
+    if (typeof s !== 'string' || s.length > max || s.length % 4 || !B64.test(s)) throw err('NOTES_INVALID', 'The notes copy is not valid.');
+    const bin = atob(s), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  const hex = (u8) => Array.from(u8, (x) => x.toString(16).padStart(2, '0')).join('');
+  // The key id is public (it is on the sealed record): the first 8 bytes of a SHA-256 over a label and the key. It tells which key to use.
+  async function kidOf(keyB64) { return hex(new Uint8Array(await sub().digest('SHA-256', enc.encode('lifeos-notes-kid:' + keyB64))).subarray(0, 8)); }
+  async function importKeys(list) {
+    const out = [];
+    for (const k of list || []) {
+      const raw = unb64(k, 44);
+      try { out.push({ kid: await kidOf(k), key: await sub().importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']) }); }
+      finally { raw.fill(0); }
+    }
+    return out;
+  }
+  function newKeyB64() { const raw = W().getRandomValues(new Uint8Array(32)); try { return b64(raw); } finally { raw.fill(0); } }
+  const REC_KEYS = ['v', 'kind', 'kid', 'rev', 'updatedAt', 'deviceId', 'iv', 'ct'];
+  // The sealed record, checked without any key. Unknown fields are refused.
+  function parseRecord(r) {
+    const no = () => err('NOTES_INVALID', 'The notes copy is not valid.');
+    if (!isObj(r) || r.v !== 1 || r.kind !== KIND) throw no();
+    for (const k of Object.keys(r)) if (!REC_KEYS.includes(k)) throw no();
+    if (typeof r.kid !== 'string' || !KID_RE.test(r.kid)) throw no();
+    if (!Number.isInteger(r.rev) || r.rev < 0 || r.rev > 1e9) throw no();
+    if (typeof r.updatedAt !== 'string' || r.updatedAt.length > 40 || typeof r.deviceId !== 'string' || r.deviceId.length > 64) throw no();
+    if (unb64(r.iv, 16).length !== 12) throw no();
+    if (typeof r.ct !== 'string' || r.ct.length < 24 || r.ct.length > REMOTE_MAX) throw no();
+    if (r.ct.length % 4 || !B64.test(r.ct)) throw no();
+    return { v: 1, kind: KIND, kid: r.kid, rev: r.rev, updatedAt: r.updatedAt, deviceId: r.deviceId, iv: r.iv, ct: r.ct };
+  }
+  async function seal(k, plain, m) {
+    const iv = W().getRandomValues(new Uint8Array(12));
+    const body = Object.assign({}, plain, { _meta: { rev: m.rev, updatedAt: m.updatedAt, deviceId: m.deviceId } });
+    const ct = new Uint8Array(await sub().encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(AAD + k.kid) }, k.key, enc.encode(JSON.stringify(body))));
+    return { v: 1, kind: KIND, kid: k.kid, rev: m.rev, updatedAt: m.updatedAt, deviceId: m.deviceId, iv: b64(iv), ct: b64(ct) };
+  }
+  // Open a record with one of the known keys. NOTES_KEY: sealed under a key this vault does not hold. NOTES_TAMPER: the outer and inner
+  // revision fields disagree. NOTES_INVALID: anything else.
+  async function openRecord(rec, ks) {
+    const r = parseRecord(rec);
+    const k = (ks || []).find((x) => x.kid === r.kid);
+    if (!k) throw err('NOTES_KEY', 'These notes were saved under a notes key this vault does not hold.');
+    let p;
+    try {
+      const pt = await sub().decrypt({ name: 'AES-GCM', iv: unb64(r.iv, 16), additionalData: enc.encode(AAD + r.kid) }, k.key, unb64(r.ct, REMOTE_MAX));
+      p = JSON.parse(dec.decode(pt));
+    } catch (e) { throw err('NOTES_INVALID', 'The notes copy could not be opened. It may be damaged.'); }
+    const m = isObj(p) ? p._meta : null;
+    if (!isObj(m) || m.rev !== r.rev || m.updatedAt !== r.updatedAt || m.deviceId !== r.deviceId) throw err('NOTES_TAMPER', 'The notes copy failed its revision check. It may have been altered.');
+    return { plain: p, meta: { rev: r.rev, updatedAt: r.updatedAt, deviceId: r.deviceId }, kid: r.kid };
+  }
+
+  // ---------------------------------------------------------------- module state (only while unlocked)
+  // status: 'closed' (locked), 'ready', or 'error' (the record on this device did not open; nothing is written over it).
+  let status = 'closed', errCode = null, keys = null, data = null, local = null, meta = null, deviceId = '', queue = Promise.resolve(), gen = 0;
+  const serial = (fn) => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
+  const S = () => L.store;
+  const adapter = () => S()._kv();
+  const emptyData = () => ({ schema: 1, notes: [], tomb: [] });
+  const emptyLocal = () => ({ sync: {} });
+  function cleanLocal(x) {
+    const out = emptyLocal();
+    if (!isObj(x) || !isObj(x.sync)) return out;
+    for (const t of ['nas', 'drive']) {
+      const s = x.sync[t];
+      if (!isObj(s) || !Number.isInteger(s.rev) || s.rev < 0 || s.rev > 1e9 || !isObj(s.base)) continue;
+      const base = {};
+      let n = 0;
+      for (const id of Object.keys(s.base)) {
+        if (!ID_RE.test(id) || BLOCKED.has(id) || typeof s.base[id] !== 'string' || !/^[0-9a-f]{32}$/.test(s.base[id])) continue;
+        if (++n > NOTES_MAX * 2) break;
+        base[id] = s.base[id];
+      }
+      out.sync[t] = { rev: s.rev, base };
+    }
+    return out;
+  }
+  const isReady = () => status === 'ready';
+  const requireReady = () => {
+    if (status === 'closed') throw new Error('LOCKED');
+    if (status === 'error') throw err('NOTES_UNAVAILABLE', 'Your notes on this device could not be opened, so nothing was saved. Open Notes for the ways to bring them back.');
+  };
+  const mainKeys = () => { const st = S().getState(); return Array.isArray(st.notesKeys) ? st.notesKeys.slice() : []; };
+
+  // Called by the store after an unlock, a new vault, a restore onto a new device or a download onto a new device. Never throws:
+  // a record that does not open leaves the notes unavailable (status 'error') and the record untouched.
+  async function load() {
+    const g = ++gen;
+    status = 'closed'; errCode = null; keys = null; data = null; local = null; meta = null;
+    if (!S() || !S().isUnlocked()) return;
+    try {
+      const ks = await importKeys(mainKeys());
+      const rec = await adapter().get(REC);
+      if (g !== gen) return;
+      let oldKid = false;
+      if (!rec) { keys = ks; data = emptyData(); local = emptyLocal(); meta = { rev: 0, updatedAt: '', deviceId: '' }; status = 'ready'; }
+      else {
+        const o = await openRecord(rec, ks);
+        if (g !== gen) return;
+        const d = cleanData({ schema: o.plain.schema, notes: o.plain.notes, tomb: o.plain.tomb });
+        keys = ks; data = d; local = cleanLocal(o.plain.local); meta = o.meta; status = 'ready';
+        oldKid = o.kid !== ks[0].kid;
+      }
+      deviceId = (meta && meta.deviceId) || deviceId || S().newId();
+      // Sealed under an older key of the list: sealed again under the current one now, so dropping old keys later never strands it.
+      if (oldKid) await reseal();
+    } catch (e) {
+      if (g !== gen) return;
+      status = 'error'; errCode = e && typeof e.code === 'string' ? e.code : 'NOTES_INVALID';
+      if (L.ops && L.ops.record) { try { L.ops.record(errCode === 'NOTES_TAMPER' ? 'NOTES_TAMPER' : errCode === 'NOTES_KEY' ? 'NOTES_KEY' : 'NOTES_OPEN_FAIL', 'notes'); } catch (x) { /* diagnostics never block */ } }
+    }
+    if (L.search) L.search.invalidate();
+  }
+  // The keys list in the main state changed (a download or restore merged keys): import them again. The notes stay as they are.
+  async function reloadKeys() {
+    if (status === 'closed') return;
+    if (status === 'error') { await load(); return; }
+    const g = gen, ks = await importKeys(mainKeys());
+    if (g !== gen || status !== 'ready') return;
+    const was = keys.length ? keys[0].kid : '';
+    keys = ks;
+    if (keys.length && keys[0].kid !== was && meta.rev > 0) await reseal();
+  }
+  // When the notes record does not open (status 'error'), the owner may save it to a file and start an empty notes store, so notes work
+  // again on this device; a sync then brings back the notes kept on the NAS or Drive. The record is saved first (opts.saveBackup), never
+  // used, and nothing else changes. If the record opens after all (for example a storage error that has passed), nothing is removed.
+  async function startOver(opts) {
+    if (!opts || typeof opts.saveBackup !== 'function') throw err('NEED_BACKUP', 'A copy of the unreadable notes is required first.');
+    const r = await serial(async () => {
+      if (status !== 'error') throw err('BAD_DECISION', 'Your notes open normally, so nothing was changed.');
+      const g = gen;
+      const ks = await importKeys(mainKeys());
+      const rec = await adapter().get(REC);
+      if (g !== gen) throw new Error('LOCKED');
+      if (rec) {
+        let opens = false;
+        try { await openRecord(rec, ks); opens = true; } catch (e) { /* stays unreadable */ }
+        if (opens) return 'opens';
+        await opts.saveBackup(JSON.stringify(rec), 'lifeos-notes-unreadable-' + now().slice(0, 10) + '.json');
+        if (g !== gen) throw new Error('LOCKED');
+        await adapter().del(REC);
+      }
+      if (g !== gen) throw new Error('LOCKED');
+      keys = ks; data = emptyData(); local = emptyLocal(); meta = { rev: 0, updatedAt: '', deviceId: '' }; status = 'ready'; errCode = null;
+      deviceId = deviceId || S().newId();
+      return 'started';
+    });
+    if (r === 'opens') { await load(); throw err('BAD_DECISION', 'Your notes opened this time, so nothing was changed.'); }
+    if (L.search) L.search.invalidate();
+    return { kind: 'started' };
+  }
+  // Seal the notes again under the current key (no change to the notes). Failures are left for the next save to retry.
+  function reseal() { return write(() => {}).catch(() => {}); }
+  function drop() {
+    gen++;
+    if (data) { try { for (const n of data.notes) { n.body = ''; n.title = ''; n.versions = []; } } catch (e) { /* ignore */ } }
+    status = 'closed'; errCode = null; keys = null; data = null; local = null; meta = null;
+  }
+
+  // The current key, made on the first save that needs one: a new random key is written into the main vault first (the main save
+  // happens before any record is sealed under it, so a record never exists under a key the vault does not hold).
+  // SEC-148: keys imported while LifeOS locked are never kept (the lock has already dropped everything).
+  async function currentKey() {
+    if (!keys.length) {
+      const g = gen;
+      await S().commit((st) => { if (!Array.isArray(st.notesKeys) || !st.notesKeys.length) st.notesKeys = [newKeyB64()]; });
+      const ks = await importKeys(mainKeys());
+      if (g !== gen) throw new Error('LOCKED');
+      if (!ks.length) throw err('NOTES_INVALID', 'The notes key could not be made.');
+      keys = ks;
+    }
+    return keys[0];
+  }
+  // One write of the notes record: fn changes a copy of the data (and local bookkeeping); it is checked, sealed and stored, then swapped in.
+  // writeIn runs inside the serial queue already (a move between the notes store and the private vault is one queued task, SEC-149).
+  async function writeIn(fn) {
+    requireReady();
+    const g = gen;
+    const work = clone(data), loc = clone(local);
+    const r = await fn(work, loc);
+    if (g !== gen) throw new Error('LOCKED');
+    const clean = cleanData(work);
+    const k = await currentKey();
+    if (g !== gen) throw new Error('LOCKED');
+    const m = { rev: meta.rev + 1, updatedAt: new Date().toISOString(), deviceId };
+    const rec = await seal(k, Object.assign({}, clean, { local: cleanLocal(loc) }), m);
+    if (g !== gen) throw new Error('LOCKED');
+    await adapter().set(REC, rec);
+    if (g !== gen) throw new Error('LOCKED');
+    data = clean; local = cleanLocal(loc); meta = m;
+    if (L.search) L.search.invalidate();
+    return r;
+  }
+  const write = (fn) => serial(() => writeIn(fn));
+
+  // ---------------------------------------------------------------- reading
+  const now = () => new Date().toISOString();
+  const privList = () => { if (!L.priv || !L.priv.isOpen() || !L.priv.getNotes) return []; try { return L.priv.getNotes(); } catch (e) { return []; } };
+  // Every note this screen may show: the public ones, and the private ones while the private vault is open. Each carries `priv`.
+  function list() {
+    if (status !== 'ready') return [];
+    const out = data.notes.map((n) => Object.assign(clone(n), { priv: false }));
+    for (const n of privList()) out.push(Object.assign(n, { priv: true }));
+    return out;
+  }
+  // priv: true for the private copy, false for the public one; left out, the first found. A note can have a copy on each side with the
+  // same id (a move cut short, or a note made private here and edited elsewhere), so the screen always says which one it shows (SEC-150).
+  function get(id, priv) { return list().find((n) => n.id === id && (typeof priv !== 'boolean' || n.priv === priv)) || null; }
+  const sortNotes = (a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : a.title.localeCompare(b.title));
+  // filter: { q, type ('' | 'inbox' | 'pinned' | a type), folder, tag, archived }
+  function find(f) {
+    f = f || {};
+    const q = L.search ? L.search.fold(f.q || '') : String(f.q || '').toLowerCase();
+    return list().filter((n) => {
+      if (!f.archived && n.archived) return false;
+      if (f.type === 'inbox' && n.type !== 'capture') return false;
+      if (f.type === 'pinned' && !n.pinned) return false;
+      if (f.type && TYPES.includes(f.type) && n.type !== f.type) return false;
+      if (f.folder && n.folder !== f.folder && n.folder.indexOf(f.folder + '/') !== 0) return false;
+      if (f.tag && !n.tags.includes(f.tag)) return false;
+      if (q) { const fold = L.search ? L.search.fold : (s) => s.toLowerCase(); if (fold(n.title + ' ' + n.tags.join(' ') + ' ' + n.folder).indexOf(q) < 0 && fold(n.body).indexOf(q) < 0) return false; }
+      return true;
+    }).sort(sortNotes);
+  }
+  function folders() {
+    const m = new Map();
+    for (const n of list()) if (n.folder) { const parts = n.folder.split('/'); for (let i = 1; i <= parts.length; i++) { const p = parts.slice(0, i).join('/'); m.set(p, (m.get(p) || 0) + (i === parts.length ? 1 : 0)); } }
+    return Array.from(m, ([path, count]) => ({ path, count })).sort((a, b) => a.path.localeCompare(b.path));
+  }
+  function tags() {
+    const m = new Map();
+    for (const n of list()) for (const t of n.tags) m.set(t, (m.get(t) || 0) + 1);
+    return Array.from(m, ([tag, count]) => ({ tag, count })).sort((a, b) => a.tag.localeCompare(b.tag));
+  }
+  const publicCount = () => (status === 'ready' ? data.notes.length : 0);
+  // Counts only (the Overview card and diagnostics).
+  function counts() {
+    const all = list();
+    return { total: all.length, inbox: all.filter((n) => n.type === 'capture' && !n.archived).length, pinned: all.filter((n) => n.pinned && !n.archived).length, privateCount: all.filter((n) => n.priv).length };
+  }
+
+  // ---------------------------------------------------------------- writing
+  function makeNote(input) {
+    const t = now();
+    return cleanNote({ id: S().newId(), title: input.title, body: input.body || '', type: input.type || 'note', folder: input.folder || '', tags: input.tags || [], pinned: !!input.pinned, archived: false, createdAt: t, updatedAt: t, versions: [] });
+  }
+  // The history rule: a save that changes the title or text keeps the earlier title and text, unless the newest kept version is less than
+  // 10 minutes old (one version per 10 minutes of editing). The newest 20 are kept.
+  function applyPatch(n, patch, force) {
+    const t = now();
+    const next = clone(n);
+    if (patch.title !== undefined) next.title = cleanTitle(patch.title);
+    if (patch.body !== undefined) next.body = cleanBody(patch.body);
+    if (patch.type !== undefined) { if (!TYPES.includes(patch.type)) throw invalid('the type must be one of ' + TYPES.join(', ')); next.type = patch.type; }
+    if (patch.folder !== undefined) next.folder = cleanFolder(patch.folder);
+    if (patch.tags !== undefined) next.tags = cleanTags(patch.tags);
+    if (patch.pinned !== undefined) next.pinned = patch.pinned === true;
+    if (patch.archived !== undefined) next.archived = patch.archived === true;
+    const textChanged = next.title !== n.title || next.body !== n.body;
+    if (textChanged) {
+      const newest = n.versions[0];
+      if (force || !newest || Date.parse(t) - Date.parse(newest.kept) >= VERSION_GAP_MS) next.versions = [{ at: n.updatedAt, kept: t, title: n.title, body: n.body }].concat(n.versions).slice(0, VERSIONS_MAX);
+    }
+    const changed = JSON.stringify(Object.assign({}, next, { versions: 0 })) !== JSON.stringify(Object.assign({}, n, { versions: 0 }));
+    if (changed) next.updatedAt = t;
+    return { note: cleanNote(next), changed };
+  }
+  function privCommit(fn) {
+    if (!L.priv || !L.priv.isOpen()) return Promise.reject(new Error('The private vault is closed.'));
+    return L.priv.commit((inner) => { inner.notes = Array.isArray(inner.notes) ? inner.notes : []; return fn(inner.notes); });
+  }
+  const isPrivNote = (id) => privList().some((n) => n.id === id);
+  // Which copy a change is for: opts.priv when given (the screen always gives it), else the private copy when there is one.
+  const onPriv = (id, opts) => (opts && typeof opts.priv === 'boolean' ? opts.priv : isPrivNote(id));
+  // A note's content, compared without any await (the fields a fingerprint covers).
+  const contentKey = (n) => JSON.stringify([n.title, n.body, n.type, n.folder, n.tags, n.pinned, n.archived]);
+  // SEC-146: the private vault holds notes and is closed, so which notes were made private here cannot be checked.
+  const privHidden = () => { if (!S() || !S().isUnlocked()) return false; try { return !!(L.priv && !L.priv.isOpen() && L.priv.marks(S().getState()).includes('notes')); } catch (e) { return true; } };
+  // New note. opts.priv: save it inside the private vault (it must be open).
+  async function create(input, opts) {
+    if (!isObj(input)) throw invalid('nothing to save');
+    const n = makeNote(input);
+    if (opts && opts.priv) { await privCommit((list) => { list.push(n); }); if (L.search) L.search.invalidate(); return n.id; }
+    await write((d) => {
+      if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
+      d.notes.push(n);
+    });
+    return n.id;
+  }
+  // Quick capture: the first line is the title (up to 200 characters; any more of that line starts the text), the rest is the text.
+  function splitCapture(text) {
+    if (typeof text !== 'string') throw invalid('nothing to save');
+    const t = strip(text).replace(/\r\n?/g, '\n').trim();
+    if (!t) throw invalid('type something to capture');
+    const nl = t.indexOf('\n'), first = (nl < 0 ? t : t.slice(0, nl)).trim(), rest = nl < 0 ? '' : t.slice(nl + 1);
+    if (first.length <= TITLE_MAX) return { title: first, body: rest };
+    const cut = first.lastIndexOf(' ', TITLE_MAX) > 40 ? first.lastIndexOf(' ', TITLE_MAX) : TITLE_MAX;
+    return { title: first.slice(0, cut).trim(), body: (first.slice(cut).trim() + (rest ? '\n' + rest : '')) };
+  }
+  function capture(text, opts) { const p = splitCapture(text); return create({ title: p.title, body: p.body, type: 'capture' }, opts); }
+  // opts.priv: which copy (see get). opts.base: the title and text the editor started from. When the note's text changed since (a sync
+  // brought in an edit from another device), that text is always kept in the history, whatever its age (SEC-151).
+  async function update(id, patch, opts) {
+    if (!isObj(patch)) throw invalid('nothing to save');
+    const base = opts && isObj(opts.base) ? opts.base : null;
+    const apply = (n) => applyPatch(n, patch, !!base && (n.title !== base.title || n.body !== base.body)).note;
+    if (onPriv(id, opts)) {
+      await privCommit((list) => { const i = list.findIndex((n) => n.id === id); if (i < 0) throw err('NOTES_GONE', 'That note is no longer here.'); list[i] = apply(cleanNote(list[i])); });
+      if (L.search) L.search.invalidate();
+      return;
+    }
+    await write((d) => {
+      const i = d.notes.findIndex((n) => n.id === id);
+      if (i < 0) throw err('NOTES_GONE', 'That note is no longer here. It may have been deleted on another device.');
+      d.notes[i] = apply(d.notes[i]);
+    });
+  }
+  async function remove(id, opts) {
+    if (onPriv(id, opts)) {
+      await privCommit((list) => { const i = list.findIndex((n) => n.id === id); if (i >= 0) list.splice(i, 1); });
+      if (L.search) L.search.invalidate();
+      return;
+    }
+    await write((d) => {
+      const i = d.notes.findIndex((n) => n.id === id);
+      if (i < 0) return;
+      d.notes.splice(i, 1);
+      d.tomb = pruneTomb(d.tomb.filter((t) => t.id !== id).concat([{ id, at: now() }]));
+    });
+  }
+  // Restore a version: the current title and text join the history first, then the chosen version becomes current.
+  async function restoreVersion(id, kept, opts) {
+    const pick = (n) => { const v = n.versions.find((x) => x.kept === kept); if (!v) throw err('NOTES_GONE', 'That version is no longer in the history.'); return applyPatch(n, { title: v.title, body: v.body }, true).note; };
+    if (onPriv(id, opts)) {
+      await privCommit((list) => { const i = list.findIndex((n) => n.id === id); if (i < 0) throw err('NOTES_GONE', 'That note is no longer here.'); list[i] = pick(cleanNote(list[i])); });
+      if (L.search) L.search.invalidate();
+      return;
+    }
+    await write((d) => { const i = d.notes.findIndex((n) => n.id === id); if (i < 0) throw err('NOTES_GONE', 'That note is no longer here.'); d.notes[i] = pick(d.notes[i]); });
+  }
+  // Moves between the notes store and the private vault. The note is saved on its new side first, then removed from the old one: a
+  // failure in between leaves two copies, never none. A note leaving the public store gets a delete marker so other devices drop it.
+  // SEC-149: each move is one task in the notes queue, so the note copied is the one stored (a sync running at that moment finishes
+  // first). SEC-150: when the other side already holds a note with this id and other content, the moved note comes in under a new id,
+  // so neither text is lost. Resolves to the moved note's id.
+  function makePrivate(id) {
+    return serial(async () => {
+      if (!L.priv || !L.priv.isOpen()) throw new Error('The private vault is closed.');
+      requireReady();
+      const g = gen;
+      const n = data.notes.find((x) => x.id === id);
+      if (!n) throw err('NOTES_GONE', 'That note is no longer here.');
+      const copy = clone(n);
+      let newId = id;
+      await privCommit((list) => {
+        const i = list.findIndex((x) => x.id === id);
+        if (i >= 0 && contentKey(list[i]) === contentKey(copy)) return;
+        if (list.length >= PRIV_NOTES_MAX) throw err('NOTES_FULL', 'The private vault holds ' + PRIV_NOTES_MAX.toLocaleString('en-US') + ' notes, the most it keeps.');
+        if (i >= 0) { newId = S().newId(); copy.id = newId; }
+        list.push(copy);
+      });
+      if (g !== gen) throw new Error('LOCKED');
+      await writeIn((d) => {
+        const i = d.notes.findIndex((x) => x.id === id);
+        if (i >= 0) d.notes.splice(i, 1);
+        d.tomb = pruneTomb(d.tomb.filter((t) => t.id !== id).concat([{ id, at: now() }]));
+      });
+      return newId;
+    }).then((r) => { if (L.search) L.search.invalidate(); return r; });
+  }
+  function makePublic(id) {
+    return serial(async () => {
+      if (!L.priv || !L.priv.isOpen()) throw new Error('The private vault is closed.');
+      requireReady();
+      const g = gen;
+      const n = privList().find((x) => x.id === id);
+      if (!n) throw err('NOTES_GONE', 'That note is no longer here.');
+      const copy = cleanNote(n), was = contentKey(copy);
+      let newId = id;
+      await writeIn((d) => {
+        const i = d.notes.findIndex((x) => x.id === id);
+        if (i >= 0 && contentKey(d.notes[i]) === was) return;
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
+        if (i >= 0) { newId = S().newId(); copy.id = newId; }
+        d.notes.push(copy);
+        if (i < 0) d.tomb = d.tomb.filter((t) => t.id !== id);
+      });
+      if (g !== gen) throw new Error('LOCKED');
+      // Removed from the private vault only as it was copied: a change made there meanwhile keeps both copies.
+      await privCommit((list) => { const i = list.findIndex((x) => x.id === id); if (i >= 0 && contentKey(list[i]) === was) list.splice(i, 1); });
+      return newId;
+    }).then((r) => { if (L.search) L.search.invalidate(); return r; });
+  }
+
+  // ---------------------------------------------------------------- backups
+  // The public notes as plaintext for a backup file (the backup is sealed under its own passphrase). Private notes travel inside the
+  // private vault, which is part of the main state. Null when this device has no readable notes (nothing is added then).
+  function forBackup() { return status === 'ready' && data.notes.length + data.tomb.length ? { schema: 1, notes: clone(data.notes), tomb: clone(data.tomb) } : null; }
+  // A restored backup's notes replace this device's notes (checked first). Works on a device whose own record did not open: that record
+  // is saved to a file first (opts.saveBackup(text, name)), as Start over does, and without opts.saveBackup nothing is written (SEC-145).
+  function replaceAll(plain, opts) {
+    const clean = cleanData(plain);
+    const save = opts && typeof opts.saveBackup === 'function' ? opts.saveBackup : null;
+    return serial(async () => {
+      if (status === 'closed') throw new Error('LOCKED');
+      const g = gen;
+      // The restore may have brought keys with it: always use the main state's list as it is now.
+      let ks = await importKeys(mainKeys());
+      if (g !== gen) throw new Error('LOCKED');
+      if (status === 'error') {
+        const old = await adapter().get(REC);
+        if (g !== gen) throw new Error('LOCKED');
+        if (old) {
+          if (!save) throw err('NEED_BACKUP', UNREADABLE_FIRST);
+          await save(JSON.stringify(old), 'lifeos-notes-unreadable-' + now().slice(0, 10) + '.json');
+          if (g !== gen) throw new Error('LOCKED');
+        }
+        local = emptyLocal(); meta = { rev: 0, updatedAt: '', deviceId: deviceId || S().newId() };
+      }
+      // A restore starts the sync bookkeeping over: the restored notes are merged with each copy as new, so nothing there is lost.
+      const loc = emptyLocal();
+      if (!ks.length) {
+        await S().commit((st) => { if (!Array.isArray(st.notesKeys) || !st.notesKeys.length) st.notesKeys = [newKeyB64()]; });
+        ks = await importKeys(mainKeys());
+      }
+      if (g !== gen) throw new Error('LOCKED');
+      keys = ks;
+      const m = { rev: meta.rev + 1, updatedAt: now(), deviceId: deviceId || S().newId() };
+      const rec = await seal(keys[0], Object.assign({}, clean, { local: loc }), m);
+      if (g !== gen) throw new Error('LOCKED');
+      await adapter().set(REC, rec);
+      data = clean; local = loc; meta = m; status = 'ready'; errCode = null;
+      if (L.search) L.search.invalidate();
+    });
+  }
+  // The notes part of a backup file: validated, or null when the file has none. Throws NOTES_INVALID for a damaged notes part.
+  const readBackupPart = (x) => (x === undefined || x === null ? null : cleanData(x));
+
+  // ---------------------------------------------------------------- sync (a second file next to the vault)
+  // A target: { name: 'nas' | 'drive', get(): Promise<null | { text, tag }>, put(text, tag): Promise<tag> }. `tag` is the target's
+  // compare-and-swap token for the copy just read (the NAS service revision, or the Drive file and its version); put refuses with
+  // REMOTE_CHANGED when the copy changed in between.
+  // Merge, one note at a time, against what this device last synced with this target (`base`: id -> content fingerprint).
+  async function fpOf(n) {
+    const s = JSON.stringify([n.title, n.body, n.type, n.folder, n.tags, n.pinned, n.archived]);
+    return hex(new Uint8Array(await sub().digest('SHA-256', enc.encode(s))).subarray(0, 16));
+  }
+  async function merge(loc, rem, base, nowIso) {
+    const t = nowIso || now();
+    const lm = new Map(loc.notes.map((n) => [n.id, n])), rm = new Map(rem.notes.map((n) => [n.id, n]));
+    const lt = new Map(loc.tomb.map((x) => [x.id, x.at])), rt = new Map(rem.tomb.map((x) => [x.id, x.at]));
+    const ids = new Set([...lm.keys(), ...rm.keys()]);
+    const out = [], stats = { incoming: 0, outgoing: 0, conflicts: 0, deleted: 0 };
+    const tomb = new Map();
+    for (const [id, at] of lt) tomb.set(id, at);
+    for (const [id, at] of rt) if (!tomb.has(id) || tomb.get(id) < at) tomb.set(id, at);
+    for (const id of ids) {
+      const inBase = Object.prototype.hasOwnProperty.call(base, id), l = lm.get(id), r = rm.get(id), b = inBase ? base[id] : undefined;
+      if (l && r) {
+        const hl = await fpOf(l), hr = await fpOf(r);
+        if (hl === hr) { out.push(l); continue; }
+        const lch = hl !== b, rch = hr !== b;
+        if (lch && !rch) { out.push(l); stats.outgoing++; continue; }
+        if (rch && !lch) { out.push(r); stats.incoming++; continue; }
+        // Changed on both sides: the more recent one stays; the other is kept as a new note.
+        const keepL = l.updatedAt >= r.updatedAt, win = keepL ? l : r, lose = keepL ? r : l;
+        out.push(win);
+        out.push(cleanNote({ id: S().newId(), title: (lose.title + ' (conflict copy)').slice(0, TITLE_MAX), body: lose.body, type: lose.type, folder: lose.folder, tags: lose.tags, pinned: false, archived: lose.archived, createdAt: t, updatedAt: t, versions: [] }));
+        stats.conflicts++; stats.incoming++; stats.outgoing++;
+        continue;
+      }
+      if (l) {
+        const changed = (await fpOf(l)) !== b;
+        if (rt.has(id) && !changed) { stats.deleted++; continue; } // deleted there, unchanged here: deleted
+        out.push(l); // new here, changed here (an edit beats a delete), or missing there with no marker: kept
+        if (changed || !rt.has(id)) stats.outgoing += b === undefined || changed ? 1 : 0;
+        continue;
+      }
+      const changed = (await fpOf(r)) !== b;
+      if (lt.has(id) && !changed) continue; // deleted here, unchanged there: stays deleted
+      // SEC-147: here at the last sync and gone from here since, unchanged there: deleted (or made private) here, even when its marker
+      // has already expired. A note leaves this device only with a marker or in a merge (which moves the base on), so nothing else
+      // matches. The marker is set again, so the delete reaches the other devices too.
+      if (inBase && !changed) { if (!tomb.has(id)) tomb.set(id, t); continue; }
+      out.push(r); stats.incoming++;
+    }
+    const present = new Set(out.map((n) => n.id));
+    const tl = pruneTomb(Array.from(tomb, ([id, at]) => ({ id, at })).filter((x) => !present.has(x.id)), Date.parse(t));
+    return { data: { schema: 1, notes: out, tomb: tl }, stats };
+  }
+  async function fpMap(notes) { const m = {}; for (const n of notes) m[n.id] = await fpOf(n); return m; }
+  const sameSet = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); if (ka.length !== kb.length) return false; for (const k of ka) if (a[k] !== b[k]) return false; return true; };
+  const tombKey = (list) => list.map((x) => x.id).sort().join(',');
+  function decodeRemote(text) {
+    if (typeof text !== 'string' || text.length > REMOTE_MAX) throw err('NOTES_INVALID', 'The notes copy is not valid.');
+    let o;
+    try { o = JSON.parse(text); } catch (e) { throw err('NOTES_INVALID', 'The notes copy is not valid.'); }
+    return o;
+  }
+  async function openRemote(text, ks) {
+    const o = await openRecord(decodeRemote(text), ks || keys);
+    const d = cleanData({ schema: o.plain.schema, notes: o.plain.notes, tomb: o.plain.tomb });
+    return { data: d, meta: o.meta };
+  }
+  const targetName = (t) => (t && (t.name === 'nas' || t.name === 'drive') ? t.name : null);
+  // Sync the notes with one target. Resolves to { kind: 'none' | 'uploaded' | 'downloaded' | 'merged' | 'in-sync', incoming, outgoing, conflicts }.
+  // Refuses with NOTES_ROLLBACK (an older copy than last synced) or NOTES_KEY (a copy under a key this vault does not hold); both leave
+  // everything as it was, and replaceRemote then decides.
+  function sync(target) {
+    const name = targetName(target);
+    if (!name) return Promise.reject(err('BAD_TARGET', 'Unknown sync target.'));
+    return serial(async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        requireReady();
+        const g = gen;
+        const book = (local.sync && local.sync[name]) || { rev: 0, base: {} };
+        const remote = await target.get();
+        if (g !== gen) throw new Error('LOCKED');
+        if (!remote) {
+          if (!data.notes.length && !data.tomb.length) return { kind: 'none', incoming: 0, outgoing: 0, conflicts: 0 };
+          const rev = book.rev + 1;
+          const k = await currentKey();
+          const rec = await seal(k, { schema: 1, notes: data.notes, tomb: data.tomb }, { rev, updatedAt: now(), deviceId });
+          try { await target.put(JSON.stringify(rec), null); } catch (e) { if (e && e.code === 'REMOTE_CHANGED' && attempt < 2) continue; throw e; }
+          if (g !== gen) throw new Error('LOCKED');
+          await saveBook(name, rev, await fpMap(data.notes), g);
+          return { kind: 'uploaded', incoming: 0, outgoing: data.notes.length, conflicts: 0 };
+        }
+        const r = await openRemote(remote.text);
+        if (g !== gen) throw new Error('LOCKED');
+        if (r.meta.rev < book.rev) throw err('NOTES_ROLLBACK', 'The notes copy is older than the last sync. It was not used and nothing changed.');
+        const mg = await merge({ notes: data.notes, tomb: data.tomb }, r.data, book.base);
+        const merged = cleanData(mg.data);
+        const mfp = await fpMap(merged.notes), rfp = await fpMap(r.data.notes), lfp = await fpMap(data.notes);
+        const remoteSame = sameSet(mfp, rfp) && tombKey(merged.tomb) === tombKey(r.data.tomb);
+        const localSame = sameSet(mfp, lfp) && tombKey(merged.tomb) === tombKey(data.tomb);
+        let rev = r.meta.rev;
+        if (!remoteSame) {
+          rev = Math.max(r.meta.rev, book.rev) + 1;
+          const k = await currentKey();
+          const rec = await seal(k, { schema: 1, notes: merged.notes, tomb: merged.tomb }, { rev, updatedAt: now(), deviceId });
+          try { await target.put(JSON.stringify(rec), remote.tag); } catch (e) { if (e && e.code === 'REMOTE_CHANGED' && attempt < 2) continue; throw e; }
+        }
+        if (g !== gen) throw new Error('LOCKED');
+        await commitMerged(name, localSame ? null : merged, rev, mfp, g);
+        const kind = remoteSame && localSame ? 'in-sync' : remoteSame ? 'downloaded' : localSame ? 'uploaded' : 'merged';
+        return { kind, incoming: mg.stats.incoming, outgoing: remoteSame ? 0 : mg.stats.outgoing, conflicts: mg.stats.conflicts };
+      }
+      throw err('REMOTE_CHANGED', 'The notes copy kept changing while syncing. Nothing was overwritten. Run sync again.');
+    });
+  }
+  // Inside the serial queue already: store the merged notes (or only the bookkeeping) in one write.
+  async function commitMerged(name, merged, rev, base, g) {
+    const work = merged ? clone(merged) : clone(data), loc = clone(local);
+    loc.sync[name] = { rev, base };
+    const clean = cleanData(work);
+    const k = await currentKey();
+    if (g !== gen) throw new Error('LOCKED');
+    const m = { rev: meta.rev + 1, updatedAt: now(), deviceId };
+    const rec = await seal(k, Object.assign({}, clean, { local: cleanLocal(loc) }), m);
+    if (g !== gen) throw new Error('LOCKED');
+    await adapter().set(REC, rec);
+    data = clean; local = cleanLocal(loc); meta = m;
+    if (L.search) L.search.invalidate();
+  }
+  const saveBook = (name, rev, base, g) => commitMerged(name, null, rev, base, g);
+  // After NOTES_ROLLBACK or NOTES_KEY: replace the target's notes copy with this device's notes. The copy there is checked again, saved
+  // to a file first (opts.saveBackup(text, name)), never used; the write is a compare-and-swap on the copy just read.
+  const REPLACEABLE = ['NOTES_KEY', 'NOTES_TAMPER', 'NOTES_INVALID'];
+  function replaceRemote(target, opts) {
+    const name = targetName(target);
+    if (!name) return Promise.reject(err('BAD_TARGET', 'Unknown sync target.'));
+    if (!opts || typeof opts.saveBackup !== 'function') return Promise.reject(err('NEED_BACKUP', 'A backup of the notes copy is required first.'));
+    return serial(async () => {
+      requireReady();
+      const g = gen;
+      const book = (local.sync && local.sync[name]) || { rev: 0, base: {} };
+      const remote = await target.get();
+      if (g !== gen) throw new Error('LOCKED');
+      if (!remote) throw err('BAD_DECISION', 'There is no notes copy there now. Run sync again.');
+      let older = false, remoteRev = 0;
+      try { const r = await openRemote(remote.text); remoteRev = r.meta.rev; older = r.meta.rev < book.rev; }
+      // SEC-154: a copy that does not open (another key, damaged, or altered) may be replaced too, after it is saved to a file.
+      catch (e) { if (!e || !REPLACEABLE.includes(e.code)) throw e; older = true; try { remoteRev = parseRecord(decodeRemote(remote.text)).rev; } catch (x) { remoteRev = 0; } }
+      if (!older) throw err('BAD_DECISION', 'The notes copy there opens and is not older than the last sync, so nothing was replaced. Run sync again.');
+      await opts.saveBackup(remote.text, 'lifeos-notes-' + name + '-copy-' + now().slice(0, 10) + '.json');
+      if (g !== gen) throw new Error('LOCKED');
+      const rev = Math.max(remoteRev, book.rev) + 1;
+      const k = await currentKey();
+      const rec = await seal(k, { schema: 1, notes: data.notes, tomb: data.tomb }, { rev, updatedAt: now(), deviceId });
+      await target.put(JSON.stringify(rec), remote.tag);
+      if (g !== gen) throw new Error('LOCKED');
+      await saveBook(name, rev, await fpMap(data.notes), g);
+      return { kind: 'uploaded', incoming: 0, outgoing: data.notes.length, conflicts: 0 };
+    });
+  }
+  // Bring back the notes in a notes file LifeOS saved (start over, Replace the notes copy). Nothing here is lost: a note that is not here
+  // is added; one that is here with other text comes in as a copy titled "(from file)"; text already here is not added twice; a note
+  // deleted or made private here since is left out (its marker is here); the file's delete markers delete nothing here. A file under a
+  // notes key this vault does not hold is refused (restore the backup or vault copy from that time first), and so is any file while the
+  // private vault holds notes and is closed (SEC-146). Resolves to counts only.
+  const FROM_FILE = ' (from file)';
+  const PRIV_FIRST = 'Open the private vault first, so a note you made private is not brought back as a public note. Nothing changed.';
+  const sameText = (n) => n.title.replace(/ \((?:conflict copy|from file)\)$/, '') + '\u0000' + n.body;
+  function mergeFile(text) {
+    if (typeof text !== 'string' || !text) return Promise.reject(err('NOTES_INVALID', 'This is not a LifeOS notes file. Nothing changed.'));
+    if (privHidden()) return Promise.reject(err('PRIV_CLOSED', PRIV_FIRST));
+    return write(async (d) => {
+      // SEC-148: the keys for this file are held here only, never kept in the module after a lock.
+      const ks = await importKeys(mainKeys());
+      let r;
+      try { r = await openRemote(text, ks); }
+      catch (e) {
+        if (e && e.code === 'NOTES_KEY') throw err('NOTES_KEY', 'This notes file was locked with a notes key this vault does not hold, so nothing changed. Restore the backup or vault copy from that time, then try again.');
+        if (e && e.code === 'NOTES_TAMPER') throw e;
+        throw err('NOTES_INVALID', 'This is not a LifeOS notes file, or it is damaged. Nothing changed.');
+      }
+      // SEC-146: which notes are private is read once, while the private vault is open (checked again here, as it may have closed).
+      if (privHidden()) throw err('PRIV_CLOSED', PRIV_FIRST);
+      const privIds = new Set(privList().map((n) => n.id));
+      const have = new Map(d.notes.map((n) => [n.id, n])), gone = new Set(d.tomb.map((x) => x.id)), seen = new Set(d.notes.map(sameText));
+      const st = { added: 0, copies: 0, same: 0, left: 0 }, t = now();
+      for (const n of r.data.notes) {
+        if (gone.has(n.id) || privIds.has(n.id)) { st.left++; continue; }
+        const l = have.get(n.id);
+        if (l && (await fpOf(l)) === (await fpOf(n))) { st.same++; continue; }
+        if (seen.has(sameText(n))) { st.same++; continue; }
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'Bringing these notes back would pass ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Nothing changed.');
+        if (l) {
+          d.notes.push(cleanNote({ id: S().newId(), title: (n.title.slice(0, TITLE_MAX - FROM_FILE.length) + FROM_FILE), body: n.body, type: n.type, folder: n.folder, tags: n.tags, pinned: false, archived: n.archived, createdAt: t, updatedAt: t, versions: n.versions }));
+          st.copies++;
+        } else { d.notes.push(n); have.set(n.id, n); st.added++; }
+        seen.add(sameText(n));
+      }
+      return st;
+    }).then((st) => { if (L.search) L.search.invalidate(); return st; });
+  }
+  // One line for the owner about a sync result (numbers only).
+  function syncLine(r) {
+    if (!r || r.kind === 'none') return 'Notes: nothing to sync yet.';
+    if (r.kind === 'in-sync') return 'Notes: already in sync.';
+    const parts = [];
+    if (r.incoming) parts.push(r.incoming + ' came in');
+    if (r.outgoing) parts.push(r.outgoing + ' went out');
+    if (r.conflicts) parts.push(r.conflicts + ' saved as conflict copies');
+    return 'Notes: ' + (parts.length ? parts.join(', ') : 'synced') + '.';
+  }
+
+  // ---------------------------------------------------------------- reading view: a small Markdown subset, parsed to plain objects
+  // The UI draws these objects with its h() builder only; nothing is ever treated as HTML. Inline marks are looked for within a short
+  // window, and a paragraph longer than 20,000 characters is shown as plain text, so no input can make the parser slow.
+  const SAFE_URL = /^(https?:\/\/[^\s<>"'`\\\u0000-\u001F\u007F]{1,2000}|mailto:[^\s<>"'`\\\u0000-\u001F\u007F]{1,320})$/i;
+  function safeUrl(u) {
+    if (typeof u !== 'string' || !SAFE_URL.test(u)) return null;
+    if (/^https?:/i.test(u)) { try { const x = new URL(u); if (x.protocol !== 'http:' && x.protocol !== 'https:') return null; if (x.username || x.password) return null; return x.href; } catch (e) { return null; } }
+    return u;
+  }
+  const WINDOW = 500, INLINE_MAX = 20000, ESCAPABLE = '\\`*_[]()#+-.!>~|';
+  const wordy = (ch) => !!ch && /[A-Za-z0-9]/.test(ch);
+  const TRAIL = '.,;:!?)\'"';
+  // The first `ch` at or after `from` and within `span` characters of it, or -1: every search is bounded, so no input is slow to draw.
+  const near = (s, ch, from, span) => { const k = s.indexOf(ch, from); return k >= 0 && k - from < span ? k : -1; };
+  function inline(s, depth) {
+    const out = [];
+    if (s.length > INLINE_MAX) return [{ t: 'text', v: s }];
+    let buf = '', i = 0;
+    const flush = () => { if (buf) { out.push({ t: 'text', v: buf }); buf = ''; } };
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === '\n') { flush(); out.push({ t: 'br' }); i++; continue; }
+      if (ch === '\\' && i + 1 < s.length && ESCAPABLE.indexOf(s[i + 1]) >= 0) { buf += s[i + 1]; i += 2; continue; }
+      if (ch === '`') {
+        const j = near(s, '`', i + 1, WINDOW);
+        if (j > i + 1 && s.slice(i + 1, j).indexOf('\n') < 0) { flush(); out.push({ t: 'code', v: s.slice(i + 1, j) }); i = j + 1; continue; }
+      }
+      if ((ch === '*' || ch === '_') && depth < 4 && !(ch === '_' && wordy(s[i - 1]))) {
+        const dbl = s[i + 1] === ch, mark = dbl ? ch + ch : ch, start = i + mark.length;
+        if (start < s.length && s[start] !== ' ' && s[start] !== ch) {
+          const win = s.slice(start, start + WINDOW);
+          let j = -1, from = 0;
+          while (from < win.length) {
+            const k = win.indexOf(mark, from);
+            if (k < 0) break;
+            const after = win[k + mark.length];
+            if (k > 0 && win[k - 1] !== ' ' && (dbl || after !== ch) && !(ch === '_' && wordy(after))) { j = k; break; }
+            from = k + 1;
+          }
+          if (j > 0 && win.slice(0, j).indexOf('\n\n') < 0) { flush(); out.push({ t: dbl ? 'b' : 'i', c: inline(win.slice(0, j), depth + 1) }); i = start + j + mark.length; continue; }
+        }
+      }
+      if (ch === '[' && depth < 4) {
+        const close = near(s, ']', i + 1, WINDOW);
+        if (close > i && s[close + 1] === '(') {
+          const end = near(s, ')', close + 2, 2100);
+          if (end > close) {
+            const url = safeUrl(s.slice(close + 2, end).trim());
+            const label = s.slice(i + 1, close);
+            if (url && label.indexOf('\n') < 0) { flush(); out.push({ t: 'a', href: url, c: inline(label || url, depth + 1) }); i = end + 1; continue; }
+          }
+        }
+      }
+      if ((ch === 'h' || ch === 'H') && (i === 0 || /[\s(]/.test(s[i - 1]))) {
+        const m = /^https?:\/\/[^\s<>"'`]{1,2000}/i.exec(s.slice(i, i + 2010));
+        if (m) {
+          let e = m[0].length;
+          while (e && TRAIL.indexOf(m[0][e - 1]) >= 0) e--;
+          const u = m[0].slice(0, e);
+          const url = safeUrl(u);
+          if (url) { flush(); out.push({ t: 'a', href: url, c: [{ t: 'text', v: u }] }); i += u.length; continue; }
+        }
+      }
+      buf += ch; i++;
+    }
+    flush();
+    return out;
+  }
+  // A heading: one to six # and a space, then the text without trailing spaces or a closing run of #. Read by hand, not by a pattern
+  // with a lazy part and optional tails, which takes cubic time on a long line of spaces.
+  const sp = (c) => c === ' ' || c === '\t';
+  function heading(line) {
+    let n = 0;
+    while (n < line.length && n < 7 && line[n] === '#') n++;
+    if (n < 1 || n > 6 || !sp(line[n])) return null;
+    let a = n, e = line.length;
+    while (a < e && sp(line[a])) a++;
+    while (e > a && sp(line[e - 1])) e--;
+    let k = e;
+    while (k > a && line[k - 1] === '#') k--;
+    if (k < e && (k === a || sp(line[k - 1]))) { e = k; while (e > a && sp(line[e - 1])) e--; }
+    return { level: n, text: line.slice(a, e) };
+  }
+  const RE_HR = /^ {0,3}([-*_])([ \t]*\1){2,}[ \t]*$/, RE_FENCE = /^ {0,3}(`{3,}|~{3,})/;
+  const RE_UL = /^( *)[-*+][ \t]+(.*)$/, RE_OL = /^( *)(\d{1,9})[.)][ \t]+(.*)$/, RE_TASK = /^\[([ xX])\][ \t]+(.*)$/;
+  function listItem(m, ordered) {
+    const indent = m[1].length, text = ordered ? m[3] : m[2], tk = RE_TASK.exec(text);
+    return { level: Math.min(3, Math.floor(indent / 2)), ordered, start: ordered ? Number(m[2]) : 1, task: tk ? tk[1] !== ' ' : null, text: tk ? tk[2] : text };
+  }
+  // A run of list lines becomes nested lists by indent (two spaces a level, at most four levels).
+  function buildList(items) {
+    const root = { t: 'list', ordered: items[0].ordered, start: items[0].start, items: [] };
+    const stack = [{ level: items[0].level, list: root }];
+    for (const it of items) {
+      while (stack.length > 1 && it.level < stack[stack.length - 1].level) stack.pop();
+      let top = stack[stack.length - 1];
+      if (it.level > top.level && top.list.items.length) {
+        const parent = top.list.items[top.list.items.length - 1];
+        const sub = { t: 'list', ordered: it.ordered, start: it.start, items: [] };
+        parent.sub = sub; stack.push({ level: it.level, list: sub }); top = stack[stack.length - 1];
+      }
+      top.list.items.push({ task: it.task, c: inline(it.text, 0), sub: null });
+    }
+    return root;
+  }
+  function blocks(text, depth) {
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n'), out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      const f = RE_FENCE.exec(line);
+      if (f) {
+        const fence = f[1], body = [];
+        i++;
+        const closes = (l) => { const t = l.trim(); let k = 0; while (t[k] === fence[0]) k++; return k >= fence.length && k === t.length; };
+        while (i < lines.length && !closes(lines[i])) { body.push(lines[i]); i++; }
+        i++;
+        out.push({ t: 'code', v: body.join('\n') });
+        continue;
+      }
+      const hm = heading(line);
+      if (hm) { out.push({ t: 'h', level: hm.level, c: inline(hm.text, 0) }); i++; continue; }
+      if (RE_HR.test(line)) { out.push({ t: 'hr' }); i++; continue; }
+      if (/^ {0,3}>/.test(line)) {
+        const q = [];
+        while (i < lines.length && /^ {0,3}>/.test(lines[i])) { q.push(lines[i].replace(/^ {0,3}> ?/, '')); i++; }
+        out.push({ t: 'quote', c: depth < 2 ? blocks(q.join('\n'), depth + 1) : [{ t: 'p', c: inline(q.join('\n'), 0) }] });
+        continue;
+      }
+      if (RE_UL.test(line) || RE_OL.test(line)) {
+        const items = [];
+        while (i < lines.length) {
+          const u = RE_UL.exec(lines[i]), o = u ? null : RE_OL.exec(lines[i]);
+          if (u) items.push(listItem(u, false)); else if (o) items.push(listItem(o, true));
+          else if (lines[i].trim() && /^\s{2,}/.test(lines[i]) && items.length) items[items.length - 1].text += '\n' + lines[i].trim();
+          else break;
+          i++;
+        }
+        out.push(buildList(items));
+        continue;
+      }
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !RE_FENCE.test(lines[i]) && !heading(lines[i]) && !RE_HR.test(lines[i]) && !/^ {0,3}>/.test(lines[i]) && !RE_UL.test(lines[i]) && !RE_OL.test(lines[i])) { para.push(lines[i]); i++; }
+      out.push({ t: 'p', c: inline(para.join('\n'), 0) });
+    }
+    return out;
+  }
+  const parseMarkdown = (text) => blocks(typeof text === 'string' ? text.slice(0, BODY_MAX) : '', 0);
+
+  L.notes = {
+    startOver, TYPES, TYPE_LABELS, TITLE_MAX, BODY_MAX, TAGS_MAX, NOTES_MAX, VERSIONS_MAX, VERSION_GAP_MS, STORE_MAX, TOMB_DAYS, KEYS_MAX, PRIV_NOTES_MAX, PRIV_CHARS_MAX, REC,
+    cleanNote, cleanData, cleanPrivate, cleanKeys, mergeKeys, cleanFolder, cleanTags, splitCapture, readBackupPart,
+    load, reloadKeys, drop, isReady, status: () => status, errorCode: () => errCode,
+    list, get, find, folders, tags, counts, publicCount, create, capture, update, remove, restoreVersion, makePrivate, makePublic,
+    forBackup, replaceAll, mergeFile, sync, replaceRemote, syncLine, parseMarkdown, safeUrl,
+    _merge: merge, _fp: fpOf, _parseRecord: parseRecord, _openRecord: openRecord, _importKeys: importKeys, _seal: seal, _kidOf: kidOf, _newKey: newKeyB64,
+    // Tests only: whether any notes key or notes data is held in this module (nothing may be after a lock).
+    _held: () => keys !== null || data !== null || local !== null,
+  };
 })();
 
 ;
@@ -11754,6 +12908,55 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return r.text;
   }
 
+  // ---- v2.5.0: the notes file, a second file next to the vault in the same appDataFolder ----
+  // A notes sync target for L.notes.sync: get() reads the newest notes file with its version and etag; put() writes it only when the
+  // file is still the one just read (the version is read again first, and the etag is sent as If-Match), and never makes a second file.
+  const NOTES_FILE = 'lifeos-notes.json';
+  const changedNotes = () => err('REMOTE_CHANGED', 'The Drive notes copy changed while syncing. Nothing was overwritten. Run sync again.');
+  async function findNotes() {
+    const q = encodeURIComponent("name='" + NOTES_FILE + "' and trashed=false");
+    const r = await api(API + '/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=modifiedTime%20desc&pageSize=10&fields=' + encodeURIComponent('files(id,size,version)'));
+    const files = json(r.text).files;
+    if (!Array.isArray(files) || !files.length) return null;
+    for (const x of files) if (!x || typeof x.id !== 'string' || !ID_RE.test(x.id)) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+    const f = files[0];
+    const size = f.size === undefined ? 0 : Number(f.size);
+    if (!isFinite(size) || size < 0) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+    if (size > MAX_REMOTE) throw err('TOO_LARGE', 'The Drive notes copy is larger than 64 MB, so it was rejected.');
+    return { id: f.id, version: f.version === undefined ? '' : String(f.version).slice(0, 40) };
+  }
+  async function getNotesCopy() {
+    const f = await findNotes();
+    if (!f) return null;
+    const r = await api(API + '/drive/v3/files/' + f.id + '?alt=media');
+    if (r.status === 404) throw changedNotes();
+    return { text: r.text, tag: { id: f.id, version: f.version, etag: r.etag } };
+  }
+  async function putNotesCopy(text, tag) {
+    if (typeof text !== 'string' || text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The notes are larger than 64 MB, so nothing was uploaded.');
+    if (!tag) {
+      if (await findNotes()) throw changedNotes();
+      const b = 'lifeos' + newNonce();
+      const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: NOTES_FILE, parents: ['appDataFolder'] }) + '\r\n--' + b +
+        '\r\nContent-Type: application/json\r\n\r\n' + text + '\r\n--' + b + '--';
+      const r = await api(API + '/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body, headers: { 'Content-Type': 'multipart/related; boundary=' + b } });
+      const id = json(r.text).id;
+      if (typeof id !== 'string' || !ID_RE.test(id)) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+      return { id, version: '', etag: '' };
+    }
+    if (typeof tag.id !== 'string' || !ID_RE.test(tag.id)) throw err('BAD_DECISION', 'Nothing to apply.');
+    const cur = await api(API + '/drive/v3/files/' + tag.id + '?fields=id,version');
+    if (cur.status === 404) throw changedNotes();
+    const cj = json(cur.text);
+    if (String(cj.version === undefined ? '' : cj.version).slice(0, 40) !== tag.version) throw changedNotes();
+    const headers = { 'Content-Type': 'application/json' };
+    if (tag.etag) headers['If-Match'] = tag.etag;
+    const r = await api(API + '/upload/drive/v3/files/' + tag.id + '?uploadType=media&fields=id', { method: 'PATCH', body: text, headers });
+    if (r.status === 404) throw changedNotes();
+    return { id: tag.id, version: '', etag: '' };
+  }
+  const notesTarget = () => ({ name: 'drive', get: getNotesCopy, put: putNotesCopy });
+
   // ---- change detection ----
   function stable(v) {
     if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
@@ -11879,6 +13082,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       await bookkeeping(ctx.clientId, ctx.info.meta.rev, ctx.file.id, 'sync: downloaded from Drive', afp, S.saltId());
       return { kind: 'downloaded', rev: ctx.info.meta.rev };
     }
+    await S.keepNotesKeysOf(ctx.info.state);
     const ex = await exportSnap(ctx.info.meta.rev + 1);
     const id = await upload(ctx.file, JSON.stringify(ex.env), ctx.dl.etag);
     await bookkeeping(ctx.clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
@@ -11915,7 +13119,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   L.sync = {
     fetchCopy, installCopy, takeClientId,
     SCOPE, FILE_NAME, MAX_REMOTE, isAvailable, validateClientId, buildAuthUrl, begin, parseFragment, consumeReturn, takeReturn,
-    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, _setFetch, _setToken,
+    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, notesTarget, NOTES_FILE, _setFetch, _setToken,
     // shared with the NAS target (src/core/nas.js): the same summary, fingerprint and snapshot export
     _shared: { summary, hide, exportSnap, fingerprint, OWN, err },
   };
@@ -12037,7 +13241,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const st = Number(res.status) || 0;
     const rev = res.headers && res.headers.get ? res.headers.get('x-rev') : null;
     if (st === 401) throw err('NAS_AUTH', 'The NAS did not accept this device\'s token. Create a new token in Settings and register it on the service.');
-    if (st === 404) return { status: 404, text: '', rev: null };
+    if (st === 404) return { status: 404, text: '', rev: null, code: codeOf(text) };
     if (st === 409) { let cur = null; try { const j = JSON.parse(text); if (Number.isInteger(j.rev)) cur = j.rev; } catch (e) { /* fixed message below */ } return { status: 409, text: '', rev: cur }; }
     if (st === 413) throw err('TOO_LARGE', 'The NAS service refused the copy as too large. Nothing was uploaded.');
     if (st === 422) throw err('REMOTE_INVALID', 'The NAS service did not accept the file format. Nothing was uploaded.');
@@ -12071,6 +13275,28 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (!Number.isInteger(j.rev)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return j.rev;
   }
+
+  // ---- v2.5.0: the notes copy (/v1/notes), a sealed record the service stores without reading, with the same compare-and-swap ----
+  // A service from before v2.5.0 has no /v1/notes: its 404 says NOT_FOUND, where a current one says EMPTY when no notes copy exists yet.
+  const NOTES_OLD = 'The NAS service is older than this app, so notes were not synced there. Update the service (docs/NAS-SETUP.md, step 3). Your notes on this device are unchanged.';
+  function codeOf(text) { try { const j = JSON.parse(String(text).slice(0, 200)); return j && typeof j.code === 'string' ? j.code.slice(0, 20) : ''; } catch (e) { return ''; } }
+  async function getNotesCopy() {
+    const r = await api('GET', '/v1/notes');
+    if (r.status === 404) { if (r.code === 'EMPTY') return null; throw err('NAS_OLD', NOTES_OLD); }
+    if (r.rev === null) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
+    return { text: r.text, tag: r.rev };
+  }
+  async function putNotesCopy(text, tag) {
+    if (typeof text !== 'string' || text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The notes are larger than 64 MB, so nothing was uploaded.');
+    if (tag !== null && !(Number.isInteger(tag) && tag >= 0)) throw err('BAD_DECISION', 'Nothing to apply.');
+    const r = await api('PUT', '/v1/notes', { body: text, expected: tag === null ? 'none' : tag });
+    if (r.status === 409) throw err('REMOTE_CHANGED', 'The NAS notes copy changed while syncing. Nothing was overwritten. Run sync again.');
+    if (r.status === 404) throw err('NAS_OLD', NOTES_OLD);
+    const j = json(r.text);
+    if (!Number.isInteger(j.rev)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
+    return j.rev;
+  }
+  const notesTarget = () => ({ name: 'nas', get: getNotesCopy, put: putNotesCopy });
 
   // ---- archive files ----
   async function putNamed(name, text) {
@@ -12193,6 +13419,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       await bookkeeping(ctx.info.meta.rev, ctx.g.rev, 'sync: downloaded from NAS', afp, S.saltId());
       return { kind: 'downloaded', rev: ctx.info.meta.rev, target: 'nas' };
     }
+    await S.keepNotesKeysOf(ctx.info.state);
     const ex = await sh.exportSnap(ctx.info.meta.rev + 1);
     const srev = await putVault(JSON.stringify(ex.env), ctx.g.rev);
     await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
@@ -12220,7 +13447,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   L.nas = {
     TAILSCALE, isAvailable, isConfigured, makeToken, tokenHash, createToken, setToken, removeToken, hasToken, currentHash, test, run, apply, replaceOlder,
-    putNamed, getNamed, versions, getVersion, _setFetch, _setBase,
+    putNamed, getNamed, versions, getVersion, notesTarget, _setFetch, _setBase,
   };
 })();
 
@@ -13051,6 +14278,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
+  // SEC-145: notes on this device that did not open are saved as a file before a restored backup's notes replace them.
+  function saveNotesFile(text, name) { download(name, text, 'application/json'); return Promise.resolve(); }
   function readFile(file, max) {
     if (!file) return Promise.reject(new Error('Choose a file first.'));
     if (file.size > (max || MAX_FILE)) return Promise.reject(new Error('That file is larger than ' + Math.round((max || MAX_FILE) / 1048576) + ' MB.'));
@@ -13185,14 +14414,18 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function areaOf() {
     if (!L.store.isUnlocked() || view.name === 'lock') return 'lock';
     if (view.name === 'domain') return L.ops.AREAS.indexOf(view.domain) >= 0 ? view.domain : 'app';
-    var a = { dashboard: 'dashboard', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets' }[view.name];
+    var a = { dashboard: 'dashboard', notes: 'notes', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets' }[view.name];
     return a || 'app';
   }
   function show(name, extra) {
     if (name !== 'archive' && L.archive) L.archive.closeArchive();
     var e2 = Object.assign({}, extra || {}); delete e2.name;
+    // v2.5.0: a note to open is handed to the Notes screen, never kept on the view (the view goes into the browser history by name only).
+    var openNote = e2.open, openPriv = e2.openPriv; delete e2.open; delete e2.openPriv;
     Object.keys(e2).forEach(function (k) { if (e2[k] === undefined) delete e2[k]; });
+    if (view.name === 'notes' && name !== 'notes' && L.notesUI) L.notesUI.left();
     view = Object.assign({ name: name }, e2);
+    if (name === 'notes' && L.notesUI) L.notesUI.arrive(openNote, openPriv);
     notice = null; csvPending = null; ai = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null;
     render();
     window.scrollTo(0, 0);
@@ -13200,6 +14433,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
   function go(name, extra) {
+    // v2.5.0: leaving a note with unsaved changes asks first (Discard or Keep editing).
+    if (L.notesUI && view.name === 'notes' && L.store.isUnlocked() && L.notesUI.isDirty() && (name !== 'notes' || (extra && extra.open))) {
+      L.notesUI.leave(notesCtx(), function () { go(name, extra); });
+      return;
+    }
     show(name, extra);
     if (L.store.isUnlocked()) hist.push(view);
   }
@@ -13277,6 +14515,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       L.store.lock();
       if (L.recoveryUI) L.recoveryUI.clear(); lockRecover = false;
       privNew = false; goalMemo = new Map(); searchQ = ''; eatDay = '';
+      if (L.notesUI) L.notesUI.reset();
       closeDialog();
       csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
       view = { name: 'lock' };
@@ -13323,6 +14562,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var body;
     try {
       body = view.name === 'domain' ? (view.domain === 'money' ? moneyScreen(s) : view.domain === 'assets' ? assetsScreen(s) : view.domain === 'work' ? (view.jobs ? jobsScreen(s) : view.revenue ? revenueScreen(s) : workScreen(s)) : view.domain === 'health' ? healthScreen(s) : view.domain === 'goals' ? goalsScreen(s) : view.domain === 'home' ? homeScreen(s) : view.domain === 'admin' ? adminScreen(s) : view.domain === 'learning' ? learningScreen(s) : view.domain === 'activities' ? activitiesScreen(s) : view.domain === 'social' ? socialScreen(s) : view.domain === 'wellbeing' ? wellbeingScreen(s) : domainScreen(s))
+        : view.name === 'notes' && L.notesUI ? L.notesUI.screen(notesCtx())
         : view.name === 'review' ? reviewScreen(s)
         : view.name === 'memory' ? memoryScreen(s)
         : view.name === 'settings' ? settingsScreen(s)
@@ -13403,7 +14643,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function screenMark() {
     var colls = null;
     if (view.name === 'domain') { if (view.domain === 'wellbeing') return null; colls = view.jobs ? ['pipeline', 'people', 'contacts'] : DOMAIN_COLLS[view.domain]; }
-    else if (view.name === 'dashboard' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
+    else if (view.name === 'dashboard' || view.name === 'notes' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
     else if (view.name === 'clients' || view.name === 'podcasts' || view.name === 'websites' || view.name === 'countries') return null; // these screens place their own lock markers
     var m = lockMark(colls === undefined ? null : colls);
     return m ? h('p', { class: 'small mut lockrow' }, m, ' Some private items are hidden.') : null;
@@ -13412,6 +14652,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // name a private record, for example "Posted <title>.").
   L.priv.onClose(function () {
     privNew = false; privPick = { coll: 'accounts', q: '' }; notice = null; goalMemo = new Map(); searchQ = '';
+    if (L.notesUI) L.notesUI.reset(); // v2.5.0: an open note, a draft and capture text typed while open do not survive the close
     if (!L.store.isUnlocked() || locking) return;
     closeDialog(); csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; ai = null;
     view = { name: view.name, domain: view.domain };
@@ -13488,7 +14729,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
           act(function () {
             var np = secret;
             if (byKey) { checkPass(n1.value); if (n1.value !== n2.value) throw new Error('The two passphrases do not match.'); np = n1.value; }
-            return L.vault.importBackup(secret, text).then(function (state) { return L.store.createFromBackup(np, state); }).then(function () { secret = null; if (n1) { n1.value = ''; n2.value = ''; } return enterNew('restore from backup'); });
+            return L.vault.importBackup(secret, text).then(function (state) { return L.store.createFromBackup(np, state, { saveNotes: saveNotesFile }); }).then(function () { secret = null; if (n1) { n1.value = ''; n2.value = ''; } return enterNew('restore from backup'); });
           }).then(function () { restorePick = null; });
         }, 'pri', { id: 'rs-use' }), btn('Cancel', function () { restorePick = null; out.replaceChildren(); }, '', { id: 'rs-cancel' }))));
       setNotice('ok', 'Backup file verified.');
@@ -13569,6 +14810,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       enter: function (action) { return enterNew(action); },
       main: { left: function () { return leftOf(mainFail); }, bad: function () { bumpOf(mainFail); }, ok: function () { mainFail = { n: 0, until: 0 }; } },
       priv: { left: function () { return leftOf(privFail); }, bad: function () { bumpOf(privFail); }, ok: function () { privFail = { n: 0, until: 0 }; } } };
+  }
+  // v2.5.0: what the Notes screen and the Quick capture card need.
+  function notesCtx() {
+    return { h: h, field: field, btn: btn, openDialog: openDialog, closeDialog: closeDialog, setNotice: setNotice, render: render, go: go, act: act, friendly: friendly, download: download,
+      lockIcon: lockIcon, lockMark: lockMark, newPriv: newPriv, readFile: readFile };
   }
   // What the first-run tour needs: open screens, save its one flag, and know where the app is.
   function tourCtx() {
@@ -13771,6 +15017,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     built['rev-net-line'] = revNetLineCard(s, t);
     built['rev-expected'] = revExpectedTile(s, t);
     built['tax-setaside'] = taxSetAsideMod(s); built['tax-next'] = taxNextMod(s); built['inv-open'] = invOpenMod(s); built['budget-pinned'] = budgetPinnedMod(s); built['payees-near'] = payeesNearMod(s);
+    built.capture = L.notesUI ? L.notesUI.captureCard(notesCtx()) : null;
     built.kpis = kpiStrip(s, t);
     built.shortcuts = shortcutStrip(s);
     var due = L.metrics.dueRecurring(s, t).length;
@@ -15465,6 +16712,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     hit.classList.add('search-hit'); hit.setAttribute('tabindex', '-1');
     if (hit.scrollIntoView) hit.scrollIntoView({ block: 'center' });
   }
+  // A tap on a search result: a note opens in Notes (its id stays out of the history), anything else jumps to its screen
+  function openHit(g, x) {
+    if (g.area === 'notes') { go('notes', { open: x.id, openPriv: !!x.priv }); return; }
+    goKey(g.key); focusRecord(x.label);
+  }
+
   function searchBox(idp, onPick) {
     var out = h('div', { class: 'searchres', id: idp + '-results', role: 'region', 'aria-label': 'Search results', 'aria-live': 'polite' });
     var inp = h('input', { type: 'search', id: idp + '-q', class: 'searchq', maxlength: '100', placeholder: 'Search everything', 'aria-label': 'Search everything', value: searchQ });
@@ -15478,7 +16731,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       r.groups.forEach(function (g) {
         out.appendChild(h('h3', { class: 'search-area', 'data-area': g.area, text: g.label + ' (' + g.count + ')' }));
         g.items.forEach(function (x) {
-          out.appendChild(h('button', { type: 'button', class: 'btn sm searchhit', 'data-area': g.area, 'data-label': x.label, 'aria-label': g.label + ': ' + x.label, onclick: function () { if (onPick) onPick(); searchQ = ''; goKey(g.key); focusRecord(x.label); } },
+          out.appendChild(h('button', { type: 'button', class: 'btn sm searchhit', 'data-area': g.area, 'data-label': x.label, 'aria-label': g.label + ': ' + x.label, onclick: function () { if (onPick) onPick(); searchQ = ''; openHit(g, x); } },
             x.priv ? lockIcon('Private item', 'lockmark privbadge') : null, h('span', { text: ' ' + x.label + (x.match ? ' - ' + x.match : '') })));
         });
       });
@@ -17939,6 +19192,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
                     h('li', { text: 'Home: ' + (state.properties || []).length + ' properties, ' + (state.vehicles || []).length + ' vehicles, ' + (state.maintenance || []).length + ' maintenance items' }),
                     h('li', { text: 'Admin: ' + (state.renewals || []).length + ' renewals, ' + (state.documents || []).length + ' documents, ' + (state.taxItems || []).length + ' tax items' }),
                     h('li', { text: 'Daily checks: ' + (state.habits || []).length + ', training cycle: ' + (state.cycle ? 'set' : 'not set') }),
+                    h('li', { id: 'bk-notes', text: !state.notesData ? 'Notes: none in this backup. The notes on this device stay as they are.'
+                      : L.notes && L.notes.status() === 'error' ? 'Notes in this backup: ' + state.notesData.notes.length + '. The notes on this device could not be opened: a copy of them is saved to a file first, then the backup\'s notes replace them.'
+                        : 'Notes in this backup: ' + state.notesData.notes.length + '. On this device now: ' + (L.notes ? L.notes.publicCount() : 0) + '. The backup\'s notes replace this device\'s notes.' }),
                     h('li', { id: 'bk-priv', text: 'Private vault in this backup: ' + (state.priv ? 'yes' : 'no') + '. In this vault now: ' + (cur.priv ? 'yes' : 'no') + '.' }),
                     h('li', { text: 'Approved insights: ' + nAppr }),
                     h('li', { text: 'Lessons: ' + state.memory.lessons.length }),
@@ -17950,7 +19206,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
                   h('p', { class: 'mut', text: 'This replaces everything in this vault with the backup. It cannot be undone.' })],
                 onYes: function () {
                   var next = rr.checked ? L.memory.demoteApproved(state) : state;
-                  return L.store.replaceState(next, { allowWorkLoss: !!(ack && ack.checked) }).then(function () { return commit(null, 'import'); }).then(function () { setNotice('ok', 'Backup restored.'); render(); });
+                  return L.store.replaceState(next, { allowWorkLoss: !!(ack && ack.checked), saveNotes: saveNotesFile }).then(function () { return commit(null, 'import'); }).then(function () { setNotice('ok', 'Backup restored.'); render(); });
                 }
               });
             });
@@ -19100,6 +20356,47 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.h('div', { class: 'mut sync-priv', text: 'Private vault: ' + (s.priv ? 'yes' : 'no') }));
   }
 
+  // v2.5.0: after the vault step, the notes copy on the same target is merged one note at a time. The vault goes first because it
+  // carries the notes keys. A notes copy that cannot be used (older than the last sync, or under a key this vault does not hold) is never
+  // used: the line says so, and a button lets the owner replace it with this device's notes, after the copy there is saved to a file.
+  // Lines are written to the element with the given id when it is on screen (a download redraws the page), or shown as a notice.
+  var NOTES_LABEL = { nas: 'the NAS', drive: 'Google Drive' };
+  function notesTargetOf(which) { return which === 'nas' ? (L.nas && L.nas.notesTarget ? L.nas.notesTarget() : null) : (L.sync.notesTarget ? L.sync.notesTarget() : null); }
+  function notesLine(c, which, text, offer, code) {
+    var el = document.getElementById(which === 'nas' ? 'nas-notes-status' : 'sync-notes-status');
+    if (!el) { if (text) c.setNotice('ok', text); return; }
+    el.textContent = text;
+    if (offer) {
+      el.appendChild(document.createTextNode(' '));
+      el.appendChild(c.btn('Replace the notes copy', function () { replaceNotes(c, which, code); }, 'bad', { id: (which === 'nas' ? 'nas' : 'sync') + '-notes-replace' }));
+    }
+  }
+  function notesDiag(e) { try { if (L.ops && !L.ops.recordError(e, 'sync')) L.ops.record('SYNC_FAIL', 'sync'); } catch (x) { /* diagnostics never block */ } }
+  function notesStep(c, which) {
+    var target = notesTargetOf(which);
+    if (!L.notes || !target) return Promise.resolve();
+    var st = L.notes.status();
+    if (st !== 'ready') { notesLine(c, which, st === 'error' ? 'Notes: not synced, because the notes on this device could not be opened.' : ''); return Promise.resolve(); }
+    notesLine(c, which, 'Notes: syncing...');
+    return L.notes.sync(target).then(function (r) { notesLine(c, which, L.notes.syncLine(r)); }, function (e) {
+      notesDiag(e);
+      // SEC-154: a copy there that is older, under another key, damaged or altered can be replaced (after it is saved to a file).
+      if (e && ['NOTES_ROLLBACK', 'NOTES_KEY', 'NOTES_TAMPER', 'NOTES_INVALID'].indexOf(e.code) >= 0) { notesLine(c, which, 'Notes: ' + String(e.message).slice(0, 200), true, e.code); return; }
+      notesLine(c, which, 'Notes: not synced. ' + (e && e.message ? String(e.message).slice(0, 200) : ''));
+    });
+  }
+  function replaceNotes(c, which, code) {
+    var h = c.h, label = NOTES_LABEL[which], broken = code === 'NOTES_TAMPER' || code === 'NOTES_INVALID';
+    c.openDialog({
+      title: 'Replace the notes copy on ' + label + '?', yes: 'Replace the notes copy', danger: true,
+      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. ' + (broken ? 'It could not be opened: it may be damaged or altered, or written by a newer LifeOS (update LifeOS on your other devices first if so).' : 'It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault.') + ' If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
+      onYes: function () {
+        return L.notes.replaceRemote(notesTargetOf(which), { saveBackup: function (text, name) { c.download(name, text, 'application/json'); return Promise.resolve(); } })
+          .then(function (r) { notesLine(c, which, L.notes.syncLine(r)); });
+      }
+    });
+  }
+
   // c is the context app.js passes in: { h, field, btn, openDialog, commit, download, setNotice, render }
   function section(c) {
     var s = L.store.getState(), sy = s.settings.sync || { clientId: '', remoteRev: -1 };
@@ -19121,6 +20418,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     }
     function say(t) { status.textContent = t; }
 
+    // Resolves once the notes step (v2.5.0) after a finished vault step is done.
     function finish(r) {
       if (r.kind === 'uploaded') say('Uploaded the encrypted vault to Drive (revision ' + r.rev + ').');
       else if (r.kind === 'in-sync') say('Already in sync (revision ' + r.rev + ').');
@@ -19129,6 +20427,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       // CR-5: Drive holds more than one LifeOS copy (two devices made one each); this device keeps using the one it synced with.
       if (r.copies > 1) say(status.textContent + ' Google Drive holds ' + r.copies + ' LifeOS copies. This device uses the one it synced with last.');
       paint();
+      return r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded' ? notesStep(c, 'drive') : Promise.resolve();
     }
     // SEC-95: a failed sync leaves a fixed code in diagnostics (only a known code key maps; never the message).
     function diag(e) { try { if (L.ops && !L.ops.recordError(e, 'sync')) L.ops.record('SYNC_FAIL', 'sync'); } catch (x) { /* diagnostics never block */ } }
@@ -19172,8 +20471,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       say('Syncing...');
       return L.sync.run({ passphrase: pass }).then(function (r) {
         if (r.kind === 'conflict' || r.kind === 'download-offer') { say('Choose how to continue.'); decide(r); return true; }
-        finish(r);
-        return false;
+        return finish(r).then(function () { return false; });
       }, function (e) {
         if (e && e.code === 'WRONG_PASSPHRASE') { diag(e); say(e.message + ' Check the passphrase and try again.'); } else fail(e);
         paint();
@@ -19206,7 +20504,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       syncBtn,
       c.btn('Disconnect', function () { L.sync.disconnect(); say('Disconnected.'); paint(); }, '', { id: 'sync-off' })));
     card.appendChild(status);
-    card.appendChild(h('p', { class: 'mut small', text: 'Only the encrypted vault is uploaded, to a hidden app folder in your Drive. Google never sees your data or passphrase. Sync is manual.' }));
+    card.appendChild(h('p', { class: 'small', id: 'sync-notes-status', role: 'status', text: '' }));
+    card.appendChild(h('p', { class: 'mut small', text: 'Only the encrypted vault and the encrypted notes are uploaded, to a hidden app folder in your Drive. Google never sees your data or passphrase. Notes are merged one note at a time; when both copies of a note changed, the other one is kept as a conflict copy. Sync is manual.' }));
     paint();
     return card;
   }
@@ -19223,9 +20522,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       body: [c.h('p', { class: 'mut', text: 'You are connected to Google. Sync the encrypted vault now?' })],
       onYes: function () {
         return L.sync.run({}).then(function (x) {
-          if (x.kind === 'conflict' || x.kind === 'download-offer') c.setNotice('ok', 'Open Settings and press Sync now to choose between the copies.');
-          else if (x.kind === 'uploaded') c.setNotice('ok', 'Uploaded the encrypted vault to Drive.');
-          else c.setNotice('ok', 'Already in sync.');
+          if (x.kind === 'conflict' || x.kind === 'download-offer') { c.setNotice('ok', 'Open Settings and press Sync now to choose between the copies.'); return; }
+          var head = x.kind === 'uploaded' ? 'Uploaded the encrypted vault to Drive.' : 'Already in sync.';
+          if (!L.notes || L.notes.status() !== 'ready') { c.setNotice('ok', head); return; }
+          // v2.5.0: the notes copy follows. A copy that cannot be used is left alone; Settings offers to replace it.
+          return L.notes.sync(L.sync.notesTarget()).then(function (n) { c.setNotice('ok', head + ' ' + L.notes.syncLine(n)); }, function (e) {
+            notesDiag(e);
+            c.setNotice('ok', head + ' Notes were not synced. Open Settings and press Sync now to see why.');
+          });
         }, function (e) {
           if (!e || e.code !== 'NEED_PASSPHRASE') throw e;
           c.setNotice('ok', 'The Drive copy was made by another vault. Open Settings and press Sync now to enter its passphrase.');
@@ -19234,7 +20538,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     });
   }
 
-  L.syncUI = { section: section, afterUnlock: afterUnlock, _sumList: sumList };
+  L.syncUI = { section: section, afterUnlock: afterUnlock, _sumList: sumList, _notesStep: notesStep };
 })();
 
 ;
@@ -19250,7 +20554,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function section(c) {
     var h = c.h, s = L.store.getState(), nas = s.settings.nas || {};
     var card = h('div', { class: 'card', id: 'nas-card' }, h('h2', { text: 'NAS sync (main copy)' }));
-    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault is sent. The passphrase and recovery key never leave this device. Sync is manual: nothing runs in the background.' }));
+    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault and the encrypted notes are sent. The passphrase and recovery key never leave this device. Sync is manual: nothing runs in the background.' }));
     if (!L.nas || !L.nas.isAvailable(window.location)) {
       card.appendChild(h('p', { class: 'mut', id: 'nas-na', text: 'NAS sync is offered only when this page is served over https from its own address. See docs/NAS-SETUP.md.' }));
       return card;
@@ -19280,12 +20584,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         onYes: function () { var v = p.value; p.value = ''; return start(v).then(function (opened) { return opened ? false : undefined; }); }
       });
     }
+    // Resolves once the notes step (v2.5.0, the notes copy on the NAS) after a finished vault step is done.
     function finish(r) {
       if (r.kind === 'uploaded') say('Uploaded the encrypted vault to the NAS (revision ' + r.rev + ').');
       else if (r.kind === 'in-sync') say('The NAS copy is already in sync (revision ' + r.rev + ').');
       else if (r.kind === 'downloaded') { c.setNotice('ok', 'Downloaded the NAS copy (revision ' + r.rev + ').'); c.render(); }
       else say('Nothing changed on the NAS.');
       paint();
+      return (r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded') && L.syncUI && L.syncUI._notesStep ? L.syncUI._notesStep(c, 'nas') : Promise.resolve();
     }
     // After the NAS step (done, cancelled or failed) the Drive copy is written as well, when Drive is connected.
     function thenDrive() {
@@ -19293,8 +20599,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (!L.sync || !L.sync.isConnected() || !L.sync.isAvailable(window.location) || !L.syncUI || !L.syncUI._driveStart) { driveStatus.textContent = 'Google Drive: not connected, so no second copy was written.'; return Promise.resolve(); }
       driveStatus.textContent = 'Google Drive: syncing...';
       return L.syncUI._driveStart('').then(function () {
-        var el = document.getElementById('sync-status');
-        driveStatus.textContent = 'Google Drive: ' + (el && el.textContent ? el.textContent : 'done.');
+        var el = document.getElementById('sync-status'), ne = document.getElementById('sync-notes-status');
+        driveStatus.textContent = 'Google Drive: ' + (el && el.textContent ? el.textContent : 'done.') + (ne && ne.firstChild && ne.firstChild.nodeValue ? ' ' + ne.firstChild.nodeValue : '');
       }, function () { driveStatus.textContent = 'Google Drive: the sync did not finish. See the Google Drive card.'; });
     }
     // The Drive step starts after the current NAS dialog has closed, so a Drive dialog is never closed with it (SEC-134).
@@ -19338,9 +20644,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       say('Syncing with the NAS...');
       return L.nas.run({ passphrase: pass }).then(function (r) {
         if (r.kind === 'conflict' || r.kind === 'download-offer') { say('Choose how to continue.'); decide(r); return true; }
-        finish(r);
-        driveLater();
-        return false;
+        return finish(r).then(function () { driveLater(); return false; });
       }, function (e) {
         if (e && e.code === 'WRONG_PASSPHRASE') { diag(e); say(e.message + ' Check the passphrase and try again.'); paint(); throw e; }
         if (e && e.code === 'NEED_PASSPHRASE') { say('Enter the passphrase of the NAS copy.'); driveStatus.textContent = 'Google Drive: waits for the NAS step.'; askPass(); return true; }
@@ -19425,6 +20729,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.btn('Test connection', testIt, '', { id: 'nas-test' }),
       c.btn('NAS history', historyDialog, '', { id: 'nas-history' })));
     card.appendChild(status);
+    card.appendChild(h('p', { class: 'small', id: 'nas-notes-status', role: 'status', text: '' }));
     card.appendChild(driveStatus);
     card.appendChild(h('p', { class: 'mut small', text: 'Sync now writes the NAS first, then Google Drive when it is connected. If the NAS cannot be reached you will see "Connect Tailscale and try again".' }));
     paint();
@@ -20053,6 +21358,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       text: 'A short tour of where things are. Next opens each screen in turn. Skip any time; to see it again, open Settings and tap Rerun getting started guide.' },
     { name: 'overview', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Overview',
       text: 'Your home screen. It opens each time you unlock and puts your numbers, cards and shortcuts in one place.' },
+    { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
+      text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
     { name: 'kpis', key: 'dashboard', at: ['.mod[data-mod="kpis"]', '#ov-pick'], title: 'Key numbers',
       text: 'The strip of numbers near the top of the Overview. You pick which ones show.' },
     { name: 'shortcuts', key: 'dashboard', at: ['.mod[data-mod="shortcuts"]', '#ov-pick'], title: 'Shortcuts',
@@ -20061,6 +21368,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       text: 'Picks the key numbers, cards and shortcuts on the Overview. Arrange, next to it, moves or hides cards. Quick add logs an entry from here.' },
     { name: 'nav', key: 'dashboard', at: ['#nav-more', 'nav.nav'], title: 'Getting around',
       text: 'On a wide screen, the tabs at the top open the main areas. On a phone, the bar at the bottom opens Overview, Money, Work and Health. More lists every other area and has search.' },
+    { name: 'notes', key: 'notes', at: ['#notes-new', 'main h1'], title: 'Notes',
+      text: 'Your second brain: notes in Markdown with folders, tags, pins and a history of earlier versions. Search covers them. Notes are encrypted in their own store and never go to AI.' },
     { name: 'money', key: 'v:money', at: ['main h1'], title: 'Money',
       text: 'Your entries, spending by category and cash flow. Quick add here logs income or spending.' },
     { name: 'assets', key: 'v:assets', at: ['main h1'], title: 'Assets',
@@ -20165,6 +21474,375 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function onLock() { stop(); tour.tried = false; lastCtx = null; }
 
   L.guideUI = { view: view, open: open, steps: steps, TOUR: TOUR, start: start, stop: stop, afterRender: afterRender, onLock: onLock, seen: seen, active: function () { return tour.on ? TOUR[tour.i].name : null; } };
+})();
+
+;
+(function () {
+  'use strict';
+  // v2.5.0: the Notes screen and the Quick capture card (SPEC.md "v2.5.0 addendum: Notes core"). app.js passes a context:
+  // { h, field, btn, openDialog, closeDialog, setNotice, render, go, act, friendly, download, lockIcon, lockMark, newPriv }. app.js calls
+  // arrive() each time the Notes screen is navigated to (never on a redraw), and reset() when LifeOS locks or the private vault closes.
+  // A note's text is drawn only with h() (text nodes and attributes); nothing is ever parsed as HTML. What is typed and not saved stays
+  // in this module's memory (never in storage) until it is saved, discarded, or LifeOS locks or the private vault closes.
+  var L = globalThis.LifeOS;
+  var LIST_MAX = 200, PREVIEW = 140;
+  var CHIPS = [['', 'All'], ['inbox', 'Inbox'], ['pinned', 'Pinned'], ['note', 'Notes'], ['project', 'Projects'], ['area', 'Areas'], ['resource', 'Resources']];
+
+  // The screen's state. mode: 'list' | 'read' | 'edit' | 'history'. draft: the editor's fields while open (id null for a new note).
+  // openPriv: which copy of the open note is shown (true private, false public, null either): a note can have a copy on each side with
+  // the same id, and every button acts on the copy shown (SEC-150). orphan: the note being edited went away, and the draft is kept as a
+  // new note (SEC-151).
+  var ui = fresh(), capText = '', fileMsg = '';
+  function fresh() { return { f: { q: '', type: '', folder: '', tag: '', archived: false }, mode: 'list', open: null, openPriv: null, draft: null, kept: false, orphan: false }; }
+  function reset() { if (ui.draft) wipeDraft(); ui = fresh(); capText = ''; fileMsg = ''; }
+  function wipeDraft() { ui.draft.title = ''; ui.draft.body = ''; ui.draft.base = null; ui.draft = null; }
+
+  function when(iso) { return whenLong(iso).slice(0, 10); }
+  function whenLong(iso) {
+    var d = new Date(iso);
+    if (!isFinite(d.getTime())) return '';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function typeLabel(t) { return L.notes.TYPE_LABELS[t] || t; }
+  function preview(s) { var t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > PREVIEW ? t.slice(0, PREVIEW - 1) + '…' : t; }
+  function current() { return ui.open ? L.notes.get(ui.open, ui.openPriv) : null; }
+  var sideOf = function (n) { return { priv: !!n.priv }; };
+  function isDirty() {
+    var d = ui.draft;
+    if (!d || !d.base) return false;
+    return d.title !== d.base.title || d.body !== d.base.body || d.type !== d.base.type || d.folder !== d.base.folder || d.tags !== d.base.tags || d.pinned !== d.base.pinned;
+  }
+
+  // ---------------------------------------------------------------- the reading view: parsed Markdown drawn with h() only
+  function inlineEls(c, list) {
+    var h = c.h;
+    return (list || []).map(function (x) {
+      if (x.t === 'text') return document.createTextNode(x.v);
+      if (x.t === 'br') return h('br');
+      if (x.t === 'code') return h('code', { class: 'ncode', text: x.v });
+      if (x.t === 'b') return h('strong', null, inlineEls(c, x.c));
+      if (x.t === 'i') return h('em', null, inlineEls(c, x.c));
+      if (x.t === 'a') {
+        var href = L.notes.safeUrl(x.href);
+        var label = inlineEls(c, x.c);
+        if (!href) return h('span', null, label);
+        var shown = (x.c.length === 1 && x.c[0].t === 'text' && x.c[0].v === x.href);
+        // A new tab with no opener and no referrer; the address is shown beside the words, so where a link goes is never hidden.
+        return h('span', { class: 'nlink' }, h('a', { href: href, target: '_blank', rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, label),
+          shown ? null : h('span', { class: 'small mut naddr', text: ' (' + href + ')' }));
+      }
+      return null;
+    });
+  }
+  function listEl(c, b) {
+    var h = c.h;
+    return h(b.ordered ? 'ol' : 'ul', { class: 'nlist', start: b.ordered && b.start !== 1 ? String(b.start) : null }, b.items.map(function (it) {
+      var box = it.task === null ? null : h('input', { type: 'checkbox', disabled: true, checked: !!it.task, class: 'ntask', 'aria-label': it.task ? 'Done' : 'Not done' });
+      return h('li', { class: it.task === null ? null : 'ntaskrow' }, box, box ? ' ' : null, inlineEls(c, it.c), it.sub ? listEl(c, it.sub) : null);
+    }));
+  }
+  function blockEls(c, list) {
+    var h = c.h;
+    return (list || []).map(function (b) {
+      if (b.t === 'h') return h(b.level === 1 ? 'h3' : b.level === 2 ? 'h4' : 'h5', { class: 'nh nh' + Math.min(b.level, 3) }, inlineEls(c, b.c));
+      if (b.t === 'p') return h('p', { class: 'np' }, inlineEls(c, b.c));
+      if (b.t === 'hr') return h('hr', { class: 'nhr' });
+      if (b.t === 'code') return h('pre', { class: 'npre' }, h('code', { text: b.v }));
+      if (b.t === 'quote') return h('blockquote', { class: 'nquote' }, blockEls(c, b.c));
+      if (b.t === 'list') return listEl(c, b);
+      return null;
+    });
+  }
+  function bodyEl(c, text) {
+    var blocks = L.notes.parseMarkdown(text || '');
+    if (!blocks.length) return c.h('p', { class: 'mut', text: 'No text yet.' });
+    return c.h('div', { class: 'nbody', id: 'note-body' }, blockEls(c, blocks));
+  }
+
+  // ---------------------------------------------------------------- when the notes on this device did not open
+  function errorCard(c) {
+    var h = c.h, code = L.notes.errorCode();
+    var why = code === 'NOTES_KEY' ? 'They were saved under a notes key this vault does not hold yet. If you use LifeOS on another device, sync the vault from there first (Settings, then Sync): the key comes with it and your notes open again.'
+      : code === 'NOTES_TAMPER' ? 'They failed their revision check, so they may have been changed outside LifeOS.'
+        : 'They may be damaged.';
+    return h('div', { class: 'card warn', id: 'notes-error', role: 'status' },
+      h('h2', { text: 'Your notes on this device could not be opened' }),
+      h('p', { text: why }),
+      h('p', { text: 'Nothing was written over them. Restoring a backup in Settings brings back the notes that backup holds.' }),
+      h('p', { class: 'small', text: 'Or start notes again on this device. A copy of the unreadable notes is saved to a file first, so nothing is thrown away. Notes kept on your NAS or Drive come back with the next sync.' }),
+      h('div', { class: 'row' }, c.btn('Start notes again', function () { startOverDialog(c); }, 'bad sm', { id: 'notes-startover' })));
+  }
+  function startOverDialog(c) {
+    c.openDialog({
+      title: 'Start notes again on this device?', yes: 'Save the copy and start again', danger: true,
+      body: [c.h('p', { text: 'A copy of the notes that did not open is saved to a file first. This device then has no notes until a sync brings back the ones kept on your NAS or Drive. Notes that were only on this device stay in that file, sealed as they were.' })],
+      onYes: function () {
+        return L.notes.startOver({ saveBackup: function (text, name) { c.download(name, text, 'application/json'); } }).then(function () {
+          ui = fresh(); c.closeDialog(); c.render(); c.setNotice('ok', 'Notes work again on this device. The unreadable copy was saved as a file. Sync to bring back the notes kept on your NAS or Drive.');
+          return false;
+        });
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------- the list
+  function chipsEl(c) {
+    var h = c.h;
+    return h('div', { class: 'chips', id: 'notes-chips', role: 'group', 'aria-label': 'Show some notes' }, CHIPS.map(function (x) {
+      return h('button', { type: 'button', class: 'chipbtn', 'data-chip': x[0] || 'all', 'aria-pressed': ui.f.type === x[0] ? 'true' : 'false', text: x[1], onclick: function () { ui.f.type = x[0]; c.render(); } });
+    }));
+  }
+  function pickers(c) {
+    var h = c.h, fs = L.notes.folders(), ts = L.notes.tags();
+    if (ui.f.folder && !fs.some(function (x) { return x.path === ui.f.folder; })) ui.f.folder = '';
+    if (ui.f.tag && !ts.some(function (x) { return x.tag === ui.f.tag; })) ui.f.tag = '';
+    var fsel = h('select', { id: 'notes-folder', 'aria-label': 'Folder', onchange: function (e) { ui.f.folder = e.target.value; c.render(); } },
+      [h('option', { value: '', text: 'All folders', selected: !ui.f.folder })].concat(fs.map(function (x) { return h('option', { value: x.path, text: x.path, selected: ui.f.folder === x.path }); })));
+    var tsel = h('select', { id: 'notes-tag', 'aria-label': 'Tag', onchange: function (e) { ui.f.tag = e.target.value; c.render(); } },
+      [h('option', { value: '', text: 'All tags', selected: !ui.f.tag })].concat(ts.map(function (x) { return h('option', { value: x.tag, text: '#' + x.tag, selected: ui.f.tag === x.tag }); })));
+    var arch = h('input', { type: 'checkbox', id: 'notes-archived', checked: ui.f.archived, onchange: function (e) { ui.f.archived = !!e.target.checked; c.render(); } });
+    return h('div', { class: 'row wrap notepick' }, fsel, tsel, h('label', { class: 'row small' }, arch, h('span', { text: 'Show archived' })));
+  }
+  function rowEl(c, n) {
+    var h = c.h, meta = [typeLabel(n.type)];
+    if (n.folder) meta.push(n.folder);
+    if (n.tags.length) meta.push(n.tags.map(function (t) { return '#' + t; }).join(' '));
+    meta.push('changed ' + when(n.updatedAt));
+    if (n.archived) meta.push('archived');
+    return h('li', { class: 'noterow' }, h('button', { type: 'button', class: 'notebtn', 'data-note': n.id, onclick: function () { openNote(c, n.id, n.priv); } },
+      h('span', { class: 'notetitle' }, n.priv ? c.lockIcon('Private note', 'lockmark privbadge') : null, n.priv ? ' ' : null, n.pinned ? h('span', { class: 'chip', text: 'Pinned' }) : null, h('span', { text: n.title })),
+      h('span', { class: 'small mut', text: meta.join(' · ') }),
+      n.body ? h('span', { class: 'small notepre', text: preview(n.body) }) : null));
+  }
+  function listView(c) {
+    var h = c.h;
+    var q = h('input', { type: 'search', id: 'notes-q', maxlength: '100', placeholder: 'Search notes', 'aria-label': 'Search notes', value: ui.f.q });
+    var res = h('div', { id: 'notes-list-wrap' });
+    function paint() {
+      var all = L.notes.find(ui.f), shown = all.slice(0, LIST_MAX);
+      res.replaceChildren();
+      if (!all.length) {
+        var anyNotes = L.notes.list().length > 0;
+        res.appendChild(h('p', { class: 'mut', id: 'notes-empty', text: anyNotes ? 'No notes match.' : 'No notes yet. Use New note, or capture a thought from the Overview.' }));
+        return;
+      }
+      res.appendChild(h('p', { class: 'small mut', id: 'notes-count', text: all.length + (all.length === 1 ? ' note' : ' notes') + (all.length > LIST_MAX ? ', the first ' + LIST_MAX + ' shown. Search or pick a folder to see the rest.' : '') }));
+      res.appendChild(h('ul', { class: 'notelist', id: 'notes-list' }, shown.map(function (n) { return rowEl(c, n); })));
+    }
+    q.addEventListener('input', function () { ui.f.q = q.value; paint(); });
+    paint();
+    var cnt = L.notes.counts();
+    return [
+      h('div', { class: 'row wrap' }, c.btn('New note', function () { startEdit(c, null); }, 'pri', { id: 'notes-new' }),
+        cnt.inbox ? c.btn('Inbox (' + cnt.inbox + ')', function () { ui.f.type = 'inbox'; c.render(); }, 'sm', { id: 'notes-inbox' }) : null),
+      h('div', { class: 'card' }, q, chipsEl(c), pickers(c), res),
+      fileCard(c)
+    ];
+  }
+
+  // A notes file LifeOS saved (when it replaced a notes copy, or when you started over) can be brought back: nothing here is removed.
+  var FILE_MAX = 64 * 1024 * 1024;
+  function fileCard(c) {
+    var h = c.h, out = h('p', { class: 'small', id: 'notes-file-out', role: 'status' });
+    var inp = h('input', { type: 'file', id: 'notes-file', accept: '.json,application/json', 'aria-label': 'Notes file' });
+    return h('details', { class: 'fold card', id: 'notes-file-card' }, h('summary', { text: 'Bring back notes from a file' }),
+      h('p', { class: 'small mut', text: 'Use a notes file LifeOS saved, when it replaced a notes copy or when you started over. Notes not here are added, a note here with other text comes in as a copy, and nothing here is removed.' }),
+      inp,
+      h('div', { class: 'row' }, c.btn('Bring back', function () {
+        var f = inp.files && inp.files[0];
+        c.act(function () {
+          return c.readFile(f, FILE_MAX).then(function (text) { return L.notes.mergeFile(text); }).then(function (st) {
+            var parts = [st.added + ' added'];
+            if (st.copies) parts.push(st.copies + ' as copies');
+            if (st.same) parts.push(st.same + ' already here');
+            if (st.left) parts.push(st.left + ' left out (deleted or made private here since)');
+            fileMsg = 'From the file: ' + parts.join(', ') + '.';
+            inp.value = '';
+          });
+        }, 'Notes brought back from the file.').then(function () { c.render(); });
+      }, 'sm', { id: 'notes-file-go' })),
+      fileMsg ? h('p', { class: 'small', id: 'notes-file-done', text: fileMsg }) : out);
+  }
+
+  // ---------------------------------------------------------------- one note
+  function openNote(c, id, priv) { ui.open = id; ui.openPriv = typeof priv === 'boolean' ? priv : null; ui.mode = 'read'; c.render(); window.scrollTo(0, 0); }
+  function toList(c) { ui.open = null; ui.openPriv = null; ui.mode = 'list'; c.render(); }
+  function gone(c) { ui.open = null; ui.openPriv = null; ui.mode = 'list'; c.setNotice('err', 'That note is no longer here.'); }
+  function saveThen(c, p, msg, after) {
+    return c.act(function () { return p(); }, msg).then(function () { if (after) after(); c.render(); });
+  }
+  function readView(c, n) {
+    var h = c.h, privOpen = L.priv.isOpen();
+    var meta = [typeLabel(n.type)];
+    if (n.folder) meta.push('in ' + n.folder);
+    meta.push('changed ' + whenLong(n.updatedAt));
+    if (n.archived) meta.push('archived');
+    var acts = [
+      c.btn('Edit', function () { startEdit(c, n.id, n.priv); }, 'pri sm', { id: 'note-edit' }),
+      c.btn(n.pinned ? 'Unpin' : 'Pin', function () { saveThen(c, function () { return L.notes.update(n.id, { pinned: !n.pinned }, sideOf(n)); }, n.pinned ? 'Unpinned.' : 'Pinned.'); }, 'sm', { id: 'note-pin' }),
+      c.btn(n.archived ? 'Unarchive' : 'Archive', function () { saveThen(c, function () { return L.notes.update(n.id, { archived: !n.archived }, sideOf(n)); }, n.archived ? 'Back with your notes.' : 'Archived. Show archived brings it back into view.'); }, 'sm', { id: 'note-archive' }),
+      privOpen && !n.priv ? c.btn('Make private', function () { saveThen(c, function () { return L.notes.makePrivate(n.id).then(function (id) { ui.open = id; ui.openPriv = true; }); }, 'Moved into the private vault. Backups and older NAS copies made before now still hold it, under their own passphrase.'); }, 'sm', { id: 'note-private' }) : null,
+      privOpen && n.priv ? c.btn('Make public', function () { publicDialog(c, n); }, 'sm', { id: 'note-public' }) : null,
+      c.btn('History' + (n.versions.length ? ' (' + n.versions.length + ')' : ''), function () { ui.mode = 'history'; c.render(); }, 'sm', { id: 'note-history' }),
+      c.btn('Delete', function () { deleteDialog(c, n); }, 'bad sm', { id: 'note-delete' })
+    ];
+    var file = n.type === 'capture' ? h('div', { class: 'row wrap small', id: 'note-file' }, h('span', { class: 'mut', text: 'File it as:' }),
+      ['note', 'project', 'area', 'resource'].map(function (t) { return c.btn(typeLabel(t), function () { saveThen(c, function () { return L.notes.update(n.id, { type: t }, sideOf(n)); }, 'Filed as ' + typeLabel(t).toLowerCase() + '.'); }, 'sm', { 'data-file': t }); })) : null;
+    return [
+      h('div', { class: 'row' }, c.btn('Back to notes', function () { toList(c); }, 'sm', { id: 'note-back' })),
+      h('article', { class: 'card note', id: 'note-read', 'data-note': n.id },
+        h('h2', { class: 'notehead' }, n.priv ? c.lockIcon('Private note', 'lockmark privbadge') : null, n.priv ? ' ' : null, n.title),
+        h('p', { class: 'small mut', text: meta.join(' · ') }),
+        n.tags.length ? h('p', { class: 'chips notetags' }, n.tags.map(function (t) { return h('span', { class: 'chip', text: '#' + t }); })) : null,
+        file,
+        bodyEl(c, n.body),
+        h('div', { class: 'row wrap noteacts' }, acts))
+    ];
+  }
+  function deleteDialog(c, n) {
+    c.openDialog({
+      title: 'Delete this note?', yes: 'Delete', danger: true,
+      body: [c.h('p', { text: n.priv ? 'It is removed from the private vault, with its history.' : 'It is removed from this device with its history, and from your other devices at their next sync.' })],
+      onYes: function () { return L.notes.remove(n.id, sideOf(n)).then(function () { ui.open = null; ui.openPriv = null; ui.mode = 'list'; c.closeDialog(); c.render(); c.setNotice('ok', 'Note deleted.'); return false; }); }
+    });
+  }
+  function publicDialog(c, n) {
+    c.openDialog({
+      title: 'Make this note public?', yes: 'Make public',
+      body: [c.h('p', { text: 'It moves out of the private vault into your notes: it shows while the private vault is closed and syncs with your other notes (encrypted, like them).' })],
+      onYes: function () { return L.notes.makePublic(n.id).then(function (id) { ui.open = id; ui.openPriv = false; c.closeDialog(); c.render(); c.setNotice('ok', 'The note is public now.'); return false; }); }
+    });
+  }
+  function historyView(c, n) {
+    var h = c.h;
+    var rows = n.versions.map(function (v, i) {
+      return h('li', { class: 'noterow', 'data-version': String(i) },
+        h('span', { class: 'small mut', text: 'Saved ' + whenLong(v.at) + (v.kept !== v.at ? ', kept ' + whenLong(v.kept) : '') }),
+        h('strong', { text: v.title }),
+        v.body ? h('span', { class: 'small notepre', text: preview(v.body) }) : h('span', { class: 'small mut', text: 'No text.' }),
+        h('div', { class: 'row' }, c.btn('Restore', function () {
+          saveThen(c, function () { return L.notes.restoreVersion(n.id, v.kept, sideOf(n)); }, 'Restored. The text it replaced is the newest version in the history.', function () { ui.mode = 'read'; });
+        }, 'sm', { 'data-restore': String(i) })));
+    });
+    return [
+      h('div', { class: 'row' }, c.btn('Back to the note', function () { ui.mode = 'read'; c.render(); }, 'sm', { id: 'note-hist-back' })),
+      h('div', { class: 'card', id: 'note-hist' }, h('h2', { text: 'History of ' + n.title }),
+        h('p', { class: 'small mut', text: 'One version is kept for each 10 minutes of editing, the newest ' + L.notes.VERSIONS_MAX + '. Restore puts the current text into the history first.' }),
+        rows.length ? h('ul', { class: 'notelist' }, rows) : h('p', { class: 'mut', text: 'No earlier versions yet.' }))
+    ];
+  }
+
+  // ---------------------------------------------------------------- the editor
+  function startEdit(c, id, priv) {
+    var n = id ? L.notes.get(id, priv) : null;
+    if (id && !n) { gone(c); c.render(); return; }
+    var base = n ? { title: n.title, body: n.body, type: n.type, folder: n.folder, tags: n.tags.join(' '), pinned: n.pinned }
+      : { title: '', body: '', type: 'note', folder: ui.f.folder || '', tags: ui.f.tag || '', pinned: false };
+    if (ui.draft) wipeDraft();
+    ui.draft = Object.assign({ id: id || null, priv: n ? !!n.priv : null, base: Object.assign({}, base) }, base);
+    ui.open = id || null; ui.openPriv = n ? !!n.priv : null; ui.mode = 'edit'; ui.kept = false; ui.orphan = false;
+    c.render();
+    var t = document.getElementById(id ? 'nedit-body' : 'nedit-title');
+    if (t) t.focus();
+  }
+  function leave(c, then) {
+    if (!isDirty()) { if (ui.draft) wipeDraft(); then(); return; }
+    c.openDialog({
+      title: 'Discard your changes?', yes: 'Discard', no: 'Keep editing', danger: true,
+      body: [c.h('p', { text: 'What you typed in this note has not been saved.' })],
+      onYes: function () { wipeDraft(); c.closeDialog(); then(); return false; }
+    });
+  }
+  function editView(c) {
+    var h = c.h, d = ui.draft;
+    var n = d.id ? L.notes.get(d.id, d.priv) : null;
+    if (d.id && !n) {
+      if (!isDirty()) { wipeDraft(); gone(c); return listView(c); }
+      // SEC-151: the note went away while it was being edited (deleted, or moved, on another device). What was typed is kept as a new
+      // note on the same side (Add note saves it), never dropped.
+      d.id = null; ui.open = null; ui.openPriv = null; ui.orphan = true;
+    }
+    var isNew = !d.id;
+    var fs = L.notes.folders();
+    var title = h('input', { type: 'text', id: 'nedit-title', maxlength: String(L.notes.TITLE_MAX), required: true, value: d.title, oninput: function (e) { d.title = e.target.value; } });
+    var body = h('textarea', { id: 'nedit-body', rows: '14', class: 'notetext', maxlength: String(L.notes.BODY_MAX), value: d.body, oninput: function (e) { d.body = e.target.value; } });
+    var type = h('select', { id: 'nedit-type', onchange: function (e) { d.type = e.target.value; } }, L.notes.TYPES.map(function (t) { return h('option', { value: t, text: t === 'capture' ? 'Capture (Inbox)' : typeLabel(t), selected: d.type === t }); }));
+    var folder = h('input', { type: 'text', id: 'nedit-folder', maxlength: '200', list: 'nedit-folders', placeholder: 'For example Work/LifeOS', value: d.folder, oninput: function (e) { d.folder = e.target.value; } });
+    var dl = h('datalist', { id: 'nedit-folders' }, fs.map(function (x) { return h('option', { value: x.path }); }));
+    var tags = h('input', { type: 'text', id: 'nedit-tags', maxlength: '400', placeholder: 'ideas, reading', value: d.tags, oninput: function (e) { d.tags = e.target.value; } });
+    var pin = h('input', { type: 'checkbox', id: 'nedit-pinned', checked: d.pinned, onchange: function (e) { d.pinned = !!e.target.checked; } });
+    var form = h('form', { class: 'card', id: 'note-form', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var patch = { title: d.title, body: d.body, type: d.type, folder: d.folder, tags: d.tags, pinned: d.pinned };
+      var priv = isNew && (d.priv === true || c.newPriv());
+      // SEC-151: the text the editor started from goes with the save, so text changed elsewhere meanwhile is kept in the history.
+      var side = { priv: d.priv === true, base: { title: d.base.title, body: d.base.body } };
+      c.act(function () {
+        return (isNew ? L.notes.create(patch, { priv: priv }) : L.notes.update(d.id, patch, side)).then(function (newId) {
+          var id = isNew ? newId : d.id;
+          wipeDraft(); ui.open = id; ui.openPriv = isNew ? !!priv : side.priv; ui.mode = 'read'; ui.orphan = false;
+        });
+      }, isNew ? (priv ? 'Saved in the private vault.' : 'Note saved.') : 'Saved.').then(function () { c.render(); });
+    } },
+      h('h2', { text: isNew ? 'New note' : 'Edit note' }),
+      ui.kept ? h('p', { class: 'small warn', id: 'nedit-kept', text: 'Your unsaved changes to this note are still here.' }) : null,
+      ui.orphan ? h('p', { class: 'small warn', id: 'nedit-orphan', role: 'status', text: 'This note is no longer here. It may have been deleted on another device. What you typed is kept here as a new note: Add note saves it.' }) : null,
+      c.field('Title', title),
+      c.field('Text', body, 'Markdown works: # heading, **bold**, *italic*, - list, - [ ] task, > quote, `code`, [words](https://address).'),
+      h('div', { class: 'row wrap' }, c.field('Type', type), c.field('Folder', folder, 'Up to three levels, split with /.'), dl),
+      c.field('Tags', tags, 'Split with spaces or commas. Letters a to z, digits, - and _.'),
+      h('label', { class: 'row small' }, pin, h('span', { text: 'Pinned' })),
+      h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'nedit-save', text: isNew ? 'Add note' : 'Save' }),
+        c.btn('Cancel', function () { leave(c, function () { ui.mode = d.id ? 'read' : 'list'; ui.open = d.id; c.render(); }); }, '', { id: 'nedit-cancel' })));
+    return [form];
+  }
+
+  // ---------------------------------------------------------------- the screen
+  function screen(c) {
+    var h = c.h;
+    var head = h('div', { class: 'row pagehead' }, h('h1', null, 'Notes ', c.lockMark(['notes'])));
+    var st = L.notes.status();
+    if (st === 'error') return h('section', { id: 'notes-screen' }, head, errorCard(c));
+    if (st !== 'ready') return h('section', { id: 'notes-screen' }, head, h('p', { class: 'mut', text: 'Your notes are opening.' }));
+    var body;
+    if (ui.mode === 'edit' && ui.draft) body = editView(c);
+    else if ((ui.mode === 'read' || ui.mode === 'history') && ui.open) {
+      var n = current();
+      if (!n) { gone(c); body = listView(c); }
+      else body = ui.mode === 'history' ? historyView(c, n) : readView(c, n);
+    } else { ui.mode = 'list'; body = listView(c); }
+    return h('section', { id: 'notes-screen' }, head, body);
+  }
+  // Navigated to Notes (a tab, More, a search hit, the back button). open: a note to show. Unsaved changes are never dropped here: the
+  // editor comes back with them (app.js asks before any in-app move away from them; the back button cannot be asked, so they wait).
+  function arrive(open, priv) {
+    fileMsg = '';
+    if (isDirty()) { ui.mode = 'edit'; ui.kept = true; return; }
+    if (ui.draft) wipeDraft();
+    ui.kept = false; ui.orphan = false;
+    if (open && typeof open === 'string') { ui.open = open; ui.openPriv = typeof priv === 'boolean' ? priv : null; ui.mode = 'read'; } else { ui.open = null; ui.openPriv = null; ui.mode = 'list'; }
+  }
+  // Leaving the Notes screen: a draft with nothing changed is dropped; one with changes waits for the next visit.
+  function left() { if (ui.draft && !isDirty()) { wipeDraft(); ui.mode = ui.open ? 'read' : 'list'; } }
+
+  // ---------------------------------------------------------------- the Quick capture card (Overview)
+  function captureCard(c) {
+    var h = c.h, cnt = L.notes.isReady() ? L.notes.counts() : { inbox: 0 };
+    var ta = h('textarea', { id: 'cap-text', rows: '3', maxlength: '20000', 'aria-label': 'Capture a thought', placeholder: 'A thought, a task, a link. The first line becomes the title.', value: capText, oninput: function (e) { capText = e.target.value; } });
+    var form = h('form', { class: 'card capture', id: 'capture-card', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var text = capText, priv = c.newPriv();
+      c.act(function () { return L.notes.capture(text, { priv: priv }).then(function () { capText = ''; }); }, priv ? 'Captured in the private vault.' : 'Captured. It waits in your Notes inbox.').then(function () { c.render(); });
+    } },
+      h('div', { class: 'row ov-cardhead' }, h('h2', { text: 'Quick capture' }), c.lockMark(['notes'])),
+      ta,
+      h('div', { class: 'row wrap' }, h('button', { type: 'submit', class: 'btn pri', id: 'cap-save', text: 'Add to inbox' }),
+        c.btn(cnt.inbox ? 'Inbox (' + cnt.inbox + ')' : 'Open Notes', function () { if (cnt.inbox && !isDirty()) ui.f.type = 'inbox'; c.go('notes'); }, 'sm', { id: 'cap-inbox' })));
+    return form;
+  }
+
+  L.notesUI = { screen: screen, captureCard: captureCard, reset: reset, isDirty: isDirty, leave: leave, arrive: arrive, left: left, _ui: function () { return ui; } };
 })();
 </script>
 </body>
