@@ -1,4 +1,4 @@
-# NAS setup (v2.0.0)
+# NAS setup (v2.0.0, notes from v2.5.0)
 
 Your NAS keeps the main encrypted copy of the vault and your archive files. Google Drive stays as the second copy. The service stores only ciphertext. It never receives your passphrase, recovery key or any readable data. You reach it over Tailscale, so it answers only on your tailnet.
 
@@ -17,7 +17,7 @@ Names below are the defaults in `config/hosts.json`. Change a name there, rebuil
 - Your Cloudflare account for `tazabbas.com`, and a Cloudflare API token limited to "Edit zone DNS" for that one zone. Keep the token on the NAS only: never in this repository, the app or a chat.
 
 ## 2. A dataset
-Create a dataset for the service, for example `POOL/lifeos`, with two folders: `data` (ciphertext) and `config` (token hashes). Give the app user write access to both. Include `data` in your snapshots and backups: it holds the last 30 copies of the vault and your archive files.
+Create a dataset for the service, for example `POOL/lifeos`, with two folders: `data` (ciphertext) and `config` (token hashes). Give the app user write access to both. Include `data` in your snapshots and backups: it holds the last 30 copies of the vault, the last 30 copies of your notes (v2.5.0, in `data/notes`) and your archive files.
 
 ## 3. Build and run the service as a custom app
 The service is `server/` in this repository: Node built-ins only, nothing to install.
@@ -53,6 +53,14 @@ Each device has its own token, so you can revoke one lost phone without touching
 - "NAS history" lists the last 30 copies; save one as a file and restore it with Settings, Restore from a backup file (it opens with the passphrase that was in force when it was made). Restoring on the service (`POST /v1/versions/<id>/restore`) exists for repairs. After such a restore, or after rolling the dataset back to a snapshot, the NAS holds a copy older than the one your devices last synced. The app never uses that copy: Sync now says it is older and offers "Replace the NAS copy", which saves the NAS copy to a file first and then uploads this device's copy. Do that only if you expected the older copy (check the NAS first if you did not).
 - Archiving can keep a NAS copy: it is written, read back, decrypted and matched before anything leaves the vault.
 - If a home name cannot be reached the app says "Connect Tailscale and try again". Check that Tailscale is connected on that device.
+
+## 7a. Updating the service for notes (v2.5.0)
+LifeOS 2.5.0 keeps notes in their own encrypted file and syncs it to the NAS at `/v1/notes`, next to the vault. A service built before 2.5.0 does not know that address: the vault still syncs, and the notes line under Sync now says "The NAS service is older than this app, so notes were not synced there." Your notes on the device are unchanged.
+1. Copy the updated repository (or just `server/`) to the NAS and rebuild the image: `docker build -f server/Dockerfile -t lifeos-sync:2.5.0 .`
+2. In Apps, edit the custom app and change the image tag to `lifeos-sync:2.5.0`. Keep the same dataset paths, environment and tokens. Save, and the app restarts.
+3. The service makes `data/notes` itself on start. Like the vault, it keeps the last 30 notes copies and checks only their outer fields: it never holds a notes key and cannot read a note.
+4. In LifeOS, Sync now. The line under it reads "Notes: N went out" the first time, then "Notes: already in sync."
+After a NAS restore or a snapshot rollback, the notes copy may be older than the one your devices last synced. Sync then says so and offers "Replace the notes copy", which saves the NAS notes copy to a file first. That file can be brought back later on the Notes screen with "Bring back notes from a file".
 
 ## 8. Moving the vault to the new app address
 Browser storage belongs to one address, so the vault does not follow you to `lifeos.tazabbas.com` by itself. Either way, the old address keeps working until you retire it.

@@ -284,3 +284,23 @@ test('notes keys: over the cap, the key each side uses now is never dropped', ()
   assert.equal(m[0], ks[0]); assert.ok(m.includes(ks[8]));
   assert.deepEqual(N.mergeKeys(undefined, undefined), undefined);
 });
+
+test('NAS: a service from before v2.5.0 (no /v1/notes) gets a plain message, and the vault sync and the notes on this device are untouched', async () => {
+  await device();
+  await N.create({ title: 'Kept here', body: 'x' });
+  assert.equal((await NAS.run()).kind, 'uploaded');
+  // the older service answers NOT_FOUND for a route it does not know
+  L.nas._setFetch(async (url, o) => {
+    if (String(url).endsWith('/v1/notes')) return new Response(JSON.stringify({ code: 'NOT_FOUND' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    return fetch(url, o);
+  });
+  const e = await rej(N.sync(NAS.notesTarget()), /NAS_OLD/);
+  assert.match(e.message, /older than this app.*Your notes on this device are unchanged\./);
+  assert.deepEqual(titles(), ['Kept here']);
+  // a PUT refused the same way says the same
+  const e2 = await rej(NAS.notesTarget().put('{}', null), /NAS_OLD/);
+  assert.equal(e2.message, e.message);
+  // a current service with no notes copy yet still reads as empty
+  L.nas._setFetch(async (url, o) => fetch(url, o));
+  assert.equal((await N.sync(NAS.notesTarget())).kind, 'uploaded');
+});

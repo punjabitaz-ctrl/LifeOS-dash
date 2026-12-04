@@ -30,7 +30,7 @@ const stripMedia = (o) => { for (const c of MEDIA_COLLECTIONS) delete o[c]; for 
 // ---------------------------------------------------------------- schema 19
 test('schema 19: the schema, the version and the build order', () => {
   assert.equal(S.SCHEMA, 25); assert.equal(S.defaultState().schema, 25);
-  assert.equal(JSON.parse(src('package.json')).version, '2.4.0');
+  assert.equal(JSON.parse(src('package.json')).version, '2.5.0');
   assert.match(src('build.mjs'), /'business', 'countries', 'clients', 'media', 'layout'/);
   assert.deepEqual(MEDIA_COLLECTIONS.filter((c) => !Array.isArray(S.defaultState()[c])), []);
   assert.deepEqual(S.defaultState().settings.clients, { contactDays: 30 });

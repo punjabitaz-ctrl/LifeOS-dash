@@ -113,7 +113,7 @@
     const st = Number(res.status) || 0;
     const rev = res.headers && res.headers.get ? res.headers.get('x-rev') : null;
     if (st === 401) throw err('NAS_AUTH', 'The NAS did not accept this device\'s token. Create a new token in Settings and register it on the service.');
-    if (st === 404) return { status: 404, text: '', rev: null };
+    if (st === 404) return { status: 404, text: '', rev: null, code: codeOf(text) };
     if (st === 409) { let cur = null; try { const j = JSON.parse(text); if (Number.isInteger(j.rev)) cur = j.rev; } catch (e) { /* fixed message below */ } return { status: 409, text: '', rev: cur }; }
     if (st === 413) throw err('TOO_LARGE', 'The NAS service refused the copy as too large. Nothing was uploaded.');
     if (st === 422) throw err('REMOTE_INVALID', 'The NAS service did not accept the file format. Nothing was uploaded.');
@@ -149,9 +149,12 @@
   }
 
   // ---- v2.5.0: the notes copy (/v1/notes), a sealed record the service stores without reading, with the same compare-and-swap ----
+  // A service from before v2.5.0 has no /v1/notes: its 404 says NOT_FOUND, where a current one says EMPTY when no notes copy exists yet.
+  const NOTES_OLD = 'The NAS service is older than this app, so notes were not synced there. Update the service (docs/NAS-SETUP.md, step 3). Your notes on this device are unchanged.';
+  function codeOf(text) { try { const j = JSON.parse(String(text).slice(0, 200)); return j && typeof j.code === 'string' ? j.code.slice(0, 20) : ''; } catch (e) { return ''; } }
   async function getNotesCopy() {
     const r = await api('GET', '/v1/notes');
-    if (r.status === 404) return null;
+    if (r.status === 404) { if (r.code === 'EMPTY') return null; throw err('NAS_OLD', NOTES_OLD); }
     if (r.rev === null) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return { text: r.text, tag: r.rev };
   }
@@ -160,6 +163,7 @@
     if (tag !== null && !(Number.isInteger(tag) && tag >= 0)) throw err('BAD_DECISION', 'Nothing to apply.');
     const r = await api('PUT', '/v1/notes', { body: text, expected: tag === null ? 'none' : tag });
     if (r.status === 409) throw err('REMOTE_CHANGED', 'The NAS notes copy changed while syncing. Nothing was overwritten. Run sync again.');
+    if (r.status === 404) throw err('NAS_OLD', NOTES_OLD);
     const j = json(r.text);
     if (!Number.isInteger(j.rev)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return j.rev;

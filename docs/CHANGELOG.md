@@ -2,7 +2,21 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
-## Unreleased
+## 2.5.0 (schema 25): Notes core, the first part of the second brain
+- New Notes area: a tab right after Overview on wide screens, and Notes in More on the phone (the bottom bar is unchanged). New note, a notes-only search box, chips for All, Inbox, Pinned, Notes, Projects, Areas and Resources, a folder picker (with sub-folders), a tag picker and Show archived. Pinned notes come first, then the most recently changed.
+- A note has a title, a Markdown text, a type (note, capture, project, area, resource), a folder (up to three levels), tags, pin and archive. Reading view draws Markdown safely with plain elements only: headings, bold, italic, code, lists, task boxes (shown, not clickable), quotes and rules. Links with http, https or mailto open in a new tab with no referrer and show their address; any other link, image or HTML stays plain text.
+- Version history: one version per 10 minutes of editing, the newest 20 kept; Restore keeps the current text first.
+- Quick capture: a card that leads the Overview (it can be moved or hidden like any card) with Add to inbox. The first line becomes the title. Captures wait in the Notes inbox and are filed with one tap (note, project, area or resource).
+- Unsaved changes in the editor are never dropped quietly: moving away inside the app asks (Discard or Keep editing), and after the back button the editor comes back with them. Locking the app or closing the private vault drops the draft.
+- Notes are kept in their own encrypted record (AES-GCM 256 under a random notes key held inside the vault), so saving an entry does not re-encrypt notes and saving a note does not re-encrypt the vault. Private notes live in the private vault, are hidden while it is closed, and move both ways with Make private and Make public.
+- Search covers note titles, text, folders and tags (private notes only while the private vault is open). Backups carry the notes; a restore says how many notes each side has before replacing; a backup from before 2.5.0 leaves notes alone. Notes never go into yearly archives.
+- Sync: after the vault, the notes copy syncs with the NAS (`/v1/notes`, the service keeps the last 30 copies; the service needs the 2.5.0 update, docs/NAS-SETUP.md step 7a) and Google Drive (`lifeos-notes.json` in the hidden app folder). Merged one note at a time: a change on one side wins, a change on both sides keeps a conflict copy, an edit beats a delete. An older copy (rollback) or a copy under an unknown key is refused; "Replace the notes copy" saves that copy to a file first.
+- Bring back notes from a file (Notes screen): a notes file LifeOS saved is merged in without removing anything. If the notes on a device ever cannot be opened, Notes offers to restore a backup or to start over (the unreadable copy is saved to a file first).
+- Notes never reach the weekly digest, an insight, a lesson, an AI prompt, the audit log, diagnostics (counts only), an error message, a URL or browser storage outside their record.
+- The tour gains Quick capture and Notes steps (18 steps). Schema 25 adds `notesKeys` with migrations from 1; downgrade guards keep every notes key a device knew. Decisions in SPEC.md "v2.5.0 addendum: Notes core". Tests: test/v250-notes.test.mjs, test/v250-sync.test.mjs, test/v250-render.test.mjs, test/smoke-notes.mjs.
+- Existing tests: schema numbers 24 to 25, version strings 2.4.0 to 2.5.0, the Overview card list and default order (Quick capture first), the More list and wide tabs (Notes), the tour counts.
+
+Also in this release, made after 2.4.0 and shipped without a version number until now:
 
 ### Navigation fixes after the final review (25 Nov 2026)
 - Phone: the bottom bar stays on screen. The progress bar rule (`.bar`, 8px tall) also matched the bottom bar (`nav.nav.bar`), so its buttons sat below the screen; the rule now targets `svg.bar` only.
