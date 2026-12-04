@@ -27,6 +27,7 @@ import '../src/core/ai.js';
 import '../src/core/calendar.js';
 import '../src/core/jobs.js';
 import '../src/core/search.js';
+import '../src/core/notes.js';
 import '../src/core/sync.js';
 import '../src/core/nas.js';
 import '../src/core/archive.js';

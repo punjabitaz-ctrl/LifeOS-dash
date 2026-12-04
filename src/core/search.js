@@ -14,6 +14,7 @@
 
   // area key -> [label, view key]. The view key is a navigation key (nav.js).
   const AREAS = Object.freeze({
+    notes: ['Notes', 'notes'], // v2.5.0
     money: ['Money', 'v:money'], assets: ['Assets', 'v:assets'], countries: ['By country', 'countries'], work: ['Work', 'v:work'], jobs: ['Job search', 'v:jobs'], health: ['Health', 'v:health'], goals: ['Goals', 'v:goals'],
     home: ['Home and property', 'v:home'], admin: ['Admin', 'v:admin'], learning: ['Learning', 'v:learning'], activities: ['Activities', 'v:activities'], social: ['Social', 'v:social'],
     business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], wellbeing: ['Wellbeing', 'v:wellbeing'],
@@ -59,6 +60,21 @@
     return { area, coll, id: typeof rec.id === 'string' ? rec.id : '', label: labelOf(rec) || fields[0].raw.slice(0, LABEL_MAX), fields, priv: !!isPriv };
   }
   const listOf = (s, k) => (s && Array.isArray(s[k]) ? s[k] : []);
+  const PIECE = 2000;
+  function pieces(text) {
+    const out = [];
+    let cur = '';
+    for (const para of String(text || '').split(/\n\s*\n/)) {
+      for (let i = 0; i < para.length || (i === 0 && !para.length); i += PIECE) {
+        const bit = para.slice(i, i + PIECE);
+        if (!bit.trim()) break;
+        if (cur && cur.length + bit.length + 2 > PIECE) { out.push(cur); cur = ''; }
+        cur = cur ? cur + '\n\n' + bit : bit;
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
 
   // Builds from the live state: the main state alone while the private vault is closed; the merged view (private records included) and
   // the Wellbeing notes while it is open.
@@ -87,6 +103,19 @@
         if (f) docs.push({ area: 'wellbeing', coll: 'wellbeing', id: c.id, label: 'Check-in ' + c.date, fields: [{ raw: c.note, f }], priv: true });
       }
     }
+    // v2.5.0: notes (the public ones, and the private ones while the private vault is open). A long text is split at blank lines into
+    // pieces of at most 2,000 characters, so every part of it is found and the snippet shows the part that matched.
+    if (L.notes && L.notes.isReady()) {
+      for (const n of L.notes.list()) {
+        if (n.priv && !open) continue;
+        const fields = [];
+        addText(n.title, fields);
+        if (n.tags.length) addText(n.tags.map((t) => '#' + t).join(' '), fields);
+        if (n.folder) addText(n.folder, fields);
+        for (const part of pieces(n.body)) addText(part, fields);
+        if (fields.length) docs.push({ area: 'notes', coll: 'notes', id: n.id, label: n.title.slice(0, LABEL_MAX), fields, priv: !!n.priv });
+      }
+    }
     index = { docs, priv: open, stale: false };
     return index;
   }
@@ -95,6 +124,13 @@
   const isBuilt = () => !!index;
   const hasPrivate = () => !!(index && index.priv);
 
+  // A note's snippet: the words around the first plain match (the start of the piece when the match is only found after folding).
+  function around(raw, needle) {
+    const flat = raw.replace(/\s+/g, ' '), at = flat.toLowerCase().indexOf(needle);
+    if (at < 40) return flat.slice(0, SNIP_MAX);
+    const from = flat.lastIndexOf(' ', at - 30);
+    return '...' + flat.slice(from < 0 ? at - 30 : from + 1, (from < 0 ? at - 30 : from + 1) + SNIP_MAX - 3);
+  }
   // query(q): { q, total, truncated, groups:[{ area, label, key, count, items:[{ id, coll, label, match, priv }] }] }
   function query(q) {
     const needle = fold(typeof q === 'string' ? q.slice(0, MAX_QUERY) : '');
@@ -113,7 +149,7 @@
       g.count++;
       if (g.items.length < PER_AREA && out.total <= TOTAL_CAP * 5) {
         const raw = d.fields[hit].raw;
-        g.items.push({ id: d.id, coll: d.coll, label: d.label, match: raw === d.label ? '' : raw.replace(/\s+/g, ' ').slice(0, SNIP_MAX), priv: d.priv });
+        g.items.push({ id: d.id, coll: d.coll, label: d.label, match: raw === d.label ? '' : d.area === 'notes' ? around(raw, needle) : raw.replace(/\s+/g, ' ').slice(0, SNIP_MAX), priv: d.priv });
       }
     }
     out.groups = ORDER.filter((a) => by.has(a)).map((a) => by.get(a));

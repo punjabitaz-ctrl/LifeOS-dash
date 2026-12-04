@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
-  const KEY = 'envelope';
-  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 24, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
+  const KEY = 'envelope', NOTES_KEY = 'notes'; // v2.5.0: the notes store is a second record (notes.js)
+  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 25, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
   const HABIT_CAP = 8, HABIT_LOG_CAP = 100000, KIND_CAP = 30;
   const RENEWAL_TOTAL_CAP = 2000;
   const ENTRY_CAP = 50000, INSIGHT_CAP = 5000, REVIEW_CAP = 1000, LESSON_CAP = 30, AUDIT_CAP = 200;
@@ -727,7 +727,7 @@
   function validateStateRaw(o, opts) {
     if (!isObj(o)) fail('state must be an object');
     scan(o, 0, { n: 4e6 });
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, SCHEMA].includes(o.schema)) fail('unsupported schema');
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, SCHEMA].includes(o.schema)) fail('unsupported schema');
     if (!L.metrics) fail('metrics module missing');
     const settings = cleanSettings(o.settings, o.schema), entries = cleanEntries(o.entries);
     const out = { schema: SCHEMA, settings, entries };
@@ -867,6 +867,11 @@
       if (o.schema < 10) fail('private vault needs schema 10');
       if (!L.priv) fail('private vault module missing');
       try { out.priv = L.priv.cleanBlob(o.priv); } catch (e) { fail(e.message); }
+    }
+    // Schema 25 (v2.5.0) adds the notes keys: the random keys that seal the notes store (notes.js), newest first. Older formats have none.
+    if (o.schema >= 25 && o.notesKeys !== undefined) {
+      if (!L.notes) fail('notes module missing');
+      out.notesKeys = L.notes.cleanKeys(o.notesKeys);
     }
     // The schema the input was written in, so callers can tell an older-format copy (no work data) from a schema 3 one.
     // Not enumerable: it never reaches the stored state, a backup or the fingerprint.
@@ -1074,6 +1079,8 @@
     return V().verifySecret(env, p);
   }
   const dropPriv = () => { if (L.priv) L.priv.close('system'); };
+  // v2.5.0: open the notes store with the vault (never throws; a record that does not open leaves the notes unavailable, untouched).
+  const loadNotes = async () => { if (L.notes) await L.notes.load(); };
   async function exists() { return !!(await getAdapter().get(KEY)); }
   async function init(passphrase) {
     V().checkPassphrase(passphrase);
@@ -1084,6 +1091,7 @@
     const sealed = await seal(k, st, 0);
     await a.set(KEY, sealed.env);
     ks = k; state = st; meta = sealed.m;
+    await loadNotes();
     if (L.search) L.search.build();
     return st;
   }
@@ -1105,11 +1113,13 @@
     if (o.fmt === 1) carryKeySalt(st, o.parsed, k);
     meta = m; deviceId = meta.deviceId || deviceId;
     ks = k; state = st;
+    await loadNotes(); // v2.5.0: the notes store opens with the vault
     if (L.search) L.search.build(); // v1.6.0: built on unlock, in memory only
     return st;
   }
   function lock() {
     dropPriv();
+    if (L.notes) L.notes.drop(); // v2.5.0: the notes plaintext and keys live only while unlocked
     if (L.archive) L.archive.drop();
     if (L.search) L.search.drop(); // v1.6.0: the search index lives only while unlocked
     // Empty the live state object too, so any reference still held elsewhere no longer reaches plaintext.
@@ -1253,6 +1263,7 @@
             const sealed = await seal(nk, st, m.rev + 1);
             await a.set(KEY, sealed.env);
             ks = nk; state = st; meta = sealed.m; live = false; clearTimeout(timer);
+            await loadNotes();
             if (L.search) L.search.build();
             return st;
           }),
@@ -1268,7 +1279,28 @@
       target.settings.backupReminderDays = local.settings.backupReminderDays; target.settings.syncReminder = local.settings.syncReminder;
     }
   }
-  function replaceState(next, opts) {
+  // v2.5.0: the notes keys of a copy replacing this state, with every key this device knew after them (notes.mergeKeys). True when the
+  // result differs from the copy's own list (so the copy alone could not open this device's notes).
+  function mergeNotesKeys(target, local) {
+    if (!L.notes) return false;
+    const mk = L.notes.mergeKeys(target.notesKeys, local && local.notesKeys);
+    const added = JSON.stringify(mk || null) !== JSON.stringify(target.notesKeys || null);
+    if (mk) target.notesKeys = mk; else delete target.notesKeys;
+    return added;
+  }
+  // A restored backup's notes (vault.importBackup attaches them, not enumerable, as `notesData`) replace this device's notes after the
+  // state write, outside the store's queue (a first notes key is made with a commit). A backup without a notes part leaves them alone.
+  async function applyNotesData(src) {
+    const nd = src && src.notesData;
+    if (!nd || !L.notes) return;
+    await L.notes.reloadKeys();
+    await L.notes.replaceAll(nd);
+  }
+  async function replaceState(next, opts) {
+    await replaceStateRaw(next, opts);
+    await applyNotesData(next);
+  }
+  function replaceStateRaw(next, opts) {
     return serial(async () => {
       requireUnlocked();
       const st = state;
@@ -1288,6 +1320,8 @@
       clean.settings.nas = Object.assign({}, st.settings.nas);
       keepLocalOps(clean, st, src);
       if (src < 20) clean.settings.aiHosts = Object.assign({}, st.settings.aiHosts);
+      // v2.5.0: every notes key this device knew stays (after the copy's own), so this device's notes store still opens.
+      mergeNotesKeys(clean, st);
       const sealed = await seal(ks, clean, meta.rev + 1);
       if (state !== st) throw new Error('LOCKED');
       await getAdapter().set(KEY, sealed.env);
@@ -1352,19 +1386,25 @@
       requireUnlocked();
       const st = state, e = info.env;
       dropPriv();
-      // Persist only the known envelope fields, never whatever else the remote JSON carried.
-      await getAdapter().set(KEY, V().cleanEnvelope(e));
-      if (state !== st) throw new Error('LOCKED');
-      ks = info.ks; meta = Object.assign({}, info.meta);
       // SEC-94: like a restore, a downloaded copy never replaces this device's ops (diagnostics, storage result, dates, snooze).
       // The sync bookkeeping write that follows every adopt seals this into the stored envelope.
       const next = JSON.parse(JSON.stringify(info.state));
       keepLocalOps(next, st, info.sourceSchema);
       // v2.0.0: the token and bookkeeping belong to this device; a downloaded copy never replaces them.
       if (st.settings && st.settings.nas) next.settings.nas = JSON.parse(JSON.stringify(st.settings.nas));
+      // v2.5.0: a downloaded copy keeps every notes key this device knew. When that adds a key the copy lacks, the merged state is sealed
+      // (under the copy's key set, same revision) and stored in place of the copy, so a stop before the bookkeeping write never leaves a
+      // stored vault that cannot open this device's notes. The fingerprint then differs, so the next sync uploads the key.
+      const added = mergeNotesKeys(next, st);
+      let stored = V().cleanEnvelope(e), m = Object.assign({}, info.meta);
+      if (added) { const sealed = await seal(info.ks, validateState(next), info.meta.rev); stored = sealed.env; m = sealed.m; }
+      // Persist only the known envelope fields, never whatever else the remote JSON carried.
+      await getAdapter().set(KEY, stored);
+      if (state !== st) throw new Error('LOCKED');
+      ks = info.ks; meta = m;
       replaceContents(st, next);
       if (L.search) L.search.invalidate();
-    });
+    }).then(() => (L.notes ? L.notes.reloadKeys() : undefined));
   }
 
   // ---- v1.4.0: first-run paths on the lock screen (no vault exists yet) ----
@@ -1377,11 +1417,17 @@
     if (await a.get(KEY)) throw new Error('VAULT_EXISTS');
     await a.set(KEY, sealed.env);
     ks = k; state = clean; meta = sealed.m;
+    await loadNotes();
     if (L.search) L.search.build();
     return clean;
   }
   // Restore a verified backup (the state importBackup returned) as this device's new vault under `passphrase`.
-  function createFromBackup(passphrase, backupState) {
+  async function createFromBackup(passphrase, backupState) {
+    const st = await createFromBackupRaw(passphrase, backupState);
+    await applyNotesData(backupState);
+    return st;
+  }
+  function createFromBackupRaw(passphrase, backupState) {
     return serial(async () => {
       if (state || ks) throw new Error('VAULT_EXISTS');
       V().checkPassphrase(passphrase);
@@ -1418,16 +1464,17 @@
       st.settings.nas = fresh.settings.nas; // this device registers its own token
       st.ops = fresh.ops; // the device's own dates and diagnostics start empty, as after a restore
       state = st;
+      await loadNotes();
       if (L.search) L.search.build();
       return { meta: Object.assign({}, m), state: st, sourceSchema: raw && raw.schema, salt: parsed.salt };
     });
   }
   async function wipe() {
-    await serial(async () => { await getAdapter().del(KEY); });
+    await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
     lock();
   }
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();
