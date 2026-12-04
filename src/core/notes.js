@@ -12,7 +12,7 @@
   const TYPES = Object.freeze(['note', 'capture', 'project', 'area', 'resource']);
   const TYPE_LABELS = Object.freeze({ note: 'Note', capture: 'Capture', project: 'Project', area: 'Area', resource: 'Resource' });
   const TITLE_MAX = 200, BODY_MAX = 200000, TAGS_MAX = 20, TAG_MAX = 40, PART_MAX = 60, DEPTH_MAX = 3, FOLDERS_MAX = 300;
-  const NOTES_MAX = 10000, VERSIONS_MAX = 20, VERSION_GAP_MS = 10 * 60 * 1000, STORE_MAX = 30000000, TOMB_MAX = 20000, TOMB_DAYS = 180, KEYS_MAX = 8;
+  const NOTES_MAX = 10000, VERSIONS_MAX = 20, VERSION_GAP_MS = 10 * 60 * 1000, STORE_MAX = 30000000, TOMB_MAX = 20000, TOMB_DAYS = 730, KEYS_MAX = 8;
   const PRIV_NOTES_MAX = 1000, PRIV_CHARS_MAX = 4000000;
   const REMOTE_MAX = 64 * 1024 * 1024;
   const BIDI = /[؜​-‏‪-‮⁠-⁩﻿]/g;
@@ -748,6 +748,7 @@
   const saveBook = (name, rev, base, g) => commitMerged(name, null, rev, base, g);
   // After NOTES_ROLLBACK or NOTES_KEY: replace the target's notes copy with this device's notes. The copy there is checked again, saved
   // to a file first (opts.saveBackup(text, name)), never used; the write is a compare-and-swap on the copy just read.
+  const REPLACEABLE = ['NOTES_KEY', 'NOTES_TAMPER', 'NOTES_INVALID'];
   function replaceRemote(target, opts) {
     const name = targetName(target);
     if (!name) return Promise.reject(err('BAD_TARGET', 'Unknown sync target.'));
@@ -761,8 +762,9 @@
       if (!remote) throw err('BAD_DECISION', 'There is no notes copy there now. Run sync again.');
       let older = false, remoteRev = 0;
       try { const r = await openRemote(remote.text); remoteRev = r.meta.rev; older = r.meta.rev < book.rev; }
-      catch (e) { if (!e || e.code !== 'NOTES_KEY') throw e; older = true; try { remoteRev = parseRecord(decodeRemote(remote.text)).rev; } catch (x) { remoteRev = 0; } }
-      if (!older) throw err('BAD_DECISION', 'The notes copy is no longer older than the last sync. Nothing was replaced. Run sync again.');
+      // SEC-154: a copy that does not open (another key, damaged, or altered) may be replaced too, after it is saved to a file.
+      catch (e) { if (!e || !REPLACEABLE.includes(e.code)) throw e; older = true; try { remoteRev = parseRecord(decodeRemote(remote.text)).rev; } catch (x) { remoteRev = 0; } }
+      if (!older) throw err('BAD_DECISION', 'The notes copy there opens and is not older than the last sync, so nothing was replaced. Run sync again.');
       await opts.saveBackup(remote.text, 'lifeos-notes-' + name + '-copy-' + now().slice(0, 10) + '.json');
       if (g !== gen) throw new Error('LOCKED');
       const rev = Math.max(remoteRev, book.rev) + 1;

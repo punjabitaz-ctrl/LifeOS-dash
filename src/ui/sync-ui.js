@@ -16,13 +16,13 @@
   // Lines are written to the element with the given id when it is on screen (a download redraws the page), or shown as a notice.
   var NOTES_LABEL = { nas: 'the NAS', drive: 'Google Drive' };
   function notesTargetOf(which) { return which === 'nas' ? (L.nas && L.nas.notesTarget ? L.nas.notesTarget() : null) : (L.sync.notesTarget ? L.sync.notesTarget() : null); }
-  function notesLine(c, which, text, offer) {
+  function notesLine(c, which, text, offer, code) {
     var el = document.getElementById(which === 'nas' ? 'nas-notes-status' : 'sync-notes-status');
     if (!el) { if (text) c.setNotice('ok', text); return; }
     el.textContent = text;
     if (offer) {
       el.appendChild(document.createTextNode(' '));
-      el.appendChild(c.btn('Replace the notes copy', function () { replaceNotes(c, which); }, 'bad', { id: (which === 'nas' ? 'nas' : 'sync') + '-notes-replace' }));
+      el.appendChild(c.btn('Replace the notes copy', function () { replaceNotes(c, which, code); }, 'bad', { id: (which === 'nas' ? 'nas' : 'sync') + '-notes-replace' }));
     }
   }
   function notesDiag(e) { try { if (L.ops && !L.ops.recordError(e, 'sync')) L.ops.record('SYNC_FAIL', 'sync'); } catch (x) { /* diagnostics never block */ } }
@@ -34,15 +34,16 @@
     notesLine(c, which, 'Notes: syncing...');
     return L.notes.sync(target).then(function (r) { notesLine(c, which, L.notes.syncLine(r)); }, function (e) {
       notesDiag(e);
-      if (e && (e.code === 'NOTES_ROLLBACK' || e.code === 'NOTES_KEY')) { notesLine(c, which, 'Notes: ' + String(e.message).slice(0, 200), true); return; }
+      // SEC-154: a copy there that is older, under another key, damaged or altered can be replaced (after it is saved to a file).
+      if (e && ['NOTES_ROLLBACK', 'NOTES_KEY', 'NOTES_TAMPER', 'NOTES_INVALID'].indexOf(e.code) >= 0) { notesLine(c, which, 'Notes: ' + String(e.message).slice(0, 200), true, e.code); return; }
       notesLine(c, which, 'Notes: not synced. ' + (e && e.message ? String(e.message).slice(0, 200) : ''));
     });
   }
-  function replaceNotes(c, which) {
-    var h = c.h, label = NOTES_LABEL[which];
+  function replaceNotes(c, which, code) {
+    var h = c.h, label = NOTES_LABEL[which], broken = code === 'NOTES_TAMPER' || code === 'NOTES_INVALID';
     c.openDialog({
       title: 'Replace the notes copy on ' + label + '?', yes: 'Replace the notes copy', danger: true,
-      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault. If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
+      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. ' + (broken ? 'It could not be opened: it may be damaged or altered, or written by a newer LifeOS (update LifeOS on your other devices first if so).' : 'It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault.') + ' If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
       onYes: function () {
         return L.notes.replaceRemote(notesTargetOf(which), { saveBackup: function (text, name) { c.download(name, text, 'application/json'); return Promise.resolve(); } })
           .then(function (r) { notesLine(c, which, L.notes.syncLine(r)); });

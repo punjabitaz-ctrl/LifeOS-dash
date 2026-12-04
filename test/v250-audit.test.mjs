@@ -373,3 +373,70 @@ test('SEC-152: search finds words that come after a long run of spaces in a note
   assert.equal(r.total, 1);
   assert.equal(r.groups[0].area, 'notes');
 });
+
+// ---- the three findings first left for an owner decision, closed with the safer default (SEC-153 to SEC-155) ----
+test('SEC-153: delete markers are kept for two years (default), so a device back after six months does not bring deleted notes back', async () => {
+  assert.equal(N.TOMB_DAYS, 730);
+  const at = (days) => new Date(Date.now() - days * DAY).toISOString();
+  const d = N.cleanData({ schema: 1, notes: [], tomb: [{ id: 'm200', at: at(200) }, { id: 'm700', at: at(700) }, { id: 'm800', at: at(800) }] });
+  assert.deepEqual(d.tomb.map((x) => x.id), ['m200', 'm700']);
+  // a device that last synced 200 days ago still holds a note deleted elsewhere since: the copy's marker deletes it, nothing is uploaded again
+  const ad1 = await vault();
+  const tg = target('nas');
+  const gone = await N.create({ title: 'Deleted elsewhere', body: MARK });
+  await N.sync(tg);
+  const ad2 = await second(ad1);
+  await N.sync(tg);
+  assert.ok(N.get(gone));
+  await use(ad1);
+  await N.remove(gone);
+  await N.sync(tg);
+  await use(ad2);
+  await later(200, async () => {
+    const r = await N.sync(tg);
+    assert.equal(N.get(gone), null, 'deleted here too');
+    assert.ok(!r.outgoing);
+  });
+  assert.ok(!tg.copy.includes(MARK));
+});
+
+test('SEC-154: a notes copy there that is damaged or altered can be replaced, after it is saved to a file; one that opens cannot', async () => {
+  await vault();
+  const tg = target('drive');
+  await N.create({ title: 'Mine', body: 'kept' });
+  await N.sync(tg);
+  const good = tg.copy;
+  for (const [label, bad, code] of [
+    ['altered', (() => { const r = JSON.parse(good); r.rev += 1; return JSON.stringify(r); })(), 'NOTES_TAMPER'],
+    ['damaged', (() => { const r = JSON.parse(good); r.ct = 'AAAA' + r.ct.slice(4); return JSON.stringify(r); })(), 'NOTES_INVALID'],
+    ['not a record', 'garbage', 'NOTES_INVALID'],
+  ]) {
+    tg.copy = bad; tg.tag += 5;
+    await assert.rejects(N.sync(tg), (e) => e.code === code, label);
+    assert.equal(tg.copy, bad, label + ': nothing written by sync');
+    const saved = [];
+    const r = await N.replaceRemote(tg, { saveBackup: async (text, name) => { saved.push([text, name]); } });
+    assert.equal(r.kind, 'uploaded', label);
+    assert.equal(saved.length, 1, label + ': the copy there was saved first'); assert.equal(saved[0][0], bad);
+    assert.equal((await N.sync(tg)).kind, 'in-sync', label);
+  }
+  // a copy that opens and is current is never replaced
+  await assert.rejects(N.replaceRemote(tg, { saveBackup: async () => {} }), (e) => e.code === 'BAD_DECISION' && /opens and is not older/.test(e.message));
+  // the Sync line offers the button for these codes, and the dialog says what kind of copy it is
+  const ui = src('src/ui/sync-ui.js');
+  assert.match(ui, /\['NOTES_ROLLBACK', 'NOTES_KEY', 'NOTES_TAMPER', 'NOTES_INVALID'\]\.indexOf\(e\.code\) >= 0/);
+  assert.match(ui, /It could not be opened: it may be damaged or altered, or written by a newer LifeOS/);
+  assert.match(ui, /The copy there is saved to a file first\./);
+});
+
+test('SEC-155: Make private says that backups and older NAS copies made before still hold the note', async () => {
+  await vault();
+  await P.setUp(PRIV);
+  const c = ctx();
+  const id = await N.create({ title: 'Moving ' + MARK, body: 'x' });
+  U.arrive(id);
+  tap(draw(c), 'note-private');
+  await settle();
+  assert.deepEqual(c.notices.at(-1), ['ok', 'Moved into the private vault. Backups and older NAS copies made before now still hold it, under their own passphrase.']);
+  assert.ok(N.list().find((n) => n.title === 'Moving ' + MARK).priv);
+});

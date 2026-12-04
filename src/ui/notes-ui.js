@@ -203,7 +203,7 @@
       c.btn('Edit', function () { startEdit(c, n.id, n.priv); }, 'pri sm', { id: 'note-edit' }),
       c.btn(n.pinned ? 'Unpin' : 'Pin', function () { saveThen(c, function () { return L.notes.update(n.id, { pinned: !n.pinned }, sideOf(n)); }, n.pinned ? 'Unpinned.' : 'Pinned.'); }, 'sm', { id: 'note-pin' }),
       c.btn(n.archived ? 'Unarchive' : 'Archive', function () { saveThen(c, function () { return L.notes.update(n.id, { archived: !n.archived }, sideOf(n)); }, n.archived ? 'Back with your notes.' : 'Archived. Show archived brings it back into view.'); }, 'sm', { id: 'note-archive' }),
-      privOpen && !n.priv ? c.btn('Make private', function () { saveThen(c, function () { return L.notes.makePrivate(n.id).then(function (id) { ui.open = id; ui.openPriv = true; }); }, 'Moved into the private vault.'); }, 'sm', { id: 'note-private' }) : null,
+      privOpen && !n.priv ? c.btn('Make private', function () { saveThen(c, function () { return L.notes.makePrivate(n.id).then(function (id) { ui.open = id; ui.openPriv = true; }); }, 'Moved into the private vault. Backups and older NAS copies made before now still hold it, under their own passphrase.'); }, 'sm', { id: 'note-private' }) : null,
       privOpen && n.priv ? c.btn('Make public', function () { publicDialog(c, n); }, 'sm', { id: 'note-public' }) : null,
       c.btn('History' + (n.versions.length ? ' (' + n.versions.length + ')' : ''), function () { ui.mode = 'history'; c.render(); }, 'sm', { id: 'note-history' }),
       c.btn('Delete', function () { deleteDialog(c, n); }, 'bad sm', { id: 'note-delete' })

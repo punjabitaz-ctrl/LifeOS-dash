@@ -153,7 +153,7 @@ test('find, folders and tags: filters by type, pin, folder (with sub-folders), t
   assert.deepEqual(N.tags(), [{ tag: 'acme', count: 2 }, { tag: 'ops', count: 1 }]);
 });
 
-test('delete leaves a marker; the markers are pruned after 180 days and never kept for a note that exists', async () => {
+test('delete leaves a marker; the markers are pruned after two years and never kept for a note that exists', async () => {
   await vault();
   const id = await N.create({ title: 'gone' });
   await N.remove(id);
