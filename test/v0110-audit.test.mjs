@@ -226,8 +226,11 @@ test('settings cannot carry private or wellbeing data: only whitelisted numbers,
   await assert.rejects(P.write((x) => { x.settings.sync.clientId = ADV_MARK; }), /Invalid data/);
   await assert.rejects(P.write((x) => { x.settings.sync.fileId = 'has spaces ' + ADV_MARK; }), /Invalid data/);
   await assert.rejects(P.write((x) => { x.settings.currency = 'LEAK MARK'; }), /Invalid data/);
+  // v2.6.0: the progress settings hold patterned project keys and dates only
+  await assert.rejects(P.write((x) => { x.settings.progress.declined = [ADV_MARK]; }), /Invalid data/);
+  await assert.rejects(P.write((x) => { x.settings.progress.updateOn = ADV_MARK; }), /Invalid data/);
   // the only free text left in settings is what the user types into the AI provider form (v2.4.0: and the country names on the country list, public by design like the business name)
-  assert.deepEqual(Object.keys(S.getState().settings).sort(), ['aiHosts', 'archiveSuggestMB', 'autoLockMin', 'backupReminderDays', 'business', 'clients', 'countries', 'currency', 'food', 'fx', 'health', 'home', 'layouts', 'learning', 'nas', 'overview', 'privAutoLockSec', 'provider', 'setup', 'sync', 'syncReminder', 'targets']);
+  assert.deepEqual(Object.keys(S.getState().settings).sort(), ['aiHosts', 'archiveSuggestMB', 'autoLockMin', 'backupReminderDays', 'business', 'clients', 'countries', 'currency', 'food', 'fx', 'health', 'home', 'layouts', 'learning', 'nas', 'overview', 'privAutoLockSec', 'progress', 'provider', 'setup', 'sync', 'syncReminder', 'targets']);
 });
 
 // ---------------------------------------------------------------- SEC-68

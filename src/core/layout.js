@@ -23,7 +23,9 @@
       // v1.1.0 business modules
       mod('tax-setaside', 'Tax set-aside vs reserve', ['small', 'wide'], 'small'), mod('tax-next', 'Next estimated payment due', ['small', 'wide'], 'small'),
       mod('inv-open', 'Open invoices and aging', ['small', 'wide'], 'small'), mod('budget-pinned', 'Budget vs actual (pinned line)', ['small', 'wide'], 'small'),
-      mod('payees-near', '1099 payees near the threshold', ['small', 'wide'], 'small')]
+      mod('payees-near', '1099 payees near the threshold', ['small', 'wide'], 'small'),
+      // v2.6.0: where each project stands on the way to Launched.
+      mod('progress', 'Project progress', ['wide', 'small'], 'wide')]
   ));
   const BY_ID = new Map(MODULES.map((m) => [m.id, m]));
   const KEYS = Object.freeze(['narrow', 'wide']);
@@ -103,6 +105,7 @@
       case 'tile-admin': return !has(s.renewals) && !has(s.documents) && !has(s.taxItems);
       case 'tile-goals': return !entriesOf(s, 'goals') && !has(s.goals);
       case 'rev-month': case 'rev-net-line': case 'rev-expected': return !entriesOf(s, 'money');
+      case 'progress': return !(s.progress || []).some((x) => !x.archived);
       default: return false;
     }
   }
