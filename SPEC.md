@@ -788,3 +788,47 @@ Owner: "I want the look, feel and flow of all the projects we are working on - R
 - Type: Hanken Grotesk for text and Cormorant Garamond for page titles and the wordmark, both SIL OFL and built into the page as data: fonts. The CSP gains `font-src data:` and nothing else; no request leaves the page for a font.
 - Theme: Auto (device), Light or Dark from a switch in the top bar. The choice is the only thing LifeOS keeps outside the vault on purpose: one key, `lifeos-theme`, holding `light` or `dark` (removed for Auto), so the lock screen opens in the chosen theme. It carries no personal data and is not synced or backed up.
 - No em dashes; no advice wording.
+
+## v2.5.0 addendum: Notes core, the first part of the second brain (owner decision, 4 Dec 2026)
+The owner asked for "a 2nd brain function as a core part of the lifeos dashboard" after a comparison with Athena (github.com/matthojo/athena, AGPL; a feature reference only, no code, schema, prompts or wording copied). Plan: the Claude Doc "LifeOS second brain: Athena comparison and build plan" (v2.5.0 to v3.0.0). Owner answer to "Should I start v2.5.0, the notes core, with notes in their own encrypted store?": "Start v2.5.0". Defaults chosen in the build where the request left room are marked (default); each can be changed by the owner.
+
+### Where it lives
+- A Notes area: a tab on a wide screen (right after Overview) and an entry in More on the phone (the bottom bar is unchanged) (default). Search covers notes.
+- The Notes screen: New note, a search box for notes only, chips for All, Inbox (captures), Pinned and each type, a folder picker, a tag picker and Show archived. The list shows pinned notes first, then the most recently changed; each row shows title, type, folder, tags and the date changed, and a lock mark on a private note.
+- A note opens in reading view (Markdown drawn safely, see below) with Edit, Pin or Unpin, Archive or Unarchive, Make private or Make public (private vault open), History and Delete (asks first).
+- The editor: title, body (plain text in Markdown), type, folder, tags and pinned, with Save and Cancel. Leaving with unsaved changes asks first.
+- Quick capture: a Capture card on the Overview (first card by default; it can be hidden or moved like any card) with one box and Save. The first line becomes the title (up to 200 characters), the rest the body; the note's type is capture, so it waits in the Inbox. In the Inbox a capture is filed by changing its type (and, if wanted, folder and tags), or deleted.
+- The first-run tour gains a Notes step and a Capture step.
+
+### Notes
+- A note: `{ id, title (1 to 200), body (0 to 200,000 characters), type: note | capture | project | area | resource, folder ('' or up to three parts joined by "/", each 1 to 60 characters), tags (up to 20, each 1 to 40 of a to z, 0 to 9, "-" and "_", stored lower case, no repeats), pinned, archived, createdAt, updatedAt, versions }`. Titles, bodies and folders lose bidi control characters, like every other text field.
+- Version history: when a save changes the title or body, the earlier title and body join the note's history, unless the newest saved version is less than 10 minutes old (one version per 10 minutes of editing) (default). The newest 20 are kept (default). History shows each version's date and a preview; Restore puts the current text into history first, then makes the chosen version current.
+- Caps: 10,000 notes, at most 300 folders in use, and a notes store of at most 30,000,000 characters of JSON with history (so the encrypted file stays well under the 64 MB limit of the NAS and Drive). A save that would pass a cap is refused with a plain message and nothing changes.
+- Deleting a note leaves a marker `{ id, at }` so sync can carry the delete to other devices. Markers older than 180 days are dropped (default), at most 20,000.
+
+### The notes store (its own encrypted store)
+- Public notes are kept in their own record in IndexedDB (`notes`), not in the main vault, so saving an entry no longer re-encrypts notes and saving a note does not re-encrypt the main vault.
+- The record is `{ v: 1, kind: 'lifeos-notes', rev, updatedAt, deviceId, iv, ct }`: AES-GCM 256 with additional data `lifeos-notes-v1`, under a random 256-bit notes key. The revision fields are written outside and mirrored inside; a mismatch is refused as tampering, as for the main vault. A record sealed under another key does not open and is refused.
+- The notes key is made with the first note and kept as `notesKey` inside the main vault's encrypted state, so the passphrase, a passphrase change, a recovery key and recovery all cover notes with no extra step, and the key never rotates on its own. It is never shown, logged, sent or stored anywhere else.
+- Private notes live inside the private vault, next to Wellbeing (`notes` in its inner data), with the same fields and up to 1,000 notes and 4,000,000 characters (default). Making a note private or public needs the private vault open; it saves the note on its new side first, then removes it from the old side, so a failure leaves two copies, never none. While the private vault is closed its notes are missing everywhere, and the Notes screen shows the lock mark.
+- Lock drops the notes plaintext and key from memory. Wipe removes the notes record with the vault.
+
+### Sync
+- After a NAS or Drive sync of the main vault ends in sync, uploaded or downloaded (not while a choice waits), the notes sync with the same target: on the NAS through `/v1/notes` (read, and write with the same compare-and-swap revision as the vault; the service keeps the last 30 copies), on Drive as `lifeos-notes.json` in the app data folder. The service and Drive only ever see the sealed record.
+- Notes are merged one note at a time against what this device last synced (default): a note changed on one side only takes that side; changed on both keeps the more recent one and saves the other as a new note titled with " (conflict copy)"; deleted on one side and changed on the other keeps the changed note; deleted on one side and unchanged on the other is deleted. Nothing asks; the result line says how many notes came in, went out and were saved as conflict copies.
+- A remote notes copy with a lower revision than the last one this device synced is refused as a possible rollback and nothing changes. "Replace the notes copy" then uploads this device's notes over it after saving the older copy to a file.
+- A remote notes copy under another notes key (another vault, or two devices that each started notes before their first sync) is merged only when this device's main vault holds that key: after the main vault is downloaded from another device, the notes on this device are moved under the downloaded key and merged in. Nothing is dropped.
+
+### Backup, restore and archives
+- A backup file carries the notes (and, inside the main state, the notes key) in the same encrypted file. Restoring a backup that has notes replaces this device's notes with the backup's notes and says how many notes each has before replacing; a backup from an older version (no notes) leaves this device's notes and notes key as they are.
+- Notes never move into yearly archive files; archiving and restoring a year leave notes alone.
+
+### Reading view (safe Markdown)
+- Drawn only with the h() builder; nothing is ever parsed as HTML. Headings, paragraphs, line breaks, bold, italic, inline code, code blocks, bullet and numbered lists, task boxes (shown, not clickable), quotes and rules. Links with http, https or mailto open in a new tab with no referrer and no opener and show their address; any other link, image or HTML is shown as plain text.
+
+### AI and privacy
+- Notes never reach the weekly digest, an insight, a lesson, an AI prompt, the audit log, diagnostics (counts only), an error message, the console, a URL or browser storage outside their encrypted record. Search keeps them only in memory while unlocked, private notes only while the private vault is open. AI on notes is decision 1 of the plan (before v2.8.0) and nothing here changes rule 6.
+
+### Schema 25
+- The main state gains `notesKey` (optional). Older schemas migrate with no notes key. An older app refuses a schema 25 vault with its newer-version message.
+- Downgrade guard: restoring or downloading a copy without a notes key over a vault that has one keeps this device's notes key, so the notes stay readable.
