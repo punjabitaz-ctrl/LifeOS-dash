@@ -57,3 +57,18 @@ export function cleanEnvelope(text, opts = {}) {
   return { env: out, rev: Number.isInteger(o.rev) ? o.rev : null };
 }
 export const ARCHIVE_NAME = /^lifeos-archive-(\d{4})\.json$/;
+
+// v2.5.0: the notes copy is a record sealed by the app with a key the service never sees. Only its outer fields are checked and kept.
+const NOTES_KEYS = ['v', 'kind', 'kid', 'rev', 'updatedAt', 'deviceId', 'iv', 'ct'];
+export function cleanNotesRecord(text) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { throw bad('json'); }
+  if (!isObj(o) || o.v !== 1 || o.kind !== 'lifeos-notes') throw bad('shape');
+  for (const k of Object.keys(o)) if (!NOTES_KEYS.includes(k)) throw bad('field');
+  if (typeof o.kid !== 'string' || !/^[0-9a-f]{16}$/.test(o.kid)) throw bad('kid');
+  if (!Number.isInteger(o.rev) || o.rev < 0 || o.rev > 1e9) throw bad('rev');
+  if (typeof o.updatedAt !== 'string' || o.updatedAt.length > 40) throw bad('date');
+  if (typeof o.deviceId !== 'string' || o.deviceId.length > 64) throw bad('device');
+  const out = { v: 1, kind: 'lifeos-notes', kid: o.kid, rev: o.rev, updatedAt: o.updatedAt, deviceId: o.deviceId, iv: b64(o.iv, 24), ct: b64(o.ct, 64 * 1024 * 1024) };
+  return { rec: out, rev: o.rev };
+}

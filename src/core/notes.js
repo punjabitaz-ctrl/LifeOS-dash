@@ -136,7 +136,9 @@
     if (d.schema !== 1) throw invalid('unknown notes format');
     const notes = cleanList(d.notes, NOTES_MAX, 'notes');
     const out = { schema: 1, notes, tomb: cleanTomb(d.tomb, new Set(notes.map((n) => n.id))) };
-    if (JSON.stringify(out).length > STORE_MAX) throw err('NOTES_FULL', 'Your notes would pass the notes size limit (30 million characters with history). Nothing was saved. Delete or shorten old notes first.');
+    // Counted in UTF-8 bytes, so a sealed copy (base64 of these bytes) always stays under the 64 MB a record may have, whatever the script.
+    const js = JSON.stringify(out);
+    if (js.length > STORE_MAX || (js.length * 3 > STORE_MAX && enc.encode(js).length > STORE_MAX)) throw err('NOTES_FULL', 'Your notes would pass the notes size limit (30 MB with history). Nothing was saved. Delete or shorten old notes first.');
     return out;
   }
   // Private notes (inside the private vault): the same notes, a smaller cap, no delete markers (the private vault syncs with the main vault).
@@ -164,7 +166,12 @@
   function mergeKeys(incoming, local) {
     const out = [];
     for (const k of (incoming || []).concat(local || [])) if (!out.includes(k)) out.push(k);
-    return out.length ? out.slice(0, KEYS_MAX) : undefined;
+    if (!out.length) return undefined;
+    if (out.length <= KEYS_MAX) return out;
+    // Over the cap: the oldest keys go, but never the key each side uses now (its first), since a record sealed under it must stay readable.
+    const keep = out.slice(0, KEYS_MAX), must = (local || [])[0];
+    if (must && !keep.includes(must)) keep[KEYS_MAX - 1] = must;
+    return keep;
   }
 
   // ---------------------------------------------------------------- crypto

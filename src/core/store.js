@@ -1288,6 +1288,16 @@
     if (mk) target.notesKeys = mk; else delete target.notesKeys;
     return added;
   }
+  // v2.5.0: keeping this device's copy in a sync conflict still keeps the other copy's notes keys, so the notes copy the other device
+  // wrote stays readable here. This device's keys stay first, so the key in use does not change. Called outside the store's queue.
+  async function keepNotesKeysOf(other) {
+    if (!L.notes || !other || !Array.isArray(other.notesKeys) || !other.notesKeys.length) return false;
+    const before = JSON.stringify(getState().notesKeys || null);
+    if (JSON.stringify(L.notes.mergeKeys(getState().notesKeys, other.notesKeys) || null) === before) return false;
+    await commit((x) => { const mk = L.notes.mergeKeys(x.notesKeys, other.notesKeys); if (mk) x.notesKeys = mk; }, { quiet: true });
+    await L.notes.reloadKeys();
+    return true;
+  }
   // A restored backup's notes (vault.importBackup attaches them, not enumerable, as `notesData`) replace this device's notes after the
   // state write, outside the store's queue (a first notes key is made with a commit). A backup without a notes part leaves them alone.
   async function applyNotesData(src) {
@@ -1476,5 +1486,5 @@
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();

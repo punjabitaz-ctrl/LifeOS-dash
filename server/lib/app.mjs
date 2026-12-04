@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { Storage } from './storage.mjs';
 import { Tokens } from './tokens.mjs';
-import { cleanEnvelope, ARCHIVE_NAME } from './validate.mjs';
+import { cleanEnvelope, cleanNotesRecord, ARCHIVE_NAME } from './validate.mjs';
 
 const JSON_HDR = { 'content-type': 'application/json; charset=utf-8' };
 const VERSION_ID = /^\d{1,10}$/;
@@ -134,6 +134,31 @@ export function createApp(cfg) {
         let c;
         try { c = cleanEnvelope(text); } catch (e) { return fail(req, res, 422, 'INVALID', ctx); }
         const r = await storage.putVault(JSON.stringify(c.env), c.rev, exp);
+        if (!r.ok) return fail(req, res, 409, 'CONFLICT', ctx, { rev: r.rev });
+        return send(req, res, 200, { ok: true, rev: r.rev }, { 'x-rev': String(r.rev) }, ctx);
+      }
+      return notAllowed(['GET', 'PUT']);
+    }
+    // v2.5.0: the notes copy, next to the vault, with the same compare-and-swap and its own history (the last 30 copies).
+    if (path === '/v1/notes') {
+      ctx.route = 'notes';
+      if (req.method === 'GET') {
+        const c = storage.current('notes');
+        if (!c) return fail(req, res, 404, 'EMPTY', ctx);
+        const v = storage.readVersion(c.id, 'notes');
+        return send(req, res, 200, v.text, { 'content-type': JSON_HDR['content-type'], 'x-rev': String(c.id) }, ctx);
+      }
+      if (req.method === 'PUT') {
+        const exp = expectedOf(req);
+        if (exp === undefined) return fail(req, res, 400, 'EXPECTED', ctx);
+        if (!writes.hit(key)) return fail(req, res, 429, 'RATE', ctx, undefined, { 'retry-after': '60' });
+        if (!needJson()) return fail(req, res, 415, 'TYPE', ctx);
+        let text;
+        try { text = await upload(cfg.maxVault); } catch (e) { return uploadErr(e); }
+        ctx.in = Buffer.byteLength(text);
+        let c;
+        try { c = cleanNotesRecord(text); } catch (e) { return fail(req, res, 422, 'INVALID', ctx); }
+        const r = await storage.putNotes(JSON.stringify(c.rec), c.rev, exp);
         if (!r.ok) return fail(req, res, 409, 'CONFLICT', ctx, { rev: r.rev });
         return send(req, res, 200, { ok: true, rev: r.rev }, { 'x-rev': String(r.rev) }, ctx);
       }

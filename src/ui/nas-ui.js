@@ -10,7 +10,7 @@
   function section(c) {
     var h = c.h, s = L.store.getState(), nas = s.settings.nas || {};
     var card = h('div', { class: 'card', id: 'nas-card' }, h('h2', { text: 'NAS sync (main copy)' }));
-    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault is sent. The passphrase and recovery key never leave this device. Sync is manual: nothing runs in the background.' }));
+    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault and the encrypted notes are sent. The passphrase and recovery key never leave this device. Sync is manual: nothing runs in the background.' }));
     if (!L.nas || !L.nas.isAvailable(window.location)) {
       card.appendChild(h('p', { class: 'mut', id: 'nas-na', text: 'NAS sync is offered only when this page is served over https from its own address. See docs/NAS-SETUP.md.' }));
       return card;
@@ -40,12 +40,14 @@
         onYes: function () { var v = p.value; p.value = ''; return start(v).then(function (opened) { return opened ? false : undefined; }); }
       });
     }
+    // Resolves once the notes step (v2.5.0, the notes copy on the NAS) after a finished vault step is done.
     function finish(r) {
       if (r.kind === 'uploaded') say('Uploaded the encrypted vault to the NAS (revision ' + r.rev + ').');
       else if (r.kind === 'in-sync') say('The NAS copy is already in sync (revision ' + r.rev + ').');
       else if (r.kind === 'downloaded') { c.setNotice('ok', 'Downloaded the NAS copy (revision ' + r.rev + ').'); c.render(); }
       else say('Nothing changed on the NAS.');
       paint();
+      return (r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded') && L.syncUI && L.syncUI._notesStep ? L.syncUI._notesStep(c, 'nas') : Promise.resolve();
     }
     // After the NAS step (done, cancelled or failed) the Drive copy is written as well, when Drive is connected.
     function thenDrive() {
@@ -53,8 +55,8 @@
       if (!L.sync || !L.sync.isConnected() || !L.sync.isAvailable(window.location) || !L.syncUI || !L.syncUI._driveStart) { driveStatus.textContent = 'Google Drive: not connected, so no second copy was written.'; return Promise.resolve(); }
       driveStatus.textContent = 'Google Drive: syncing...';
       return L.syncUI._driveStart('').then(function () {
-        var el = document.getElementById('sync-status');
-        driveStatus.textContent = 'Google Drive: ' + (el && el.textContent ? el.textContent : 'done.');
+        var el = document.getElementById('sync-status'), ne = document.getElementById('sync-notes-status');
+        driveStatus.textContent = 'Google Drive: ' + (el && el.textContent ? el.textContent : 'done.') + (ne && ne.firstChild && ne.firstChild.nodeValue ? ' ' + ne.firstChild.nodeValue : '');
       }, function () { driveStatus.textContent = 'Google Drive: the sync did not finish. See the Google Drive card.'; });
     }
     // The Drive step starts after the current NAS dialog has closed, so a Drive dialog is never closed with it (SEC-134).
@@ -98,9 +100,7 @@
       say('Syncing with the NAS...');
       return L.nas.run({ passphrase: pass }).then(function (r) {
         if (r.kind === 'conflict' || r.kind === 'download-offer') { say('Choose how to continue.'); decide(r); return true; }
-        finish(r);
-        driveLater();
-        return false;
+        return finish(r).then(function () { driveLater(); return false; });
       }, function (e) {
         if (e && e.code === 'WRONG_PASSPHRASE') { diag(e); say(e.message + ' Check the passphrase and try again.'); paint(); throw e; }
         if (e && e.code === 'NEED_PASSPHRASE') { say('Enter the passphrase of the NAS copy.'); driveStatus.textContent = 'Google Drive: waits for the NAS step.'; askPass(); return true; }
@@ -185,6 +185,7 @@
       c.btn('Test connection', testIt, '', { id: 'nas-test' }),
       c.btn('NAS history', historyDialog, '', { id: 'nas-history' })));
     card.appendChild(status);
+    card.appendChild(h('p', { class: 'small', id: 'nas-notes-status', role: 'status', text: '' }));
     card.appendChild(driveStatus);
     card.appendChild(h('p', { class: 'mut small', text: 'Sync now writes the NAS first, then Google Drive when it is connected. If the NAS cannot be reached you will see "Connect Tailscale and try again".' }));
     paint();

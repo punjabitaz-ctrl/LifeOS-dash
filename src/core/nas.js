@@ -148,6 +148,24 @@
     return j.rev;
   }
 
+  // ---- v2.5.0: the notes copy (/v1/notes), a sealed record the service stores without reading, with the same compare-and-swap ----
+  async function getNotesCopy() {
+    const r = await api('GET', '/v1/notes');
+    if (r.status === 404) return null;
+    if (r.rev === null) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
+    return { text: r.text, tag: r.rev };
+  }
+  async function putNotesCopy(text, tag) {
+    if (typeof text !== 'string' || text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The notes are larger than 64 MB, so nothing was uploaded.');
+    if (tag !== null && !(Number.isInteger(tag) && tag >= 0)) throw err('BAD_DECISION', 'Nothing to apply.');
+    const r = await api('PUT', '/v1/notes', { body: text, expected: tag === null ? 'none' : tag });
+    if (r.status === 409) throw err('REMOTE_CHANGED', 'The NAS notes copy changed while syncing. Nothing was overwritten. Run sync again.');
+    const j = json(r.text);
+    if (!Number.isInteger(j.rev)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
+    return j.rev;
+  }
+  const notesTarget = () => ({ name: 'nas', get: getNotesCopy, put: putNotesCopy });
+
   // ---- archive files ----
   async function putNamed(name, text) {
     if (!ARCHIVE_RE.test(name)) throw err('BAD_NAME', 'That is not an archive file name.');
@@ -269,6 +287,7 @@
       await bookkeeping(ctx.info.meta.rev, ctx.g.rev, 'sync: downloaded from NAS', afp, S.saltId());
       return { kind: 'downloaded', rev: ctx.info.meta.rev, target: 'nas' };
     }
+    await S.keepNotesKeysOf(ctx.info.state);
     const ex = await sh.exportSnap(ctx.info.meta.rev + 1);
     const srev = await putVault(JSON.stringify(ex.env), ctx.g.rev);
     await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
@@ -296,6 +315,6 @@
 
   L.nas = {
     TAILSCALE, isAvailable, isConfigured, makeToken, tokenHash, createToken, setToken, removeToken, hasToken, currentHash, test, run, apply, replaceOlder,
-    putNamed, getNamed, versions, getVersion, _setFetch, _setBase,
+    putNamed, getNamed, versions, getVersion, notesTarget, _setFetch, _setBase,
   };
 })();

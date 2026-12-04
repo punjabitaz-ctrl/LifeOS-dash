@@ -238,6 +238,55 @@
     return r.text;
   }
 
+  // ---- v2.5.0: the notes file, a second file next to the vault in the same appDataFolder ----
+  // A notes sync target for L.notes.sync: get() reads the newest notes file with its version and etag; put() writes it only when the
+  // file is still the one just read (the version is read again first, and the etag is sent as If-Match), and never makes a second file.
+  const NOTES_FILE = 'lifeos-notes.json';
+  const changedNotes = () => err('REMOTE_CHANGED', 'The Drive notes copy changed while syncing. Nothing was overwritten. Run sync again.');
+  async function findNotes() {
+    const q = encodeURIComponent("name='" + NOTES_FILE + "' and trashed=false");
+    const r = await api(API + '/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=modifiedTime%20desc&pageSize=10&fields=' + encodeURIComponent('files(id,size,version)'));
+    const files = json(r.text).files;
+    if (!Array.isArray(files) || !files.length) return null;
+    for (const x of files) if (!x || typeof x.id !== 'string' || !ID_RE.test(x.id)) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+    const f = files[0];
+    const size = f.size === undefined ? 0 : Number(f.size);
+    if (!isFinite(size) || size < 0) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+    if (size > MAX_REMOTE) throw err('TOO_LARGE', 'The Drive notes copy is larger than 64 MB, so it was rejected.');
+    return { id: f.id, version: f.version === undefined ? '' : String(f.version).slice(0, 40) };
+  }
+  async function getNotesCopy() {
+    const f = await findNotes();
+    if (!f) return null;
+    const r = await api(API + '/drive/v3/files/' + f.id + '?alt=media');
+    if (r.status === 404) throw changedNotes();
+    return { text: r.text, tag: { id: f.id, version: f.version, etag: r.etag } };
+  }
+  async function putNotesCopy(text, tag) {
+    if (typeof text !== 'string' || text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The notes are larger than 64 MB, so nothing was uploaded.');
+    if (!tag) {
+      if (await findNotes()) throw changedNotes();
+      const b = 'lifeos' + newNonce();
+      const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: NOTES_FILE, parents: ['appDataFolder'] }) + '\r\n--' + b +
+        '\r\nContent-Type: application/json\r\n\r\n' + text + '\r\n--' + b + '--';
+      const r = await api(API + '/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body, headers: { 'Content-Type': 'multipart/related; boundary=' + b } });
+      const id = json(r.text).id;
+      if (typeof id !== 'string' || !ID_RE.test(id)) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+      return { id, version: '', etag: '' };
+    }
+    if (typeof tag.id !== 'string' || !ID_RE.test(tag.id)) throw err('BAD_DECISION', 'Nothing to apply.');
+    const cur = await api(API + '/drive/v3/files/' + tag.id + '?fields=id,version');
+    if (cur.status === 404) throw changedNotes();
+    const cj = json(cur.text);
+    if (String(cj.version === undefined ? '' : cj.version).slice(0, 40) !== tag.version) throw changedNotes();
+    const headers = { 'Content-Type': 'application/json' };
+    if (tag.etag) headers['If-Match'] = tag.etag;
+    const r = await api(API + '/upload/drive/v3/files/' + tag.id + '?uploadType=media&fields=id', { method: 'PATCH', body: text, headers });
+    if (r.status === 404) throw changedNotes();
+    return { id: tag.id, version: '', etag: '' };
+  }
+  const notesTarget = () => ({ name: 'drive', get: getNotesCopy, put: putNotesCopy });
+
   // ---- change detection ----
   function stable(v) {
     if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
@@ -363,6 +412,7 @@
       await bookkeeping(ctx.clientId, ctx.info.meta.rev, ctx.file.id, 'sync: downloaded from Drive', afp, S.saltId());
       return { kind: 'downloaded', rev: ctx.info.meta.rev };
     }
+    await S.keepNotesKeysOf(ctx.info.state);
     const ex = await exportSnap(ctx.info.meta.rev + 1);
     const id = await upload(ctx.file, JSON.stringify(ex.env), ctx.dl.etag);
     await bookkeeping(ctx.clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
@@ -399,7 +449,7 @@
   L.sync = {
     fetchCopy, installCopy, takeClientId,
     SCOPE, FILE_NAME, MAX_REMOTE, isAvailable, validateClientId, buildAuthUrl, begin, parseFragment, consumeReturn, takeReturn,
-    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, _setFetch, _setToken,
+    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, notesTarget, NOTES_FILE, _setFetch, _setToken,
     // shared with the NAS target (src/core/nas.js): the same summary, fingerprint and snapshot export
     _shared: { summary, hide, exportSnap, fingerprint, OWN, err },
   };

@@ -10,6 +10,46 @@
       c.h('div', { class: 'mut sync-priv', text: 'Private vault: ' + (s.priv ? 'yes' : 'no') }));
   }
 
+  // v2.5.0: after the vault step, the notes copy on the same target is merged one note at a time. The vault goes first because it
+  // carries the notes keys. A notes copy that cannot be used (older than the last sync, or under a key this vault does not hold) is never
+  // used: the line says so, and a button lets the owner replace it with this device's notes, after the copy there is saved to a file.
+  // Lines are written to the element with the given id when it is on screen (a download redraws the page), or shown as a notice.
+  var NOTES_LABEL = { nas: 'the NAS', drive: 'Google Drive' };
+  function notesTargetOf(which) { return which === 'nas' ? (L.nas && L.nas.notesTarget ? L.nas.notesTarget() : null) : (L.sync.notesTarget ? L.sync.notesTarget() : null); }
+  function notesLine(c, which, text, offer) {
+    var el = document.getElementById(which === 'nas' ? 'nas-notes-status' : 'sync-notes-status');
+    if (!el) { if (text) c.setNotice('ok', text); return; }
+    el.textContent = text;
+    if (offer) {
+      el.appendChild(document.createTextNode(' '));
+      el.appendChild(c.btn('Replace the notes copy', function () { replaceNotes(c, which); }, 'bad', { id: (which === 'nas' ? 'nas' : 'sync') + '-notes-replace' }));
+    }
+  }
+  function notesDiag(e) { try { if (L.ops && !L.ops.recordError(e, 'sync')) L.ops.record('SYNC_FAIL', 'sync'); } catch (x) { /* diagnostics never block */ } }
+  function notesStep(c, which) {
+    var target = notesTargetOf(which);
+    if (!L.notes || !target) return Promise.resolve();
+    var st = L.notes.status();
+    if (st !== 'ready') { notesLine(c, which, st === 'error' ? 'Notes: not synced, because the notes on this device could not be opened.' : ''); return Promise.resolve(); }
+    notesLine(c, which, 'Notes: syncing...');
+    return L.notes.sync(target).then(function (r) { notesLine(c, which, L.notes.syncLine(r)); }, function (e) {
+      notesDiag(e);
+      if (e && (e.code === 'NOTES_ROLLBACK' || e.code === 'NOTES_KEY')) { notesLine(c, which, 'Notes: ' + String(e.message).slice(0, 200), true); return; }
+      notesLine(c, which, 'Notes: not synced. ' + (e && e.message ? String(e.message).slice(0, 200) : ''));
+    });
+  }
+  function replaceNotes(c, which) {
+    var h = c.h, label = NOTES_LABEL[which];
+    c.openDialog({
+      title: 'Replace the notes copy on ' + label + '?', yes: 'Replace the notes copy', danger: true,
+      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault. If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
+      onYes: function () {
+        return L.notes.replaceRemote(notesTargetOf(which), { saveBackup: function (text, name) { c.download(name, text, 'application/json'); return Promise.resolve(); } })
+          .then(function (r) { notesLine(c, which, L.notes.syncLine(r)); });
+      }
+    });
+  }
+
   // c is the context app.js passes in: { h, field, btn, openDialog, commit, download, setNotice, render }
   function section(c) {
     var s = L.store.getState(), sy = s.settings.sync || { clientId: '', remoteRev: -1 };
@@ -31,6 +71,7 @@
     }
     function say(t) { status.textContent = t; }
 
+    // Resolves once the notes step (v2.5.0) after a finished vault step is done.
     function finish(r) {
       if (r.kind === 'uploaded') say('Uploaded the encrypted vault to Drive (revision ' + r.rev + ').');
       else if (r.kind === 'in-sync') say('Already in sync (revision ' + r.rev + ').');
@@ -39,6 +80,7 @@
       // CR-5: Drive holds more than one LifeOS copy (two devices made one each); this device keeps using the one it synced with.
       if (r.copies > 1) say(status.textContent + ' Google Drive holds ' + r.copies + ' LifeOS copies. This device uses the one it synced with last.');
       paint();
+      return r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded' ? notesStep(c, 'drive') : Promise.resolve();
     }
     // SEC-95: a failed sync leaves a fixed code in diagnostics (only a known code key maps; never the message).
     function diag(e) { try { if (L.ops && !L.ops.recordError(e, 'sync')) L.ops.record('SYNC_FAIL', 'sync'); } catch (x) { /* diagnostics never block */ } }
@@ -82,8 +124,7 @@
       say('Syncing...');
       return L.sync.run({ passphrase: pass }).then(function (r) {
         if (r.kind === 'conflict' || r.kind === 'download-offer') { say('Choose how to continue.'); decide(r); return true; }
-        finish(r);
-        return false;
+        return finish(r).then(function () { return false; });
       }, function (e) {
         if (e && e.code === 'WRONG_PASSPHRASE') { diag(e); say(e.message + ' Check the passphrase and try again.'); } else fail(e);
         paint();
@@ -116,7 +157,8 @@
       syncBtn,
       c.btn('Disconnect', function () { L.sync.disconnect(); say('Disconnected.'); paint(); }, '', { id: 'sync-off' })));
     card.appendChild(status);
-    card.appendChild(h('p', { class: 'mut small', text: 'Only the encrypted vault is uploaded, to a hidden app folder in your Drive. Google never sees your data or passphrase. Sync is manual.' }));
+    card.appendChild(h('p', { class: 'small', id: 'sync-notes-status', role: 'status', text: '' }));
+    card.appendChild(h('p', { class: 'mut small', text: 'Only the encrypted vault and the encrypted notes are uploaded, to a hidden app folder in your Drive. Google never sees your data or passphrase. Notes are merged one note at a time; when both copies of a note changed, the other one is kept as a conflict copy. Sync is manual.' }));
     paint();
     return card;
   }
@@ -133,9 +175,14 @@
       body: [c.h('p', { class: 'mut', text: 'You are connected to Google. Sync the encrypted vault now?' })],
       onYes: function () {
         return L.sync.run({}).then(function (x) {
-          if (x.kind === 'conflict' || x.kind === 'download-offer') c.setNotice('ok', 'Open Settings and press Sync now to choose between the copies.');
-          else if (x.kind === 'uploaded') c.setNotice('ok', 'Uploaded the encrypted vault to Drive.');
-          else c.setNotice('ok', 'Already in sync.');
+          if (x.kind === 'conflict' || x.kind === 'download-offer') { c.setNotice('ok', 'Open Settings and press Sync now to choose between the copies.'); return; }
+          var head = x.kind === 'uploaded' ? 'Uploaded the encrypted vault to Drive.' : 'Already in sync.';
+          if (!L.notes || L.notes.status() !== 'ready') { c.setNotice('ok', head); return; }
+          // v2.5.0: the notes copy follows. A copy that cannot be used is left alone; Settings offers to replace it.
+          return L.notes.sync(L.sync.notesTarget()).then(function (n) { c.setNotice('ok', head + ' ' + L.notes.syncLine(n)); }, function (e) {
+            notesDiag(e);
+            c.setNotice('ok', head + ' Notes were not synced. Open Settings and press Sync now to see why.');
+          });
         }, function (e) {
           if (!e || e.code !== 'NEED_PASSPHRASE') throw e;
           c.setNotice('ok', 'The Drive copy was made by another vault. Open Settings and press Sync now to enter its passphrase.');
@@ -144,5 +191,5 @@
     });
   }
 
-  L.syncUI = { section: section, afterUnlock: afterUnlock, _sumList: sumList };
+  L.syncUI = { section: section, afterUnlock: afterUnlock, _sumList: sumList, _notesStep: notesStep };
 })();
