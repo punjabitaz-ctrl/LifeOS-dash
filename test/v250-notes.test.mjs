@@ -603,3 +603,72 @@ test('layout: Quick capture leads a new Overview; a layout saved before schema 2
   assert.deepEqual(Y.cleanLayouts({ narrow: mine, wide: [] }, 24).narrow, [{ id: 'kpis', size: 'wide', hidden: false }, { id: 'capture', size: 'small', hidden: true }]);
   assert.deepEqual(Y.cleanLayouts({ narrow: old, wide: [] }, 25).narrow.map((x) => x.id), ['kpis', 'priorities'], 'the current format is never moved');
 });
+
+test('bring back a saved notes file: adds what is missing, keeps both texts of a changed note, removes nothing, never adds twice', async () => {
+  await vault();
+  const tg = target('drive');
+  const a = await N.create({ title: 'Kept plan', body: 'first text' });
+  const b = await N.create({ title: 'Will go', body: 'goes later' });
+  const c = await N.create({ title: 'Edited later', body: 'old words' });
+  await N.sync(tg);
+  const saved = tg.copy; // the copy "Replace the notes copy" would have saved to a file
+  await N.update(c, { body: 'new words' });
+  await N.remove(b);
+  await N.remove(a);
+  await N.create({ title: 'Made after', body: 'x' });
+  const before = N.list().length;
+  const st = await N.mergeFile(saved);
+  assert.deepEqual(st, { added: 0, copies: 1, same: 0, left: 2 }, 'deleted here since: left out; changed here: a copy');
+  const titles = N.list().map((n) => n.title).sort();
+  assert.deepEqual(titles, ['Edited later', 'Edited later (from file)', 'Made after']);
+  assert.equal(N.get(c).body, 'new words', 'the note here keeps its text');
+  assert.equal(N.list().find((n) => n.title === 'Edited later (from file)').body, 'old words');
+  assert.equal(N.list().length, before + 1);
+  // a second time adds nothing
+  assert.deepEqual(await N.mergeFile(saved), { added: 0, copies: 0, same: 1, left: 2 });
+  assert.equal(N.list().length, before + 1);
+  // after starting over (no notes, no markers) everything in the file comes back
+  const ad2 = await vault();
+  void ad2;
+  // a different vault holds none of the file's keys
+  await assert.rejects(N.mergeFile(saved), (e) => e.code === 'NOTES_KEY' && /Restore the backup or vault copy/.test(e.message));
+  assert.equal(N.list().length, 0, 'nothing changed');
+  for (const bad of ['', 'not json', '{}', JSON.stringify({ v: 1, kind: 'lifeos-vault' }), 42]) {
+    await assert.rejects(N.mergeFile(bad), (e) => e.code === 'NOTES_INVALID' && /Nothing changed/.test(e.message), String(bad).slice(0, 20));
+  }
+  // an altered file is refused as altered
+  const rec = JSON.parse(saved); rec.rev += 1;
+  await assert.rejects(N.mergeFile(JSON.stringify(rec)), (e) => e.code === 'NOTES_KEY' || e.code === 'NOTES_TAMPER');
+});
+
+test('bring back a saved notes file on the vault that made it, after starting over: every note returns, a private one is left out', async () => {
+  const ad = await vault();
+  const tg = target('nas');
+  await N.create({ title: 'One', body: 'a' });
+  await N.create({ title: 'Two', body: 'b', tags: 'x', folder: 'F/G' });
+  const p = await N.create({ title: 'Soon private', body: 'c' });
+  await N.sync(tg);
+  const saved = tg.copy;
+  // the store on this device becomes unreadable; start over (saving that copy to a file), then bring the synced file back
+  ad._m.set('notes', Object.assign({}, ad._m.get('notes'), { ct: ad._m.get('notes').ct.replace(/^.{8}/, 'AAAAAAAA') }));
+  await use(ad);
+  assert.equal(N.status(), 'error');
+  await N.startOver({ saveBackup: async () => {} });
+  assert.equal(N.list().length, 0);
+  let st = await N.mergeFile(saved);
+  assert.deepEqual(st, { added: 3, copies: 0, same: 0, left: 0 });
+  assert.equal(N.find({ folder: 'F' }).length, 1);
+  // a note made private here since is left out, so its text does not come back on the public side
+  await N.update(p, { body: 'c' });
+  await P.setUp(PRIV);
+  await N.makePrivate(p);
+  st = await N.mergeFile(saved);
+  assert.deepEqual(st, { added: 0, copies: 0, same: 2, left: 1 });
+  assert.equal(N.list().filter((n) => n.title === 'Soon private').length, 1, 'only the private one');
+  assert.ok(N.list().find((n) => n.title === 'Soon private').priv);
+  // with the private vault closed, the public marker still keeps it out
+  P.close();
+  st = await N.mergeFile(saved);
+  assert.equal(st.left, 1);
+  assert.equal(N.list().filter((n) => n.title === 'Soon private').length, 0);
+});

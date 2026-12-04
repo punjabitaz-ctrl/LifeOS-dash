@@ -63,6 +63,7 @@ function ctx(o = {}) {
     act: (fn, ok) => { const p = Promise.resolve().then(fn).then(() => { if (ok) c.notices.push(['ok', ok]); }, (e) => c.notices.push(['err', e.message])); pending.push(p); return p; },
     download: (name, text, type) => c.downloads.push({ name, text, type }),
     lockIcon: (label) => h('span', { class: 'lockmark', 'aria-label': label }), lockMark: () => null, newPriv: () => c.priv,
+    readFile: (f, max) => { c.readMax = max; return f ? Promise.resolve(f.text) : Promise.reject(new Error('Choose a file first.')); },
   });
   return c;
 }
@@ -349,4 +350,31 @@ test('wiring: Notes tab after Overview, Notes in More, routes, search hits, the 
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|sessionStorage|eval\(|new Function|fetch\(|XMLHttpRequest/.test(ui), 'no markup strings, storage or network');
   assert.ok(!/[—–]/.test(ui), 'no dashes in the copy');
   assert.ok(!/console\./.test(ui));
+});
+
+test('bring back notes from a file: a fold on the Notes screen reads the chosen file, says what came back in numbers, and removes nothing', async () => {
+  await vault();
+  const c = ctx();
+  await N.create({ title: 'Here ' + MARK, body: 'stays' });
+  const rec = await N._seal((await N._importKeys(S.getState().notesKeys))[0], { schema: 1, notes: [N.cleanNote({ id: 'n-from-file', title: 'From the file', body: 'back again', type: 'note', folder: '', tags: [], pinned: false, archived: false, createdAt: '2026-11-01T00:00:00.000Z', updatedAt: '2026-11-01T00:00:00.000Z', versions: [] })], tomb: [] }, { rev: 3, updatedAt: '2026-11-01T00:00:00.000Z', deviceId: 'dev-x' });
+  let root = draw(c);
+  const card = byId(root, 'notes-file-card');
+  assert.ok(card && card.tagName === 'details', 'folded away');
+  assert.match(card.textContent, /nothing here is removed/);
+  // no file chosen: the reason, and nothing changes
+  tap(root, 'notes-file-go');
+  await settle();
+  assert.equal(c.notices.at(-1)[0], 'err');
+  byId(root, 'notes-file').files = [{ text: JSON.stringify(rec) }];
+  tap(root, 'notes-file-go');
+  await settle();
+  assert.equal(c.readMax, 64 * 1024 * 1024);
+  assert.deepEqual(c.notices.at(-1), ['ok', 'Notes brought back from the file.']);
+  root = draw(c);
+  assert.equal(byId(root, 'notes-file-done').textContent, 'From the file: 1 added.');
+  assert.ok(N.list().some((n) => n.title === 'From the file') && N.list().some((n) => n.title === 'Here ' + MARK));
+  // the message holds numbers only, and goes when the screen is left
+  assert.ok(!byId(root, 'notes-file-done').textContent.includes(MARK));
+  U.arrive(); root = draw(c);
+  assert.equal(byId(root, 'notes-file-done'), null);
 });

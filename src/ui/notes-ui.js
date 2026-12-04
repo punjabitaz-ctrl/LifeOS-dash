@@ -10,9 +10,9 @@
   var CHIPS = [['', 'All'], ['inbox', 'Inbox'], ['pinned', 'Pinned'], ['note', 'Notes'], ['project', 'Projects'], ['area', 'Areas'], ['resource', 'Resources']];
 
   // The screen's state. mode: 'list' | 'read' | 'edit' | 'history'. draft: the editor's fields while open (id null for a new note).
-  var ui = fresh(), capText = '';
+  var ui = fresh(), capText = '', fileMsg = '';
   function fresh() { return { f: { q: '', type: '', folder: '', tag: '', archived: false }, mode: 'list', open: null, draft: null, kept: false }; }
-  function reset() { if (ui.draft) wipeDraft(); ui = fresh(); capText = ''; }
+  function reset() { if (ui.draft) wipeDraft(); ui = fresh(); capText = ''; fileMsg = ''; }
   function wipeDraft() { ui.draft.title = ''; ui.draft.body = ''; ui.draft.base = null; ui.draft = null; }
 
   function when(iso) { return whenLong(iso).slice(0, 10); }
@@ -153,8 +153,33 @@
     return [
       h('div', { class: 'row wrap' }, c.btn('New note', function () { startEdit(c, null); }, 'pri', { id: 'notes-new' }),
         cnt.inbox ? c.btn('Inbox (' + cnt.inbox + ')', function () { ui.f.type = 'inbox'; c.render(); }, 'sm', { id: 'notes-inbox' }) : null),
-      h('div', { class: 'card' }, q, chipsEl(c), pickers(c), res)
+      h('div', { class: 'card' }, q, chipsEl(c), pickers(c), res),
+      fileCard(c)
     ];
+  }
+
+  // A notes file LifeOS saved (when it replaced a notes copy, or when you started over) can be brought back: nothing here is removed.
+  var FILE_MAX = 64 * 1024 * 1024;
+  function fileCard(c) {
+    var h = c.h, out = h('p', { class: 'small', id: 'notes-file-out', role: 'status' });
+    var inp = h('input', { type: 'file', id: 'notes-file', accept: '.json,application/json', 'aria-label': 'Notes file' });
+    return h('details', { class: 'fold card', id: 'notes-file-card' }, h('summary', { text: 'Bring back notes from a file' }),
+      h('p', { class: 'small mut', text: 'Use a notes file LifeOS saved, when it replaced a notes copy or when you started over. Notes not here are added, a note here with other text comes in as a copy, and nothing here is removed.' }),
+      inp,
+      h('div', { class: 'row' }, c.btn('Bring back', function () {
+        var f = inp.files && inp.files[0];
+        c.act(function () {
+          return c.readFile(f, FILE_MAX).then(function (text) { return L.notes.mergeFile(text); }).then(function (st) {
+            var parts = [st.added + ' added'];
+            if (st.copies) parts.push(st.copies + ' as copies');
+            if (st.same) parts.push(st.same + ' already here');
+            if (st.left) parts.push(st.left + ' left out (deleted or made private here since)');
+            fileMsg = 'From the file: ' + parts.join(', ') + '.';
+            inp.value = '';
+          });
+        }, 'Notes brought back from the file.').then(function () { c.render(); });
+      }, 'sm', { id: 'notes-file-go' })),
+      fileMsg ? h('p', { class: 'small', id: 'notes-file-done', text: fileMsg }) : out);
   }
 
   // ---------------------------------------------------------------- one note
@@ -300,6 +325,7 @@
   // Navigated to Notes (a tab, More, a search hit, the back button). open: a note to show. Unsaved changes are never dropped here: the
   // editor comes back with them (app.js asks before any in-app move away from them; the back button cannot be asked, so they wait).
   function arrive(open) {
+    fileMsg = '';
     if (isDirty()) { ui.mode = 'edit'; ui.kept = true; return; }
     if (ui.draft) wipeDraft();
     ui.kept = false;

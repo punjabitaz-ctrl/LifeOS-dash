@@ -718,6 +718,40 @@
       return { kind: 'uploaded', incoming: 0, outgoing: data.notes.length, conflicts: 0 };
     });
   }
+  // Bring back the notes in a notes file LifeOS saved (start over, Replace the notes copy). Nothing here is lost: a note that is not here
+  // is added; one that is here with other text comes in as a copy titled "(from file)"; text already here is not added twice; a note
+  // deleted or made private here since is left out (its marker is here); the file's delete markers delete nothing here. A file under a
+  // notes key this vault does not hold is refused (restore the backup or vault copy from that time first). Resolves to counts only.
+  const FROM_FILE = ' (from file)';
+  const sameText = (n) => n.title.replace(/ \((?:conflict copy|from file)\)$/, '') + '\u0000' + n.body;
+  function mergeFile(text) {
+    if (typeof text !== 'string' || !text) return Promise.reject(err('NOTES_INVALID', 'This is not a LifeOS notes file. Nothing changed.'));
+    return write(async (d) => {
+      keys = await importKeys(mainKeys());
+      let r;
+      try { r = await openRemote(text); }
+      catch (e) {
+        if (e && e.code === 'NOTES_KEY') throw err('NOTES_KEY', 'This notes file was locked with a notes key this vault does not hold, so nothing changed. Restore the backup or vault copy from that time, then try again.');
+        if (e && e.code === 'NOTES_TAMPER') throw e;
+        throw err('NOTES_INVALID', 'This is not a LifeOS notes file, or it is damaged. Nothing changed.');
+      }
+      const have = new Map(d.notes.map((n) => [n.id, n])), gone = new Set(d.tomb.map((x) => x.id)), seen = new Set(d.notes.map(sameText));
+      const st = { added: 0, copies: 0, same: 0, left: 0 }, t = now();
+      for (const n of r.data.notes) {
+        if (gone.has(n.id) || isPrivNote(n.id)) { st.left++; continue; }
+        const l = have.get(n.id);
+        if (l && (await fpOf(l)) === (await fpOf(n))) { st.same++; continue; }
+        if (seen.has(sameText(n))) { st.same++; continue; }
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'Bringing these notes back would pass ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Nothing changed.');
+        if (l) {
+          d.notes.push(cleanNote({ id: S().newId(), title: (n.title.slice(0, TITLE_MAX - FROM_FILE.length) + FROM_FILE), body: n.body, type: n.type, folder: n.folder, tags: n.tags, pinned: false, archived: n.archived, createdAt: t, updatedAt: t, versions: n.versions }));
+          st.copies++;
+        } else { d.notes.push(n); have.set(n.id, n); st.added++; }
+        seen.add(sameText(n));
+      }
+      return st;
+    }).then((st) => { if (L.search) L.search.invalidate(); return st; });
+  }
   // One line for the owner about a sync result (numbers only).
   function syncLine(r) {
     if (!r || r.kind === 'none') return 'Notes: nothing to sync yet.';
@@ -884,7 +918,7 @@
     cleanNote, cleanData, cleanPrivate, cleanKeys, mergeKeys, cleanFolder, cleanTags, splitCapture, readBackupPart,
     load, reloadKeys, drop, isReady, status: () => status, errorCode: () => errCode,
     list, get, find, folders, tags, counts, publicCount, create, capture, update, remove, restoreVersion, makePrivate, makePublic,
-    forBackup, replaceAll, sync, replaceRemote, syncLine, parseMarkdown, safeUrl,
+    forBackup, replaceAll, mergeFile, sync, replaceRemote, syncLine, parseMarkdown, safeUrl,
     _merge: merge, _fp: fpOf, _parseRecord: parseRecord, _openRecord: openRecord, _importKeys: importKeys, _seal: seal, _kidOf: kidOf, _newKey: newKeyB64,
   };
 })();

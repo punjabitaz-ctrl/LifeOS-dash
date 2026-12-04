@@ -637,7 +637,7 @@
   // v2.5.0: what the Notes screen and the Quick capture card need.
   function notesCtx() {
     return { h: h, field: field, btn: btn, openDialog: openDialog, closeDialog: closeDialog, setNotice: setNotice, render: render, go: go, act: act, friendly: friendly, download: download,
-      lockIcon: lockIcon, lockMark: lockMark, newPriv: newPriv };
+      lockIcon: lockIcon, lockMark: lockMark, newPriv: newPriv, readFile: readFile };
   }
   // What the first-run tour needs: open screens, save its one flag, and know where the app is.
   function tourCtx() {
