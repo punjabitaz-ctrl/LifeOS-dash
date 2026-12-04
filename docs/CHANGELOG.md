@@ -4,6 +4,13 @@ Newest first. One line per change. Versions come from package.json (see docs/RUN
 
 ## Unreleased
 
+### Project progress (schema 25)
+- New Progress screen (More, and a tab on wide screens): every app, website and other project on a meter of seven stages, Idea, Spec, Building, Built, Your test, Fixes, Launched, with the date it reached its stage, who it waits on, where it stands, the next step and your own notes. Back and Forward move it one stage; Edit changes the rest; Archive and Delete. Filters for apps, websites, other, waiting on you and archived.
+- A Project progress card on the Overview (waiting on you first, six at most) and a Projects key number in the picker.
+- Daily refresh by paste: a progress code (one line starting LIFEOS-PROGRESS-1:) or a .json file, written outside LifeOS, is read on the Progress screen and shown as ticked proposals: new projects, stage moves and refreshed next steps. Nothing is saved until Apply selected. An unticked move is held, an unticked new project is skipped until you offer it again, your notes and archived projects are never touched, and nothing is ever removed. LifeOS fetches nothing.
+- Schema 25 with migrations from 1 and a downgrade guard ("projects in progress", "progress update choices"). Private vault moves, a Progress search area, a tour step after Learning (17 steps). Decisions in SPEC.md "v2.6.0 addendum: Project progress". Tests: test/progress.test.mjs, test/progress-render.test.mjs, test/smoke-progress.mjs.
+- Existing tests: schema numbers 24 to 25, "newer schema" fixtures 25 to 26, the `[1..23, SCHEMA]` patterns, settings keys (adds `progress`), 23 to 24 Overview modules, the private vault fixtures and move-control map (the adversarial vault now has a project), the search fixture (now at the current schema, with a Progress area), the tour (17 steps).
+
 ### Navigation fixes after the final review (25 Nov 2026)
 - Phone: the bottom bar stays on screen. The progress bar rule (`.bar`, 8px tall) also matched the bottom bar (`nav.nav.bar`), so its buttons sat below the screen; the rule now targets `svg.bar` only.
 - Wide screens: the tabs now include By country, Job search, Learning, Goals, Admin and Podcasts, which could only be reached by search or shortcuts, and a More button lists every other area. The tabs wrap to a second row instead of scrolling sideways out of sight. The phone keeps its bar of Overview, Money, Work and Health plus More.

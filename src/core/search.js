@@ -16,7 +16,7 @@
   const AREAS = Object.freeze({
     money: ['Money', 'v:money'], assets: ['Assets', 'v:assets'], countries: ['By country', 'countries'], work: ['Work', 'v:work'], jobs: ['Job search', 'v:jobs'], health: ['Health', 'v:health'], goals: ['Goals', 'v:goals'],
     home: ['Home and property', 'v:home'], admin: ['Admin', 'v:admin'], learning: ['Learning', 'v:learning'], activities: ['Activities', 'v:activities'], social: ['Social', 'v:social'],
-    business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], wellbeing: ['Wellbeing', 'v:wellbeing'],
+    business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], progress: ['Progress', 'progress'], wellbeing: ['Wellbeing', 'v:wellbeing'],
   });
   const ORDER = Object.keys(AREAS);
   const COLL_AREA = {
@@ -25,6 +25,7 @@
     habits: 'health', meals: 'health', invoices: 'business', trips: 'business', payees: 'business', taxPayments: 'business',
     clients: 'clients', shows: 'podcasts', episodes: 'podcasts', sites: 'websites',
     countryTax: 'countries', countryTaxYears: 'countries', // v2.4.0
+    progress: 'progress', // v2.6.0
   };
   const ENTRY_AREA = { money: 'money', assets: 'assets', work: 'work', health: 'health', goals: 'goals', home: 'home', admin: 'admin', learning: 'learning', activities: 'activities', social: 'social', wellbeing: 'wellbeing' };
   // Fields that hold a fixed list value, an id, a key or a date are not typed text: they are left out of the index.
@@ -74,7 +75,9 @@
     for (const c of Object.keys(COLL_AREA)) {
       for (const r of listOf(src, c)) {
         const area = c === 'pipeline' && r.kind === 'job' ? 'jobs' : COLL_AREA[c];
-        const d = docOf(area, c, r, isPriv(r));
+        // v2.6.0: a project's status is typed text (elsewhere a status is a list value); its key, stage history and waiting-on are not.
+        const rec = c === 'progress' ? { id: r.id, name: r.name, next: r.next, statusText: r.status, notes: r.notes } : r;
+        const d = docOf(area, c, rec, isPriv(r));
         if (d) docs.push(d);
       }
     }

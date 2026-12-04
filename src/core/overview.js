@@ -17,6 +17,7 @@
     m('home', 'Home and property', 'v:home'), m('admin', 'Admin', 'v:admin'), m('goals', 'Goals', 'v:goals'),
     m('rev-month', 'Revenue', 'v:command'), m('net-month', 'Net income', 'v:command'), m('expected-30', 'Expected income', 'v:command'),
     m('jobs-week', 'Job search', 'v:jobs'), m('upcoming', 'Next 30 days', 'v:activities'), m('streak', 'Weekly review', 'review'),
+    m('progress', 'Projects', 'progress'), // v2.6.0
   ]);
   const BY_ID = new Map(METRICS.map((x) => [x.id, x]));
   const HEADLINE = new Set(['money', 'assets', 'work', 'health', 'activities', 'social', 'learning', 'home', 'admin', 'goals']);
@@ -96,6 +97,10 @@
         case 'upcoming': {
           const g = L.activities.glance(state, today);
           return R('Items in the next 30 days', String(g.count), g.today.length + ' today, ' + g.week.length + ' this week');
+        }
+        case 'progress': {
+          const x = L.progress.summary(state);
+          return R('Launched', x.launched + ' of ' + x.total, x.needsYou + ' waiting on you, ' + x.inProgress + ' on the way');
         }
         case 'streak': {
           const n = L.memory.reviewStreak(state, today);

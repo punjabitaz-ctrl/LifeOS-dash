@@ -788,3 +788,32 @@ Owner: "I want the look, feel and flow of all the projects we are working on - R
 - Type: Hanken Grotesk for text and Cormorant Garamond for page titles and the wordmark, both SIL OFL and built into the page as data: fonts. The CSP gains `font-src data:` and nothing else; no request leaves the page for a font.
 - Theme: Auto (device), Light or Dark from a switch in the top bar. The choice is the only thing LifeOS keeps outside the vault on purpose: one key, `lifeos-theme`, holding `light` or `dark` (removed for Auto), so the lock screen opens in the chosen theme. It carries no personal data and is not synced or backed up.
 - No em dashes; no advice wording.
+
+## v2.6.0 addendum: Project progress (owner request, 4 Dec 2026)
+The owner asked for a progress meter for every project, from first stage to launch, and answered: "panel inside lifeos", "Keep those stages", "all the listed websites, apps and any future projects", "refreshed daily preferred". Defaults chosen in the build where the request left room are marked (default).
+
+### Where it lives
+- A Progress screen, reached from More (after Websites) and from a tab on wide screens (after Podcasts). A Project progress card on the Overview, wide by default, which hides itself while there are no projects (default). A Projects key number (launched of total, waiting on you, on the way) in the Overview picker, not shown until the owner picks it (default). A tour step after Learning.
+- Each project shows a meter of seven segments from Idea to Launched, its stage ("stage 5 of 7, since" the date it got there), who it waits on, where it stands, the next step and the owner's own notes, with Back and Forward buttons one stage at a time and Edit for everything else.
+- Stages, fixed: Idea, Spec, Building, Built, Your test, Fixes, Launched. Kinds: App, Website, Other. Waiting on: Nothing, You, Claude, Someone else.
+- Order: waiting on you first, then the furthest along, then by name. Filters: All, Apps, Websites, Other, Waiting on you, and Archived.
+- New projects are added on the screen by hand or from an update. The list of real projects lives only in the owner's vault: nothing about them is in this repo, its tests or the built file.
+
+### Data
+- `progress`: `{ id, key?, name (1 to 100), kind, stage, since, next (up to 200), waitingOn, status (up to 300), notes (up to 2000, lines kept), archived, history: [{ stage, on, by: you | update }] (the last 40), createdOn, checkedOn?, held?: { stage, on } }`, 200 at most. A key (lower case letters, digits, dot, dash, underscore; up to 60) links a project to the updates; two projects never share one.
+- `settings.progress = { declined: [keys], updateOn, appliedOn }`: project keys the owner said no to (200 at most), the date of the newest update applied and the day it was applied. Keys and dates only.
+- Text that looks like an ID number or a card number is refused in every new field and in an update.
+
+### The daily refresh
+- A progress update is written outside LifeOS (for the owner, by a daily routine in Claude Duet that checks each project) and reaches LifeOS only as a code the owner pastes or a .json or .txt file the owner picks. LifeOS fetches nothing: no new address in the CSP, no timer, no background read.
+- Format: `{ v: 1, on: "YYYY-MM-DD", projects: [{ key, name, kind, stage, next?, waitingOn?, status? }] }`, either as that JSON or as one line `LIFEOS-PROGRESS-1:` followed by the JSON compressed with deflate-raw and written in base64url. The line may sit inside a longer message. At most 200 projects; the code is read up to 200,000 characters and unpacks to 512 KB at most.
+- Reading an update changes nothing. The screen lists what it would do: new projects, stage moves (from and to), and one tick to refresh the next step, waiting on and status of the projects whose text changed. Everything starts ticked (default). Nothing is saved until Apply selected; Discard drops it. It is held in memory only and dropped on lock, on closing the private vault and on leaving the screen.
+- An unticked stage move is held: the same suggestion is not offered again until an update suggests another stage or the owner moves the project by hand. An unticked new project is skipped by its key until the owner presses "Offer them again".
+- An update never removes a project, never changes an archived one, never touches the owner's notes and never changes a project it does not list. A project without a key is matched by its name once, then linked by key. An update older than the last one applied is flagged and never moves the last update date back.
+- While some projects are in the private vault and it is closed, an update is refused with "Open it first", so it can never add a second copy of a hidden project.
+
+### Migration and safety
+- Schema 25. From any older schema there are no projects and no update choices. Fields an older copy cannot hold are dropped, not trusted.
+- Downgrade guard: an older copy over a vault with projects names "projects in progress" (with the count) and "progress update choices" before replacing.
+- Private vault: a project can be moved in and out with its key and history. The screen and the Overview card show the lock mark when private projects are hidden.
+- Search: a Progress area for project names, next steps, status and notes. Nothing new reaches the weekly digest, an AI prompt, the audit log, diagnostics or a URL.

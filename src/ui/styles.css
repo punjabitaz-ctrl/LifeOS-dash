@@ -376,3 +376,20 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .dialog:has(.ovp){max-width:560px}
 @media (max-width:819px){.main{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}.pagehead .row .qa-btn{flex:1 1 calc(50% - 8px);min-width:0}h1{font-size:1.75rem}.ov-hero{padding:20px}.ov-hero h1{font-size:2.1rem}.kpi-value{font-size:1.4rem}.top{padding:8px 16px}.brand{font-size:1.35rem}}
 @media (prefers-reduced-motion:reduce){.tile,.rtile,.kpi,.btn,.shortcut,input,select,textarea{transition:none}.tile:hover,.rtile:hover,.kpi:hover{transform:none}}
+/* v2.6.0 project progress: a meter of seven steps from Idea to Launched (blue for the steps done, gold for the current one, green once launched) */
+.pg-meter{display:flex;gap:4px;margin:10px 0 4px}
+.pg-seg{flex:1;height:10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line)}
+.pg-seg.done{background:var(--acc);border-color:var(--acc)}
+.pg-seg.cur{background:var(--act);border-color:var(--act)}
+.pg-meter[data-at=launched] .pg-seg{background:var(--ok);border-color:var(--ok)}
+.pg-meter.sm{gap:2px;margin:4px 0 0;flex:0 1 220px;min-width:120px}
+.pg-meter.sm .pg-seg{height:6px}
+.pg-ends{display:flex;justify-content:space-between;margin:0 0 6px}
+.pg-stage{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.chip.warnchip{background:var(--warn-soft);color:var(--warn)}
+.pg-arch{opacity:.8}
+.pg-mini{list-style:none;padding:0;margin:8px 0}
+.pg-mini-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pg-mini-name{min-width:0;overflow-wrap:anywhere}
+.pg-pick{flex:none;width:100%}
+#pg-plan h3{margin:12px 0 4px;font-size:1rem}

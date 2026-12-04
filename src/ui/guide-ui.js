@@ -67,6 +67,8 @@
       text: 'Body numbers, workouts, sleep and daily checks. The Eating card logs a saved meal with one tap and adds up protein for the day.' },
     { name: 'learning', key: 'v:learning', at: ['#ln-active', 'main h1'], title: 'Learning',
       text: 'Courses, certifications, degrees, skills and languages, each with a next step, plus what is due in the next 30 days.' },
+    { name: 'progress', key: 'progress', at: ['#pg-list', 'main h1'], title: 'Project progress',
+      text: 'Where each app, website and project stands, from Idea to Launched. Move one a stage with Back and Forward, or paste a progress update to see every change it suggests before anything is saved.' },
     { name: 'admin', key: 'v:admin', at: ['#ad-tax', '#ad-timeline', 'main h1'], title: 'Admin and taxes',
       text: 'Renewals, subscriptions, documents and the tax checklist. Tax estimates and the yearly tax profile are under Business, on the Tax tab.' },
     { name: 'review', key: 'review', at: ['main h1'], title: 'Weekly review',

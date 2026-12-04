@@ -376,7 +376,7 @@ test('no recovery key text, wrapped key or key bytes appears in any state field,
   assert.ok(!JSON.stringify(stored(ad)).includes(canon) && !JSON.stringify(stored(ad)).toLowerCase().includes(canon.toLowerCase()));
   // the state carries no recovery field at all: whether a key is on is read from the wraps
   const names = []; (function walk(o, d) { if (d > 6 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { names.push(k); walk(o[k], d + 1); } })(s, 0);
-  assert.ok(!names.some((k) => /recover/i.test(k)), 'no recovery field in the state'); assert.equal(S.SCHEMA, 24);
+  assert.ok(!names.some((k) => /recover/i.test(k)), 'no recovery field in the state'); assert.equal(S.SCHEMA, 25);
   // adversarial markers (spaces and quotes) in a passphrase and a note never reach the recovery paths' messages
   const MARK = 'My "odd" pass phrase 99';
   const e = await rej(S.beginRecovery(MARK)); assert.ok(!e.message.includes(MARK));

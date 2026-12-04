@@ -21,6 +21,9 @@ export function stripJobFields(o) {
   for (const a of o.accounts || []) { delete a.country; delete a.currency; }
   for (const t of o.taxItems || []) delete t.country;
   if (o.settings) { delete o.settings.countries; delete o.settings.fx; }
+  // v2.6.0 (schema 25): projects in progress and the progress update choices.
+  delete o.progress;
+  if (o.settings) delete o.settings.progress;
   return o;
 }
 export function buildAdversarial(L) {
@@ -96,6 +99,11 @@ export function buildAdversarial(L) {
   // v2.4.0: a tax amount and a tax-year profile for Spain, each with a marker in its free text and distinctive figures.
   s.countryTax.push({ id: 'ct1', country: 'ES', year: 2026, kind: 'paid', title: m('country tax "x"').slice(0, 200), amountCents: 1234567, currency: 'EUR', date: t, notes: m("country tax note 'x'") });
   s.countryTaxYears.push({ country: 'ES', year: 2026, residency: 'resident', days: 187, filingDue: '2027-06-30', note: m("country year note 'x'") });
+  // v2.6.0: a project in progress with a marker in its name, next step, status and notes, a stage history, a held move and a skipped key.
+  s.progress.push({ id: 'pg1', key: 'adv-project', name: m('progress name "x"').slice(0, 100), kind: 'app', stage: 'test', since: t, next: m("progress next 'x'").slice(0, 200),
+    waitingOn: 'you', status: m('progress status "x"').slice(0, 300), notes: m("progress notes 'x'"), archived: false, createdOn: t, checkedOn: t,
+    history: [{ stage: 'idea', on: t, by: 'you' }, { stage: 'test', on: t, by: 'update' }], held: { stage: 'fixes', on: t } });
+  s.settings.progress = { declined: ['adv-skipped'], updateOn: t, appliedOn: t };
   s.settings.provider = { kind: 'manual', baseUrl: '', model: '', apiKey: 'sk-ant-LEAK key 0123456789' };
   return { state: L.store.validateState(JSON.parse(JSON.stringify(s))), count: k };
 }
