@@ -259,7 +259,7 @@
   const isReady = () => status === 'ready';
   const requireReady = () => {
     if (status === 'closed') throw new Error('LOCKED');
-    if (status === 'error') throw err('NOTES_UNAVAILABLE', 'Your notes on this device could not be opened, so nothing was saved. Restore a backup to bring them back.');
+    if (status === 'error') throw err('NOTES_UNAVAILABLE', 'Your notes on this device could not be opened, so nothing was saved. Open Notes for the ways to bring them back.');
   };
   const mainKeys = () => { const st = S().getState(); return Array.isArray(st.notesKeys) ? st.notesKeys.slice() : []; };
 
@@ -301,6 +301,34 @@
     const was = keys.length ? keys[0].kid : '';
     keys = ks;
     if (keys.length && keys[0].kid !== was && meta.rev > 0) await reseal();
+  }
+  // When the notes record does not open (status 'error'), the owner may save it to a file and start an empty notes store, so notes work
+  // again on this device; a sync then brings back the notes kept on the NAS or Drive. The record is saved first (opts.saveBackup), never
+  // used, and nothing else changes. If the record opens after all (for example a storage error that has passed), nothing is removed.
+  async function startOver(opts) {
+    if (!opts || typeof opts.saveBackup !== 'function') throw err('NEED_BACKUP', 'A copy of the unreadable notes is required first.');
+    const r = await serial(async () => {
+      if (status !== 'error') throw err('BAD_DECISION', 'Your notes open normally, so nothing was changed.');
+      const g = gen;
+      const ks = await importKeys(mainKeys());
+      const rec = await adapter().get(REC);
+      if (g !== gen) throw new Error('LOCKED');
+      if (rec) {
+        let opens = false;
+        try { await openRecord(rec, ks); opens = true; } catch (e) { /* stays unreadable */ }
+        if (opens) return 'opens';
+        await opts.saveBackup(JSON.stringify(rec), 'lifeos-notes-unreadable-' + now().slice(0, 10) + '.json');
+        if (g !== gen) throw new Error('LOCKED');
+        await adapter().del(REC);
+      }
+      if (g !== gen) throw new Error('LOCKED');
+      keys = ks; data = emptyData(); local = emptyLocal(); meta = { rev: 0, updatedAt: '', deviceId: '' }; status = 'ready'; errCode = null;
+      deviceId = deviceId || S().newId();
+      return 'started';
+    });
+    if (r === 'opens') { await load(); throw err('BAD_DECISION', 'Your notes opened this time, so nothing was changed.'); }
+    if (L.search) L.search.invalidate();
+    return { kind: 'started' };
   }
   // Seal the notes again under the current key (no change to the notes). Failures are left for the next save to retry.
   function reseal() { return write(() => {}).catch(() => {}); }
@@ -432,7 +460,7 @@
   // Quick capture: the first line is the title (up to 200 characters; any more of that line starts the text), the rest is the text.
   function splitCapture(text) {
     if (typeof text !== 'string') throw invalid('nothing to save');
-    const t = strip(text).replace(/\r\n?/g, '\n').replace(/^\s+/, '').replace(/\s+$/, '');
+    const t = strip(text).replace(/\r\n?/g, '\n').trim();
     if (!t) throw invalid('type something to capture');
     const nl = t.indexOf('\n'), first = (nl < 0 ? t : t.slice(0, nl)).trim(), rest = nl < 0 ? '' : t.slice(nl + 1);
     if (first.length <= TITLE_MAX) return { title: first, body: rest };
@@ -712,6 +740,9 @@
   }
   const WINDOW = 500, INLINE_MAX = 20000, ESCAPABLE = '\\`*_[]()#+-.!>~|';
   const wordy = (ch) => !!ch && /[A-Za-z0-9]/.test(ch);
+  const TRAIL = '.,;:!?)\'"';
+  // The first `ch` at or after `from` and within `span` characters of it, or -1: every search is bounded, so no input is slow to draw.
+  const near = (s, ch, from, span) => { const k = s.indexOf(ch, from); return k >= 0 && k - from < span ? k : -1; };
   function inline(s, depth) {
     const out = [];
     if (s.length > INLINE_MAX) return [{ t: 'text', v: s }];
@@ -722,8 +753,8 @@
       if (ch === '\n') { flush(); out.push({ t: 'br' }); i++; continue; }
       if (ch === '\\' && i + 1 < s.length && ESCAPABLE.indexOf(s[i + 1]) >= 0) { buf += s[i + 1]; i += 2; continue; }
       if (ch === '`') {
-        const j = s.indexOf('`', i + 1);
-        if (j > i + 1 && j - i < WINDOW && s.slice(i + 1, j).indexOf('\n') < 0) { flush(); out.push({ t: 'code', v: s.slice(i + 1, j) }); i = j + 1; continue; }
+        const j = near(s, '`', i + 1, WINDOW);
+        if (j > i + 1 && s.slice(i + 1, j).indexOf('\n') < 0) { flush(); out.push({ t: 'code', v: s.slice(i + 1, j) }); i = j + 1; continue; }
       }
       if ((ch === '*' || ch === '_') && depth < 4 && !(ch === '_' && wordy(s[i - 1]))) {
         const dbl = s[i + 1] === ch, mark = dbl ? ch + ch : ch, start = i + mark.length;
@@ -741,10 +772,10 @@
         }
       }
       if (ch === '[' && depth < 4) {
-        const close = s.indexOf(']', i + 1);
-        if (close > i && close - i < WINDOW && s[close + 1] === '(') {
-          const end = s.indexOf(')', close + 2);
-          if (end > close && end - close < 2100) {
+        const close = near(s, ']', i + 1, WINDOW);
+        if (close > i && s[close + 1] === '(') {
+          const end = near(s, ')', close + 2, 2100);
+          if (end > close) {
             const url = safeUrl(s.slice(close + 2, end).trim());
             const label = s.slice(i + 1, close);
             if (url && label.indexOf('\n') < 0) { flush(); out.push({ t: 'a', href: url, c: inline(label || url, depth + 1) }); i = end + 1; continue; }
@@ -754,8 +785,9 @@
       if ((ch === 'h' || ch === 'H') && (i === 0 || /[\s(]/.test(s[i - 1]))) {
         const m = /^https?:\/\/[^\s<>"'`]{1,2000}/i.exec(s.slice(i, i + 2010));
         if (m) {
-          let u = m[0];
-          while (u.length && /[.,;:!?)'"]/.test(u[u.length - 1])) u = u.slice(0, -1);
+          let e = m[0].length;
+          while (e && TRAIL.indexOf(m[0][e - 1]) >= 0) e--;
+          const u = m[0].slice(0, e);
           const url = safeUrl(u);
           if (url) { flush(); out.push({ t: 'a', href: url, c: [{ t: 'text', v: u }] }); i += u.length; continue; }
         }
@@ -765,7 +797,22 @@
     flush();
     return out;
   }
-  const RE_H = /^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/, RE_HR = /^ {0,3}([-*_])([ \t]*\1){2,}[ \t]*$/, RE_FENCE = /^ {0,3}(`{3,}|~{3,})/;
+  // A heading: one to six # and a space, then the text without trailing spaces or a closing run of #. Read by hand, not by a pattern
+  // with a lazy part and optional tails, which takes cubic time on a long line of spaces.
+  const sp = (c) => c === ' ' || c === '\t';
+  function heading(line) {
+    let n = 0;
+    while (n < line.length && n < 7 && line[n] === '#') n++;
+    if (n < 1 || n > 6 || !sp(line[n])) return null;
+    let a = n, e = line.length;
+    while (a < e && sp(line[a])) a++;
+    while (e > a && sp(line[e - 1])) e--;
+    let k = e;
+    while (k > a && line[k - 1] === '#') k--;
+    if (k < e && (k === a || sp(line[k - 1]))) { e = k; while (e > a && sp(line[e - 1])) e--; }
+    return { level: n, text: line.slice(a, e) };
+  }
+  const RE_HR = /^ {0,3}([-*_])([ \t]*\1){2,}[ \t]*$/, RE_FENCE = /^ {0,3}(`{3,}|~{3,})/;
   const RE_UL = /^( *)[-*+][ \t]+(.*)$/, RE_OL = /^( *)(\d{1,9})[.)][ \t]+(.*)$/, RE_TASK = /^\[([ xX])\][ \t]+(.*)$/;
   function listItem(m, ordered) {
     const indent = m[1].length, text = ordered ? m[3] : m[2], tk = RE_TASK.exec(text);
@@ -803,8 +850,8 @@
         out.push({ t: 'code', v: body.join('\n') });
         continue;
       }
-      const hm = RE_H.exec(line);
-      if (hm) { out.push({ t: 'h', level: hm[1].length, c: inline(hm[2], 0) }); i++; continue; }
+      const hm = heading(line);
+      if (hm) { out.push({ t: 'h', level: hm.level, c: inline(hm.text, 0) }); i++; continue; }
       if (RE_HR.test(line)) { out.push({ t: 'hr' }); i++; continue; }
       if (/^ {0,3}>/.test(line)) {
         const q = [];
@@ -825,7 +872,7 @@
         continue;
       }
       const para = [];
-      while (i < lines.length && lines[i].trim() && !RE_FENCE.test(lines[i]) && !RE_H.test(lines[i]) && !RE_HR.test(lines[i]) && !/^ {0,3}>/.test(lines[i]) && !RE_UL.test(lines[i]) && !RE_OL.test(lines[i])) { para.push(lines[i]); i++; }
+      while (i < lines.length && lines[i].trim() && !RE_FENCE.test(lines[i]) && !heading(lines[i]) && !RE_HR.test(lines[i]) && !/^ {0,3}>/.test(lines[i]) && !RE_UL.test(lines[i]) && !RE_OL.test(lines[i])) { para.push(lines[i]); i++; }
       out.push({ t: 'p', c: inline(para.join('\n'), 0) });
     }
     return out;
@@ -833,7 +880,7 @@
   const parseMarkdown = (text) => blocks(typeof text === 'string' ? text.slice(0, BODY_MAX) : '', 0);
 
   L.notes = {
-    TYPES, TYPE_LABELS, TITLE_MAX, BODY_MAX, TAGS_MAX, NOTES_MAX, VERSIONS_MAX, VERSION_GAP_MS, STORE_MAX, TOMB_DAYS, KEYS_MAX, PRIV_NOTES_MAX, PRIV_CHARS_MAX, REC,
+    startOver, TYPES, TYPE_LABELS, TITLE_MAX, BODY_MAX, TAGS_MAX, NOTES_MAX, VERSIONS_MAX, VERSION_GAP_MS, STORE_MAX, TOMB_DAYS, KEYS_MAX, PRIV_NOTES_MAX, PRIV_CHARS_MAX, REC,
     cleanNote, cleanData, cleanPrivate, cleanKeys, mergeKeys, cleanFolder, cleanTags, splitCapture, readBackupPart,
     load, reloadKeys, drop, isReady, status: () => status, errorCode: () => errCode,
     list, get, find, folders, tags, counts, publicCount, create, capture, update, remove, restoreVersion, makePrivate, makePublic,

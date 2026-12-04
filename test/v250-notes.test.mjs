@@ -526,3 +526,68 @@ test('notes never reach the digest, a prompt, the audit log, diagnostics or the 
   assert.ok(!/console\.|localStorage|sessionStorage|fetch\(|XMLHttpRequest|innerHTML|insertAdjacentHTML|eval\(|new Function/.test(core));
   assert.ok(!/new RegExp/.test(core), 'no RegExp built from text');
 });
+
+test('reading view: crafted text never makes drawing slow (headings, marks, links, lists and quotes are read in linear time)', () => {
+  const cases = [
+    '# a' + ' '.repeat(150000) + 'x', '# a' + ' #'.repeat(90000) + 'x', '['.repeat(19000), '`'.repeat(19000) + 'a', '[a](' + '('.repeat(18000),
+    '*a '.repeat(6600), '_a '.repeat(6600), ' http://a' + '.'.repeat(1990) + ' http://b' + '.'.repeat(1990), (' http://' + 'a'.repeat(1999) + ')').repeat(9),
+    '-' + ' -'.repeat(50000) + ' '.repeat(50000) + 'x', '>'.repeat(50000), ('  '.repeat(40) + '- x\n').repeat(4000), '```\n' + 'a\n'.repeat(99000), 'a\n' + ' \n'.repeat(90000) + 'b',
+  ];
+  const t0 = Date.now();
+  for (const c of cases) N.parseMarkdown(c);
+  N.splitCapture('a' + ' '.repeat(150000) + 'x');
+  assert.ok(Date.now() - t0 < 3000, 'took ' + (Date.now() - t0) + ' ms');
+  // Headings keep their meaning after the change from a pattern to a hand-written reader.
+  const hd = (t) => N.parseMarkdown(t)[0];
+  assert.deepEqual(hd('## Title ##'), { t: 'h', level: 2, c: [{ t: 'text', v: 'Title' }] });
+  assert.deepEqual(hd('### C# notes'), { t: 'h', level: 3, c: [{ t: 'text', v: 'C# notes' }] });
+  assert.deepEqual(hd('# #'), { t: 'h', level: 1, c: [] });
+  assert.equal(hd('####### seven').t, 'p');
+  assert.equal(hd('#no space').t, 'p');
+});
+
+test('start over: an unreadable notes record is saved to a file first, then notes work again and a sync brings the kept notes back', async () => {
+  const ad = await vault();
+  const t = target('nas');
+  await N.create({ title: 'kept on the NAS ' + MARK });
+  assert.equal((await N.sync(t)).kind, 'uploaded');
+  const good = clone(ad._m.get('notes'));
+  // Not while the notes open, and never without a place to save the copy.
+  await assert.rejects(N.startOver({ saveBackup: async () => {} }), (e) => e.code === 'BAD_DECISION');
+  await assert.rejects(N.startOver({}), (e) => e.code === 'NEED_BACKUP');
+  const bad = Object.assign(clone(good), { ct: good.ct.slice(0, -8) + 'AAAAAAA=' });
+  ad._m.set('notes', bad);
+  S.lock(); await S.unlock(PASS);
+  assert.equal(N.status(), 'error');
+  // A failed save of the copy leaves everything as it was.
+  await assert.rejects(N.startOver({ saveBackup: async () => { throw new Error('DOWNLOAD_FAILED'); } }), /DOWNLOAD_FAILED/);
+  assert.equal(N.status(), 'error'); assert.deepEqual(ad._m.get('notes'), bad);
+  const saved = [];
+  assert.deepEqual(await N.startOver({ saveBackup: async (text, name) => { saved.push({ text, name }); } }), { kind: 'started' });
+  assert.equal(saved.length, 1);
+  assert.match(saved[0].name, /^lifeos-notes-unreadable-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.deepEqual(JSON.parse(saved[0].text), bad, 'the exact record is saved');
+  assert.ok(!saved[0].text.includes(MARK), 'the saved copy is still sealed');
+  assert.equal(N.status(), 'ready'); assert.deepEqual(N.list(), []); assert.equal(ad._m.get('notes'), undefined);
+  // The keys stay, so the copy on the NAS opens and merges back in.
+  const r = await N.sync(t);
+  assert.ok(['downloaded', 'merged'].includes(r.kind), r.kind);
+  assert.equal(N.list()[0].title, 'kept on the NAS ' + MARK);
+  await N.create({ title: 'new after' });
+  S.lock(); await S.unlock(PASS);
+  assert.equal(N.status(), 'ready'); assert.equal(N.list().length, 2);
+});
+
+test('start over leaves a record alone when it opens after all', async () => {
+  const ad = await vault();
+  await N.create({ title: 'fine' });
+  const good = clone(ad._m.get('notes'));
+  ad._m.set('notes', Object.assign(clone(good), { kid: '0123456789abcdef' }));
+  S.lock(); await S.unlock(PASS);
+  assert.equal(N.errorCode(), 'NOTES_KEY');
+  ad._m.set('notes', good); // the record became readable before the owner chose (for example a storage error passed)
+  let calls = 0;
+  await assert.rejects(N.startOver({ saveBackup: async () => { calls++; } }), (e) => e.code === 'BAD_DECISION');
+  assert.equal(calls, 0); assert.deepEqual(ad._m.get('notes'), good);
+  assert.equal(N.status(), 'ready'); assert.equal(N.list()[0].title, 'fine');
+});
