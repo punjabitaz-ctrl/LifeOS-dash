@@ -420,32 +420,30 @@
   // ---------- navigation (v1.4.0 B5) ----------
   function isNarrow() { try { return !!(narrowMQ ? narrowMQ.matches : window.innerWidth < 820); } catch (e) { return window.innerWidth < 820; } }
   // v2.6.0: the areas sit in three groups, Live, Work and People (L.nav.GROUPS). Under 820 px the bottom bar holds Overview, Live, Work,
-  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search. Wider, the top row holds Overview, Notes,
-  // the groups and the tools, and the row under it lists the areas of the group the current screen is in. A group tab opens the area of
-  // that group seen last in this session (kept in memory only), else its first area.
-  var lastInGroup = {};
+  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search. Wider, one labelled groups bar (owner
+  // decision, 5 Dec 2026): Overview and Notes, then every area under its group's name, then the tools on the right; all one click away.
   function mainNav() {
     var key = L.nav.keyOf(view), cur = L.nav.groupOf(key);
-    if (cur) lastInGroup[cur] = key;
-    var narrow = isNarrow(), list = narrow ? L.nav.BAR : L.nav.TABS;
-    var btns = list.map(function (n) {
-      if (n.group) {
-        return h('button', { type: 'button', class: 'navbtn navgroup', id: 'nav-' + n.group, text: n.label, 'data-group': n.group, 'aria-haspopup': narrow ? 'dialog' : null, 'aria-current': n.group === cur ? 'page' : null,
-          onclick: function () { if (narrow) groupSheet(n.group); else goKey(lastInGroup[n.group] || L.nav.group(n.group).items[0].key); } });
-      }
-      return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } });
-    });
-    if (narrow) {
-      var inMore = L.nav.MORE.some(function (x) { return x.key === key; }) || (!cur && !list.some(function (x) { return x.key === key; }));
+    var tab = function (n) { return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } }); };
+    if (isNarrow()) {
+      var btns = L.nav.BAR.map(function (n) {
+        if (!n.group) return tab(n);
+        return h('button', { type: 'button', class: 'navbtn navgroup', id: 'nav-' + n.group, text: n.label, 'data-group': n.group, 'aria-haspopup': 'dialog', 'aria-current': n.group === cur ? 'page' : null, onclick: function () { groupSheet(n.group); } });
+      });
+      var inMore = !cur && key !== 'dashboard';
       btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inMore ? 'page' : null, onclick: function () { moreSheet(L.nav.MORE); } }));
       return h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns);
     }
-    var top = h('nav', { class: 'nav', 'aria-label': 'Main' }, btns);
-    if (!cur) return top;
-    var g = L.nav.group(cur);
-    return h('div', { class: 'navwrap' }, top, h('nav', { class: 'nav subnav', id: 'subnav', 'data-group': cur, 'aria-label': g.label }, g.items.map(function (n) {
-      return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } });
-    })));
+    var block = function (cls, extra, label, items) {
+      return h('div', Object.assign({ class: cls }, extra), label, h('div', { class: 'navitems' }, items.map(tab)));
+    };
+    return h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
+      block('navset', { id: 'navset-top' }, null, L.nav.TOP),
+      L.nav.GROUPS.map(function (g) {
+        return block('navgrp', { id: 'navgrp-' + g.key, 'data-group': g.key, role: 'group', 'aria-labelledby': 'navlabel-' + g.key, 'data-current': g.key === cur ? 'true' : null },
+          h('span', { class: 'navlabel', id: 'navlabel-' + g.key, text: g.label }), g.items);
+      }),
+      block('navset navtools', { id: 'navset-tools' }, null, L.nav.WIDE_TOOLS));
   }
   function sheetList(id, list) {
     var key = L.nav.keyOf(view);

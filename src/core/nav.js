@@ -23,9 +23,11 @@
   // The phone bottom bar: Overview, then the three groups (each opens a sheet of its areas), then More (Notes and the tools, and search).
   const BAR = Object.freeze([E('dashboard', 'Overview')].concat(GROUPS.map((g) => Object.freeze({ group: g.key, label: g.label }))));
   const MORE = Object.freeze(ALL.filter((x) => x.key === 'notes' || TOOLS.includes(x)));
-  // The top row on a wide screen: Overview, Notes, the three groups, then the tools (the private vault keeps its button in the top bar).
-  // The row under it lists the areas of the group the current screen is in.
-  const TABS = Object.freeze(TOP.concat(GROUPS.map((g) => Object.freeze({ group: g.key, label: g.label })), TOOLS.filter((x) => x.key !== 'private')));
+  // A wide screen (owner decision, 5 Dec 2026: a labelled groups bar): Overview and Notes, then every area under its group's name, then the
+  // tools on the right (the private vault keeps its button in the top bar). Every area is one click away. TABS is every button in that
+  // order.
+  const WIDE_TOOLS = Object.freeze(TOOLS.filter((x) => x.key !== 'private'));
+  const TABS = Object.freeze(TOP.concat(...GROUPS.map((g) => g.items), WIDE_TOOLS));
   const groupOf = (key) => { const g = GROUPS.find((x) => x.items.some((y) => y.key === key)); return g ? g.key : null; };
   const group = (gk) => GROUPS.find((x) => x.key === gk) || null;
   const labelOf = (key) => { const x = ALL.find((y) => y.key === key); return x ? x.label : ''; };
@@ -103,5 +105,5 @@
     }
     return { start, reset, push, dialogOpened, dialogClosed, lock, onPop, _depth: () => depth };
   }
-  L.nav = { DOMAINS, TOP, GROUPS, TOOLS, ALL, BAR, MORE, TABS, KEYS, groupOf, group, labelOf, find, keyOf, viewOf, entryOk, all, create };
+  L.nav = { DOMAINS, TOP, GROUPS, TOOLS, WIDE_TOOLS, ALL, BAR, MORE, TABS, KEYS, groupOf, group, labelOf, find, keyOf, viewOf, entryOk, all, create };
 })();

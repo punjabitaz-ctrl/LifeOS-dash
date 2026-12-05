@@ -25,7 +25,9 @@ test('groups: each area sits where the owner placed it, in this order', () => {
 test('groups: the bars and More reach every area exactly once, and every key is a known screen', () => {
   assert.deepEqual(labels(N.BAR), ['Overview', 'Live', 'Work', 'People']);
   assert.deepEqual(N.BAR.slice(1).map((x) => x.group), ['live', 'work', 'people']);
-  assert.deepEqual(labels(N.TABS), ['Overview', 'Notes', 'Live', 'Work', 'People', 'Review', 'Memory', 'Settings']);
+  // wide: one labelled groups bar (owner answer, 5 Dec 2026: "1 yes 2 five button bottom bar 3 keep")
+  assert.deepEqual(labels(N.TABS), ['Overview', 'Notes', 'Money', 'Assets', 'By country', 'Health', 'Wellbeing', 'Home and property', 'Admin', 'Learning', 'Goals', 'Activities',
+    'Projects and pipeline', 'Command center', 'Job search', 'Business', 'AYiN and clients', 'Podcasts', 'Websites', 'Progress', 'All people', 'Podcast guests', 'Work contacts', 'Review', 'Memory', 'Settings']);
   assert.deepEqual(labels(N.MORE), ['Notes', 'Review', 'Memory', 'Private vault', 'Settings']);
   const keys = N.ALL.map((x) => x.key);
   assert.equal(new Set(keys).size, keys.length, 'no area twice');
@@ -91,6 +93,6 @@ test('wiring: the People screen draws the two lists, Details keeps the list, and
   assert.ok(/m\('social', 'People', 'v:social'\)/.test(src('src/core/overview.js')));
   assert.ok(/social: \['People', 'v:social'\]/.test(src('src/core/search.js')));
   const g = src('src/ui/guide-ui.js');
-  assert.ok(g.includes("at: ['#nav-live', 'nav.nav']"), 'the tour points at the Live button on a phone');
+  assert.ok(g.includes("at: ['#nav-live', '#navgrp-live', 'nav.nav']"), 'the tour points at Live on a phone and on a wide screen');
   assert.ok(g.includes('Open it from Assets or from Live.'));
 });

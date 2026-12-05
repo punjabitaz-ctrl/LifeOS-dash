@@ -417,8 +417,14 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .pg-mini-name{min-width:0;overflow-wrap:anywhere}
 .pg-pick{flex:none;width:100%}
 #pg-plan h3{margin:12px 0 4px;font-size:1rem}
-/* v2.6.0 Live, Work, People: on a wide screen the row under the tabs lists the areas of the current group */
+/* v2.6.0 Live, Work, People: on a wide screen one labelled groups bar, every area under its group's name, tools on the right */
 @media (min-width:820px){
-  .nav.subnav{gap:0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
-  .nav.subnav button{font-size:.86rem;min-height:40px;padding:9px 0}
+  .nav.groupsbar{align-items:stretch;gap:0;padding-top:4px}
+  .navset,.navgrp{display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px 0 0}
+  .navgrp{border-left:1px solid var(--line);padding-left:26px}
+  .navlabel{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding-top:8px;line-height:1.2}
+  .navgrp[data-current] .navlabel{color:var(--fg)}
+  .navitems{display:flex;flex-wrap:wrap;gap:0 22px}
+  .navtools{margin-left:auto;padding-right:0}
 }
+
