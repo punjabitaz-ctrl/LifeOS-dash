@@ -74,7 +74,7 @@ test('lock-screen restore and Drive install refuse a vault that exists on disk w
   assert.equal(S.isUnlocked(), false); assert.equal(JSON.stringify([...ad._m.entries()]), before);
   await assert.rejects(S.installEnvelope(remoteEnv, PASS), /VAULT_EXISTS/);
   assert.equal(S.isUnlocked(), false); assert.equal(JSON.stringify([...ad._m.entries()]), before);
-  await assert.rejects(SY.installCopy({ _ctx: { env: remoteEnv, file: { id: 'file0abcdef' } } }, PASS, ''), (e) => e.code === 'VAULT_EXISTS');
+  await assert.rejects(SY.installCopy({ _ctx: { first: remoteEnv, files: [{ id: 'file0abcdef', version: '1', size: 10 }] } }, PASS, ''), (e) => e.code === 'VAULT_EXISTS');
   assert.equal(JSON.stringify([...ad._m.entries()]), before);
   // the vault on disk still opens with its own passphrase and holds its own data
   const st = await S.unlock(PASS); assert.deepEqual(st.accounts.map((x) => x.id), ['a2']);

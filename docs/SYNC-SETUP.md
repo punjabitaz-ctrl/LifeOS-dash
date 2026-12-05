@@ -18,6 +18,7 @@ Since v2.0.0 the NAS is the main sync copy and Google Drive is the second copy (
 12. Press Connect Google Drive, approve the consent screen (Google warns the app is unverified because it is in testing mode, which is expected for your own project), then unlock again when you return.
 13. Press Sync now on the Google Drive card. The first sync uploads your encrypted vault. On a second device, create or unlock a vault, paste the same Client ID, connect, and press Sync now. You will be asked for the passphrase of the Drive copy once.
 14. Once the NAS is set up, Sync now on the NAS card writes the NAS first, then Google Drive when it is connected. Sync now on the Google Drive card still writes Drive alone.
+15. A copy this vault cannot open (v2.6.0), for example one left by a vault you erased with Start over: the passphrase dialog also offers Give this vault its own copy. The copy in Drive stays exactly as it is and nothing from it comes in. This vault then keeps its own files beside it (`lifeos-vault-<code>.json`, and notes and archive files with the same code), and on the NAS its own place too. To use that new copy on another device, set the device up from Google Drive on its lock screen (it tries the 5 newest LifeOS copies with your passphrase) or from a backup file. Bringing anything across from the old copy is a separate step later and needs its passphrase.
 
 ## Limits, stated plainly
 
@@ -27,6 +28,7 @@ Since v2.0.0 the NAS is the main sync copy and Google Drive is the second copy (
 - If both devices changed, LifeOS never merges. You pick one copy, and the other is saved to a file first.
 - While the app is in testing mode, Google may expire its authorisation after seven days. Reconnect if sign-in fails.
 - If you change your passphrase on one device, the Drive copy still uses the old one until you sync again, and other devices need the old passphrase once to read it.
+- LifeOS never replaces a copy made by another vault: it keeps its own copy beside it when you choose that (step 15).
 - Sync is only offered over https (plus localhost for testing).
 
 ## Cloudflare Access in front of the live copy

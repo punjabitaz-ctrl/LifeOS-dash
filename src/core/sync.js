@@ -8,6 +8,13 @@
   const MAX_REMOTE = 64 * 1024 * 1024, TIMEOUT_MS = 30000;
   const NONCE_KEY = 'lifeos.oauth.state', CID_KEY = 'lifeos.oauth.client';
   const ID_RE = /^[A-Za-z0-9_-]{5,200}$/;
+  // v2.6.0: each vault made from 2.6.0 on has a copy of its own (settings.syncSlot): lifeos-vault-<slot>.json, lifeos-notes-<slot>.json and
+  // lifeos-archive-<slot>-<year>.json. A vault from before keeps the names it already uses. A vault never reads or writes another's files.
+  const VAULT_NAME_RE = /^lifeos-vault(-[a-z0-9]{12})?\.json$/;
+  const slotOf = () => { const s = L.store.getState().settings.syncSlot; return typeof s === 'string' && /^[a-z0-9]{12}$/.test(s) ? s : ''; };
+  const vaultName = () => { const s = slotOf(); return s ? 'lifeos-vault-' + s + '.json' : FILE_NAME; };
+  const notesName = () => { const s = slotOf(); return s ? 'lifeos-notes-' + s + '.json' : NOTES_FILE; };
+  const archiveFile = (name) => { const s = slotOf(); return s ? name.replace(/^lifeos-archive-/, 'lifeos-archive-' + s + '-') : name; };
   let token = null, tokenExp = 0, fetchImpl = null, returned = null;
 
   // Errors carry a stable code and a fixed message. Nothing from a response, URL or header is ever copied in.
@@ -160,7 +167,7 @@
   // CR-5: the file this device synced with last (settings.sync.fileId) wins when Drive lists it; otherwise the newest. `copies` tells
   // the caller when Drive holds more than one LifeOS file.
   async function findFile(preferId) {
-    const q = encodeURIComponent("name='" + FILE_NAME + "' and trashed=false");
+    const q = encodeURIComponent("name='" + vaultName() + "' and trashed=false");
     const r = await api(API + '/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=modifiedTime%20desc&pageSize=10&fields=' + encodeURIComponent('files(id,size,version)'));
     const files = json(r.text).files;
     if (!Array.isArray(files) || !files.length) return null;
@@ -183,7 +190,7 @@
       if (await findFile()) throw err('REMOTE_CHANGED', 'The Drive copy changed while syncing. Nothing was overwritten. Run sync again.');
       const b = 'lifeos' + newNonce();
       const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-        JSON.stringify({ name: FILE_NAME, parents: ['appDataFolder'] }) + '\r\n--' + b +
+        JSON.stringify({ name: vaultName(), parents: ['appDataFolder'] }) + '\r\n--' + b +
         '\r\nContent-Type: application/json\r\n\r\n' + text + '\r\n--' + b + '--';
       const r = await api(API + '/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body, headers: { 'Content-Type': 'multipart/related; boundary=' + b } });
       const id = json(r.text).id;
@@ -206,7 +213,7 @@
   const ARCHIVE_RE = /^lifeos-archive-\d{4}\.json$/;
   async function findNamed(name) {
     if (!ARCHIVE_RE.test(name)) throw err('BAD_NAME', 'That is not an archive file name.');
-    const q = encodeURIComponent("name='" + name + "' and trashed=false");
+    const q = encodeURIComponent("name='" + archiveFile(name) + "' and trashed=false");
     const r = await api(API + '/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=modifiedTime%20desc&pageSize=10&fields=' + encodeURIComponent('files(id,size,version)'));
     const files = json(r.text).files;
     if (!Array.isArray(files) || !files.length) return null;
@@ -220,7 +227,7 @@
     if (text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The archive is larger than 64 MB, so nothing was uploaded.');
     if (!file) {
       const b = 'lifeos' + newNonce();
-      const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name, parents: ['appDataFolder'] }) + '\r\n--' + b +
+      const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: archiveFile(name), parents: ['appDataFolder'] }) + '\r\n--' + b +
         '\r\nContent-Type: application/json\r\n\r\n' + text + '\r\n--' + b + '--';
       const r = await api(API + '/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body, headers: { 'Content-Type': 'multipart/related; boundary=' + b } });
       const id = json(r.text).id;
@@ -244,7 +251,7 @@
   const NOTES_FILE = 'lifeos-notes.json';
   const changedNotes = () => err('REMOTE_CHANGED', 'The Drive notes copy changed while syncing. Nothing was overwritten. Run sync again.');
   async function findNotes() {
-    const q = encodeURIComponent("name='" + NOTES_FILE + "' and trashed=false");
+    const q = encodeURIComponent("name='" + notesName() + "' and trashed=false");
     const r = await api(API + '/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=modifiedTime%20desc&pageSize=10&fields=' + encodeURIComponent('files(id,size,version)'));
     const files = json(r.text).files;
     if (!Array.isArray(files) || !files.length) return null;
@@ -267,7 +274,7 @@
     if (!tag) {
       if (await findNotes()) throw changedNotes();
       const b = 'lifeos' + newNonce();
-      const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: NOTES_FILE, parents: ['appDataFolder'] }) + '\r\n--' + b +
+      const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: notesName(), parents: ['appDataFolder'] }) + '\r\n--' + b +
         '\r\nContent-Type: application/json\r\n\r\n' + text + '\r\n--' + b + '--';
       const r = await api(API + '/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body, headers: { 'Content-Type': 'multipart/related; boundary=' + b } });
       const id = json(r.text).id;
@@ -422,34 +429,67 @@
   // ---- v1.4.0: use the Drive copy as the first vault on a new device (lock screen, no vault yet) ----
   // fetchCopy lists and downloads with the same caps and checks as a sync download. installCopy opens it with the passphrase through
   // store.installEnvelope (the same revision check and validation as sync.inspect), then records the sync bookkeeping.
-  async function fetchCopy() {
-    const file = await findFile();
-    if (!file) throw err('NOT_FOUND', 'No LifeOS copy was found in this Google Drive.');
+  // v2.6.0: Drive may hold the copies of more than one vault (each vault made from 2.6.0 on has its own file). The newest few are tried,
+  // newest first, and the one the passphrase opens is used. Nothing on Drive is changed.
+  const MAX_TRY = 5;
+  async function listCopies() {
+    const q = encodeURIComponent("name contains 'lifeos-vault' and trashed=false");
+    const r = await api(API + '/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=modifiedTime%20desc&pageSize=100&fields=' + encodeURIComponent('files(id,name,size,version)'));
+    const files = json(r.text).files;
+    if (!Array.isArray(files)) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+    const out = [];
+    for (const x of files) {
+      if (!x || typeof x.id !== 'string' || !ID_RE.test(x.id)) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+      if (typeof x.name !== 'string' || !VAULT_NAME_RE.test(x.name)) continue;
+      const size = x.size === undefined ? 0 : Number(x.size);
+      if (!isFinite(size) || size < 0) throw err('REMOTE_INVALID', 'Google Drive sent an unexpected reply.');
+      out.push({ id: x.id, version: x.version === undefined ? '' : String(x.version).slice(0, 40), size });
+    }
+    return out;
+  }
+  async function readCopy(file) {
+    if (file.size > MAX_REMOTE) throw err('TOO_LARGE', 'The Drive copy is larger than 64 MB, so it was rejected.');
     const dl = await download(file);
     let env;
     try { env = JSON.parse(dl.text); L.vault.parseEnvelope(env); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.'); }
-    return hide({ copies: file.copies }, { file, env });
+    return env;
+  }
+  async function fetchCopy() {
+    const list = await listCopies();
+    if (!list.length) throw err('NOT_FOUND', 'No LifeOS copy was found in this Google Drive.');
+    const files = list.slice(0, MAX_TRY);
+    const env = await readCopy(files[0]);
+    return hide({ copies: list.length }, { files, first: env });
   }
   async function installCopy(copy, passphrase, clientId) {
     const ctx = copy && copy._ctx;
     if (!ctx) throw err('BAD_DECISION', 'Nothing to install.');
-    let info;
-    try { info = await L.store.installEnvelope(ctx.env, passphrase); }
-    catch (e) {
-      if (e && (e.code === 'NEED_PASSPHRASE' || e.code === 'WRONG_PASSPHRASE')) throw e;
-      if (e && e.message === 'VAULT_EXISTS') throw err('VAULT_EXISTS', 'This device already has a vault. Nothing was replaced.');
-      if (String((e && e.message) || '').indexOf('Vault revision check') === 0) throw err('TAMPER', 'The Drive copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
-      throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+    let info = null, file = null, wrong = null;
+    for (let i = 0; i < ctx.files.length && !info; i++) {
+      // An older copy that cannot be read is passed over; the newest one was checked when it was found.
+      let env;
+      if (i === 0) env = ctx.first;
+      else { try { env = await readCopy(ctx.files[i]); } catch (e) { if (e && (e.code === 'REMOTE_INVALID' || e.code === 'TOO_LARGE' || e.code === 'REMOTE_CHANGED')) continue; throw e; } }
+      try { info = await L.store.installEnvelope(env, passphrase); file = ctx.files[i]; }
+      catch (e) {
+        if (e && e.code === 'WRONG_PASSPHRASE') { wrong = e; continue; }
+        if (e && e.code === 'NEED_PASSPHRASE') throw e;
+        if (e && e.message === 'VAULT_EXISTS') throw err('VAULT_EXISTS', 'This device already has a vault. Nothing was replaced.');
+        if (String((e && e.message) || '').indexOf('Vault revision check') === 0) throw err('TAMPER', 'The Drive copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
+        throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+      }
     }
+    if (!info && wrong && ctx.files.length > 1) { const e = new Error('None of the newest ' + ctx.files.length + ' LifeOS copies on Drive opens with that passphrase.'); e.code = 'WRONG_PASSPHRASE'; throw e; }
+    if (!info) throw wrong || err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
     const id = typeof clientId === 'string' && clientId ? validateClientId(clientId) : '';
-    if (id) await bookkeeping(id, info.meta.rev, ctx.file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId());
+    if (id) await bookkeeping(id, info.meta.rev, file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId());
     return { kind: 'downloaded', rev: info.meta.rev };
   }
 
   L.sync = {
     fetchCopy, installCopy, takeClientId,
     SCOPE, FILE_NAME, MAX_REMOTE, isAvailable, validateClientId, buildAuthUrl, begin, parseFragment, consumeReturn, takeReturn,
-    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, notesTarget, NOTES_FILE, _setFetch, _setToken,
+    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, notesTarget, NOTES_FILE, vaultName, notesName, _setFetch, _setToken,
     // shared with the NAS target (src/core/nas.js): the same summary, fingerprint and snapshot export
     _shared: { summary, hide, exportSnap, fingerprint, OWN, err },
   };

@@ -36,7 +36,8 @@
       var p = h('input', { type: 'password', id: 'nas-pass', autocomplete: 'off' });
       c.openDialog({
         title: 'Passphrase of the NAS copy', yes: 'Continue',
-        body: [h('p', { class: 'mut', text: 'The NAS copy was made with a different key. Enter the passphrase it was created with. It is used on this device only and is never sent anywhere.' }), c.field('Passphrase', p)],
+        body: [h('p', { class: 'mut', text: 'The NAS copy was made with a different key. Enter the passphrase it was created with. It is used on this device only and is never sent anywhere.' }), c.field('Passphrase', p),
+          L.syncUI && L.syncUI._ownCopyButton ? L.syncUI._ownCopyButton(c, 'the NAS', function () { return start(''); }, 'nas') : null],
         onYes: function () { var v = p.value; p.value = ''; return start(v).then(function (opened) { return opened ? false : undefined; }); }
       });
     }
@@ -151,7 +152,7 @@
         onYes: function () { return L.nas.removeToken().then(function () { paint(); say('Token removed.'); }); }
       });
     }
-    var TEST_TEXT = { NAS_UNREACHABLE: 'Cannot reach the NAS. ' + (L.nas ? L.nas.TAILSCALE : ''), NAS_AUTH: 'The NAS did not accept this device\'s token. Register its hash on the service, or create a new token.', NAS_FAIL: 'The NAS service could not be checked.' };
+    var TEST_TEXT = { NAS_UNREACHABLE: 'Cannot reach the NAS. ' + (L.nas ? L.nas.TAILSCALE : ''), NAS_AUTH: 'The NAS did not accept this device\'s token. Register its hash on the service, or create a new token.', NAS_FAIL: 'The NAS service could not be checked.', NAS_OLD: 'The NAS service is older than this app, so it cannot keep this vault\'s own copy yet. Update it (docs/NAS-SETUP.md, section 7b).' };
     function testIt() {
       if (!L.nas.hasToken()) { say('Create a device token first.'); return; }
       say('Testing the NAS. Nothing from your vault is sent.');

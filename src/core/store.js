@@ -157,6 +157,8 @@
       fx: schema >= 24 ? L.countries.cleanFx(s.fx, s.currency) : [],
       // v2.6.0: project progress, the update bookkeeping (when the last update was written and applied, the new projects skipped).
       progress: schema >= 26 ? L.progress.cleanSettings(s.progress) : L.progress.defaultSettings(),
+      // v2.6.0: which sync copy is this vault's own. Older schemas keep '' (the copies they already have).
+      syncSlot: schema >= 26 ? cleanSlot(s.syncSlot) : '',
     };
   }
   function cleanSetup(x, schema) {
@@ -242,6 +244,22 @@
     return { clientId: cid, remoteRev: num(x.remoteRev === undefined ? -1 : x.remoteRev, -1, 1e9, 'remoteRev', true), fp, fileId: fid, keySalt: ks };
   }
   const TOKEN_RE = /^lfs_[A-Za-z0-9_-]{43}$/;
+  // v2.6.0: which sync copy is this vault's own (owner's rule, 5 Dec 2026: a new vault never replaces an old copy on the NAS or Drive; it
+  // gets a separate one, and old data is merged in on its own, later). '' is the first copy, as before (lifeos-vault.json on Drive, the
+  // service's /v1/... on the NAS). When sync meets a copy this vault cannot open, the owner may give the vault a copy of its own
+  // (newSyncSlot): 12 random letters and digits that name its own files. The copy there is left exactly as it is.
+  const SLOT_RE = /^[a-z0-9]{12}$/;
+  const SLOT_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  function newSlot() {
+    let out = '';
+    while (out.length < 12) for (const b of L._webcrypto.getRandomValues(new Uint8Array(16))) if (b < 252 && out.length < 12) out += SLOT_CHARS[b % 36];
+    return out;
+  }
+  function cleanSlot(x) {
+    if (x === undefined || x === '') return '';
+    if (typeof x !== 'string' || !SLOT_RE.test(x)) fail('syncSlot');
+    return x;
+  }
   function cleanNas(x) {
     const d = { token: '', tokenAt: '', remoteRev: -1, srev: -1, fp: '', keySalt: '' };
     if (x === undefined) return d;
@@ -1041,6 +1059,7 @@
         overview: { custom: false, metrics: [], shortcuts: [] },
         countries: L.countries.defaultSettings(), fx: [],
         progress: { declined: [], updateOn: '', appliedOn: '' },
+        syncSlot: '',
       },
       entries: [],
       accounts: [], recurring: [], budgets: [], categories: defaultCategories(),
@@ -1355,6 +1374,8 @@
       // check, and a different OAuth client ID would be swapped in without the user seeing it.
       clean.settings.sync = Object.assign({}, st.settings.sync);
       clean.settings.nas = Object.assign({}, st.settings.nas);
+      // v2.6.0: this vault keeps syncing to its own copy; a restored backup never points it at another vault's copy.
+      clean.settings.syncSlot = st.settings.syncSlot || '';
       keepLocalOps(clean, st, src);
       if (src < 20) clean.settings.aiHosts = Object.assign({}, st.settings.aiHosts);
       // v2.5.0: every notes key this device knew stays (after the copy's own), so this device's notes store still opens.
@@ -1429,6 +1450,8 @@
       keepLocalOps(next, st, info.sourceSchema);
       // v2.0.0: the token and bookkeeping belong to this device; a downloaded copy never replaces them.
       if (st.settings && st.settings.nas) next.settings.nas = JSON.parse(JSON.stringify(st.settings.nas));
+      // v2.6.0: and so does which copy is this vault's own: a download never moves this device to another copy.
+      if (st.settings) next.settings.syncSlot = st.settings.syncSlot || '';
       // v2.5.0: a downloaded copy keeps every notes key this device knew. When that adds a key the copy lacks, the merged state is sealed
       // (under the copy's key set, same revision) and stored in place of the copy, so a stop before the bookkeeping write never leaves a
       // stored vault that cannot open this device's notes. The fingerprint then differs, so the next sync uploads the key.
@@ -1506,6 +1529,20 @@
       return { meta: Object.assign({}, m), state: st, sourceSchema: raw && raw.schema, salt: parsed.salt };
     });
   }
+  // v2.6.0: give this vault a sync copy of its own. The copies on the NAS and Drive are not read, changed or deleted; this vault's next
+  // sync writes new ones under the new name. Sync bookkeeping starts over; the NAS device token stays.
+  async function newSyncSlot() {
+    const slot = newSlot();
+    await commit((x) => {
+      x.settings.syncSlot = slot;
+      x.settings.sync = Object.assign({}, x.settings.sync, { remoteRev: -1, fp: '', fileId: '', keySalt: '' });
+      x.settings.nas = Object.assign({}, x.settings.nas, { remoteRev: -1, srev: -1, fp: '', keySalt: '' });
+      if (!Array.isArray(x.audit)) x.audit = [];
+      x.audit.push({ ts: new Date().toISOString(), action: 'sync: this vault now has its own copy' });
+      while (x.audit.length > AUDIT_CAP) x.audit.shift();
+    });
+    return slot;
+  }
   async function wipe() {
     await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
     lock();
@@ -1529,5 +1566,5 @@
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, SLOT_RE, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, newSyncSlot, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();

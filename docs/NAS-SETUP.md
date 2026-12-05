@@ -17,7 +17,7 @@ Names below are the defaults in `config/hosts.json`. Change a name there, rebuil
 - Your Cloudflare account for `tazabbas.com`, and a Cloudflare API token limited to "Edit zone DNS" for that one zone. Keep the token on the NAS only: never in this repository, the app or a chat.
 
 ## 2. A dataset
-Create a dataset for the service, for example `POOL/lifeos`, with two folders: `data` (ciphertext) and `config` (token hashes). Give the app user write access to both. Include `data` in your snapshots and backups: it holds the last 30 copies of the vault, the last 30 copies of your notes (v2.5.0, in `data/notes`) and your archive files.
+Create a dataset for the service, for example `POOL/lifeos`, with two folders: `data` (ciphertext) and `config` (token hashes). Give the app user write access to both. Include `data` in your snapshots and backups: it holds the last 30 copies of the vault, the last 30 copies of your notes (v2.5.0, in `data/notes`), your archive files and any separate copies (v2.6.0, in `data/slots`).
 
 ## 3. Build and run the service as a custom app
 The service is `server/` in this repository: Node built-ins only, nothing to install.
@@ -61,6 +61,13 @@ LifeOS 2.5.0 keeps notes in their own encrypted file and syncs it to the NAS at 
 3. The service makes `data/notes` itself on start. Like the vault, it keeps the last 30 notes copies and checks only their outer fields: it never holds a notes key and cannot read a note.
 4. In LifeOS, Sync now. The line under it reads "Notes: N went out" the first time, then "Notes: already in sync."
 After a NAS restore or a snapshot rollback, the notes copy may be older than the one your devices last synced. Sync then says so and offers "Replace the notes copy", which saves the NAS notes copy to a file first. That file can be brought back later on the Notes screen with "Bring back notes from a file".
+
+## 7b. Updating the service for separate copies (v2.6.0)
+LifeOS 2.6.0 lets a vault keep its own copy beside one it cannot open (for example a copy left by a vault erased with Start over), instead of replacing it. Such a vault syncs at `/v1/s/<code>/...`. A service built before 2.6.0 does not know those addresses: Sync now says "The NAS service is older than this app, so this vault was not synced there and nothing there changed." Vaults that use the first copy keep syncing as before.
+1. Copy the updated repository (or just `server/`) to the NAS and rebuild the image: `docker build -f server/Dockerfile -t lifeos-sync:2.6.0 .`
+2. In Apps, edit the custom app and change the image tag to `lifeos-sync:2.6.0`. Keep the same dataset paths, environment and tokens. Save, and the app restarts.
+3. The service makes `data/slots/<code>/` the first time such a vault writes, with its own vault versions, notes and archive files. The first copy stays where it was, untouched. At most 20 separate copies are kept; past that the service refuses new ones. Include `data/slots` in snapshots and backups like the rest of `data`.
+4. Device tokens are shared: the same token reaches every copy, and each copy is still only readable with its own passphrase.
 
 ## 8. Moving the vault to the new app address
 Browser storage belongs to one address, so the vault does not follow you to `lifeos.tazabbas.com` by itself. Either way, the old address keeps working until you retire it.

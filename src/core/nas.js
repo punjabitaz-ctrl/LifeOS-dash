@@ -38,6 +38,13 @@
     return hex(new Uint8Array(await L._webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(String(token)))));
   }
   const nasOf = () => (L.store.getState().settings.nas) || {};
+  // v2.6.0: a vault made from 2.6.0 on keeps its copy (vault, notes, history, archives) in a place of its own on the service,
+  // /v1/s/<slot>/..., so it never reads or replaces another vault's copy there. A vault from before keeps /v1/... .
+  const slotOf = () => { const s = L.store.getState().settings.syncSlot; return typeof s === 'string' && /^[a-z0-9]{12}$/.test(s) ? s : ''; };
+  const at = (p) => { const s = slotOf(); return (s ? '/v1/s/' + s : '/v1') + p; };
+  // A service from before v2.6.0 does not know /v1/s/...: its 404 says NOT_FOUND where a current one says EMPTY.
+  const SLOT_OLD = 'The NAS service is older than this app, so this vault was not synced there and nothing there changed. Update the service (docs/NAS-SETUP.md, section 7b).';
+  const oldService = (r) => r.status === 404 && r.code !== 'EMPTY' && !!slotOf();
   const hasToken = () => !!nasOf().token;
   // The token names this device to the service; it is not sync state, so the bookkeeping (what this device last synced) is kept when it changes.
   // Creates a token, keeps it inside the encrypted vault, and returns only its hash (what the service registers). The token itself is never shown.
@@ -126,23 +133,30 @@
 
   // Reaching the service with this device's token (Test connection). Success or one fixed code.
   async function test() {
-    try { const r = await api('GET', '/v1/health'); json(r.text); return { ok: true, code: null }; }
+    try {
+      const r = await api('GET', '/v1/health'), j = json(r.text);
+      // v2.6.0: a vault with its own copy needs a service that keeps copies apart (its health answer says slots: true).
+      if (slotOf() && j.slots !== true) throw err('NAS_OLD', SLOT_OLD);
+      return { ok: true, code: null };
+    }
     catch (e) {
-      const code = e && e.code === 'NAS_AUTH' ? 'NAS_AUTH' : e && e.code === 'NAS_UNREACHABLE' ? 'NAS_UNREACHABLE' : 'NAS_FAIL';
+      const code = e && e.code === 'NAS_AUTH' ? 'NAS_AUTH' : e && e.code === 'NAS_UNREACHABLE' ? 'NAS_UNREACHABLE' : e && e.code === 'NAS_OLD' ? 'NAS_OLD' : 'NAS_FAIL';
       if (L.ops && L.ops.record && code !== 'NAS_FAIL') L.ops.recordError(e, 'sync'); else if (L.ops && L.ops.record) L.ops.record('SYNC_FAIL', 'sync');
       return { ok: false, code, message: e && OWN.has(e) ? e.message : 'The NAS service could not be checked.' };
     }
   }
   async function getVault() {
-    const r = await api('GET', '/v1/vault');
+    const r = await api('GET', at('/vault'));
+    if (oldService(r)) throw err('NAS_OLD', SLOT_OLD);
     if (r.status === 404) return null;
     if (r.rev === null) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return { text: r.text, rev: r.rev };
   }
   async function putVault(text, expected) {
     if (text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The vault is larger than 64 MB, so nothing was uploaded. Your data on this device is unchanged. Delete old entries, study sessions, takeaways, activities, logged contacts, facts or long notes, then sync again.');
-    const r = await api('PUT', '/v1/vault', { body: text, expected });
+    const r = await api('PUT', at('/vault'), { body: text, expected });
     if (r.status === 409) throw changed();
+    if (r.status === 404) throw err(slotOf() ? 'NAS_OLD' : 'HTTP', slotOf() ? SLOT_OLD : 'The NAS service returned an error (HTTP 404).');
     const j = json(r.text);
     if (!Number.isInteger(j.rev)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return j.rev;
@@ -153,17 +167,17 @@
   const NOTES_OLD = 'The NAS service is older than this app, so notes were not synced there. Update the service (docs/NAS-SETUP.md, step 3). Your notes on this device are unchanged.';
   function codeOf(text) { try { const j = JSON.parse(String(text).slice(0, 200)); return j && typeof j.code === 'string' ? j.code.slice(0, 20) : ''; } catch (e) { return ''; } }
   async function getNotesCopy() {
-    const r = await api('GET', '/v1/notes');
-    if (r.status === 404) { if (r.code === 'EMPTY') return null; throw err('NAS_OLD', NOTES_OLD); }
+    const r = await api('GET', at('/notes'));
+    if (r.status === 404) { if (r.code === 'EMPTY') return null; throw err('NAS_OLD', slotOf() ? SLOT_OLD : NOTES_OLD); }
     if (r.rev === null) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return { text: r.text, tag: r.rev };
   }
   async function putNotesCopy(text, tag) {
     if (typeof text !== 'string' || text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The notes are larger than 64 MB, so nothing was uploaded.');
     if (tag !== null && !(Number.isInteger(tag) && tag >= 0)) throw err('BAD_DECISION', 'Nothing to apply.');
-    const r = await api('PUT', '/v1/notes', { body: text, expected: tag === null ? 'none' : tag });
+    const r = await api('PUT', at('/notes'), { body: text, expected: tag === null ? 'none' : tag });
     if (r.status === 409) throw err('REMOTE_CHANGED', 'The NAS notes copy changed while syncing. Nothing was overwritten. Run sync again.');
-    if (r.status === 404) throw err('NAS_OLD', NOTES_OLD);
+    if (r.status === 404) throw err('NAS_OLD', slotOf() ? SLOT_OLD : NOTES_OLD);
     const j = json(r.text);
     if (!Number.isInteger(j.rev)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return j.rev;
@@ -174,19 +188,22 @@
   async function putNamed(name, text) {
     if (!ARCHIVE_RE.test(name)) throw err('BAD_NAME', 'That is not an archive file name.');
     if (text.length > MAX_REMOTE) throw err('TOO_LARGE', 'The archive is larger than 64 MB, so nothing was uploaded.');
-    await api('PUT', '/v1/archives/' + name, { body: text });
+    const r = await api('PUT', at('/archives/' + name), { body: text });
+    if (r.status === 404) throw err(slotOf() ? 'NAS_OLD' : 'HTTP', slotOf() ? SLOT_OLD : 'The NAS service returned an error (HTTP 404).');
     return true;
   }
   async function getNamed(name) {
     if (!ARCHIVE_RE.test(name)) throw err('BAD_NAME', 'That is not an archive file name.');
-    const r = await api('GET', '/v1/archives/' + name);
+    const r = await api('GET', at('/archives/' + name));
     if (r.status === 404) throw err('NOT_FOUND', 'That archive is not on the NAS.');
     return r.text;
   }
 
   // ---- history kept by the service (the last 30 copies) ----
   async function versions() {
-    const j = json((await api('GET', '/v1/versions')).text);
+    const r = await api('GET', at('/versions'));
+    if (r.status === 404) throw err(slotOf() ? 'NAS_OLD' : 'HTTP', slotOf() ? SLOT_OLD : 'The NAS service returned an error (HTTP 404).');
+    const j = json(r.text);
     if (!Array.isArray(j.versions)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
     return j.versions.slice(0, 30).map((v) => {
       if (!v || !Number.isInteger(v.id) || !Number.isInteger(v.envRev) || typeof v.at !== 'string' || !Number.isInteger(v.size)) throw err('REMOTE_INVALID', 'The NAS service sent an unexpected reply.');
@@ -195,7 +212,7 @@
   }
   async function getVersion(id) {
     if (!Number.isInteger(id) || id < 0) throw err('BAD_NAME', 'That is not a version number.');
-    const r = await api('GET', '/v1/versions/' + id);
+    const r = await api('GET', at('/versions/' + id));
     if (r.status === 404) throw err('NOT_FOUND', 'That version is no longer on the NAS.');
     return r.text;
   }

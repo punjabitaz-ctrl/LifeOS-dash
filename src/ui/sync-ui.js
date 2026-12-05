@@ -51,6 +51,25 @@
     });
   }
 
+  // v2.6.0 (owner's rule, 5 Dec 2026): a copy this vault cannot open is never replaced. Besides entering that copy's passphrase, the owner
+  // may leave it as it is and give this vault a copy of its own on the NAS and Drive; nothing from the other copy comes in.
+  var OWN_WHY = 'If this copy belongs to another vault, for example one you erased with Start over, you can leave it exactly as it is and give this vault a copy of its own instead.';
+  function ownCopyButton(c, label, then, id) {
+    return c.h('div', { class: 'row' }, c.h('p', { class: 'small', id: id + '-own-why', text: OWN_WHY }),
+      c.btn('Give this vault its own copy', function () { ownCopyDialog(c, label, then); }, '', { id: id + '-own' }));
+  }
+  function ownCopyDialog(c, label, then) {
+    var h = c.h;
+    c.openDialog({
+      title: 'Give this vault its own copy?', yes: 'Give it its own copy',
+      body: [h('p', { class: 'mut', id: 'own-copy-what', text: 'The copy on ' + label + ' stays exactly as it is: nothing there is replaced, changed or deleted, and nothing from it comes into this vault. This vault starts a copy of its own on the NAS and on Google Drive with this sync.' }),
+        h('p', { class: 'mut small', id: 'own-copy-other', text: 'Your other devices keep the copy they use now. To use this vault\'s new copy on another device, set that device up from Google Drive on its lock screen, or from a backup file.' })],
+      onYes: function () {
+        return L.store.newSyncSlot().then(function () { return then(); }).then(function (opened) { return opened ? false : undefined; });
+      }
+    });
+  }
+
   // c is the context app.js passes in: { h, field, btn, openDialog, commit, download, setNotice, render }
   function section(c) {
     var s = L.store.getState(), sy = s.settings.sync || { clientId: '', remoteRev: -1 };
@@ -95,7 +114,8 @@
       var p = h('input', { type: 'password', id: 'sync-pass', autocomplete: 'off' });
       c.openDialog({
         title: 'Passphrase of the Drive copy', yes: 'Continue',
-        body: [h('p', { class: 'mut', text: 'The Drive copy was made with a different key. Enter the passphrase it was created with. It is used on this device only and is never sent anywhere.' }), c.field('Passphrase', p)],
+        body: [h('p', { class: 'mut', text: 'The Drive copy was made with a different key. Enter the passphrase it was created with. It is used on this device only and is never sent anywhere.' }), c.field('Passphrase', p),
+          ownCopyButton(c, 'Google Drive', function () { return start(''); }, 'sync')],
         onYes: function () { var v = p.value; p.value = ''; return start(v).then(function (opened) { return opened ? false : undefined; }); }
       });
     }
@@ -186,11 +206,11 @@
           });
         }, function (e) {
           if (!e || e.code !== 'NEED_PASSPHRASE') throw e;
-          c.setNotice('ok', 'The Drive copy was made by another vault. Open Settings and press Sync now to enter its passphrase.');
+          c.setNotice('ok', 'The Drive copy was made with another passphrase or by another vault. Open Settings and press Sync now to enter its passphrase, or to give this vault its own copy.');
         });
       }
     });
   }
 
-  L.syncUI = { section: section, afterUnlock: afterUnlock, _sumList: sumList, _notesStep: notesStep };
+  L.syncUI = { section: section, afterUnlock: afterUnlock, _sumList: sumList, _notesStep: notesStep, _ownCopyButton: ownCopyButton };
 })();

@@ -1022,3 +1022,11 @@ The browser smokes (test/smoke-notes.mjs and the notes step of test/smoke-leaks.
 
 ## v2.6.0 Start over (5 Dec 2026)
 - The lock screen offers Erase everything and start over without a passphrase (type RESET). It deletes the LifeOS records and database in this browser and the page's own LifeOS keys in localStorage and sessionStorage. It reads and decrypts nothing, so it reveals nothing; it only removes, which anyone with the device could already do through the browser's settings. It cannot reach backup files, the NAS copy or the Drive copy. Tests: test/v260-reset.test.mjs.
+
+## v2.6.0 Separate sync copies (5 Dec 2026)
+- Owner decision: a new vault never replaces a NAS or Drive copy made by another vault. A vault keeps a copy of its own only when the owner chooses "Give this vault its own copy" in the passphrase dialog; nothing is assigned by itself, so a second device can still join an existing vault.
+- The slot is 12 characters a to z and 0 to 9 from the Web Crypto random source (rejection sampling, no modulo bias) and is checked on every read of settings, so a crafted backup or copy cannot put a path or other text into a Drive file name or a NAS route. It is not a secret: device tokens and the passphrase still guard every copy.
+- Service: `/v1/s/<slot>/...` accepts only that pattern; anything else, a bare slot or `/v1/s/<slot>/health` is 404 NOT_FOUND. The log keeps its fixed route labels and never the slot. Slot places live under `data/slots/<slot>/`, are made only on a write and are capped at 20 (507 FULL), so a token holder cannot fill the disk with places. Every route still needs a device token and the same body checks, size limits and upload slots as the first copy.
+- An older service answers 404 to these routes; the app reports it as older and writes nothing, so a slotted vault can never fall back onto the first copy's routes.
+- The lock-screen Drive install tries at most the 5 newest copies, each size-checked before download, and keeps nothing unless one opens with the passphrase.
+- Tests: test/v260-slots.test.mjs, server/test/slots.test.mjs.

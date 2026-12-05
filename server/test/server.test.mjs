@@ -36,7 +36,7 @@ test('auth: no token, bad token and revoked token are refused with one code; hea
   assert.equal((await fetch(base + '/v1/health', { headers: { authorization: 'Bearer short' } })).status, 401);
   const r = await call('/v1/health');
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { ok: true, rev: null });
+  assert.deepEqual(await r.json(), { ok: true, rev: null, slots: true });
 });
 test('tokens are stored only as SHA-256 hashes, file mode 0600, and checked against every hash', () => {
   const raw = readFileSync(ctx.config.tokensFile, 'utf8');

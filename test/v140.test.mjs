@@ -322,7 +322,7 @@ function driveFake(files) {
   const f = async (url, o) => {
     calls.push(url); assert.equal(o.credentials, 'omit'); assert.equal(o.redirect, 'error');
     const body = (t, st = 200) => ({ status: st, ok: st < 300, headers: { get: (k) => (k === 'content-length' ? String(t.length) : k === 'etag' ? 'e1' : null) }, text: async () => t });
-    if (url.includes('/drive/v3/files?')) return body(JSON.stringify({ files: files.map((x, i) => ({ id: 'file' + i + 'abcdef', size: String(x.length), version: '1' })) }));
+    if (url.includes('/drive/v3/files?')) return body(JSON.stringify({ files: files.map((x, i) => ({ id: 'file' + i + 'abcdef', name: 'lifeos-vault.json', size: String(x.length), version: '1' })) }));
     if (url.includes('alt=media')) return body(files[Number(/file(\d)/.exec(url)[1])]);
     return body('{}', 404);
   };

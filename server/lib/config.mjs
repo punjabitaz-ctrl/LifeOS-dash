@@ -9,6 +9,7 @@ export const LIMITS = Object.freeze({
   MAX_ARCHIVES: 200,
   KEEP_VERSIONS: 30,
   MAX_DEVICES: 20,
+  MAX_SLOTS: 20, // v2.6.0: separate vault places (data/slots/<slot>), one for each vault made by LifeOS 2.6.0 or later
 });
 const ORIGIN_RE = /^https?:\/\/[A-Za-z0-9.-]{1,253}(:\d{1,5})?$/;
 
