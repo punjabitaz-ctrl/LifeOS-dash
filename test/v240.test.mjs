@@ -35,7 +35,7 @@ function world() {
 
 // ---------------------------------------------------------------- migration
 test('schema 24: every older schema migrates with US and USD on every account and tax item, the default list and no rates', () => {
-  assert.equal(S.SCHEMA, 24); assert.equal(S.defaultState().schema, 24);
+  assert.equal(S.SCHEMA, 26); assert.equal(S.defaultState().schema, 26);
   assert.deepEqual(S.defaultState().settings.countries, { home: 'US', list: [{ code: 'US', name: 'United States', currency: 'USD' }, { code: 'ES', name: 'Spain', currency: 'EUR' }] });
   assert.deepEqual(S.defaultState().settings.fx, []); assert.deepEqual(S.defaultState().countryTax, []); assert.deepEqual(S.defaultState().countryTaxYears, []);
   for (const n of [1, 11, 21, 22, 23]) {
@@ -50,7 +50,7 @@ test('schema 24: every older schema migrates with US and USD on every account an
     // An older copy cannot carry the new fields: anything there is dropped, not trusted.
     o.accounts[0].country = 'ES'; o.accounts[0].currency = 'EUR'; o.countryTax = [{ id: 'x' }];
     const v = S.validateState(o);
-    assert.equal(v.schema, 24, 'from ' + n); assert.equal(v.sourceSchema, n);
+    assert.equal(v.schema, 26, 'from ' + n); assert.equal(v.sourceSchema, n);
     assert.deepEqual([v.accounts[0].country, v.accounts[0].currency], ['US', 'USD'], 'account from ' + n);
     if (n >= 6) assert.equal(v.taxItems[0].country, 'US');
     assert.deepEqual(v.countryTax, []); assert.deepEqual(v.countryTaxYears, []); assert.deepEqual(v.settings.fx, []);
@@ -68,8 +68,8 @@ test('a stored schema 23 vault migrates on unlock and is written back as 24; a n
   const ad = memAdapter(); S._setAdapter(ad); S.lock(); await S.init(PASS);
   await S.commit((x) => { Object.assign(x, S.validateState(o)); });
   const st = await (async () => { S.lock(); return S.unlock(PASS); })();
-  assert.equal(st.schema, 24); assert.equal(st.accounts[0].country, 'US');
-  const newer = clone(S.defaultState()); newer.schema = 25;
+  assert.equal(st.schema, 26); assert.equal(st.accounts[0].country, 'US');
+  const newer = clone(S.defaultState()); newer.schema = 27;
   assert.throws(() => S.validateState(newer), /schema/);
 });
 
@@ -282,7 +282,7 @@ test('wiring: the By country screen, nav, build order, search area; nothing is f
   assert.match(build, /'business', 'countries', 'clients'/);
   assert.ok(/view\.name === 'countries' \? countriesScreen\(s\)/.test(ui));
   for (const id of ['cn-chips', 'cn-year', 'cn-assets', 'cn-taxes', 'cn-accounts', 'cn-profile', 'cn-records', 'cn-r-form', 'cn-settings', 'cn-c-form', 'aw-by-country', 'aw-unconverted', 'ac-country', 'ac-currency', 'ac-edit-country', 'tx-country']) assert.ok(ui.includes("'" + id + "'"), id);
-  assert.ok(/MORE = Object\.freeze\(\[\['v:assets', 'Assets'\], \['countries', 'By country'\]/.test(src('src/core/nav.js')));
+  assert.ok(/\['v:money','Money'\],\['v:assets','Assets'\],\['countries','By country'\]/.test(src('src/core/nav.js').replace(/,\s+/g, ',')), 'By country sits after Assets in Live (v2.6.0)');
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|import\(/.test(core), 'countries.js makes no request');
   assert.ok(/LifeOS never looks rates up/.test(ui));
   const block = ui.slice(ui.indexOf('// ---------- v2.4.0 taxes and assets by country'), ui.indexOf('// ---------- insights and AI'));
@@ -292,7 +292,7 @@ test('wiring: the By country screen, nav, build order, search area; nothing is f
   assert.ok(/Not tax advice/.test(block));
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/.test(block + core));
   assert.ok(/lockMark\(\['accounts', 'entries', 'countryTax', 'countryTaxYears'/.test(block), 'the screen marks hidden private items');
-  assert.deepEqual(JSON.parse(src('package.json')).version, '2.4.0');
+  assert.deepEqual(JSON.parse(src('package.json')).version, '2.6.0');
   assert.ok(/SEC-144[^\n]*\n[^\n]*!L\.priv\.isOpen\(\) && lockMark\(\['accounts', 'countryTax', 'countryTaxYears', 'taxItems'\]\)\) throw new Error\('Open the private vault first/.test(ui), 'a country is not removed while a private item may use it');
   // the private vault screens name and key the new collections; diagnostics count them by number only
   assert.ok(/c === 'countryTaxYears' \? r\.country \+ '\|' \+ r\.year/.test(ui), 'the UI keys a profile by country and year, as priv.js does');

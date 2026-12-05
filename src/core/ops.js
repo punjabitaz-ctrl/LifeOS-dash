@@ -9,10 +9,11 @@
   const fail = (m) => { throw new Error('Invalid data: ' + m); };
 
   // ---- fixed vocabulary ----
-  const AREAS = Object.freeze(['app', 'lock', 'dashboard', 'money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing', 'business', 'review', 'memory', 'settings', 'private', 'archive', 'sync', 'backup', 'storage', 'csv', 'ai']);
+  const AREAS = Object.freeze(['app', 'lock', 'dashboard', 'money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing', 'business', 'review', 'memory', 'settings', 'private', 'archive', 'sync', 'backup', 'storage', 'csv', 'ai', 'notes']);
   const BASE_CODES = ['UNKNOWN_ERROR', 'RENDER_ERROR', 'DECRYPT_FAIL', 'PRIV_DECRYPT_FAIL', 'STORAGE_QUOTA', 'STORAGE_PERSIST_ERROR', 'STORAGE_ESTIMATE_ERROR', 'BACKUP_EXPORT_FAIL',
     'SYNC_409', 'SYNC_RECONNECT', 'SYNC_CHANGED', 'SYNC_HTTP', 'SYNC_TOO_LARGE', 'SYNC_ROLLBACK', 'SYNC_TAMPER', 'SYNC_INVALID', 'SYNC_OLDER_FORMAT', 'SYNC_LOCAL_CHANGED', 'SYNC_FAIL', 'SYNC_NAS_UNREACHABLE', 'SYNC_NAS_AUTH',
-    'CSV_REJECT', 'AI_TIMEOUT', 'AI_NETWORK', 'AI_HTTP', 'AI_BAD_REPLY', 'AI_FAIL', 'ARCHIVE_FAIL'];
+    'CSV_REJECT', 'AI_TIMEOUT', 'AI_NETWORK', 'AI_HTTP', 'AI_BAD_REPLY', 'AI_FAIL', 'ARCHIVE_FAIL',
+    'NOTES_OPEN_FAIL', 'NOTES_TAMPER', 'NOTES_KEY', 'NOTES_INVALID', 'NOTES_ROLLBACK', 'NOTES_FULL']; // v2.5.0
   const CODES = Object.freeze(BASE_CODES.concat(AREAS.map((a) => 'UNCAUGHT_' + a.toUpperCase()), AREAS.map((a) => 'REJECTION_' + a.toUpperCase())));
   const CODE_SET = new Set(CODES), AREA_SET = new Set(AREAS);
   // Library errors carry a fixed `code`; only these exact keys map to a diagnostic code. Anything else maps to nothing.
@@ -21,7 +22,8 @@
     TOO_LARGE: 'SYNC_TOO_LARGE', OLDER_FORMAT: 'SYNC_OLDER_FORMAT', LOCAL_CHANGED: 'SYNC_LOCAL_CHANGED', WRONG_PASSPHRASE: 'DECRYPT_FAIL',
     AI_TIMEOUT: 'AI_TIMEOUT', AI_NETWORK: 'AI_NETWORK', AI_HTTP: 'AI_HTTP', AI_BAD_REPLY: 'AI_BAD_REPLY',
     NAS_UNREACHABLE: 'SYNC_NAS_UNREACHABLE', NAS_AUTH: 'SYNC_NAS_AUTH',
-    ARCHIVE: 'ARCHIVE_FAIL', CSV: 'CSV_REJECT' // SEC-95: archive and CSV failures carry these fixed keys
+    ARCHIVE: 'ARCHIVE_FAIL', CSV: 'CSV_REJECT', // SEC-95: archive and CSV failures carry these fixed keys
+    NOTES_TAMPER: 'NOTES_TAMPER', NOTES_KEY: 'NOTES_KEY', NOTES_INVALID: 'NOTES_INVALID', NOTES_ROLLBACK: 'NOTES_ROLLBACK', NOTES_FULL: 'NOTES_FULL' // v2.5.0
   });
   const PERSIST = Object.freeze(['unknown', 'granted', 'denied', 'unavailable', 'error']);
 
@@ -199,7 +201,7 @@
   const COUNT_KEYS = [['entries', 'Entries'], ['accounts', 'Accounts'], ['recurring', 'Recurring items'], ['budgets', 'Budgets'], ['projects', 'Projects'], ['pipeline', 'Pipeline items'], ['goals', 'Goals'],
     ['properties', 'Properties'], ['vehicles', 'Vehicles'], ['maintenance', 'Maintenance items'], ['renewals', 'Renewals'], ['documents', 'Documents'], ['taxItems', 'Tax items'],
     ['learningItems', 'Learning items'], ['studySessions', 'Study sessions'], ['takeaways', 'Takeaways'], ['activities', 'Activities'], ['groups', 'Groups'], ['people', 'People'], ['contacts', 'Contacts'],
-    ['payees', 'Payees'], ['invoices', 'Invoices'], ['trips', 'Mileage trips'], ['taxPayments', 'Tax payments'], ['clients', 'Clients'], ['shows', 'Shows'], ['episodes', 'Episodes'], ['platformStats', 'Platform numbers'], ['sites', 'Sites'], ['siteTraffic', 'Site traffic months'], ['habits', 'Daily checks'], ['habitLog', 'Daily check log'], ['meals', 'Saved meals'], ['mealLog', 'Meal log'], ['countryTax', 'Country tax amounts'], ['countryTaxYears', 'Country tax years'], ['archives', 'Archived years']];
+    ['payees', 'Payees'], ['invoices', 'Invoices'], ['trips', 'Mileage trips'], ['taxPayments', 'Tax payments'], ['clients', 'Clients'], ['shows', 'Shows'], ['episodes', 'Episodes'], ['platformStats', 'Platform numbers'], ['sites', 'Sites'], ['siteTraffic', 'Site traffic months'], ['habits', 'Daily checks'], ['habitLog', 'Daily check log'], ['meals', 'Saved meals'], ['mealLog', 'Meal log'], ['countryTax', 'Country tax amounts'], ['countryTaxYears', 'Country tax years'], ['progress', 'Progress projects'], ['archives', 'Archived years']];
   const n = (a) => (Array.isArray(a) ? a.length : 0);
 
   // ---- verify a backup file: decrypt in memory, compare with the live vault, discard. Writes nothing anywhere. ----
@@ -224,6 +226,13 @@
     let state;
     try { state = L.store.validateState(raw); } catch (e) { return bad('INVALID', 'The file decrypted but its contents did not pass the checks, so it is not a usable backup.'); }
     const rows = COUNT_KEYS.map(([k, label]) => ({ key: k, label, backup: n(state[k]), live: live ? n(live[k]) : null })).filter((r) => r.backup > 0 || r.live > 0);
+    // v2.5.0: the notes part (checked like the notes store) and the public notes on this device.
+    let nd = null;
+    if (isObj(raw) && raw.schema >= 25 && raw.notesData !== undefined && raw.notesData !== null) {
+      try { nd = L.notes.readBackupPart(raw.notesData); } catch (e) { return bad('INVALID', 'The file decrypted but its contents did not pass the checks, so it is not a usable backup.'); }
+    }
+    const liveNotes = live && L.notes && L.notes.isReady() ? L.notes.publicCount() : null;
+    if ((nd && nd.notes.length) || liveNotes) rows.push({ key: 'notes', label: 'Notes', backup: nd ? nd.notes.length : 0, live: liveNotes });
     const meta = isObj(raw) && isObj(raw._meta) ? raw._meta : null;
     const rev = state.ops && state.ops.backupRev > 0 ? state.ops.backupRev : (meta && Number.isInteger(meta.rev) ? meta.rev : null);
     const madeOn = state.ops && state.ops.lastBackupAt ? state.ops.lastBackupAt : null;

@@ -276,7 +276,9 @@
     checkPassphrase(passphrase);
     const clean = L.store.validateState(L.priv ? L.priv.mainOnly(state) : state);
     const ks = await newKeyset(passphrase, recoveryText || null, true);
-    const out = JSON.stringify(await sealEnvelope(ks, clean));
+    // v2.5.0: the public notes travel in the same sealed file (private notes are inside the private vault, which is part of the state).
+    const notes = L.notes ? L.notes.forBackup() : null;
+    const out = JSON.stringify(await sealEnvelope(ks, notes ? Object.assign({}, clean, { notesData: notes }) : clean));
     if (out.length > MAX_BACKUP) throw new Error('The backup would be larger than 64 MB, so no file was made. Your data on this device is unchanged. Delete old entries, study sessions, takeaways, activities, logged contacts, facts or long notes, then try again.');
     return out;
   }
@@ -288,7 +290,17 @@
     return (await openEnvelope(env, secret, true)).raw;
   }
   async function importBackup(secret, text) {
-    return L.store.validateState(await readBackupRaw(secret, text));
+    const raw = await readBackupRaw(secret, text);
+    const st = L.store.validateState(raw);
+    // v2.5.0: a backup's notes part (schema 25 and later), checked like the notes store, kept beside the state (not enumerable, so it never
+    // reaches the stored state, a fingerprint or another backup). A damaged notes part refuses the whole file.
+    if (isObj(raw) && raw.schema >= 25 && raw.notesData !== undefined && raw.notesData !== null) {
+      if (!L.notes) throw new Error('Invalid data: notes module missing');
+      let nd;
+      try { nd = L.notes.readBackupPart(raw.notesData); } catch (e) { throw new Error('Invalid data: the notes in this backup are not valid'); }
+      Object.defineProperty(st, 'notesData', { value: nd, enumerable: false });
+    }
+    return st;
   }
 
   L.vault = { MAX_BACKUP, ITER, STUB_SCHEMA, newSalt, deriveKey, encrypt, decrypt, exportBackup, importBackup, readBackupRaw, checkPassphrase, makeEnvelope, parseEnvelope, cleanEnvelope, passSaltOf,

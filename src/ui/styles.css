@@ -374,5 +374,57 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .pick{display:flex;align-items:center;gap:10px;flex:1 1 180px;min-height:44px;cursor:pointer}
 .pick input{width:20px;height:20px;accent-color:var(--acc)}
 .dialog:has(.ovp){max-width:560px}
+/* v2.5.0 notes: the list, the reading view (drawn from parsed Markdown) and the editor */
+.notelist{list-style:none;margin:8px 0 0;padding:0}
+.noterow{border-top:1px solid var(--line);padding:4px 0;display:flex;flex-direction:column;gap:4px}
+.noterow:first-child{border-top:0}
+.notebtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:var(--r-sm);padding:10px 8px;min-height:44px;cursor:pointer}
+.notebtn:hover{background:var(--surface2)}
+.notetitle{font-weight:600;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.notepre{color:var(--ink2);overflow-wrap:anywhere}
+.notepick select{width:auto;flex:1 1 160px}
+.notehead{overflow-wrap:anywhere}
+.nbody{overflow-wrap:anywhere;line-height:1.55;margin:12px 0}
+.nbody .nh{margin:16px 0 6px}
+.np{margin:0 0 10px}
+.npre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;overflow-x:auto;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.ncode{background:var(--surface2);border-radius:4px;padding:1px 4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.nquote{border-left:3px solid var(--line-strong);margin:0 0 10px;padding:2px 0 2px 12px;color:var(--ink2)}
+.nlist{margin:0 0 10px;padding-left:22px}
+.ntaskrow{list-style:none;margin-left:-18px}
+.ntask{margin-right:4px;vertical-align:middle}
+.nhr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.naddr{overflow-wrap:anywhere}
+.notetext{min-height:280px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;line-height:1.5}
+.capture textarea{min-height:84px}
+.noteacts{margin-top:12px}
 @media (max-width:819px){.main{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}.pagehead .row .qa-btn{flex:1 1 calc(50% - 8px);min-width:0}h1{font-size:1.75rem}.ov-hero{padding:20px}.ov-hero h1{font-size:2.1rem}.kpi-value{font-size:1.4rem}.top{padding:8px 16px}.brand{font-size:1.35rem}}
 @media (prefers-reduced-motion:reduce){.tile,.rtile,.kpi,.btn,.shortcut,input,select,textarea{transition:none}.tile:hover,.rtile:hover,.kpi:hover{transform:none}}
+/* v2.6.0 project progress: a meter of seven steps from Idea to Launched (blue for the steps done, gold for the current one, green once launched) */
+.pg-meter{display:flex;gap:4px;margin:10px 0 4px}
+.pg-seg{flex:1;height:10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line)}
+.pg-seg.done{background:var(--acc);border-color:var(--acc)}
+.pg-seg.cur{background:var(--act);border-color:var(--act)}
+.pg-meter[data-at=launched] .pg-seg{background:var(--ok);border-color:var(--ok)}
+.pg-meter.sm{gap:2px;margin:4px 0 0;flex:0 1 220px;min-width:120px}
+.pg-meter.sm .pg-seg{height:6px}
+.pg-ends{display:flex;justify-content:space-between;margin:0 0 6px}
+.pg-stage{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.chip.warnchip{background:var(--warn-soft);color:var(--warn)}
+.pg-arch{opacity:.8}
+.pg-mini{list-style:none;padding:0;margin:8px 0}
+.pg-mini-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pg-mini-name{min-width:0;overflow-wrap:anywhere}
+.pg-pick{flex:none;width:100%}
+#pg-plan h3{margin:12px 0 4px;font-size:1rem}
+/* v2.6.0 Live, Work, People: on a wide screen one labelled groups bar, every area under its group's name, tools on the right */
+@media (min-width:820px){
+  .nav.groupsbar{align-items:stretch;gap:0;padding-top:4px}
+  .navset,.navgrp{display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px 0 0}
+  .navgrp{border-left:1px solid var(--line);padding-left:26px}
+  .navlabel{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding-top:8px;line-height:1.2}
+  .navgrp[data-current] .navlabel{color:var(--fg)}
+  .navitems{display:flex;flex-wrap:wrap;gap:0 22px}
+  .navtools{margin-left:auto;padding-right:0}
+}
+

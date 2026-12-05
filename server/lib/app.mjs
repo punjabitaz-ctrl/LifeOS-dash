@@ -1,12 +1,23 @@
 // The HTTP layer. Plain http on localhost behind Caddy (TLS is Caddy's job). Every route needs a device token except the CORS preflight.
 // Logs hold the method, a fixed route label, the status code, and sizes: never a path value, header, token, address or body.
 import { createServer } from 'node:http';
+import { existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { Storage } from './storage.mjs';
+import { LIMITS } from './config.mjs';
 import { Tokens } from './tokens.mjs';
-import { cleanEnvelope, ARCHIVE_NAME } from './validate.mjs';
+import { cleanEnvelope, cleanNotesRecord, ARCHIVE_NAME } from './validate.mjs';
 
 const JSON_HDR = { 'content-type': 'application/json; charset=utf-8' };
 const VERSION_ID = /^\d{1,10}$/;
+// v2.6.0: a vault made by LifeOS 2.6.0 or later keeps its own copy (vault, notes, history, archives) under /v1/s/<slot>/..., stored in
+// data/slots/<slot>/, so a new vault never reads or replaces an older vault's copy. /v1/... stays the first vault's copy, as before.
+const SLOT = /^[a-z0-9]{12}$/;
+// A vault place that has never been written reads as empty and is made only by its first write.
+const EMPTY_STORE = Object.freeze({
+  current: () => null, versions: () => [], readVersion: () => null, archives: () => [], readArchive: () => null,
+  restore: async () => ({ ok: false, rev: null, missing: false }),
+});
 
 class Window {
   constructor(limit, now) { this.limit = limit; this.now = now; this.m = new Map(); }
@@ -27,6 +38,21 @@ export function createApp(cfg) {
   const general = new Window(cfg.rateLimitPerMin, cfg.now), fails = new Window(cfg.authFailPerMin, cfg.now), writes = new Window(cfg.writePerMin, cfg.now);
   const allowed = new Set(cfg.appOrigins);
   let inflight = 0;
+  // One Storage per vault place, kept for the life of the process, so each place's writes run one after another (its compare-and-swap).
+  const slotsDir = join(cfg.dataDir, 'slots'), slotStores = new Map();
+  function slotStore(slot, create) {
+    let st = slotStores.get(slot);
+    if (st) return st;
+    const dir = join(slotsDir, slot);
+    if (!existsSync(dir)) {
+      if (!create) return EMPTY_STORE;
+      mkdirSync(slotsDir, { recursive: true, mode: 0o700 });
+      if (readdirSync(slotsDir).filter((n) => SLOT.test(n)).length >= LIMITS.MAX_SLOTS) return null;
+    }
+    st = new Storage(dir, cfg.now);
+    slotStores.set(slot, st);
+    return st;
+  }
 
   function clientKey(req) {
     // SEC-136: the last entry is the address the nearest proxy (Caddy) saw; earlier entries are whatever the client sent.
@@ -113,14 +139,24 @@ export function createApp(cfg) {
     if (path === '/v1/health') {
       if (!route('health', ['GET'])) return notAllowed(['GET']);
       const c = storage.current();
-      return send(req, res, 200, { ok: true, rev: c ? c.id : null }, undefined, ctx);
+      return send(req, res, 200, { ok: true, rev: c ? c.id : null, slots: true }, undefined, ctx);
     }
+    // v2.6.0: the same routes for a vault's own place. Reads of a place never written are empty; its first write makes it.
+    let store = storage, slot = '';
+    const sm = /^\/v1\/s\/([^/]*)(\/.*)?$/.exec(path);
+    if (sm) {
+      if (!SLOT.test(sm[1]) || !sm[2] || sm[2] === '/health') return fail(req, res, 404, 'NOT_FOUND', ctx);
+      slot = sm[1]; path = '/v1' + sm[2]; store = slotStore(slot, false);
+    }
+    // The place a write goes to: null when the service already keeps as many vault places as it allows.
+    const writeStore = () => (slot ? slotStore(slot, true) : storage);
+    const full = () => fail(req, res, 507, 'FULL', ctx);
     if (path === '/v1/vault') {
       ctx.route = 'vault';
       if (req.method === 'GET') {
-        const c = storage.current();
+        const c = store.current();
         if (!c) return fail(req, res, 404, 'EMPTY', ctx);
-        const v = storage.readVersion(c.id);
+        const v = store.readVersion(c.id);
         return send(req, res, 200, v.text, { 'content-type': JSON_HDR['content-type'], 'x-rev': String(c.id) }, ctx);
       }
       if (req.method === 'PUT') {
@@ -133,7 +169,36 @@ export function createApp(cfg) {
         ctx.in = Buffer.byteLength(text);
         let c;
         try { c = cleanEnvelope(text); } catch (e) { return fail(req, res, 422, 'INVALID', ctx); }
-        const r = await storage.putVault(JSON.stringify(c.env), c.rev, exp);
+        const w = writeStore();
+        if (!w) return full();
+        const r = await w.putVault(JSON.stringify(c.env), c.rev, exp);
+        if (!r.ok) return fail(req, res, 409, 'CONFLICT', ctx, { rev: r.rev });
+        return send(req, res, 200, { ok: true, rev: r.rev }, { 'x-rev': String(r.rev) }, ctx);
+      }
+      return notAllowed(['GET', 'PUT']);
+    }
+    // v2.5.0: the notes copy, next to the vault, with the same compare-and-swap and its own history (the last 30 copies).
+    if (path === '/v1/notes') {
+      ctx.route = 'notes';
+      if (req.method === 'GET') {
+        const c = store.current('notes');
+        if (!c) return fail(req, res, 404, 'EMPTY', ctx);
+        const v = store.readVersion(c.id, 'notes');
+        return send(req, res, 200, v.text, { 'content-type': JSON_HDR['content-type'], 'x-rev': String(c.id) }, ctx);
+      }
+      if (req.method === 'PUT') {
+        const exp = expectedOf(req);
+        if (exp === undefined) return fail(req, res, 400, 'EXPECTED', ctx);
+        if (!writes.hit(key)) return fail(req, res, 429, 'RATE', ctx, undefined, { 'retry-after': '60' });
+        if (!needJson()) return fail(req, res, 415, 'TYPE', ctx);
+        let text;
+        try { text = await upload(cfg.maxVault); } catch (e) { return uploadErr(e); }
+        ctx.in = Buffer.byteLength(text);
+        let c;
+        try { c = cleanNotesRecord(text); } catch (e) { return fail(req, res, 422, 'INVALID', ctx); }
+        const w = writeStore();
+        if (!w) return full();
+        const r = await w.putNotes(JSON.stringify(c.rec), c.rev, exp);
         if (!r.ok) return fail(req, res, 409, 'CONFLICT', ctx, { rev: r.rev });
         return send(req, res, 200, { ok: true, rev: r.rev }, { 'x-rev': String(r.rev) }, ctx);
       }
@@ -141,14 +206,14 @@ export function createApp(cfg) {
     }
     if (path === '/v1/versions') {
       if (!route('versions', ['GET'])) return notAllowed(['GET']);
-      return send(req, res, 200, { versions: storage.versions().slice(0, 30).map((v) => ({ id: v.id, envRev: v.envRev, at: v.at, size: v.size })) }, undefined, ctx);
+      return send(req, res, 200, { versions: store.versions().slice(0, 30).map((v) => ({ id: v.id, envRev: v.envRev, at: v.at, size: v.size })) }, undefined, ctx);
     }
     let mm = /^\/v1\/versions\/([^/]+)$/.exec(path);
     if (mm) {
       ctx.route = 'version';
       if (req.method !== 'GET') return notAllowed(['GET']);
       if (!VERSION_ID.test(mm[1])) return fail(req, res, 404, 'NOT_FOUND', ctx);
-      const v = storage.readVersion(Number(mm[1]));
+      const v = store.readVersion(Number(mm[1]));
       if (!v) return fail(req, res, 404, 'NOT_FOUND', ctx);
       return send(req, res, 200, v.text, { 'content-type': JSON_HDR['content-type'], 'x-rev': String(v.meta.id) }, ctx);
     }
@@ -159,14 +224,14 @@ export function createApp(cfg) {
       if (exp === undefined || exp === 'none') return fail(req, res, 400, 'EXPECTED', ctx);
       if (!VERSION_ID.test(mm[1])) return fail(req, res, 404, 'NOT_FOUND', ctx);
       if (!writes.hit(key)) return fail(req, res, 429, 'RATE', ctx, undefined, { 'retry-after': '60' });
-      const r = await storage.restore(Number(mm[1]), exp);
+      const r = await store.restore(Number(mm[1]), exp);
       if (r.missing) return fail(req, res, 404, 'NOT_FOUND', ctx);
       if (!r.ok) return fail(req, res, 409, 'CONFLICT', ctx, { rev: r.rev });
       return send(req, res, 200, { ok: true, rev: r.rev }, { 'x-rev': String(r.rev) }, ctx);
     }
     if (path === '/v1/archives') {
       if (!route('archives', ['GET'])) return notAllowed(['GET']);
-      return send(req, res, 200, { archives: storage.archives() }, undefined, ctx);
+      return send(req, res, 200, { archives: store.archives() }, undefined, ctx);
     }
     mm = /^\/v1\/archives\/([^/]+)$/.exec(path);
     if (mm) {
@@ -175,7 +240,7 @@ export function createApp(cfg) {
       if (req.method !== 'GET' && req.method !== 'PUT') return notAllowed(['GET', 'PUT']);
       if (!am) return fail(req, res, 404, 'NOT_FOUND', ctx);
       if (req.method === 'GET') {
-        const t = storage.readArchive(mm[1]);
+        const t = store.readArchive(mm[1]);
         if (t === null) return fail(req, res, 404, 'NOT_FOUND', ctx);
         return send(req, res, 200, t, { 'content-type': JSON_HDR['content-type'] }, ctx);
       }
@@ -186,7 +251,9 @@ export function createApp(cfg) {
       ctx.in = Buffer.byteLength(text);
       let c;
       try { c = cleanEnvelope(text, { archiveYear: Number(am[1]) }); } catch (e) { return fail(req, res, 422, 'INVALID', ctx); }
-      const r = await storage.putArchive(mm[1], JSON.stringify(c.env));
+      const w = writeStore();
+      if (!w) return full();
+      const r = await w.putArchive(mm[1], JSON.stringify(c.env));
       if (!r.ok) return fail(req, res, 507, 'FULL', ctx);
       return send(req, res, 200, { ok: true }, undefined, ctx);
     }

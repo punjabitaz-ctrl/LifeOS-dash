@@ -27,6 +27,8 @@
     meals: {}, mealLog: { refs: [['mealId', 'meals']] },
     // v2.4.0: country tax records and a country's tax-year profile (keyed by country and year) can be private like any business record.
     countryTax: {}, countryTaxYears: { key: (r) => r.country + '|' + r.year },
+    // v2.6.0: a project on the Progress screen can be private like any other record.
+    progress: {},
     // v1.1.0: business records. An invoice and its income entry move together (one-to-one money link, like an activity and its expense).
     invoices: { refs: [['projectId', 'projects'], ['incomeId', 'entries'], ['clientId', 'clients']] }, trips: { refs: [['projectId', 'projects']] }, payees: {}, taxPayments: {},
     // v1.7.0: clients, shows, episodes, platform numbers, sites and site traffic. A show moves with its episodes and numbers, an episode with
@@ -40,7 +42,7 @@
     cycle: { single: true, key: () => 'cycle' },
   };
   const COLLECTIONS = Object.keys(COLL);
-  const MARK_NAMES = COLLECTIONS.concat(['wellbeing']);
+  const MARK_NAMES = COLLECTIONS.concat(['wellbeing', 'notes']); // v2.5.0: 'notes' says a private note exists
   // v1.1.0 (amendment item 6): marks 'business' and 'business-YYYY' say that a private business record exists (of that year, or of a
   // year that cannot be told), so tax figures refuse while the vault is closed. They carry no count and no name.
   // SEC-76: 'business-link' says a public record points at a private record in a way that changes a tax figure (its line of work, payee or
@@ -109,7 +111,7 @@
   }
   function checkInner(p, rev) {
     if (!isObj(p)) throw bad('private data must be an object');
-    for (const k of Object.keys(p)) if (!['schema', 'rev', 'records', 'links', 'wellbeing', 'summaries'].includes(k)) throw bad('private data has an unknown field');
+    for (const k of Object.keys(p)) if (!['schema', 'rev', 'records', 'links', 'wellbeing', 'summaries', 'notes'].includes(k)) throw bad('private data has an unknown field');
     if (p.schema !== 1) throw bad('private data schema');
     if (rev !== undefined && p.rev !== rev) { const e = new Error('The private vault failed its revision check. It may have been altered.'); e.code = 'PRIVATE_REV'; throw e; }
     if (!Number.isInteger(p.rev) || p.rev < 0 || p.rev > 1e9) throw bad('private data revision');
@@ -135,6 +137,12 @@
       try { p.summaries = L.archive.cleanPrivSummaries(p.summaries); } catch (e) { throw bad('private summaries are not valid'); }
       if (!Object.keys(p.summaries).length) delete p.summaries;
     }
+    // v2.5.0: private notes (the same checks as the notes store, with the private caps).
+    if (p.notes !== undefined) {
+      if (!L.notes) throw bad('private notes');
+      try { p.notes = L.notes.cleanPrivate(p.notes); } catch (e) { throw bad(e && e.code === 'NOTES_FULL' ? e.message : 'private notes are not valid'); }
+      if (!p.notes.length) delete p.notes;
+    }
     return p;
   }
   const keySets = (st) => { const o = {}; for (const c of COLLECTIONS) o[c] = new Set(listOf(st, c).map((r) => keyOf(c, r))); return o; };
@@ -142,6 +150,7 @@
   function marksOf(p, pub) {
     const m = COLLECTIONS.filter((c) => (p.records[c] || []).length > 0);
     if (Object.keys(p.wellbeing || {}).length) m.push('wellbeing');
+    if ((p.notes || []).length) m.push('notes');
     // SEC-85: figures of archived private records still change what the open vault shows, so the closed views keep the marker.
     for (const y of Object.keys(p.summaries || {})) for (const sec of Object.keys(p.summaries[y])) { const c = SUM_MARKS[sec]; if (c && !m.includes(c)) m.push(c); }
     return m.concat(bizMarks(p, pub));
@@ -275,6 +284,8 @@
     // derived record (a confirmed recurring item, a carried-over outcome, the next maintenance task or renewal, a person added from
     // an activity, a contact or study session logged for a private person or item). New records inherit when the caller names a
     // private source (ctx.from), when the same write changed or removed a private record, or when they reference a private record.
+    // ctx.noInherit names collections whose new records in this write are built only from outside text (a progress update), never
+    // from a private record: they are not made private just because the same write also changed a private record.
     if (!ctx.newPrivate) {
       const fresh = [];
       for (const c of COLLECTIONS) for (const r of listOf(clean, c)) { const k = keyOf(c, r); if (!ctx.idsBefore[c].has(k) && !isP[c].has(k)) fresh.push([c, k, r]); }
@@ -285,7 +296,7 @@
           more = false;
           for (const [c, k, r] of fresh) {
             if (isP[c].has(k)) continue;
-            const hit = all || refsOf(c).some(([f, tc, isArr]) => (isArr ? Array.isArray(r[f]) && r[f].some((v) => isP[tc].has(v)) : typeof r[f] === 'string' && isP[tc].has(r[f])));
+            const hit = (all && !(ctx.noInherit || []).includes(c)) || refsOf(c).some(([f, tc, isArr]) => (isArr ? Array.isArray(r[f]) && r[f].some((v) => isP[tc].has(v)) : typeof r[f] === 'string' && isP[tc].has(r[f])));
             if (hit) { isP[c].add(k); more = true; }
           }
         }
@@ -327,6 +338,7 @@
       if (Array.isArray(p.links)) p.links.length = 0;
       if (p.wellbeing) for (const k of Object.keys(p.wellbeing)) delete p.wellbeing[k];
       if (p.summaries) for (const k of Object.keys(p.summaries)) delete p.summaries[k];
+      if (Array.isArray(p.notes)) { for (const n of p.notes) if (n && typeof n === 'object') for (const k of Object.keys(n)) delete n[k]; p.notes.length = 0; }
     } catch (e) { /* ignore */ }
   }
   // Empty working copies (merged views) after a write, so a pending continuation holds no private text.
@@ -586,7 +598,7 @@
   // ---- the single write path ----
   // fn mutates a state-shaped working copy (public and private records together, overlays applied). Afterwards every record is
   // routed to the main state or the inner plaintext by where it lives, in one write. Closed: plain store.commit.
-  // o: { newPrivate, moveIn:{c:Set}, moveOut:{c:Set}, audit }
+  // o: { newPrivate, moveIn:{c:Set}, moveOut:{c:Set}, audit, from, noInherit:[collections] }
   // SEC-65: wellbeing values live only in the private vault. No write may add a wellbeing entry to the main state (earlier thin
   // mood entries already there stay until they are moved in).
   const isWbEntry = (e) => !!e && e.domain === 'wellbeing';
@@ -631,8 +643,9 @@
         if (o.audit) { if (!Array.isArray(work.audit)) work.audit = []; work.audit.push({ ts: new Date().toISOString(), action: o.audit }); while (work.audit.length > 200) work.audit.shift(); }
         delete work.priv;
         const clean = S().validateState(work, PRIVATE_OK);
-        const sp = split(clean, { privKeys: m.privKeys, shadow: m.shadow, idsBefore, moveIn: o.moveIn || {}, moveOut: o.moveOut || {}, newPrivate: !!o.newPrivate, from: Array.isArray(o.from) ? o.from : [], privChanged });
+        const sp = split(clean, { privKeys: m.privKeys, shadow: m.shadow, idsBefore, moveIn: o.moveIn || {}, moveOut: o.moveOut || {}, newPrivate: !!o.newPrivate, from: Array.isArray(o.from) ? o.from : [], noInherit: Array.isArray(o.noInherit) ? o.noInherit.filter((c) => COLLECTIONS.includes(c)) : [], privChanged });
         next = { schema: 1, rev: before.rev + 1, records: sp.records, links: sp.links, wellbeing: next_wb };
+        if (Array.isArray(before.notes) && before.notes.length) next.notes = clone(before.notes); // v2.5.0: record writes keep the private notes
         // SEC-85: archiving sets a year's private figures and restoring removes them, in the same write as the records.
         const sums = Object.assign({}, before.summaries ? clone(before.summaries) : {});
         if (o.summaries) { for (const y of Object.keys(o.summaries.set || {})) sums[y] = clone(o.summaries.set[y]); for (const y of o.summaries.del || []) delete sums[y]; }
@@ -682,6 +695,8 @@
     });
   }
   const getWellbeing = () => { if (!isOpen()) throw new Error('The private vault is closed.'); return clone(inner.wellbeing); };
+  // v2.5.0: a copy of the private notes (only while open).
+  const getNotes = () => { if (!isOpen()) throw new Error('The private vault is closed.'); return Array.isArray(inner.notes) ? clone(inner.notes) : []; };
 
   // ---- moving ----
   const CHILDREN = {
@@ -798,6 +813,6 @@
 
   L.priv = {
     COLLECTIONS, MARK_NAMES, isSetUp, setUp, open, close, isOpen, view, commit, write, moveIn, moveOut, childrenOf, changePassphrase, hasRecovery, beginRecovery, turnOffRecovery, openWithRecovery, destroy, marks,
-    touch, checkExpiry, onClose, sealBox, openBox, isView, mainOnly, isPrivateRecord, isPrivate, cleanBlob, matches, getWellbeing, secsLeft: () => (isOpen() ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0),
+    touch, checkExpiry, onClose, sealBox, openBox, isView, mainOnly, isPrivateRecord, isPrivate, cleanBlob, matches, getWellbeing, getNotes, secsLeft: () => (isOpen() ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0),
   };
 })();

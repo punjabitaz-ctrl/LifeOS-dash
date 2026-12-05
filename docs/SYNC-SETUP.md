@@ -18,6 +18,7 @@ Since v2.0.0 the NAS is the main sync copy and Google Drive is the second copy (
 12. Press Connect Google Drive, approve the consent screen (Google warns the app is unverified because it is in testing mode, which is expected for your own project), then unlock again when you return.
 13. Press Sync now on the Google Drive card. The first sync uploads your encrypted vault. On a second device, create or unlock a vault, paste the same Client ID, connect, and press Sync now. You will be asked for the passphrase of the Drive copy once.
 14. Once the NAS is set up, Sync now on the NAS card writes the NAS first, then Google Drive when it is connected. Sync now on the Google Drive card still writes Drive alone.
+15. A copy this vault cannot open (v2.6.0), for example one left by a vault you erased with Start over: the passphrase dialog also offers Give this vault its own copy. The copy in Drive stays exactly as it is and nothing from it comes in. This vault then keeps its own files beside it (`lifeos-vault-<code>.json`, and notes and archive files with the same code), and on the NAS its own place too. To use that new copy on another device, set the device up from Google Drive on its lock screen (it tries the 5 newest LifeOS copies with your passphrase) or from a backup file. Bringing anything across from the old copy is a separate step later and needs its passphrase.
 
 ## Limits, stated plainly
 
@@ -27,6 +28,7 @@ Since v2.0.0 the NAS is the main sync copy and Google Drive is the second copy (
 - If both devices changed, LifeOS never merges. You pick one copy, and the other is saved to a file first.
 - While the app is in testing mode, Google may expire its authorisation after seven days. Reconnect if sign-in fails.
 - If you change your passphrase on one device, the Drive copy still uses the old one until you sync again, and other devices need the old passphrase once to read it.
+- LifeOS never replaces a copy made by another vault: it keeps its own copy beside it when you choose that (step 15).
 - Sync is only offered over https (plus localhost for testing).
 
 ## Cloudflare Access in front of the live copy
@@ -37,6 +39,6 @@ The live copy sits behind a Cloudflare Access sign-in. Google's sign-in sends th
 2. Sign in to Access first, then open LifeOS, unlock and press Connect Google Drive. After you approve at Google, the browser must come back to the same LifeOS address with the vault lock screen. Unlock again; the Connected line shows in Settings.
 3. If Access intercepts the return (you see the Access sign-in or an Access error page instead of LifeOS): sign in to Access again in the same tab and reload the page. If that does not work, close the tab, open LifeOS fresh, and press Connect again. Check that the Access session has not expired and that the Access policy allows your account for the exact path above.
 4. If it keeps failing, test the same sign-in once from `http://localhost` (Sync is offered over localhost as well, see the limits above) to tell an Access problem from a Google Cloud setting problem, then compare the redirect URI in Google Cloud with the address in the browser bar character by character.
-5. When you move LifeOS to its own address (`https://lifeos.tazabbas.com`, see docs/NAS-SETUP.md), add that origin and that page address to the same OAuth client in step 8 and step 9. Keep the workers.dev entries until you retire that address.
+5. When you move LifeOS to its own address (origin `https://dashboard.tazabbas.com`, page address `https://dashboard.tazabbas.com/dist/lifeos`, see docs/NAS-SETUP.md and docs/RUNBOOK.md), add that origin and that page address to the same OAuth client in step 8 and step 9. Keep the workers.dev entries until you retire that address.
 6. The optional "Remind me to sync" setting (Settings, Storage and backup safety) shows a one-line notice on lock and when you leave the tab if this device has changes that are not on Drive. It never syncs by itself.
 

@@ -36,7 +36,7 @@ test('auth: no token, bad token and revoked token are refused with one code; hea
   assert.equal((await fetch(base + '/v1/health', { headers: { authorization: 'Bearer short' } })).status, 401);
   const r = await call('/v1/health');
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { ok: true, rev: null });
+  assert.deepEqual(await r.json(), { ok: true, rev: null, slots: true });
 });
 test('tokens are stored only as SHA-256 hashes, file mode 0600, and checked against every hash', () => {
   const raw = readFileSync(ctx.config.tokensFile, 'utf8');
@@ -149,7 +149,7 @@ test('archives: list, put, get, names validated, year must match the name, overw
   assert.deepEqual(l.map((x) => x.name), ['lifeos-archive-2024.json', 'lifeos-archive-2025.json']);
   const g = await call('/v1/archives/lifeos-archive-2025.json'); assert.equal(g.status, 200); assert.equal(JSON.parse(await g.text()).year, 2025);
   assert.equal((await call('/v1/archives/lifeos-archive-1999.json')).status, 404);
-  assert.deepEqual(readdirSync(join(dir, 'data')).sort(), ['archives', 'vault']);
+  assert.deepEqual(readdirSync(join(dir, 'data')).sort(), ['archives', 'notes', 'vault']);
 });
 test('CORS: only the configured app origin gets headers; other origins are refused; preflight answered only for it', async () => {
   let r = await call('/v1/health', { headers: { origin: APP } });

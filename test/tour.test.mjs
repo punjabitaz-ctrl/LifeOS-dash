@@ -75,7 +75,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
 
 test('the tour covers every area the owner named, in order, and each step opens a real screen', () => {
   const names = G.TOUR.map((x) => x.name);
-  assert.deepEqual(names, ['welcome', 'overview', 'kpis', 'shortcuts', 'choose', 'nav', 'money', 'assets', 'countries', 'health', 'learning', 'admin', 'review', 'settings', 'sync', 'rerun']);
+  assert.deepEqual(names, ['welcome', 'overview', 'capture', 'kpis', 'shortcuts', 'choose', 'nav', 'notes', 'money', 'assets', 'countries', 'health', 'learning', 'progress', 'admin', 'review', 'settings', 'sync', 'rerun']);
   for (const x of G.TOUR) {
     assert.ok(L.nav.KEYS.has(x.key), x.name + ' opens a known screen');
     assert.ok(Array.isArray(x.at) && x.title && x.text && x.text.length <= 220, x.name + ' is short');
@@ -99,7 +99,7 @@ test('first run: starts by itself once per vault on the Overview, remembers it i
   const a = app(); a.render();
   assert.ok(card(), 'the card shows on the first Overview');
   assert.equal(G.active(), 'welcome');
-  assert.match(doc.getElementById('tour-count').textContent, /1 of 16/);
+  assert.match(doc.getElementById('tour-count').textContent, /1 of 19/);
   assert.equal(card().attrs.role, 'dialog'); assert.equal(card().attrs['aria-modal'], 'false');
   assert.ok(doc.getElementById('tour-back').attrs.disabled, 'Back is off on the first step');
   assert.equal(doc.activeElement && doc.activeElement.id, 'tour-next', 'focus on Next');
@@ -146,7 +146,7 @@ test('Skip and Escape end it where you are; locking ends it; a dialog on the fir
   a.view = { name: 'settings' }; a.render(); assert.equal(card(), null);
   assert.equal(G.start(a.ctx), true);
   assert.equal(G.active(), 'welcome'); assert.equal(a.view.name, 'dashboard', 'opens the Overview first');
-  press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next');
+  for (let k = 0; k < 8; k++) press('tour-next');
   assert.equal(G.active(), 'money'); assert.deepEqual(a.view, { name: 'domain', domain: 'money' });
   card().fire('keydown', { key: 'Escape', preventDefault() {} });
   assert.equal(card(), null); assert.equal(a.view.domain, 'money', 'Escape leaves you on the screen you reached');
@@ -161,7 +161,7 @@ test('a missing target (a hidden card) only drops the outline; the step still sh
   const a = app();
   a.render(); await settle();
   // hide the Key numbers card: the step falls back to the next selector
-  press('tour-next'); press('tour-next');
+  press('tour-next'); press('tour-next'); press('tour-next');
   assert.equal(G.active(), 'kpis');
   delete doc.placed['.mod[data-mod="kpis"]'];
   G.afterRender(a.ctx);
@@ -184,7 +184,7 @@ test('the vault keeps the flag: true or false only, absent on new and older vaul
   assert.equal(S.getState().settings.setup.tour, false);
   await S.commit((x) => { delete x.settings.setup.tour; });
   assert.equal('tour' in S.getState().settings.setup, false);
-  assert.equal(S.getState().schema, 24, 'no schema change');
+  assert.equal(S.getState().schema, 26, 'no schema change');
 });
 
 test('wiring: every render ends with the tour, the lock screen ends it, and Settings and the Getting started page start it again', () => {

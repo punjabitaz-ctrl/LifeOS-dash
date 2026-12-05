@@ -7,10 +7,12 @@
   const NARROW_MAX = 720, LIST_CAP = 64;
   const SIZES = Object.freeze(['small', 'wide']);
   const mod = (id, label, sizes, size) => Object.freeze({ id, label, sizes: Object.freeze(sizes), size });
-  const TILE_DOMAINS = [['money', 'Money'], ['assets', 'Assets'], ['work', 'Work'], ['health', 'Health'], ['activities', 'Activities'], ['social', 'Social'], ['learning', 'Learning'], ['home', 'Home'], ['admin', 'Admin'], ['goals', 'Goals'], ['wellbeing', 'Wellbeing']];
+  const TILE_DOMAINS = [['money', 'Money'], ['assets', 'Assets'], ['work', 'Work'], ['health', 'Health'], ['activities', 'Activities'], ['social', 'People'], ['learning', 'Learning'], ['home', 'Home'], ['admin', 'Admin'], ['goals', 'Goals'], ['wellbeing', 'Wellbeing']];
   // The default order is the order the dashboard had before: at a glance, priorities, the domain tiles; then the revenue modules.
   // v2.3.0: the Overview's key numbers and shortcuts come first.
+  // v2.5.0: quick capture (notes) comes first of all.
   const MODULES = Object.freeze([
+    mod('capture', 'Quick capture', ['wide', 'small'], 'wide'),
     mod('kpis', 'Key numbers', ['wide'], 'wide'),
     mod('shortcuts', 'Shortcuts', ['wide'], 'wide'),
     mod('glance', 'At a glance', ['wide'], 'wide'),
@@ -21,7 +23,9 @@
       // v1.1.0 business modules
       mod('tax-setaside', 'Tax set-aside vs reserve', ['small', 'wide'], 'small'), mod('tax-next', 'Next estimated payment due', ['small', 'wide'], 'small'),
       mod('inv-open', 'Open invoices and aging', ['small', 'wide'], 'small'), mod('budget-pinned', 'Budget vs actual (pinned line)', ['small', 'wide'], 'small'),
-      mod('payees-near', '1099 payees near the threshold', ['small', 'wide'], 'small')]
+      mod('payees-near', '1099 payees near the threshold', ['small', 'wide'], 'small'),
+      // v2.6.0: where each project stands on the way to Launched.
+      mod('progress', 'Project progress', ['wide', 'small'], 'wide')]
   ));
   const BY_ID = new Map(MODULES.map((m) => [m.id, m]));
   const KEYS = Object.freeze(['narrow', 'wide']);
@@ -48,11 +52,14 @@
     return out;
   }
   // v2.3.0: a layout saved before schema 23 gets the two new Overview modules at the top, where a new vault has them (resolve() alone
-  // would add them at the end). schema is the saved data's schema; without it nothing is added.
-  const NEW_23 = Object.freeze(['kpis', 'shortcuts']);
+  // would add them at the end). v2.5.0: a layout saved before schema 25 gets Quick capture at the very top the same way. schema is the
+  // saved data's schema; without it nothing is added. A module already in the saved list (moved or hidden) is never moved.
+  const NEW_23 = Object.freeze(['kpis', 'shortcuts']), NEW_25 = Object.freeze(['capture']);
   function lift(list, schema) {
-    if (!(Number(schema) < 23) || !list.length) return list;
-    const add = NEW_23.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
+    const n = Number(schema);
+    if (!(n < 25) || !list.length) return list;
+    const ids = NEW_25.concat(n < 23 ? NEW_23 : []);
+    const add = ids.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
     return add.concat(list);
   }
   function cleanLayouts(x, schema) {
@@ -98,6 +105,7 @@
       case 'tile-admin': return !has(s.renewals) && !has(s.documents) && !has(s.taxItems);
       case 'tile-goals': return !entriesOf(s, 'goals') && !has(s.goals);
       case 'rev-month': case 'rev-net-line': case 'rev-expected': return !entriesOf(s, 'money');
+      case 'progress': return !(s.progress || []).some((x) => !x.archived);
       default: return false;
     }
   }

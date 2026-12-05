@@ -13,16 +13,17 @@
   // Each key number: id, the area name shown above it, and the view key a tap opens.
   const METRICS = Object.freeze([
     m('money', 'Money', 'v:money'), m('assets', 'Assets', 'v:assets'), m('work', 'Work', 'v:work'), m('health', 'Health', 'v:health'),
-    m('activities', 'Activities', 'v:activities'), m('social', 'Social', 'v:social'), m('learning', 'Learning', 'v:learning'),
+    m('activities', 'Activities', 'v:activities'), m('social', 'People', 'v:social'), m('learning', 'Learning', 'v:learning'),
     m('home', 'Home and property', 'v:home'), m('admin', 'Admin', 'v:admin'), m('goals', 'Goals', 'v:goals'),
     m('rev-month', 'Revenue', 'v:command'), m('net-month', 'Net income', 'v:command'), m('expected-30', 'Expected income', 'v:command'),
     m('jobs-week', 'Job search', 'v:jobs'), m('upcoming', 'Next 30 days', 'v:activities'), m('streak', 'Weekly review', 'review'),
+    m('progress', 'Projects', 'progress'), // v2.6.0
   ]);
   const BY_ID = new Map(METRICS.map((x) => [x.id, x]));
   const HEADLINE = new Set(['money', 'assets', 'work', 'health', 'activities', 'social', 'learning', 'home', 'admin', 'goals']);
-  // Shortcuts: every area of the app except the Overview itself, in the More sheet's order after the bar's.
-  const shortcutKeys = () => (L.nav ? L.nav.BAR.concat(L.nav.MORE).map((x) => x.key).filter((k) => k !== 'dashboard') : []);
-  const shortcutLabel = (k) => { const x = L.nav ? L.nav.BAR.concat(L.nav.MORE).find((y) => y.key === k) : null; return x ? x.label : ''; };
+  // Shortcuts: every area of the app except the Overview itself, in the order of L.nav.ALL (v2.6.0: Notes, Live, Work, People, the tools).
+  const shortcutKeys = () => (L.nav ? L.nav.ALL.map((x) => x.key).filter((k) => k !== 'dashboard') : []);
+  const shortcutLabel = (k) => (L.nav ? L.nav.labelOf(k) : '');
   const DEFAULT_METRICS = Object.freeze(['money', 'assets', 'rev-month', 'work', 'health', 'learning', 'goals', 'upcoming']);
   const DEFAULT_SHORTCUTS = Object.freeze(['v:money', 'v:work', 'v:jobs', 'v:health', 'v:learning', 'v:goals', 'review']);
   const defaultSettings = () => ({ custom: false, metrics: [], shortcuts: [] });
@@ -96,6 +97,10 @@
         case 'upcoming': {
           const g = L.activities.glance(state, today);
           return R('Items in the next 30 days', String(g.count), g.today.length + ' today, ' + g.week.length + ' this week');
+        }
+        case 'progress': {
+          const x = L.progress.summary(state);
+          return R('Launched', x.launched + ' of ' + x.total, x.needsYou + ' waiting on you, ' + x.inProgress + ' on the way');
         }
         case 'streak': {
           const n = L.memory.reviewStreak(state, today);

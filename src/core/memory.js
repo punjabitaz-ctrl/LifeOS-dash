@@ -391,6 +391,8 @@
     for (const i of out.memory.insights) if (i.status === 'approved') { i.status = 'proposed'; delete i.decidedAt; }
     // Keep the format marker from store.validateState so an older-format backup is still recognised after re-queueing.
     if (state && typeof state.sourceSchema === 'number') Object.defineProperty(out, 'sourceSchema', { value: state.sourceSchema, enumerable: false });
+    // v2.5.0: and the backup's notes part (vault.importBackup).
+    if (state && state.notesData) Object.defineProperty(out, 'notesData', { value: state.notesData, enumerable: false });
     return out;
   }
 

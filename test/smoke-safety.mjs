@@ -119,15 +119,16 @@ async function run(label, viewport) {
       await page.setInputFiles('#vf-file', { name: 'lifeos-backup-tampered.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(env)) });
       await page.fill('#vf-pass', BACKUP); await page.click('#verify-btn');
       await page.waitForFunction(() => /changed or damaged/.test((document.querySelector('#verify-fail') || {}).textContent || ''), null, T);
-      // a file from a newer schema: re-seal this backup's plaintext with schema 23 in the page, then verify it
+      // a file from a newer schema: re-seal this backup's plaintext with the next schema number in the page, then verify it
+      const newerN = await page.evaluate(() => globalThis.LifeOS.store.SCHEMA + 1);
       const newer = await page.evaluate(async (pass) => {
         const L = globalThis.LifeOS, st = JSON.parse(JSON.stringify(L.store.getState()));
-        st.schema = 23; const salt = L.vault.newSalt(), key = await L.vault.deriveKey(pass, salt);
+        st.schema = L.store.SCHEMA + 1; const salt = L.vault.newSalt(), key = await L.vault.deriveKey(pass, salt);
         return JSON.stringify(await L.vault.makeEnvelope(key, salt, st));
       }, BACKUP);
       await page.setInputFiles('#vf-file', { name: 'lifeos-backup-newer.json', mimeType: 'application/json', buffer: Buffer.from(newer) });
       await page.fill('#vf-pass', BACKUP); await page.click('#verify-btn');
-      await page.waitForFunction(() => /newer version of LifeOS \(schema 25\)/.test((document.querySelector('#verify-fail') || {}).textContent || ''), null, T);
+      await page.waitForFunction((n) => new RegExp('newer version of LifeOS \\(schema ' + n + '\\)').test((document.querySelector('#verify-fail') || {}).textContent || ''), newerN, T);
       if ((await envelope()) !== before) throw new Error('verify wrote to storage');
       if ((await page.evaluate(() => globalThis.LifeOS.store.getMeta().rev)) !== rev0) throw new Error('verify changed the revision');
       if (downloads !== 1) throw new Error('verify downloaded something');

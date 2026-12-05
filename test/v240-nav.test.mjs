@@ -21,31 +21,40 @@ test('nav fix: the progress bar rule no longer matches the phone bottom bar', ()
   }
 });
 
-test('nav fix: wide-screen tabs include the areas that had none, and More holds the rest', () => {
-  const tabs = N.TABS.map((x) => x.label);
-  for (const w of ['By country', 'Job search', 'Learning', 'Goals', 'Admin', 'Podcasts']) assert.ok(tabs.includes(w), w);
-  // the tabs the wide bar had before stay, in the same order
-  const before = ['Overview', 'Money', 'Assets', 'Work', 'Health', 'Business', 'AYiN and clients', 'Review', 'Memory', 'Settings'];
-  assert.deepEqual(tabs.filter((x) => before.includes(x)), before);
-  const keys = N.TABS.concat(N.TABS_MORE).map((x) => x.key);
+test('nav fix: the wide bar shows Overview, Notes, every area under its group and the tools, each area once and one click away', () => {
+  // v2.6.0 (owner decisions, 5 Dec 2026): Live, Work and People, shown on a wide screen as one labelled groups bar.
+  assert.deepEqual(N.TABS.map((x) => x.key), N.TOP.concat(...N.GROUPS.map((g) => g.items), N.WIDE_TOOLS).map((x) => x.key));
+  assert.deepEqual(N.WIDE_TOOLS.map((x) => x.label), ['Review', 'Memory', 'Settings']);
+  for (const w of ['By country', 'Job search', 'Learning', 'Goals', 'Admin', 'Podcasts']) assert.ok(N.TABS.some((x) => x.label === w), w + ' has a tab');
+  const keys = N.TABS.map((x) => x.key).concat(['private']);
   assert.equal(new Set(keys).size, keys.length, 'no area twice');
-  assert.deepEqual([...keys].sort(), [...N.all()].sort(), 'tabs plus More reach every area the phone reaches');
+  assert.deepEqual([...keys].sort(), [...N.all()].sort(), 'the bar and the Private button in the header reach every area');
   for (const k of keys) assert.ok(N.KEYS.has(k), k);
-  assert.ok(!/[–—]/.test(JSON.stringify([N.TABS, N.TABS_MORE])));
+  assert.ok(!/[–—]/.test(JSON.stringify([N.TABS, N.GROUPS, N.TOOLS])));
 });
 
-test('nav fix: the wide bar uses the lists, has More, and wraps instead of hiding tabs off the side', () => {
-  const nav = app.slice(app.indexOf('function mainNav()'), app.indexOf('function moreSheet('));
-  assert.ok(/L\.nav\.TABS\b/.test(nav) && /L\.nav\.TABS_MORE\b/.test(nav), 'wide bar built from L.nav.TABS, More from TABS_MORE');
-  assert.ok(/id: 'nav-more'/.test(nav) && /moreSheet\(rest\)/.test(nav), 'a More button on both widths');
+test('nav fix: both bars use the lists, groups carry their names, and the wide bar wraps instead of hiding tabs off the side', () => {
+  const nav = app.slice(app.indexOf('function mainNav()'), app.indexOf('function sheetList('));
+  assert.ok(/L\.nav\.BAR\.map/.test(nav) && /isNarrow\(\)/.test(nav), 'the phone bar from L.nav.BAR');
+  assert.ok(/id: 'nav-more'/.test(nav) && /moreSheet\(L\.nav\.MORE\)/.test(nav), 'a More button on the phone bar');
+  assert.ok(/groupSheet\(n\.group\)/.test(nav), 'on a phone a group opens a sheet of its areas');
+  assert.ok(/class: 'nav groupsbar'/.test(nav) && /L\.nav\.TOP/.test(nav) && /L\.nav\.GROUPS\.map/.test(nav) && /L\.nav\.WIDE_TOOLS/.test(nav), 'the wide bar from TOP, GROUPS and WIDE_TOOLS');
+  assert.ok(/class: 'navlabel', id: 'navlabel-' \+ g\.key, text: g\.label/.test(nav), 'each group shows its name');
+  assert.ok(/role: 'group', 'aria-labelledby': 'navlabel-' \+ g\.key/.test(nav), 'and is named for screen readers');
+  assert.ok(!/subnav|lastInGroup/.test(app), 'no second row and nothing remembered between clicks');
+  assert.ok(/id: 'nav-private'/.test(app), 'the Private vault stays in the header on a wide screen');
   const wide = css.slice(css.indexOf('/* navigation: text tabs under the top bar'));
   const rule = wide.slice(wide.indexOf('.nav{'), wide.indexOf('}', wide.indexOf('.nav{')));
-  assert.ok(/flex-wrap:wrap/.test(rule), 'tabs wrap to a second row');
+  assert.ok(/flex-wrap:wrap/.test(rule), 'the bar wraps to a second row');
   assert.ok(!/overflow-x:auto/.test(rule) && !/scrollbar-width:none/.test(rule), 'no hidden sideways scroll');
+  const g = css.slice(css.indexOf('/* v2.6.0 Live, Work, People: on a wide screen one labelled groups bar'));
+  assert.ok(/\.navitems\{display:flex;flex-wrap:wrap/.test(g), 'a long group wraps inside itself');
+  assert.ok(/\.navlabel\{[^}]*text-transform:uppercase/.test(g) && /\.navgrp\{border-left:1px solid var\(--line\)/.test(g));
 });
 
-test('nav fix: the tour describes both bars and where the key numbers are', () => {
+test('nav fix: the tour describes the groups, both bars and where the key numbers are', () => {
   const g = src('src/ui/guide-ui.js');
   assert.ok(g.includes('near the top of the Overview'));
-  assert.ok(g.includes('On a wide screen, the tabs at the top open the main areas.'));
+  assert.ok(g.includes('Every area sits in Live, Work or People.'));
+  assert.ok(g.includes('On a wide screen, every area shows at the top under its group name.'));
 });

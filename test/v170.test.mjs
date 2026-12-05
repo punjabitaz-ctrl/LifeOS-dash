@@ -29,8 +29,8 @@ const stripMedia = (o) => { for (const c of MEDIA_COLLECTIONS) delete o[c]; for 
 
 // ---------------------------------------------------------------- schema 19
 test('schema 19: the schema, the version and the build order', () => {
-  assert.equal(S.SCHEMA, 24); assert.equal(S.defaultState().schema, 24);
-  assert.equal(JSON.parse(src('package.json')).version, '2.4.0');
+  assert.equal(S.SCHEMA, 26); assert.equal(S.defaultState().schema, 26);
+  assert.equal(JSON.parse(src('package.json')).version, '2.6.0');
   assert.match(src('build.mjs'), /'business', 'countries', 'clients', 'media', 'layout'/);
   assert.deepEqual(MEDIA_COLLECTIONS.filter((c) => !Array.isArray(S.defaultState()[c])), []);
   assert.deepEqual(S.defaultState().settings.clients, { contactDays: 30 });
@@ -55,7 +55,7 @@ test('migrations 1 to 18 into 19: every old text survives, no client, show, epis
     stripMedia(o); // an older format never held them; here they are present in the input only if a copy was tampered with, so put them back
     for (const c of MEDIA_COLLECTIONS) o[c] = clone(state[c]);
     const got = S.validateState(o);
-    assert.equal(got.schema, 24); assert.equal(got.sourceSchema, n);
+    assert.equal(got.schema, 26); assert.equal(got.sourceSchema, n);
     for (const c of MEDIA_COLLECTIONS) assert.deepEqual(got[c], [], 'schema ' + n + ' carries no ' + c);
     assert.deepEqual(got.settings.clients, { contactDays: 30 });
     assert.ok((got.invoices || []).every((i) => i.clientId === undefined), 'no client link on an invoice at schema ' + n);
@@ -71,7 +71,7 @@ test('a v1.6.0 backup (schema 18) imports cleanly and a stored schema 18 vault m
   st.pipeline.push({ id: 'a', title: 'Backup job', org: 'C', kind: 'job', stage: 'interview', source: '', nextStep: '', updatedAt: '2026-11-01', notes: 'kept', role: 'AE' });
   const salt = V.newSalt(); realKeys(); const key = await V.deriveKey('backup passphrase 1', salt); fastKeys();
   const imp = await V.importBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, st)));
-  assert.equal(imp.schema, 24); assert.equal(imp.sourceSchema, 18); assert.equal(imp.pipeline[0].role, 'AE'); assert.deepEqual(imp.clients, []);
+  assert.equal(imp.schema, 26); assert.equal(imp.sourceSchema, 18); assert.equal(imp.pipeline[0].role, 'AE'); assert.deepEqual(imp.clients, []);
   await vault(null);
   assert.deepEqual(S.droppedData(S.getState(), imp), []);
   const ad = memAdapter(); S._setAdapter(ad); S.lock(); await S.init(PASS);
@@ -81,9 +81,9 @@ test('a v1.6.0 backup (schema 18) imports cleanly and a stored schema 18 vault m
   await ad.set('envelope', await V.makeEnvelope(key2, salt2, st));
   S.lock();
   const un = await S.unlock(PASS);
-  assert.equal(un.schema, 24); assert.equal(un.pipeline.length, 1); assert.deepEqual(un.shows, []);
+  assert.equal(un.schema, 26); assert.equal(un.pipeline.length, 1); assert.deepEqual(un.shows, []);
   await S.commit(() => {});
-  assert.equal((await (await V.openEnvelope(await ad.get('envelope'), PASS)).raw).schema, 24);
+  assert.equal((await (await V.openEnvelope(await ad.get('envelope'), PASS)).raw).schema, 26);
 });
 test('downgrade guards: an older-format copy names every new detail it would drop; a newer schema is refused', async () => {
   const { state } = buildAdversarial(L);
@@ -100,12 +100,12 @@ test('downgrade guards: an older-format copy names every new detail it would dro
   assert.deepEqual(one((s) => { s.clients.push({ id: 'c', name: 'N', status: 'active', personIds: [], notes: '' }); s.invoices.push(inv('i', '1', '2026-12-01', 100, 'sent', { clientId: 'c' })); }), ['clients', 'client links on invoices']);
   assert.deepEqual(one((s) => { s.invoices.push(inv('i', '1', '2026-12-01', 100, 'sent')); }), [], 'a plain invoice loses nothing');
   assert.deepEqual(S.droppedData(state, S.validateState(clone(state))), []);
-  assert.throws(() => S.validateState(Object.assign(S.defaultState(), { schema: 25 })), /schema/);
+  assert.throws(() => S.validateState(Object.assign(S.defaultState(), { schema: 27 })), /schema/);
   await vault(state);
   const salt = V.newSalt(); realKeys(); const key = await V.deriveKey('backup passphrase 1', salt); fastKeys();
   const imp = await V.importBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(state), { schema: 18 }))));
   assert.equal(imp.sourceSchema, 18); assert.ok(S.dropsWork(S.getState(), imp));
-  await assert.rejects(V.importBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(state), { schema: 25 })))), /schema/);
+  await assert.rejects(V.importBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(state), { schema: 27 })))), /schema/);
 });
 
 // ---------------------------------------------------------------- validateState for every new field
@@ -474,7 +474,7 @@ test('search covers clients, shows, episodes, platforms and sites; fixed values 
   assert.equal(Q.AREAS.clients[1], 'clients'); assert.equal(Q.AREAS.podcasts[1], 'podcasts'); assert.equal(Q.AREAS.websites[1], 'websites');
   Q.drop();
 });
-test('at a glance: generic labels and counts only; navigation: the three screens are in the More sheet and resolve both ways', () => {
+test('at a glance: generic labels and counts only; navigation: the three screens are in the Work group and resolve both ways', () => {
   const { state } = buildAdversarial(L); state.invoices[0].dueDate = '2026-11-01';
   const before = Ac.glanceProviders().map((p) => p.id);
   Cl.registerGlance(); Cl.registerGlance();
@@ -485,10 +485,11 @@ test('at a glance: generic labels and counts only; navigation: the three screens
   Ac.unregisterGlanceProvider('client-flags');
   const N = L.nav;
   for (const [label, key] of [['AYiN and clients', 'clients'], ['Podcasts', 'podcasts'], ['Websites', 'websites']]) {
-    assert.ok(N.MORE.some((x) => x.label === label && x.key === key), label);
+    assert.ok(N.group('work').items.some((x) => x.label === label && x.key === key), label); // v2.6.0: Work group, was the More sheet
     assert.deepEqual(N.viewOf(key), { name: key }); assert.equal(N.keyOf({ name: key }), key); assert.ok(N.entryOk(key));
   }
-  assert.ok(N.MORE.findIndex((x) => x.key === 'clients') === N.MORE.findIndex((x) => x.key === 'business') + 1, 'beside Business');
+  const w = N.group('work').items;
+  assert.ok(w.findIndex((x) => x.key === 'clients') === w.findIndex((x) => x.key === 'business') + 1, 'beside Business');
 });
 test('banned patterns: no em dash, no advice wording and no unsafe DOM call in the new code, and every new input comes from the one helper that turns spell check off', () => {
   const files = ['src/core/clients.js', 'src/core/media.js'];

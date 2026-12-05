@@ -103,6 +103,8 @@
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
+  // SEC-145: notes on this device that did not open are saved as a file before a restored backup's notes replace them.
+  function saveNotesFile(text, name) { download(name, text, 'application/json'); return Promise.resolve(); }
   function readFile(file, max) {
     if (!file) return Promise.reject(new Error('Choose a file first.'));
     if (file.size > (max || MAX_FILE)) return Promise.reject(new Error('That file is larger than ' + Math.round((max || MAX_FILE) / 1048576) + ' MB.'));
@@ -122,7 +124,7 @@
     if (typeof p !== 'string' || p.length < 12) throw new Error('Passphrase must be at least 12 characters.');
   }
   function passNote() {
-    return h('p', { class: 'warn small', text: 'Your data is encrypted with this passphrase. If you forget it, your data cannot be recovered. There is no reset and no backdoor.' });
+    return h('p', { class: 'warn small', text: 'Your data is encrypted with this passphrase. If you forget it, your data cannot be recovered: without a recovery key or a backup file, the only way back in is to erase everything and start over. There is no backdoor.' });
   }
 
   // ---------- state ----------
@@ -188,9 +190,10 @@
   function isAddForm(f) { var b = f && f.querySelector && f.querySelector('button[type=submit]'); return !!(b && ADD_RE.test(b.textContent)); }
   var ADD_RE = /^(Add (?!category|type|date|fact)|Log |Save budget|Save balance|Save cycle)/;
   document.addEventListener('submit', function (e) { if (isAddForm(e.target)) markAddIntent(); }, true);
-  function commit(fn, action, from) {
+  function commit(fn, action, from, extra) {
     var o = newPriv() ? { newPrivate: true } : (from && L.priv.isOpen() ? { from: from } : null);
     if (o && o.newPrivate && !addIntent) o = from && L.priv.isOpen() ? { from: from } : null;
+    if (extra) o = Object.assign({}, o || {}, extra);
     return L.priv.write(function (s) { if (fn) fn(s); if (action) addAudit(s, action); }, o);
   }
   // The "New items are private" toggle only means anything while the vault is open; closed, it is off and ignored.
@@ -237,21 +240,30 @@
   function areaOf() {
     if (!L.store.isUnlocked() || view.name === 'lock') return 'lock';
     if (view.name === 'domain') return L.ops.AREAS.indexOf(view.domain) >= 0 ? view.domain : 'app';
-    var a = { dashboard: 'dashboard', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets' }[view.name];
+    var a = { dashboard: 'dashboard', notes: 'notes', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets', progress: 'work' }[view.name];
     return a || 'app';
   }
   function show(name, extra) {
     if (name !== 'archive' && L.archive) L.archive.closeArchive();
     var e2 = Object.assign({}, extra || {}); delete e2.name;
+    // v2.5.0: a note to open is handed to the Notes screen, never kept on the view (the view goes into the browser history by name only).
+    var openNote = e2.open, openPriv = e2.openPriv; delete e2.open; delete e2.openPriv;
     Object.keys(e2).forEach(function (k) { if (e2[k] === undefined) delete e2[k]; });
+    if (view.name === 'notes' && name !== 'notes' && L.notesUI) L.notesUI.left();
     view = Object.assign({ name: name }, e2);
-    notice = null; csvPending = null; ai = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null;
+    if (name === 'notes' && L.notesUI) L.notesUI.arrive(openNote, openPriv);
+    notice = null; csvPending = null; ai = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; pgUpd = null;
     render();
     window.scrollTo(0, 0);
     var t = document.querySelector('h1');
     if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
   function go(name, extra) {
+    // v2.5.0: leaving a note with unsaved changes asks first (Discard or Keep editing).
+    if (L.notesUI && view.name === 'notes' && L.store.isUnlocked() && L.notesUI.isDirty() && (name !== 'notes' || (extra && extra.open))) {
+      L.notesUI.leave(notesCtx(), function () { go(name, extra); });
+      return;
+    }
     show(name, extra);
     if (L.store.isUnlocked()) hist.push(view);
   }
@@ -329,8 +341,9 @@
       L.store.lock();
       if (L.recoveryUI) L.recoveryUI.clear(); lockRecover = false;
       privNew = false; goalMemo = new Map(); searchQ = ''; eatDay = '';
+      if (L.notesUI) L.notesUI.reset();
       closeDialog();
-      csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
+      csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; pgUpd = null; pgFilter = 'all'; pgArchived = false; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
       view = { name: 'lock' };
       hist.lock();
       render();
@@ -375,6 +388,7 @@
     var body;
     try {
       body = view.name === 'domain' ? (view.domain === 'money' ? moneyScreen(s) : view.domain === 'assets' ? assetsScreen(s) : view.domain === 'work' ? (view.jobs ? jobsScreen(s) : view.revenue ? revenueScreen(s) : workScreen(s)) : view.domain === 'health' ? healthScreen(s) : view.domain === 'goals' ? goalsScreen(s) : view.domain === 'home' ? homeScreen(s) : view.domain === 'admin' ? adminScreen(s) : view.domain === 'learning' ? learningScreen(s) : view.domain === 'activities' ? activitiesScreen(s) : view.domain === 'social' ? socialScreen(s) : view.domain === 'wellbeing' ? wellbeingScreen(s) : domainScreen(s))
+        : view.name === 'notes' && L.notesUI ? L.notesUI.screen(notesCtx())
         : view.name === 'review' ? reviewScreen(s)
         : view.name === 'memory' ? memoryScreen(s)
         : view.name === 'settings' ? settingsScreen(s)
@@ -385,6 +399,7 @@
         : view.name === 'podcasts' ? podcastsScreen(s)
         : view.name === 'websites' ? websitesScreen(s)
         : view.name === 'countries' ? countriesScreen(s)
+        : view.name === 'progress' ? progressScreen(s)
         : view.name === 'print' ? printScreen(s)
         : dashScreen(s);
     } catch (e) { L.ops.record('RENDER_ERROR'); body = h('p', { text: friendly(e) }); }
@@ -404,25 +419,45 @@
 
   // ---------- navigation (v1.4.0 B5) ----------
   function isNarrow() { try { return !!(narrowMQ ? narrowMQ.matches : window.innerWidth < 820); } catch (e) { return window.innerWidth < 820; } }
-  // Under 820 px: the bottom bar (Overview, Money, Work, Health, More). Wider: tabs for the main areas (L.nav.TABS) and More for the rest.
+  // v2.6.0: the areas sit in three groups, Live, Work and People (L.nav.GROUPS). Under 820 px the bottom bar holds Overview, Live, Work,
+  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search. Wider, one labelled groups bar (owner
+  // decision, 5 Dec 2026): Overview and Notes, then every area under its group's name, then the tools on the right; all one click away.
   function mainNav() {
+    var key = L.nav.keyOf(view), cur = L.nav.groupOf(key);
+    var tab = function (n) { return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } }); };
+    if (isNarrow()) {
+      var btns = L.nav.BAR.map(function (n) {
+        if (!n.group) return tab(n);
+        return h('button', { type: 'button', class: 'navbtn navgroup', id: 'nav-' + n.group, text: n.label, 'data-group': n.group, 'aria-haspopup': 'dialog', 'aria-current': n.group === cur ? 'page' : null, onclick: function () { groupSheet(n.group); } });
+      });
+      var inMore = !cur && key !== 'dashboard';
+      btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inMore ? 'page' : null, onclick: function () { moreSheet(L.nav.MORE); } }));
+      return h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns);
+    }
+    var block = function (cls, extra, label, items) {
+      return h('div', Object.assign({ class: cls }, extra), label, h('div', { class: 'navitems' }, items.map(tab)));
+    };
+    return h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
+      block('navset', { id: 'navset-top' }, null, L.nav.TOP),
+      L.nav.GROUPS.map(function (g) {
+        return block('navgrp', { id: 'navgrp-' + g.key, 'data-group': g.key, role: 'group', 'aria-labelledby': 'navlabel-' + g.key, 'data-current': g.key === cur ? 'true' : null },
+          h('span', { class: 'navlabel', id: 'navlabel-' + g.key, text: g.label }), g.items);
+      }),
+      block('navset navtools', { id: 'navset-tools' }, null, L.nav.WIDE_TOOLS));
+  }
+  function sheetList(id, list) {
     var key = L.nav.keyOf(view);
-    var narrow = isNarrow(), list = narrow ? L.nav.BAR : L.nav.TABS, rest = narrow ? L.nav.MORE : L.nav.TABS_MORE;
-    var inList = list.some(function (x) { return x.key === key; });
-    var btns = list.map(function (n) {
-      return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } });
-    });
-    btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inList ? null : 'page', onclick: function () { moreSheet(rest); } }));
-    return h('nav', { class: narrow ? 'nav bar' : 'nav', 'aria-label': 'Main' }, btns);
+    return h('ul', { class: 'sheetlist', id: id }, list.map(function (n) {
+      return h('li', null, h('button', { type: 'button', class: 'btn sheetbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { closeDialog(); goKey(n.key); } }));
+    }));
   }
   function moreSheet(list) {
-    var key = L.nav.keyOf(view);
-    openDialog({
-      title: 'More', sheet: true,
-      body: [searchBox('ms', function () { closeDialog(); }), h('ul', { class: 'sheetlist', id: 'more-list' }, (Array.isArray(list) ? list : L.nav.MORE).map(function (n) {
-        return h('li', null, h('button', { type: 'button', class: 'btn sheetbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { closeDialog(); goKey(n.key); } }));
-      }))]
-    });
+    openDialog({ title: 'More', sheet: true, body: [searchBox('ms', function () { closeDialog(); }), sheetList('more-list', Array.isArray(list) ? list : L.nav.MORE)] });
+  }
+  function groupSheet(gk) {
+    var g = L.nav.group(gk);
+    if (!g) return;
+    openDialog({ title: g.label, sheet: true, body: [sheetList('group-list', g.items)] });
   }
   // A newer version waits for this tap. Reloading locks the app, so while unlocked it asks first.
   function updateBanner() {
@@ -455,8 +490,8 @@
   function screenMark() {
     var colls = null;
     if (view.name === 'domain') { if (view.domain === 'wellbeing') return null; colls = view.jobs ? ['pipeline', 'people', 'contacts'] : DOMAIN_COLLS[view.domain]; }
-    else if (view.name === 'dashboard' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
-    else if (view.name === 'clients' || view.name === 'podcasts' || view.name === 'websites' || view.name === 'countries') return null; // these screens place their own lock markers
+    else if (view.name === 'dashboard' || view.name === 'notes' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
+    else if (view.name === 'clients' || view.name === 'podcasts' || view.name === 'websites' || view.name === 'countries' || view.name === 'progress') return null; // these screens place their own lock markers
     var m = lockMark(colls === undefined ? null : colls);
     return m ? h('p', { class: 'small mut lockrow' }, m, ' Some private items are hidden.') : null;
   }
@@ -464,8 +499,9 @@
   // name a private record, for example "Posted <title>.").
   L.priv.onClose(function () {
     privNew = false; privPick = { coll: 'accounts', q: '' }; notice = null; goalMemo = new Map(); searchQ = '';
+    if (L.notesUI) L.notesUI.reset(); // v2.5.0: an open note, a draft and capture text typed while open do not survive the close
     if (!L.store.isUnlocked() || locking) return;
-    closeDialog(); csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; ai = null;
+    closeDialog(); csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; ai = null; pgUpd = null;
     view = { name: view.name, domain: view.domain };
     render();
   });
@@ -486,7 +522,49 @@
       h('div', { class: 'row' },
         btn('Restore from a backup file', function () { lockPath = 'restore'; restorePick = null; notice = null; render(); }, '', { id: 'path-restore' }),
         btn('Use my Google Drive copy', function () { lockPath = 'drive'; notice = null; render(); }, '', { id: 'path-drive' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths);
+    var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
+      h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
+      h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths, reset);
+  }
+  // v2.6.0: Start over from the lock screen, for an owner who forgot the passphrase. No passphrase is asked for; typing RESET guards it,
+  // and the dialog says what it erases and what it cannot reach. eraseHere() is shared with Settings > Wipe all data.
+  var RESET_WORD = 'RESET';
+  function startOverDialog() {
+    var typed = h('input', { type: 'text', id: 'reset-confirm', autocomplete: 'off' });
+    openDialog({
+      title: 'Erase everything and start over?', yes: 'Erase everything', danger: true,
+      body: [h('p', { class: 'mut', id: 'reset-what', text: 'This permanently erases everything LifeOS keeps in this browser: your vault, the private vault, notes, projects, settings and history. It cannot be undone. Without a backup file, none of it can be brought back.' }),
+        h('p', { class: 'mut small', id: 'reset-keeps', text: 'Backup files you saved, and any copies on your NAS or Google Drive, are not touched. They stay locked with the old passphrase.' }),
+        field('Type RESET to confirm', typed)],
+      onYes: function () { return startOver(typed.value); }
+    });
+  }
+  function startOver(word) {
+    if (word !== RESET_WORD) throw new Error('Type RESET exactly to continue.');
+    return eraseHere('LifeOS was erased on this device. Create a new vault to start from zero, or restore a backup file.');
+  }
+  // Erases every LifeOS record in this browser (store.eraseAll), the small settings kept beside the vault (the theme, an unfinished
+  // Google sign-in) and this page's wrong-attempt counters, then shows the first-run screen.
+  function eraseHere(msg) {
+    if (L.sync) L.sync.disconnect();
+    return L.store.eraseAll().then(function () {
+      forgetLocal(function () { return window.localStorage; }); forgetLocal(function () { return window.sessionStorage; });
+      if (L.theme) { try { L.theme.set('auto'); } catch (e) { /* no page to restyle */ } }
+      clearTimeout(idleTimer); idleTimer = null;
+      mainFail = { n: 0, until: 0 }; privFail = { n: 0, until: 0 };
+      vaultExists = false; lockRecover = false; lockPath = 'create'; restorePick = null; driveCopy = null; driveCid = '';
+      view = { name: 'lock' }; notice = { kind: 'ok', text: msg }; hist.lock();
+      setTimeout(render, 0);
+    });
+  }
+  function forgetLocal(get) {
+    try {
+      var st = get(); if (!st) return;
+      var ks = [];
+      for (var i = 0; i < st.length; i++) { var k = st.key(i); if (typeof k === 'string' && /^lifeos[.-]/.test(k)) ks.push(k); }
+      ks.forEach(function (k) { st.removeItem(k); });
+    } catch (e) { /* storage blocked: nothing was kept there */ }
   }
   function unlockForm(create) {
     var p1 = h('input', { type: 'password', id: 'pass', autocomplete: create ? 'new-password' : 'current-password', required: true, minlength: create ? '12' : null });
@@ -540,7 +618,7 @@
           act(function () {
             var np = secret;
             if (byKey) { checkPass(n1.value); if (n1.value !== n2.value) throw new Error('The two passphrases do not match.'); np = n1.value; }
-            return L.vault.importBackup(secret, text).then(function (state) { return L.store.createFromBackup(np, state); }).then(function () { secret = null; if (n1) { n1.value = ''; n2.value = ''; } return enterNew('restore from backup'); });
+            return L.vault.importBackup(secret, text).then(function (state) { return L.store.createFromBackup(np, state, { saveNotes: saveNotesFile }); }).then(function () { secret = null; if (n1) { n1.value = ''; n2.value = ''; } return enterNew('restore from backup'); });
           }).then(function () { restorePick = null; });
         }, 'pri', { id: 'rs-use' }), btn('Cancel', function () { restorePick = null; out.replaceChildren(); }, '', { id: 'rs-cancel' }))));
       setNotice('ok', 'Backup file verified.');
@@ -604,7 +682,7 @@
             return L.sync.installCopy(driveCopy, pv, driveCid).then(function () { return enterNew('restore from Drive'); });
           });
         }
-      }, h('p', { class: 'small', id: 'dv-found', text: 'Found your encrypted copy on Drive.' + (driveCopy.copies > 1 ? ' Drive holds ' + driveCopy.copies + ' LifeOS copies; the newest is used.' : '') }),
+      }, h('p', { class: 'small', id: 'dv-found', text: 'Found your encrypted copy on Drive.' + (driveCopy.copies > 1 ? ' Drive holds ' + driveCopy.copies + ' LifeOS copies, one for each vault. The one your passphrase opens is used.' : '') }),
         field('Passphrase of the Drive copy', pass), h('button', { type: 'submit', class: 'btn pri', id: 'dv-use', text: 'Open this copy' })));
     }
     card.appendChild(h('div', { class: 'row' }, backLink()));
@@ -621,6 +699,11 @@
       enter: function (action) { return enterNew(action); },
       main: { left: function () { return leftOf(mainFail); }, bad: function () { bumpOf(mainFail); }, ok: function () { mainFail = { n: 0, until: 0 }; } },
       priv: { left: function () { return leftOf(privFail); }, bad: function () { bumpOf(privFail); }, ok: function () { privFail = { n: 0, until: 0 }; } } };
+  }
+  // v2.5.0: what the Notes screen and the Quick capture card need.
+  function notesCtx() {
+    return { h: h, field: field, btn: btn, openDialog: openDialog, closeDialog: closeDialog, setNotice: setNotice, render: render, go: go, act: act, friendly: friendly, download: download,
+      lockIcon: lockIcon, lockMark: lockMark, newPriv: newPriv, readFile: readFile };
   }
   // What the first-run tour needs: open screens, save its one flag, and know where the app is.
   function tourCtx() {
@@ -823,6 +906,8 @@
     built['rev-net-line'] = revNetLineCard(s, t);
     built['rev-expected'] = revExpectedTile(s, t);
     built['tax-setaside'] = taxSetAsideMod(s); built['tax-next'] = taxNextMod(s); built['inv-open'] = invOpenMod(s); built['budget-pinned'] = budgetPinnedMod(s); built['payees-near'] = payeesNearMod(s);
+    built.capture = L.notesUI ? L.notesUI.captureCard(notesCtx()) : null;
+    built.progress = progressMod(s);
     built.kpis = kpiStrip(s, t);
     built.shortcuts = shortcutStrip(s);
     var due = L.metrics.dueRecurring(s, t).length;
@@ -2279,7 +2364,7 @@
 
     var trend = h('div', { class: 'card' }, h('h2', { text: 'Outcomes completed, last 8 weeks' }), trendChart(L.metrics.series(s, 'work', 8, t)));
     var cc = carryCard(s, wk, render);
-    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Work' }), h('span', { class: 'row' }, btn('Job search', function () { go('domain', { domain: 'work', jobs: true }); }, 'pri', { id: 'open-jobs' }), btn('Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'pri', { id: 'open-revenue' }))), stats,
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Projects and pipeline' }), h('span', { class: 'row' }, btn('Job search', function () { go('domain', { domain: 'work', jobs: true }); }, 'pri', { id: 'open-jobs' }), btn('Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'pri', { id: 'open-revenue' }))), stats,
       oCard, cc, pCard, lCard, trend,
       details('work-data', 'Entries and CSV', [
         h('div', { class: 'row' },
@@ -2408,7 +2493,7 @@
         });
       }
     }, f2.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'ja-add', text: 'Add application' }));
-    return h('div', null, btn('Back to Work', function () { go('domain', { domain: 'work' }); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Job search' }), btn('Open Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'sm', { id: 'js-open-revenue' })),
+    return h('div', null, btn('Back to Projects and pipeline', function () { go('domain', { domain: 'work' }); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Job search' }), btn('Open Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'sm', { id: 'js-open-revenue' })),
       h('p', { class: 'mut small', text: 'Your applications are the job items in your Work pipeline. Numbers only; nothing here is sent anywhere.' }),
       stats, weekCard, funnelCard,
       h('div', { class: 'card', id: 'js-apps' }, h('h2', null, 'Applications (' + jobs.length + ') ', lockMark(['pipeline', 'people', 'contacts'])), jobs.length ? board : h('p', { class: 'mut', id: 'js-none', text: 'No applications yet. Add one below or import a tracker CSV.' })),
@@ -2517,6 +2602,12 @@
     hit.classList.add('search-hit'); hit.setAttribute('tabindex', '-1');
     if (hit.scrollIntoView) hit.scrollIntoView({ block: 'center' });
   }
+  // A tap on a search result: a note opens in Notes (its id stays out of the history), anything else jumps to its screen
+  function openHit(g, x) {
+    if (g.area === 'notes') { go('notes', { open: x.id, openPriv: !!x.priv }); return; }
+    goKey(g.key); focusRecord(x.label);
+  }
+
   function searchBox(idp, onPick) {
     var out = h('div', { class: 'searchres', id: idp + '-results', role: 'region', 'aria-label': 'Search results', 'aria-live': 'polite' });
     var inp = h('input', { type: 'search', id: idp + '-q', class: 'searchq', maxlength: '100', placeholder: 'Search everything', 'aria-label': 'Search everything', value: searchQ });
@@ -2530,7 +2621,7 @@
       r.groups.forEach(function (g) {
         out.appendChild(h('h3', { class: 'search-area', 'data-area': g.area, text: g.label + ' (' + g.count + ')' }));
         g.items.forEach(function (x) {
-          out.appendChild(h('button', { type: 'button', class: 'btn sm searchhit', 'data-area': g.area, 'data-label': x.label, 'aria-label': g.label + ': ' + x.label, onclick: function () { if (onPick) onPick(); searchQ = ''; goKey(g.key); focusRecord(x.label); } },
+          out.appendChild(h('button', { type: 'button', class: 'btn sm searchhit', 'data-area': g.area, 'data-label': x.label, 'aria-label': g.label + ': ' + x.label, onclick: function () { if (onPick) onPick(); searchQ = ''; openHit(g, x); } },
             x.priv ? lockIcon('Private item', 'lockmark privbadge') : null, h('span', { text: ' ' + x.label + (x.match ? ' - ' + x.match : '') })));
         });
       });
@@ -4314,12 +4405,13 @@
       h('h3', { text: 'Projects (' + projs.length + ')' }),
       projs.map(function (x) { return h('div', { class: 'item soc-proj', 'data-title': x.name }, h('div', null, h('span', { class: 'entry-t', text: x.name })), btn('Unlink', function () { actDo({ run: function (y) { A.unlinkProject(y, p.id, x.id); }, audit: 'person unlink' }, 'Unlinked. Nothing was deleted.'); }, 'sm soc-unlink-proj', { 'aria-label': 'Unlink ' + x.name })); }),
       linkPicker((s.projects || []).filter(function (x) { return !x.archived; }), p.projectIds, 'project', A.linkProject, function (x) { return x.name; }));
-    return h('div', null, btn('Back to Social', function () { view.person = null; render(); }, 'sm back', { id: 'soc-back' }), h('h1', { text: p.name }), h('div', { class: 'card', id: 'soc-person' }, head, h('div', { class: 'row' }, top)),
+    return h('div', null, btn(view.people === 'guests' ? 'Back to Podcast guests' : view.people === 'contacts' ? 'Back to Work contacts' : 'Back to People', function () { view.person = null; render(); }, 'sm back', { id: 'soc-back' }), h('h1', { text: p.name }), h('div', { class: 'card', id: 'soc-person' }, head, h('div', { class: 'row' }, top)),
       editCard, logCard, datesCard, factsCard, workCard, guestEpisodesCard(s, p));
   }
   function socialScreen(s) {
     var A = L.social;
     if (view.person) { var pp = personById(s, view.person); if (pp) return personScreen(s, pp); view.person = null; }
+    if (view.people === 'guests' || view.people === 'contacts') return peopleView(s, view.people);
     var t = today(), wk = L.metrics.weekStart(t);
     if (!A.current(s)) return socialIntro(s, t);
     var sm = A.summary(s, t), ros = A.roster(s, t);
@@ -4346,9 +4438,35 @@
       }))) : null,
       h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { return commit(function (x) { A.addGroup(x, gn.value, gc.value); }, 'social group add').then(function () { view.open = 'soc-groups'; gn.value = ''; setNotice('ok', 'Group added.'); render(); }); }); } },
         field('New group name', gn), field('Days between contacts', gc), h('button', { type: 'submit', class: 'btn', id: 'soc-g-add', text: 'Add group' }))], view.open === 'soc-groups');
-    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'Social' }),
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'People' }),
       h('p', { class: 'mut small', text: 'Dates and counts only. Nothing is logged, snoozed or archived unless you tap it.' }), stats,
       A.ambiguousNames(s) ? h('p', { class: 'small', id: 'soc-ambiguous', text: 'Two or more people share a name, so activities naming it count for none of them. Rename one to fix this.' }) : null, odCard, soonCard, groupCard, gCard, peopleCard(s, t), unlinkedCard(s), olderCard(s));
+  }
+  // v2.6.0 (owner, 5 Dec 2026): People covers podcast guests and work contacts too. Both lists are views of the same people records:
+  // a guest is a person on any episode, a work contact a person linked to a client, a pipeline item or a project. Nothing is copied.
+  // v2.6.0: Podcast guests and Work contacts, the two lists in the People group (L.social.peopleIn). Details opens the same person screen.
+  function peopleView(s, kind) {
+    var t = today(), last = L.social.lastContacts(s, t);
+    var rows = L.social.peopleIn(s, kind).map(function (r) {
+      var what = [];
+      if (kind === 'guests') what.push(r.episodes + (r.episodes === 1 ? ' episode' : ' episodes'));
+      else {
+        if (r.clients.length) what.push(r.clients.join(', '));
+        if (r.pipeline) what.push(r.pipeline + (r.pipeline === 1 ? ' pipeline item' : ' pipeline items'));
+        if (r.projects) what.push(r.projects + (r.projects === 1 ? ' project' : ' projects'));
+      }
+      return { p: r.person, what: what.join(', ') };
+    });
+    var title = kind === 'guests' ? 'Podcast guests' : 'Work contacts';
+    var why = kind === 'guests' ? 'People you added as a guest on a podcast episode.' : 'People linked to a client, a pipeline item or a project.';
+    var none = kind === 'guests' ? 'No guests yet. Add guests to an episode on the Podcasts screen.' : 'No work contacts yet. Link a person to a client on AYiN and clients, or to a pipeline item or project from the person\'s details.';
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: title }), btn('All people', function () { go('domain', { domain: 'social' }); }, 'sm', { id: 'ppl-all' })),
+      h('p', { class: 'mut small', text: why }),
+      h('div', { class: 'card', id: 'ppl-' + kind }, h('h2', { text: title + ' (' + rows.length + ')' }), rows.length ? rows.map(function (r) {
+        var lc = last.get(r.p.id);
+        return h('div', ROW({ class: 'item ppl-row', 'data-person': r.p.name }, 'people', r.p), h('div', null, h('span', { class: 'entry-t', text: r.p.name }), h('p', { class: 'small mut', text: r.what + '. ' + (lc ? 'Last contact ' + lc.date : 'No contact yet') + '.' })),
+          btn('Details', function () { go('domain', { domain: 'social', people: kind, person: r.p.id }); }, 'sm', { 'aria-label': 'Details for ' + r.p.name }));
+      }) : h('p', { class: 'mut', text: none })));
   }
   function addPersonForm(s, t) {
     var A = L.social;
@@ -4424,7 +4542,7 @@
     kids.push(details('soc-groups', 'Add a custom group', [h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { return commit(function (x) { A.addGroup(x, gn.value, gc.value); }, 'social group add').then(function () { view.open = 'soc-groups'; setNotice('ok', 'Group added.'); render(); }); }); } },
       field('Group name', gn), field('Days between contacts', gc), h('button', { type: 'submit', class: 'btn', id: 'soc-g-add', text: 'Add group' }))], view.open === 'soc-groups'));
     kids.push(details('soc-add', 'Add a person', [addPersonForm(s, t)], true));
-    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'Social' }), kids, socialFromActivities(s, t), olderCard(s));
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'People' }), kids, socialFromActivities(s, t), olderCard(s));
   }
   // Weekly review step: who became overdue this week, who is due next week, contacts made. Offers only.
   function reviewSocialCard(s, wk, t) {
@@ -4444,7 +4562,7 @@
   var PRIV_LABEL = { entries: 'Entries', accounts: 'Accounts', recurring: 'Recurring items', budgets: 'Budgets', projects: 'Projects', pipeline: 'Pipeline', goals: 'Goals',
     maintenance: 'Maintenance', vehicles: 'Vehicles', properties: 'Properties', renewals: 'Renewals', documents: 'Documents', taxItems: 'Tax items', learningItems: 'Learning items',
     studySessions: 'Study sessions', takeaways: 'Takeaways', activities: 'Activities', people: 'People', groups: 'Groups', contacts: 'Logged contacts', habits: 'Daily checks',
-    habitLog: 'Daily check ticks', cycle: 'Training cycle', invoices: 'Invoices', trips: 'Mileage trips', payees: 'Payees', taxPayments: 'Tax payments', clients: 'Clients', shows: 'Shows', episodes: 'Episodes', platformStats: 'Platform numbers', sites: 'Sites', siteTraffic: 'Site traffic', meals: 'Saved meals', mealLog: 'Logged meals', countryTax: 'Country tax amounts', countryTaxYears: 'Country tax years' };
+    habitLog: 'Daily check ticks', cycle: 'Training cycle', invoices: 'Invoices', trips: 'Mileage trips', payees: 'Payees', taxPayments: 'Tax payments', clients: 'Clients', shows: 'Shows', episodes: 'Episodes', platformStats: 'Platform numbers', sites: 'Sites', siteTraffic: 'Site traffic', meals: 'Saved meals', mealLog: 'Logged meals', countryTax: 'Country tax amounts', countryTaxYears: 'Country tax years', progress: 'Progress projects' };
   function privKey(c, r) { return c === 'cycle' ? 'cycle' : c === 'budgets' ? r.category : c === 'habitLog' ? r.habitId + '|' + r.date : c === 'countryTaxYears' ? r.country + '|' + r.year : r.id; }
   function privList(s, c) { return c === 'cycle' ? (s.cycle ? [s.cycle] : []) : (s[c] || []); }
   function privText(c, r, s) {
@@ -4991,6 +5109,9 @@
                     h('li', { text: 'Home: ' + (state.properties || []).length + ' properties, ' + (state.vehicles || []).length + ' vehicles, ' + (state.maintenance || []).length + ' maintenance items' }),
                     h('li', { text: 'Admin: ' + (state.renewals || []).length + ' renewals, ' + (state.documents || []).length + ' documents, ' + (state.taxItems || []).length + ' tax items' }),
                     h('li', { text: 'Daily checks: ' + (state.habits || []).length + ', training cycle: ' + (state.cycle ? 'set' : 'not set') }),
+                    h('li', { id: 'bk-notes', text: !state.notesData ? 'Notes: none in this backup. The notes on this device stay as they are.'
+                      : L.notes && L.notes.status() === 'error' ? 'Notes in this backup: ' + state.notesData.notes.length + '. The notes on this device could not be opened: a copy of them is saved to a file first, then the backup\'s notes replace them.'
+                        : 'Notes in this backup: ' + state.notesData.notes.length + '. On this device now: ' + (L.notes ? L.notes.publicCount() : 0) + '. The backup\'s notes replace this device\'s notes.' }),
                     h('li', { id: 'bk-priv', text: 'Private vault in this backup: ' + (state.priv ? 'yes' : 'no') + '. In this vault now: ' + (cur.priv ? 'yes' : 'no') + '.' }),
                     h('li', { text: 'Approved insights: ' + nAppr }),
                     h('li', { text: 'Lessons: ' + state.memory.lessons.length }),
@@ -5002,7 +5123,7 @@
                   h('p', { class: 'mut', text: 'This replaces everything in this vault with the backup. It cannot be undone.' })],
                 onYes: function () {
                   var next = rr.checked ? L.memory.demoteApproved(state) : state;
-                  return L.store.replaceState(next, { allowWorkLoss: !!(ack && ack.checked) }).then(function () { return commit(null, 'import'); }).then(function () { setNotice('ok', 'Backup restored.'); render(); });
+                  return L.store.replaceState(next, { allowWorkLoss: !!(ack && ack.checked), saveNotes: saveNotesFile }).then(function () { return commit(null, 'import'); }).then(function () { setNotice('ok', 'Backup restored.'); render(); });
                 }
               });
             });
@@ -5027,16 +5148,10 @@
         btn('Wipe all data', function () {
           openDialog({
             title: 'Wipe all data?', yes: 'Wipe everything', danger: true,
-            body: [h('p', { class: 'mut', text: 'This permanently deletes the vault from this device. Type WIPE to confirm.' }), field('Confirmation', typed)],
+            body: [h('p', { class: 'mut', text: 'This permanently erases everything LifeOS keeps in this browser: the vault, the private vault, notes and settings. Backup files and copies on your NAS or Google Drive are not touched. Type WIPE to confirm.' }), field('Confirmation', typed)],
             onYes: function () {
               if (typed.value !== 'WIPE') throw new Error('Type WIPE exactly to continue.');
-              if (L.sync) L.sync.disconnect();
-              return commit(null, 'wipe').catch(function () {}).then(function () { return L.store.wipe(); }).then(function () {
-                try { L.store.lock(); } catch (e) { /* already locked */ }
-                clearTimeout(idleTimer); idleTimer = null;
-                vaultExists = false; view = { name: 'lock' }; notice = { kind: 'ok', text: 'All data wiped.' }; hist.lock();
-                setTimeout(render, 0);
-              });
+              return eraseHere('All data wiped.');
             }
           });
         }, 'bad', { id: 'wipe-btn' }))));
@@ -5194,7 +5309,7 @@
       h('p', { class: 'mut small', text: 'Expected income is not counted in Money until you mark it received.' }),
       items.length ? items.map(function (x) { return expectedRow(s, x, ['received', 'move', 'writeoff']); }) : h('p', { class: 'mut', text: 'No expected income' + (sc.kind === 'all' ? '.' : ' for this line.') }));
     return h('div', null,
-      btn('Back to Work', function () { go('domain', { domain: 'work' }); }, 'sm back'),
+      btn('Back to Projects and pipeline', function () { go('domain', { domain: 'work' }); }, 'sm back'),
       h('div', { class: 'row sp' }, h('h1', { text: 'Revenue' }), lockMark(['entries', 'projects', 'recurring'])),
       h('div', { class: 'card' }, field('Period', perSel), per === 'custom' ? h('div', { class: 'row' }, field('From', cf), field('To', ct)) : null,
         rerr ? h('p', { class: 'small bad-t', role: 'alert', text: rerr }) : null,
@@ -5869,7 +5984,7 @@
       h('h3', { text: 'Tax set-aside' }), taxBlock,
       h('div', { class: 'row' }, btn('Open Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'sm', { id: 'cl-open-revenue' }), btn('Open Business', function () { go('business'); }, 'sm', { id: 'cl-open-business' })));
   }
-  // Entry points on desktop (the phone reaches the same screens from the More sheet).
+  // Entry points between the three screens (each is also in the Work group, on the phone and on a wide screen).
   function mediaLinks() {
     return h('div', { class: 'row media-links' }, btn('AYiN and clients', function () { go('clients'); }, 'sm', { id: 'go-clients' }), btn('Podcasts', function () { go('podcasts'); }, 'sm', { id: 'go-podcasts' }), btn('Websites', function () { go('websites'); }, 'sm', { id: 'go-websites' }));
   }
@@ -6107,6 +6222,199 @@
       mediaLinks(), h('p', { class: 'mut small', text: 'Your sites, their renewals and the monthly traffic you type in. Domains, hosts and notes stay in this vault. A renewal made here is an Admin renewal with a generic title.' }),
       sites.length ? sites.map(function (x) { return siteCard(s, x, t); }) : h('p', { class: 'mut', id: 'ws-none', text: 'No sites yet. Add one below.' }),
       details('ws-new', 'Add a site', form, !sites.length));
+  }
+
+  // ---------- v2.6.0 Progress: where each project stands on the way from Idea to Launched ----------
+  // A project moves by hand (Back and Forward, or Edit). A progress update (a code pasted from a message, or a .json file) is read into
+  // memory only and shown as a list of proposals; nothing is saved until Apply selected. The pending update is dropped on lock, on
+  // closing the private vault and on leaving the screen.
+  var pgFilter = 'all', pgArchived = false, pgUpd = null;
+  function pgMeter(stage, small) {
+    var P = L.progress, i = P.stageIndex(stage);
+    return h('div', { class: 'pg-meter' + (small ? ' sm' : ''), 'data-at': stage, role: 'img', 'aria-label': 'Stage ' + (i + 1) + ' of ' + P.STAGES.length + ': ' + P.STAGE_LABEL[stage] },
+      P.STAGES.map(function (x, j) { return h('span', { class: 'pg-seg' + (j < i ? ' done' : j === i ? ' cur' : ''), 'data-stage': x }); }));
+  }
+  function pgOpts(list, labels) { return list.map(function (k) { return { v: k, t: labels[k] }; }); }
+  function pgWhen(d, t) {
+    if (!d) return '';
+    var n = Math.round((Date.parse(t + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 864e5);
+    return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago';
+  }
+  function pgFields(x, pre) {
+    var P = L.progress;
+    var name = h('input', { id: pre + 'name', maxlength: String(P.NAME_MAX), required: true, value: x ? x.name : '' });
+    var kind = sel(pre + 'kind', pgOpts(P.KINDS, P.KIND_LABEL), x ? x.kind : 'app');
+    var stage = sel(pre + 'stage', pgOpts(P.STAGES, P.STAGE_LABEL), x ? x.stage : 'idea');
+    var wait = sel(pre + 'wait', pgOpts(P.WAITING, P.WAITING_LABEL), x ? x.waitingOn : 'none');
+    var next = h('input', { id: pre + 'next', maxlength: String(P.NEXT_MAX), value: x ? x.next : '' });
+    var status = h('textarea', { id: pre + 'status', maxlength: String(P.STATUS_MAX), rows: '2', value: x ? x.status : '' });
+    var notes = h('textarea', { id: pre + 'notes', maxlength: String(P.NOTES_MAX), rows: '3', value: x ? x.notes : '' });
+    return {
+      nodes: [field('Project name', name), field('Kind', kind), field('Stage', stage), field('Next step', next), field('Waiting on', wait),
+        field('Where it stands', status), field('Your notes', notes, 'A progress update never changes your notes.')],
+      read: function () { return { name: name.value, kind: kind.value, stage: stage.value, waitingOn: wait.value, next: next.value, status: status.value, notes: notes.value }; }
+    };
+  }
+  function pgEditDialog(x) {
+    var P = L.progress, t = today(), f = pgFields(x, 'pge-');
+    var hist = (x.history || []).slice(-8).reverse().map(function (y) { return h('li', { text: P.STAGE_LABEL[y.stage] + ', ' + y.on + (y.by === 'update' ? ' (from an update)' : '') }); });
+    openDialog({
+      title: 'Edit ' + x.name, yes: 'Save',
+      body: [h('div', { id: 'pg-edit' }, f.nodes),
+        hist.length ? h('div', { class: 'small', id: 'pg-history' }, h('p', { class: 'mut', text: 'Stage history' }), h('ul', null, hist)) : null,
+        h('div', { class: 'row' }, movePrivBtn('progress', x),
+          btn(x.archived ? 'Show again' : 'Archive', function () {
+            var was = !!x.archived;
+            act(function () { return commit(function (s) { P.setArchived(s, x.id, !was); }, 'progress archive').then(function () { closeDialog(); setNotice('ok', was ? 'Project shown again.' : 'Project archived.'); render(); }); });
+          }, 'sm', { id: 'pge-archive' }),
+          btn('Delete', function () {
+            openDialog({ title: 'Delete this project?', yes: 'Delete', danger: true, body: [h('p', { class: 'mut', text: x.name }), h('p', { class: 'small', text: 'Its stage history and notes go too. A later progress update may offer it again as a new project.' })],
+              onYes: function () { return commit(function (s) { P.remove(s, x.id); }, 'progress delete').then(function () { render(); }); } });
+          }, 'sm bad', { id: 'pge-del' }))],
+      onYes: function () { var input = f.read(); return commit(function (s) { P.edit(s, x.id, input, t); }, 'progress edit').then(function () { setNotice('ok', 'Project saved.'); render(); }); }
+    });
+  }
+  function pgCard(s, x, t) {
+    var P = L.progress, i = P.stageIndex(x.stage), prev = P.STAGES[i - 1], nxt = P.STAGES[i + 1];
+    function move(dir) { act(function () { return commit(function (y) { P.step(y, x.id, dir, t); }, 'progress move').then(function () { render(); }); }); }
+    return h('div', ROW({ class: 'card pg-card' + (x.archived ? ' pg-arch' : ''), 'data-stage': x.stage, 'data-wait': x.waitingOn }, 'progress', x, true),
+      h('div', { class: 'row sp' }, h('h2', { class: 'entry-t', text: x.name }),
+        h('span', { class: 'row' }, chipEl(P.KIND_LABEL[x.kind], 'pg-kind'), x.archived ? chipEl('Archived') : null,
+          btn('Edit', function () { pgEditDialog(x); }, 'sm pg-edit', { 'aria-label': 'Edit ' + x.name }))),
+      pgMeter(x.stage),
+      h('div', { class: 'pg-ends small mut' }, h('span', { text: P.STAGE_LABEL.idea }), h('span', { text: P.STAGE_LABEL.launched })),
+      h('p', { class: 'pg-stage' }, h('strong', { text: P.STAGE_LABEL[x.stage] }), h('span', { class: 'mut small', text: ' stage ' + (i + 1) + ' of ' + P.STAGES.length + ', since ' + x.since }),
+        x.waitingOn !== 'none' ? h('span', { class: 'chip' + (x.waitingOn === 'you' ? ' warnchip' : ''), text: 'Waiting on ' + P.WAITING_LABEL[x.waitingOn].toLowerCase() }) : null),
+      x.status ? h('p', { class: 'small pg-status', text: x.status }) : null,
+      x.next ? h('p', { class: 'small pg-next' }, h('strong', { text: 'Next: ' }), x.next) : null,
+      x.notes ? h('p', { class: 'small mut pg-notes', text: x.notes }) : null,
+      x.checkedOn ? h('p', { class: 'small mut pg-checked', text: 'In the update of ' + x.checkedOn + '.' }) : null,
+      x.held ? h('p', { class: 'small mut pg-held', text: 'You kept it here when an update suggested ' + P.STAGE_LABEL[x.held.stage] + '.' }) : null,
+      x.archived ? null : h('div', { class: 'row' },
+        prev ? btn('Back to ' + P.STAGE_LABEL[prev], function () { move(-1); }, 'sm pg-back', { 'aria-label': 'Move ' + x.name + ' back to ' + P.STAGE_LABEL[prev] }) : null,
+        nxt ? btn('Forward to ' + P.STAGE_LABEL[nxt], function () { move(1); }, 'sm pg-fwd', { 'aria-label': 'Move ' + x.name + ' forward to ' + P.STAGE_LABEL[nxt] }) : null));
+  }
+  // Private projects are hidden while the private vault is closed.
+  function pgHidden() { return !L.priv.isOpen() && L.priv.marks(mainState()).indexOf('progress') >= 0; }
+  var PG_HIDDEN = 'Some projects are in the private vault. Open it first, so the update can find them.';
+  // Reading a progress update: refused while private projects are hidden, so it can never add a second copy of one. An update older
+  // than the last one applied starts with nothing ticked.
+  function pgRead(text) {
+    var P = L.progress;
+    return Promise.resolve().then(function () {
+      if (pgHidden()) throw new Error(PG_HIDDEN);
+      return P.decode(text);
+    }).then(function (u) {
+      var p = P.plan(st(), u, today()), on = !p.older;
+      pgUpd = { u: u, adds: {}, moves: {}, notes: on };
+      p.adds.forEach(function (a) { pgUpd.adds[a.key] = on; });
+      p.moves.forEach(function (m) { pgUpd.moves[m.id] = on; });
+      var n = p.adds.length + p.moves.length + p.notes.length;
+      setNotice('ok', n ? 'Update read: ' + n + (n === 1 ? ' change to look at' : ' changes to look at') + ' below. Nothing is saved until you press Apply.' : 'Update read: everything already matches.');
+      render();
+    });
+  }
+  function pgUpdateCard(s, t) {
+    var code = h('textarea', { id: 'pg-code', rows: '3', 'aria-label': 'Progress code' });
+    var file = h('input', { type: 'file', id: 'pg-file', accept: '.json,.txt,application/json,text/plain' });
+    var ps = L.progress.settingsOf(mainState());
+    return details('pg-upd', 'Update from a progress code', [
+      h('p', { class: 'mut small', text: 'Paste the line that starts with ' + L.progress.PREFIX + ', or choose a progress .json file. You see every change it suggests before anything is saved.' }),
+      pgHidden() ? h('p', { class: 'warn small', id: 'pg-hidden', text: PG_HIDDEN }) : null,
+      ps.updateOn ? h('p', { class: 'small', id: 'pg-last', text: 'Last update applied: written ' + ps.updateOn + ', applied ' + pgWhen(ps.appliedOn, t) + '.' }) : null,
+      field('Progress code', code), h('div', { class: 'row' }, btn('Read update', function () { act(function () { return pgRead(code.value).then(function () { code.value = ''; }); }); }, 'pri sm', { id: 'pg-read' })),
+      field('Or a progress file', file), h('div', { class: 'row' }, btn('Read file', function () { act(function () { return readFile(file.files && file.files[0], 1048576).then(pgRead); }); }, 'sm', { id: 'pg-read-file' })),
+      ps.declined.length ? h('div', { class: 'row small' }, h('span', { class: 'mut', text: ps.declined.length + (ps.declined.length === 1 ? ' project is' : ' projects are') + ' skipped when an update offers them.' }),
+        btn('Offer them again', function () { act(function () { return commit(function (x) { L.progress.clearSkips(x); }, 'progress skips').then(function () { setNotice('ok', 'Skipped projects will be offered again.'); render(); }); }); }, 'sm', { id: 'pg-unskip' })) : null
+    ], !(s.progress || []).length && !pgUpd);
+  }
+  function pgPlanCard(s, t) {
+    if (!pgUpd) return null;
+    var P = L.progress, p;
+    try { p = P.plan(s, pgUpd.u, t); } catch (e) { pgUpd = null; return h('p', { class: 'notice err', text: friendly(e) }); }
+    var any = p.adds.length + p.moves.length + p.notes.length;
+    function tick(id, on, label, set) { return h('label', { class: 'pick pg-pick' }, h('input', { type: 'checkbox', id: id, checked: on, onchange: function (e) { set(!!e.target.checked); } }), h('span', { text: label })); }
+    var rows = [];
+    if (p.adds.length) rows.push(h('h3', { text: 'New projects' }), p.adds.map(function (a, i) {
+      return tick('pg-a-' + i, pgUpd.adds[a.key] !== false, a.name + ' (' + P.KIND_LABEL[a.kind] + ', ' + P.STAGE_LABEL[a.stage] + ')', function (v) { pgUpd.adds[a.key] = v; });
+    }));
+    if (p.moves.length) rows.push(h('h3', { text: 'Stage moves' }), p.moves.map(function (m, i) {
+      return tick('pg-m-' + i, pgUpd.moves[m.id] !== false, m.name + ': ' + P.STAGE_LABEL[m.from] + ' to ' + P.STAGE_LABEL[m.to], function (v) { pgUpd.moves[m.id] = v; });
+    }));
+    var LBL = { next: 'Next step', waitingOn: 'Waiting on', status: 'Where it stands' };
+    function val(k, v) { return k === 'waitingOn' ? P.WAITING_LABEL[v].toLowerCase() : v ? '"' + v + '"' : 'empty'; }
+    if (p.notes.length) rows.push(h('h3', { text: 'Next steps and where things stand' }),
+      tick('pg-notes', pgUpd.notes, 'Take the new text for ' + p.notes.length + (p.notes.length === 1 ? ' project' : ' projects') + ' (your notes are never changed)', function (v) { pgUpd.notes = v; }),
+      h('ul', { class: 'small pg-changes', id: 'pg-note-list' }, p.notes.map(function (n) {
+        return h('li', null, h('strong', { text: n.name + ': ' }), n.fields.map(function (k) { return LBL[k] + ' becomes ' + val(k, n.to[k]) + ', was ' + val(k, n.from[k]); }).join('. ') + '.');
+      })));
+    var info = [];
+    if (p.unchanged) info.push(p.unchanged + (p.unchanged === 1 ? ' project already matches.' : ' projects already match.'));
+    if (p.held.length) info.push(p.held.length + (p.held.length === 1 ? ' stage move you said no to stays held.' : ' stage moves you said no to stay held.'));
+    if (p.clashes.length) info.push((p.clashes.length === 1 ? 'One new project is left out because a project with its name is already here: ' : p.clashes.length + ' new projects are left out because projects with their names are already here: ') + p.clashes.map(function (c) { return c.name; }).join(', ') + '. Rename one to take it.');
+    if (p.skipped.length) info.push(p.skipped.length + (p.skipped.length === 1 ? ' project you skipped before is left out.' : ' projects you skipped before are left out.'));
+    if (p.archived) info.push(p.archived + (p.archived === 1 ? ' archived project is left as it is.' : ' archived projects are left as they are.'));
+    if (p.notInUpdate) info.push(p.notInUpdate + (p.notInUpdate === 1 ? ' project is not in this update and stays as it is.' : ' projects are not in this update and stay as they are.'));
+    return h('div', { class: 'card', id: 'pg-plan' }, h('h2', { text: 'Progress update of ' + p.on }),
+      p.older ? h('p', { class: 'warn small', id: 'pg-older', text: 'This update is older than the last one you applied (' + P.settingsOf(mainState()).updateOn + ').' }) : null,
+      any ? h('p', { class: 'mut small', text: 'Tick what to take. Nothing changes until you press Apply. A stage move you untick is held, and a new project you untick is skipped next time.' }) : h('p', { id: 'pg-same', text: 'Everything already matches this update.' }),
+      rows, info.length ? h('ul', { class: 'small mut', id: 'pg-info' }, info.map(function (x) { return h('li', { text: x }); })) : null,
+      p.full ? h('p', { class: 'warn small', text: 'Adding every new project would pass ' + P.ITEM_CAP + ' projects. Untick some or delete old ones.' }) : null,
+      h('div', { class: 'row' },
+        btn(any ? 'Apply selected' : 'Mark as checked', function () {
+          act(function () {
+            if (pgHidden()) throw new Error(PG_HIDDEN);
+            // The picks follow what the list shows now: a row with no answer yet shows ticked, so it counts as ticked.
+            var u = pgUpd.u, now = P.plan(st(), u, today()), res = null, picks = {
+              adds: now.adds.filter(function (a) { return pgUpd.adds[a.key] !== false; }).map(function (a) { return a.key; }),
+              moves: now.moves.filter(function (m) { return pgUpd.moves[m.id] !== false; }).map(function (m) { return m.id; }), notes: pgUpd.notes };
+            // New projects come only from the update's own text, so they are not made private because this write also updates private ones.
+            return commit(function (x) { res = P.apply(x, u, picks, today()); }, 'progress update', null, { noInherit: ['progress'] }).then(function () {
+              pgUpd = null;
+              setNotice('ok', any ? 'Update applied: ' + res.added + ' added, ' + res.moved + ' moved, ' + res.refreshed + ' refreshed.' : 'Marked as checked.');
+              render();
+            });
+          });
+        }, 'pri', { id: 'pg-apply' }),
+        btn('Discard', function () { pgUpd = null; setNotice('ok', 'Update discarded. Nothing changed.'); render(); }, '', { id: 'pg-discard' })));
+  }
+  function progressScreen(s) {
+    var P = L.progress, t = today(), sum = P.summary(s), all = s.progress || [];
+    var archN = all.filter(function (x) { return x.archived; }).length;
+    if (!archN) pgArchived = false;
+    var shown = P.sorted(all.filter(function (x) {
+      if (x.archived !== pgArchived) return false;
+      return pgFilter === 'all' ? true : pgFilter === 'you' ? x.waitingOn === 'you' : x.kind === pgFilter;
+    }));
+    var f = pgFields(null, 'pga-');
+    var form = h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { var input = f.read(); return commit(function (x) { P.add(x, input, t); }, 'progress add').then(function () { setNotice('ok', 'Project added.'); render(); }); }); } },
+      f.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'pga-add', text: 'Add project' }));
+    var filters = [['all', 'All'], ['app', 'Apps'], ['website', 'Websites'], ['other', 'Other'], ['you', 'Waiting on you']];
+    return h('div', { id: 'progress' }, btn('Back to overview', function () { go('dashboard'); }, 'sm back'),
+      h('div', { class: 'row sp' }, h('h1', { text: 'Progress' }), lockMark(['progress'])),
+      h('p', { class: 'mut small', text: 'Every app, website and project on the way from Idea to Launched: Idea, Spec, Building, Built, Your test, Fixes, Launched.' }),
+      sum.total ? h('div', { class: 'chips', id: 'pg-sum' }, h('span', { class: 'chip', text: sum.total + (sum.total === 1 ? ' project' : ' projects') }), h('span', { class: 'chip ok', text: sum.launched + ' launched' }),
+        h('span', { class: 'chip', text: sum.inProgress + ' on the way' }), sum.needsYou ? h('span', { class: 'chip warnchip', text: sum.needsYou + ' waiting on you' }) : null) : null,
+      pgPlanCard(s, t),
+      all.length ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, filters.map(function (x) {
+        return h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': pgFilter === x[0] ? 'true' : 'false', 'data-filter': x[0], onclick: function () { pgFilter = x[0]; render(); }, text: x[1] });
+      }), archN ? h('button', { type: 'button', class: 'chipbtn', id: 'pg-show-arch', 'aria-pressed': pgArchived ? 'true' : 'false', onclick: function () { pgArchived = !pgArchived; render(); }, text: 'Archived (' + archN + ')' }) : null) : null,
+      h('div', { id: 'pg-list' }, shown.length ? shown.map(function (x) { return pgCard(s, x, t); })
+        : h('p', { class: 'mut', id: 'pg-none', text: all.length ? 'Nothing to show with this filter.' : pgHidden() ? 'Your projects are in the private vault. Open it to see them.' : 'No projects yet. Add one below, or read a progress update.' })),
+      pgUpdateCard(s, t),
+      details('pg-new', 'Add a project', form, !all.length && !pgUpd));
+  }
+  // The Overview card: the projects waiting on the owner first, then the furthest along; six at most.
+  function progressMod(s) {
+    var P = L.progress, xs = P.sorted(P.active(s)), sum = P.summary(s);
+    if (!xs.length) return h('div', { class: 'card', id: 'ov-progress' }, h('div', { class: 'row sp' }, h('h2', { text: 'Project progress' }), lockMark(['progress'])),
+      h('p', { class: 'mut small', text: pgHidden() ? 'Your projects are in the private vault.' : 'No projects yet.' }), btn('Open Progress', function () { go('progress'); }, 'sm'));
+    return h('div', { class: 'card', id: 'ov-progress' }, h('div', { class: 'row sp' }, h('h2', { text: 'Project progress' }), lockMark(['progress'])),
+      h('p', { class: 'small mut', text: sum.launched + ' of ' + sum.total + ' launched' + (sum.needsYou ? ', ' + sum.needsYou + ' waiting on you.' : '.') }),
+      h('ul', { class: 'pg-mini' }, xs.slice(0, 6).map(function (x) {
+        return h('li', ROW({ class: 'pg-mini-row' }, 'progress', x, true), h('span', { class: 'pg-mini-name' }, h('span', { class: 'entry-t', text: x.name }), h('span', { class: 'small mut', text: ' ' + P.STAGE_LABEL[x.stage] + (x.waitingOn === 'you' ? ', waiting on you' : '') })), pgMeter(x.stage, true));
+      })),
+      btn(xs.length > 6 ? 'See all ' + xs.length : 'Open Progress', function () { go('progress'); }, 'sm', { id: 'ov-progress-open' }));
   }
 
   function boot() {

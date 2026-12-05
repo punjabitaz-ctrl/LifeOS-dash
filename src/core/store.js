@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
-  const KEY = 'envelope';
-  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 24, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
+  const KEY = 'envelope', NOTES_KEY = 'notes'; // v2.5.0: the notes store is a second record (notes.js)
+  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 26, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
   const HABIT_CAP = 8, HABIT_LOG_CAP = 100000, KIND_CAP = 30;
   const RENEWAL_TOTAL_CAP = 2000;
   const ENTRY_CAP = 50000, INSIGHT_CAP = 5000, REVIEW_CAP = 1000, LESSON_CAP = 30, AUDIT_CAP = 200;
@@ -33,10 +33,20 @@
         });
       } finally { db.close(); }
     };
+    // v2.6.0: drop() deletes the browser's whole 'lifeos' database for Start over. It resolves false when another open tab holds the
+    // database (the browser then finishes the delete once that tab closes); the records themselves are deleted before it runs.
+    const drop = () => new Promise((res) => {
+      let r;
+      try { r = indexedDB.deleteDatabase('lifeos'); } catch (e) { res(false); return; }
+      r.onsuccess = () => res(true);
+      r.onerror = () => res(false);
+      r.onblocked = () => res(false);
+    });
     return {
       get: (k) => tx('readonly', (s) => s.get(k)),
       set: (k, v) => tx('readwrite', (s) => s.put(v, k)),
       del: (k) => tx('readwrite', (s) => s.delete(k)),
+      drop,
     };
   }
   function getAdapter() {
@@ -145,6 +155,10 @@
       // the United States as home and Spain on the list, and no rates.
       countries: schema >= 24 ? L.countries.cleanSettings(s.countries) : L.countries.defaultSettings(),
       fx: schema >= 24 ? L.countries.cleanFx(s.fx, s.currency) : [],
+      // v2.6.0: project progress, the update bookkeeping (when the last update was written and applied, the new projects skipped).
+      progress: schema >= 26 ? L.progress.cleanSettings(s.progress) : L.progress.defaultSettings(),
+      // v2.6.0: which sync copy is this vault's own. Older schemas keep '' (the copies they already have).
+      syncSlot: schema >= 26 ? cleanSlot(s.syncSlot) : '',
     };
   }
   function cleanSetup(x, schema) {
@@ -230,6 +244,22 @@
     return { clientId: cid, remoteRev: num(x.remoteRev === undefined ? -1 : x.remoteRev, -1, 1e9, 'remoteRev', true), fp, fileId: fid, keySalt: ks };
   }
   const TOKEN_RE = /^lfs_[A-Za-z0-9_-]{43}$/;
+  // v2.6.0: which sync copy is this vault's own (owner's rule, 5 Dec 2026: a new vault never replaces an old copy on the NAS or Drive; it
+  // gets a separate one, and old data is merged in on its own, later). '' is the first copy, as before (lifeos-vault.json on Drive, the
+  // service's /v1/... on the NAS). When sync meets a copy this vault cannot open, the owner may give the vault a copy of its own
+  // (newSyncSlot): 12 random letters and digits that name its own files. The copy there is left exactly as it is.
+  const SLOT_RE = /^[a-z0-9]{12}$/;
+  const SLOT_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  function newSlot() {
+    let out = '';
+    while (out.length < 12) for (const b of L._webcrypto.getRandomValues(new Uint8Array(16))) if (b < 252 && out.length < 12) out += SLOT_CHARS[b % 36];
+    return out;
+  }
+  function cleanSlot(x) {
+    if (x === undefined || x === '') return '';
+    if (typeof x !== 'string' || !SLOT_RE.test(x)) fail('syncSlot');
+    return x;
+  }
   function cleanNas(x) {
     const d = { token: '', tokenAt: '', remoteRev: -1, srev: -1, fp: '', keySalt: '' };
     if (x === undefined) return d;
@@ -727,7 +757,7 @@
   function validateStateRaw(o, opts) {
     if (!isObj(o)) fail('state must be an object');
     scan(o, 0, { n: 4e6 });
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, SCHEMA].includes(o.schema)) fail('unsupported schema');
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, SCHEMA].includes(o.schema)) fail('unsupported schema');
     if (!L.metrics) fail('metrics module missing');
     const settings = cleanSettings(o.settings, o.schema), entries = cleanEntries(o.entries);
     const out = { schema: SCHEMA, settings, entries };
@@ -854,6 +884,8 @@
     out.countryTax = o.schema >= 24 ? L.countries.cleanRecords(o.countryTax) : [];
     out.countryTaxYears = o.schema >= 24 ? L.countries.cleanProfiles(o.countryTaxYears) : [];
     L.countries.fill(out, o, o.schema);
+    // Schema 26 (v2.6.0) adds project progress: each project's stage on the way from Idea to Launched. Older formats have none.
+    out.progress = o.schema >= 26 ? L.progress.cleanItems(o.progress) : [];
     // Schema 14 adds the archive index and the yearly summaries (numbers only). Older formats have neither.
     out.archives = o.schema >= 14 ? L.archive.cleanArchives(o.archives) : [];
     out.summaries = o.schema >= 14 ? L.archive.cleanSummaries(o.summaries, out.archives) : {};
@@ -867,6 +899,11 @@
       if (o.schema < 10) fail('private vault needs schema 10');
       if (!L.priv) fail('private vault module missing');
       try { out.priv = L.priv.cleanBlob(o.priv); } catch (e) { fail(e.message); }
+    }
+    // Schema 25 (v2.5.0) adds the notes keys: the random keys that seal the notes store (notes.js), newest first. Older formats have none.
+    if (o.schema >= 25 && o.notesKeys !== undefined) {
+      if (!L.notes) fail('notes module missing');
+      out.notesKeys = L.notes.cleanKeys(o.notesKeys);
     }
     // The schema the input was written in, so callers can tell an older-format copy (no work data) from a schema 3 one.
     // Not enumerable: it never reaches the stored state, a backup or the fingerprint.
@@ -970,6 +1007,12 @@
       if ((st.fx || []).length) out.push('exchange rates');
       if (st.countries && !sameJson(st.countries, L.countries.defaultSettings())) out.push('country list');
     }
+    if (src < 26) {
+      // v2.6.0: project progress and the progress update bookkeeping.
+      if ((cur.progress || []).length) out.push('projects in progress');
+      const pg = cur.settings && cur.settings.progress;
+      if (pg && ((pg.declined || []).length || pg.updateOn)) out.push('progress update choices');
+    }
     if (src < 4) {
       if (cur.cycle) out.push('training cycle');
       if ((cur.habits || []).length) out.push('daily checks');
@@ -982,7 +1025,7 @@
   const dropsWork = (cur, next) => droppedData(cur, next).length > 0;
   const andList = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join(''));
   // Plain-language list for warnings, with counts: "3 projects and 4 pipeline items". Names only, never values.
-  const COUNTED = { properties: 'properties', vehicles: 'vehicles', 'maintenance items': 'maintenance', renewals: 'renewals', documents: 'documents', 'tax items': 'taxItems', 'learning items': 'learningItems', 'study sessions': 'studySessions', takeaways: 'takeaways', activities: 'activities', 'social groups': 'groups', people: 'people', 'logged contacts': 'contacts', invoices: 'invoices', 'mileage trips': 'trips', payees: 'payees', 'estimated tax payments': 'taxPayments', clients: 'clients', shows: 'shows', episodes: 'episodes', 'platform numbers': 'platformStats', sites: 'sites', 'site traffic months': 'siteTraffic', 'saved meals': 'meals', 'logged meals': 'mealLog', 'country tax records': 'countryTax', 'country tax profiles': 'countryTaxYears' };
+  const COUNTED = { properties: 'properties', vehicles: 'vehicles', 'maintenance items': 'maintenance', renewals: 'renewals', documents: 'documents', 'tax items': 'taxItems', 'learning items': 'learningItems', 'study sessions': 'studySessions', takeaways: 'takeaways', activities: 'activities', 'social groups': 'groups', people: 'people', 'logged contacts': 'contacts', invoices: 'invoices', 'mileage trips': 'trips', payees: 'payees', 'estimated tax payments': 'taxPayments', clients: 'clients', shows: 'shows', episodes: 'episodes', 'platform numbers': 'platformStats', sites: 'sites', 'site traffic months': 'siteTraffic', 'saved meals': 'meals', 'logged meals': 'mealLog', 'country tax records': 'countryTax', 'country tax profiles': 'countryTaxYears', 'projects in progress': 'progress' };
   function lossText(cur, next, list) {
     return andList((list || droppedData(cur, next)).map((n) => (n === 'projects' ? cur.projects.length + ' projects' : n === 'pipeline items' ? cur.pipeline.length + ' pipeline items' : n === 'daily checks' ? cur.habits.length + ' daily checks' : n === 'goals' ? cur.goals.length + ' goals' : COUNTED[n] ? cur[COUNTED[n]].length + ' ' + n : 'your ' + n)));
   }
@@ -1015,6 +1058,8 @@
         food: {},
         overview: { custom: false, metrics: [], shortcuts: [] },
         countries: L.countries.defaultSettings(), fx: [],
+        progress: { declined: [], updateOn: '', appliedOn: '' },
+        syncSlot: '',
       },
       entries: [],
       accounts: [], recurring: [], budgets: [], categories: defaultCategories(),
@@ -1029,6 +1074,7 @@
       cycle: null, kinds: L.metrics.DEFAULT_KINDS.slice(), habits: [], habitLog: [],
       meals: [], mealLog: [],
       countryTax: [], countryTaxYears: [],
+      progress: [],
       memory: { insights: [], lessons: [], reviews: [], lastReviewAt: '', mutes: [], startedOn: localToday() },
       audit: [],
     };
@@ -1074,6 +1120,8 @@
     return V().verifySecret(env, p);
   }
   const dropPriv = () => { if (L.priv) L.priv.close('system'); };
+  // v2.5.0: open the notes store with the vault (never throws; a record that does not open leaves the notes unavailable, untouched).
+  const loadNotes = async () => { if (L.notes) await L.notes.load(); };
   async function exists() { return !!(await getAdapter().get(KEY)); }
   async function init(passphrase) {
     V().checkPassphrase(passphrase);
@@ -1084,6 +1132,7 @@
     const sealed = await seal(k, st, 0);
     await a.set(KEY, sealed.env);
     ks = k; state = st; meta = sealed.m;
+    await loadNotes();
     if (L.search) L.search.build();
     return st;
   }
@@ -1105,11 +1154,13 @@
     if (o.fmt === 1) carryKeySalt(st, o.parsed, k);
     meta = m; deviceId = meta.deviceId || deviceId;
     ks = k; state = st;
+    await loadNotes(); // v2.5.0: the notes store opens with the vault
     if (L.search) L.search.build(); // v1.6.0: built on unlock, in memory only
     return st;
   }
   function lock() {
     dropPriv();
+    if (L.notes) L.notes.drop(); // v2.5.0: the notes plaintext and keys live only while unlocked
     if (L.archive) L.archive.drop();
     if (L.search) L.search.drop(); // v1.6.0: the search index lives only while unlocked
     // Empty the live state object too, so any reference still held elsewhere no longer reaches plaintext.
@@ -1253,6 +1304,7 @@
             const sealed = await seal(nk, st, m.rev + 1);
             await a.set(KEY, sealed.env);
             ks = nk; state = st; meta = sealed.m; live = false; clearTimeout(timer);
+            await loadNotes();
             if (L.search) L.search.build();
             return st;
           }),
@@ -1268,7 +1320,43 @@
       target.settings.backupReminderDays = local.settings.backupReminderDays; target.settings.syncReminder = local.settings.syncReminder;
     }
   }
-  function replaceState(next, opts) {
+  // v2.5.0: the notes keys of a copy replacing this state, with every key this device knew after them (notes.mergeKeys). True when the
+  // result differs from the copy's own list (so the copy alone could not open this device's notes).
+  function mergeNotesKeys(target, local) {
+    if (!L.notes) return false;
+    const mk = L.notes.mergeKeys(target.notesKeys, local && local.notesKeys);
+    const added = JSON.stringify(mk || null) !== JSON.stringify(target.notesKeys || null);
+    if (mk) target.notesKeys = mk; else delete target.notesKeys;
+    return added;
+  }
+  // v2.5.0: keeping this device's copy in a sync conflict still keeps the other copy's notes keys, so the notes copy the other device
+  // wrote stays readable here. This device's keys stay first, so the key in use does not change. Called outside the store's queue.
+  async function keepNotesKeysOf(other) {
+    if (!L.notes || !other || !Array.isArray(other.notesKeys) || !other.notesKeys.length) return false;
+    const before = JSON.stringify(getState().notesKeys || null);
+    if (JSON.stringify(L.notes.mergeKeys(getState().notesKeys, other.notesKeys) || null) === before) return false;
+    await commit((x) => { const mk = L.notes.mergeKeys(x.notesKeys, other.notesKeys); if (mk) x.notesKeys = mk; }, { quiet: true });
+    await L.notes.reloadKeys();
+    return true;
+  }
+  // A restored backup's notes (vault.importBackup attaches them, not enumerable, as `notesData`) replace this device's notes after the
+  // state write, outside the store's queue (a first notes key is made with a commit). A backup without a notes part leaves them alone.
+  // SEC-145: notes on this device that did not open are saved to a file first (opts.saveNotes(text, name)), as Start over does.
+  async function applyNotesData(src, opts) {
+    const nd = src && src.notesData;
+    if (!nd || !L.notes) return;
+    await L.notes.reloadKeys();
+    await L.notes.replaceAll(nd, { saveBackup: opts && typeof opts.saveNotes === 'function' ? opts.saveNotes : null });
+  }
+  async function replaceState(next, opts) {
+    // SEC-145: refused before anything is written when this device's notes did not open and there is no way to save them to a file.
+    if (next && next.notesData && L.notes && L.notes.status() === 'error' && !(opts && typeof opts.saveNotes === 'function')) {
+      const e = new Error('Your notes on this device could not be opened. A copy of them must be saved to a file before a backup\'s notes replace them, so nothing was replaced.'); e.code = 'NEED_BACKUP'; throw e;
+    }
+    await replaceStateRaw(next, opts);
+    await applyNotesData(next, opts);
+  }
+  function replaceStateRaw(next, opts) {
     return serial(async () => {
       requireUnlocked();
       const st = state;
@@ -1286,8 +1374,12 @@
       // check, and a different OAuth client ID would be swapped in without the user seeing it.
       clean.settings.sync = Object.assign({}, st.settings.sync);
       clean.settings.nas = Object.assign({}, st.settings.nas);
+      // v2.6.0: this vault keeps syncing to its own copy; a restored backup never points it at another vault's copy.
+      clean.settings.syncSlot = st.settings.syncSlot || '';
       keepLocalOps(clean, st, src);
       if (src < 20) clean.settings.aiHosts = Object.assign({}, st.settings.aiHosts);
+      // v2.5.0: every notes key this device knew stays (after the copy's own), so this device's notes store still opens.
+      mergeNotesKeys(clean, st);
       const sealed = await seal(ks, clean, meta.rev + 1);
       if (state !== st) throw new Error('LOCKED');
       await getAdapter().set(KEY, sealed.env);
@@ -1352,19 +1444,27 @@
       requireUnlocked();
       const st = state, e = info.env;
       dropPriv();
-      // Persist only the known envelope fields, never whatever else the remote JSON carried.
-      await getAdapter().set(KEY, V().cleanEnvelope(e));
-      if (state !== st) throw new Error('LOCKED');
-      ks = info.ks; meta = Object.assign({}, info.meta);
       // SEC-94: like a restore, a downloaded copy never replaces this device's ops (diagnostics, storage result, dates, snooze).
       // The sync bookkeeping write that follows every adopt seals this into the stored envelope.
       const next = JSON.parse(JSON.stringify(info.state));
       keepLocalOps(next, st, info.sourceSchema);
       // v2.0.0: the token and bookkeeping belong to this device; a downloaded copy never replaces them.
       if (st.settings && st.settings.nas) next.settings.nas = JSON.parse(JSON.stringify(st.settings.nas));
+      // v2.6.0: and so does which copy is this vault's own: a download never moves this device to another copy.
+      if (st.settings) next.settings.syncSlot = st.settings.syncSlot || '';
+      // v2.5.0: a downloaded copy keeps every notes key this device knew. When that adds a key the copy lacks, the merged state is sealed
+      // (under the copy's key set, same revision) and stored in place of the copy, so a stop before the bookkeeping write never leaves a
+      // stored vault that cannot open this device's notes. The fingerprint then differs, so the next sync uploads the key.
+      const added = mergeNotesKeys(next, st);
+      let stored = V().cleanEnvelope(e), m = Object.assign({}, info.meta);
+      if (added) { const sealed = await seal(info.ks, validateState(next), info.meta.rev); stored = sealed.env; m = sealed.m; }
+      // Persist only the known envelope fields, never whatever else the remote JSON carried.
+      await getAdapter().set(KEY, stored);
+      if (state !== st) throw new Error('LOCKED');
+      ks = info.ks; meta = m;
       replaceContents(st, next);
       if (L.search) L.search.invalidate();
-    });
+    }).then(() => (L.notes ? L.notes.reloadKeys() : undefined));
   }
 
   // ---- v1.4.0: first-run paths on the lock screen (no vault exists yet) ----
@@ -1377,11 +1477,17 @@
     if (await a.get(KEY)) throw new Error('VAULT_EXISTS');
     await a.set(KEY, sealed.env);
     ks = k; state = clean; meta = sealed.m;
+    await loadNotes();
     if (L.search) L.search.build();
     return clean;
   }
   // Restore a verified backup (the state importBackup returned) as this device's new vault under `passphrase`.
-  function createFromBackup(passphrase, backupState) {
+  async function createFromBackup(passphrase, backupState, opts) {
+    const st = await createFromBackupRaw(passphrase, backupState);
+    await applyNotesData(backupState, opts);
+    return st;
+  }
+  function createFromBackupRaw(passphrase, backupState) {
     return serial(async () => {
       if (state || ks) throw new Error('VAULT_EXISTS');
       V().checkPassphrase(passphrase);
@@ -1418,16 +1524,47 @@
       st.settings.nas = fresh.settings.nas; // this device registers its own token
       st.ops = fresh.ops; // the device's own dates and diagnostics start empty, as after a restore
       state = st;
+      await loadNotes();
       if (L.search) L.search.build();
       return { meta: Object.assign({}, m), state: st, sourceSchema: raw && raw.schema, salt: parsed.salt };
     });
   }
+  // v2.6.0: give this vault a sync copy of its own. The copies on the NAS and Drive are not read, changed or deleted; this vault's next
+  // sync writes new ones under the new name. Sync bookkeeping starts over; the NAS device token stays.
+  async function newSyncSlot() {
+    const slot = newSlot();
+    await commit((x) => {
+      x.settings.syncSlot = slot;
+      x.settings.sync = Object.assign({}, x.settings.sync, { remoteRev: -1, fp: '', fileId: '', keySalt: '' });
+      x.settings.nas = Object.assign({}, x.settings.nas, { remoteRev: -1, srev: -1, fp: '', keySalt: '' });
+      if (!Array.isArray(x.audit)) x.audit = [];
+      x.audit.push({ ts: new Date().toISOString(), action: 'sync: this vault now has its own copy' });
+      while (x.audit.length > AUDIT_CAP) x.audit.shift();
+    });
+    return slot;
+  }
   async function wipe() {
-    await serial(async () => { await getAdapter().del(KEY); });
+    await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
     lock();
+  }
+  // v2.6.0: Start over, for an owner who forgot the passphrase and has no recovery key. It needs no passphrase and reads or decrypts
+  // nothing: it locks, deletes every LifeOS record in this browser (the vault with the private vault inside it, and the notes), then the
+  // browser's 'lifeos' database itself where the adapter can drop it. It cannot reach copies on the NAS, on Drive or in backup files:
+  // those need the passphrase or a sign-in. Resolves { dropped } (false when another tab kept the database open; the records are gone).
+  async function eraseAll() {
+    lock();
+    let dropped = false;
+    await serial(async () => {
+      const a = getAdapter();
+      await a.del(KEY);
+      await a.del(NOTES_KEY);
+      if (typeof a.drop === 'function') dropped = (await a.drop()) === true;
+    });
+    lock();
+    return { dropped };
   }
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, SLOT_RE, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, newSyncSlot, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();

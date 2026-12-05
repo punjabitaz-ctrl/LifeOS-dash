@@ -23,14 +23,14 @@ const connect = (html) => /connect-src ([^;]*);/.exec(html)[1].split(' ');
 
 test('the real config holds the spec defaults', () => {
   assert.deepEqual(JSON.parse(readFileSync(new URL('../config/hosts.json', import.meta.url), 'utf8')), {
-    app: 'lifeos.tazabbas.com', sync: 'sync.lifeos.tazabbas.com', 'ai-nas': 'ai-nas.lifeos.tazabbas.com', 'ai-pc': 'ai-pc.lifeos.tazabbas.com' });
+    app: 'dashboard.tazabbas.com', sync: 'sync.lifeos.tazabbas.com', 'ai-nas': 'ai-nas.lifeos.tazabbas.com', 'ai-pc': 'ai-pc.lifeos.tazabbas.com' });
 });
 test('the real build lists exactly the three home origins after Anthropic and Google, then the localhost entries; the app name is not in it', () => {
   const { html, csp, headers } = buildAll();
   assert.deepEqual(connect(html), ['https://api.anthropic.com', 'https://www.googleapis.com', 'https://sync.lifeos.tazabbas.com', 'https://ai-nas.lifeos.tazabbas.com', 'https://ai-pc.lifeos.tazabbas.com', 'http://localhost:*', 'http://127.0.0.1:*']);
   assert.ok(!/https:\/\/lifeos\.tazabbas\.com/.test(csp));
   assert.ok(headers.includes(csp));
-  assert.ok(html.includes('globalThis.LifeOS.HOSTS = {"app":"lifeos.tazabbas.com"'));
+  assert.ok(html.includes('globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com"'));
 });
 test('a changed name is a config change plus a rebuild: the origins follow the file, nothing else', () => {
   const html = build(fixture(good));

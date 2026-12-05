@@ -17,7 +17,7 @@ if (!browser) { console.log('SKIPPED: chromium unavailable'); process.exit(0); }
 
 const PASS = 'correct horse battery staple';
 const T = { timeout: 30000 };
-const STEPS = 16;
+const STEPS = 19;
 const problems = [];
 
 async function run(label, viewport) {
@@ -57,6 +57,7 @@ async function run(label, viewport) {
         if (name === 'countries') await page.waitForSelector('#cn-assets', T);
         if (name === 'health') { await page.waitForSelector('#hl-eat.tour-on', T); }
         if (name === 'learning') await page.waitForSelector('h1:has-text("Learning")', T);
+        if (name === 'progress') await page.waitForSelector('#pg-list.tour-on', T);
         if (name === 'sync') await page.waitForSelector('#sync-card.tour-on, #drive-card.tour-on', T);
         if (name === 'rerun') await page.waitForSelector('#guide-card.tour-on', T);
       }

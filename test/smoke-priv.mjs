@@ -199,7 +199,7 @@ async function run(label, viewport) {
       SECRETS = SECRETS.filter((x) => x !== 'PATPRIV');
       await dash();
       await expectText('.tile[data-domain="social"] .tile-value', '2');
-      await page.click('.tile[data-domain="social"]'); await page.waitForSelector('h1:has-text("Social")', T);
+      await page.click('.tile[data-domain="social"]'); await page.waitForSelector('h1:has-text("People")', T);
       if (!(await pageStuff()).includes('PATPRIV')) throw new Error('moved-out person not shown while closed');
       await dash();
       await expectText('.tile[data-domain="assets"] .tile-value', money[0]);

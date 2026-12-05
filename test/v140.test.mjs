@@ -87,14 +87,16 @@ test('history: private vault entries are names only and nothing is reachable aft
   t.env.unlocked = false; t.nav.lock(); t.hist.go(5);
   assert.deepEqual(t.env.log, []);
 });
-test('navigation lists: five bar items plus More reach all areas; no duplicates; labels are plain', () => {
-  assert.deepEqual(N.BAR.map((x) => x.label), ['Overview', 'Money', 'Work', 'Health']);
-  const want = ['Assets', 'Command center', 'Business', 'Goals', 'Home and property', 'Admin', 'Learning', 'Activities', 'Social', 'Private vault', 'Wellbeing', 'Review', 'Settings'];
-  for (const w of want) assert.ok(N.MORE.some((x) => x.label === w), w);
+test('navigation lists: the phone bar is Overview and the three groups plus More, and together they reach all areas; labels are plain', () => {
+  // v2.6.0: the bar was Overview, Money, Work, Health; it is now Overview, Live, Work, People (owner decision, 5 Dec 2026).
+  assert.deepEqual(N.BAR.map((x) => x.label), ['Overview', 'Live', 'Work', 'People']);
+  const reach = (label) => N.MORE.some((x) => x.label === label) || N.GROUPS.some((g) => g.items.some((x) => x.label === label));
+  const want = ['Assets', 'Command center', 'Business', 'Goals', 'Home and property', 'Admin', 'Learning', 'Activities', 'All people', 'Private vault', 'Wellbeing', 'Review', 'Settings'];
+  for (const w of want) assert.ok(reach(w), w);
   const keys = N.all(); assert.equal(new Set(keys).size, keys.length);
   for (const d of N.DOMAINS) assert.ok(keys.includes('v:' + d), d);
   for (const k of ['review', 'memory', 'settings', 'private', 'business']) assert.ok(keys.includes(k), k);
-  assert.ok(!/—/.test(JSON.stringify([N.BAR, N.MORE])));
+  assert.ok(!/[—–]/.test(JSON.stringify([N.BAR, N.MORE, N.GROUPS])));
 });
 
 // ---------- service worker (B8) ----------
@@ -296,7 +298,7 @@ test('restore on the lock screen: every failure leaves no vault, no key and noth
   await check(async () => S.createFromBackup('backup passphrase one', { schema: 3, entries: 'nope' }));
   await check(async () => S.createFromBackup('short', await V.importBackup('backup passphrase one', file)));
   await check(async () => S.createFromBackup('backup passphrase one', { ...clone(fresh()), schema: 99 }));
-  const newer = await craft('backup passphrase one', Object.assign(clone(fresh()), { schema: 25 }));
+  const newer = await craft('backup passphrase one', Object.assign(clone(fresh()), { schema: 27 }));
   const v = await O.verifyBackup('backup passphrase one', newer, { schema: S.SCHEMA }); assert.equal(v.ok, false); assert.equal(v.reason, 'NEWER_SCHEMA');
   await check(() => V.importBackup('backup passphrase one', newer));
 });
@@ -322,7 +324,7 @@ function driveFake(files) {
   const f = async (url, o) => {
     calls.push(url); assert.equal(o.credentials, 'omit'); assert.equal(o.redirect, 'error');
     const body = (t, st = 200) => ({ status: st, ok: st < 300, headers: { get: (k) => (k === 'content-length' ? String(t.length) : k === 'etag' ? 'e1' : null) }, text: async () => t });
-    if (url.includes('/drive/v3/files?')) return body(JSON.stringify({ files: files.map((x, i) => ({ id: 'file' + i + 'abcdef', size: String(x.length), version: '1' })) }));
+    if (url.includes('/drive/v3/files?')) return body(JSON.stringify({ files: files.map((x, i) => ({ id: 'file' + i + 'abcdef', name: 'lifeos-vault.json', size: String(x.length), version: '1' })) }));
     if (url.includes('alt=media')) return body(files[Number(/file(\d)/.exec(url)[1])]);
     return body('{}', 404);
   };
@@ -352,7 +354,7 @@ test('Drive copy on the lock screen: tampered, malformed, missing and oversized 
   const t = JSON.parse(env); const tamper = Object.assign({}, t, { rev: (t.rev || 0) + 5 });
   await run([JSON.stringify(tamper)], PASS, 'TAMPER');
   await run(['not json'], PASS, 'REMOTE_INVALID'); await run([JSON.stringify({ v: 2 })], PASS, 'REMOTE_INVALID'); await run([], PASS, 'NOT_FOUND');
-  const newer = await (async () => { const salt = V.newSalt(), key = await V.deriveKey(PASS, salt); return JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(fresh()), { schema: 25 }))); })();
+  const newer = await (async () => { const salt = V.newSalt(), key = await V.deriveKey(PASS, salt); return JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(fresh()), { schema: 27 }))); })();
   await run([newer], PASS, 'REMOTE_INVALID');
   SY._setToken(null); SY._setFetch(driveFake([env]).f); await assert.rejects(SY.fetchCopy(), (e) => e.code === 'RECONNECT');
   SY._setFetch(null);
@@ -401,7 +403,7 @@ test('setup checklist: real saves tick it through the store; export marks the ba
   const st = S.getState(); assert.deepEqual([SU.shown(st), SU.items(st, 2026).filter((i) => i.done).map((i) => i.id)], [false, ['targets', 'accounts']]);
   S.lock(); await S.unlock(PASS); assert.equal(S.getState().settings.setup.dismissed, true);
   const old = clone(fresh()); old.schema = 15; delete old.settings.setup; const got = S.validateState(old);
-  assert.deepEqual(got.settings.setup, { dismissed: true, targetsSaved: false }); assert.equal(got.schema, 24);
+  assert.deepEqual(got.settings.setup, { dismissed: true, targetsSaved: false }); assert.equal(got.schema, 26);
   const bad = clone(fresh()); bad.settings.setup = { dismissed: 'yes', targetsSaved: false }; assert.throws(() => S.validateState(bad), /setup/);
   const keys = clone(fresh()); keys.settings.setup = { dismissed: false, targetsSaved: false, extra: 1 }; assert.deepEqual(S.validateState(keys).settings.setup, { dismissed: false, targetsSaved: false });
   assert.deepEqual(S.defaultState().settings.setup, { dismissed: false, targetsSaved: false });
