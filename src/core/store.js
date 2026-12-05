@@ -33,10 +33,20 @@
         });
       } finally { db.close(); }
     };
+    // v2.6.0: drop() deletes the browser's whole 'lifeos' database for Start over. It resolves false when another open tab holds the
+    // database (the browser then finishes the delete once that tab closes); the records themselves are deleted before it runs.
+    const drop = () => new Promise((res) => {
+      let r;
+      try { r = indexedDB.deleteDatabase('lifeos'); } catch (e) { res(false); return; }
+      r.onsuccess = () => res(true);
+      r.onerror = () => res(false);
+      r.onblocked = () => res(false);
+    });
     return {
       get: (k) => tx('readonly', (s) => s.get(k)),
       set: (k, v) => tx('readwrite', (s) => s.put(v, k)),
       del: (k) => tx('readwrite', (s) => s.delete(k)),
+      drop,
     };
   }
   function getAdapter() {
@@ -1500,8 +1510,24 @@
     await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
     lock();
   }
+  // v2.6.0: Start over, for an owner who forgot the passphrase and has no recovery key. It needs no passphrase and reads or decrypts
+  // nothing: it locks, deletes every LifeOS record in this browser (the vault with the private vault inside it, and the notes), then the
+  // browser's 'lifeos' database itself where the adapter can drop it. It cannot reach copies on the NAS, on Drive or in backup files:
+  // those need the passphrase or a sign-in. Resolves { dropped } (false when another tab kept the database open; the records are gone).
+  async function eraseAll() {
+    lock();
+    let dropped = false;
+    await serial(async () => {
+      const a = getAdapter();
+      await a.del(KEY);
+      await a.del(NOTES_KEY);
+      if (typeof a.drop === 'function') dropped = (await a.drop()) === true;
+    });
+    lock();
+    return { dropped };
+  }
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();

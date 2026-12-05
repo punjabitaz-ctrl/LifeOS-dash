@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uwVI/Hg5rBQ0HKekYmHl5cCXO9w4L/6S/P8uEOF2rPM='; style-src 'sha256-9y+LAevyhQV9x8RJG1SQOaPUNI6yZCPpC/VqeKRvBkI='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8gDJl/FPnU6kZHGl2ieDjFrhfGPrDVF45r6/oi8B/JU='; style-src 'sha256-9y+LAevyhQV9x8RJG1SQOaPUNI6yZCPpC/VqeKRvBkI='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="lifeos-shell" content="2.6.0">
@@ -1147,10 +1147,20 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         });
       } finally { db.close(); }
     };
+    // v2.6.0: drop() deletes the browser's whole 'lifeos' database for Start over. It resolves false when another open tab holds the
+    // database (the browser then finishes the delete once that tab closes); the records themselves are deleted before it runs.
+    const drop = () => new Promise((res) => {
+      let r;
+      try { r = indexedDB.deleteDatabase('lifeos'); } catch (e) { res(false); return; }
+      r.onsuccess = () => res(true);
+      r.onerror = () => res(false);
+      r.onblocked = () => res(false);
+    });
     return {
       get: (k) => tx('readonly', (s) => s.get(k)),
       set: (k, v) => tx('readwrite', (s) => s.put(v, k)),
       del: (k) => tx('readwrite', (s) => s.delete(k)),
+      drop,
     };
   }
   function getAdapter() {
@@ -2614,10 +2624,26 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
     lock();
   }
+  // v2.6.0: Start over, for an owner who forgot the passphrase and has no recovery key. It needs no passphrase and reads or decrypts
+  // nothing: it locks, deletes every LifeOS record in this browser (the vault with the private vault inside it, and the notes), then the
+  // browser's 'lifeos' database itself where the adapter can drop it. It cannot reach copies on the NAS, on Drive or in backup files:
+  // those need the passphrase or a sign-in. Resolves { dropped } (false when another tab kept the database open; the records are gone).
+  async function eraseAll() {
+    lock();
+    let dropped = false;
+    await serial(async () => {
+      const a = getAdapter();
+      await a.del(KEY);
+      await a.del(NOTES_KEY);
+      if (typeof a.drop === 'function') dropped = (await a.drop()) === true;
+    });
+    lock();
+    return { dropped };
+  }
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();
 
 ;
@@ -14756,7 +14782,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (typeof p !== 'string' || p.length < 12) throw new Error('Passphrase must be at least 12 characters.');
   }
   function passNote() {
-    return h('p', { class: 'warn small', text: 'Your data is encrypted with this passphrase. If you forget it, your data cannot be recovered. There is no reset and no backdoor.' });
+    return h('p', { class: 'warn small', text: 'Your data is encrypted with this passphrase. If you forget it, your data cannot be recovered: without a recovery key or a backup file, the only way back in is to erase everything and start over. There is no backdoor.' });
   }
 
   // ---------- state ----------
@@ -15134,7 +15160,49 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       h('div', { class: 'row' },
         btn('Restore from a backup file', function () { lockPath = 'restore'; restorePick = null; notice = null; render(); }, '', { id: 'path-restore' }),
         btn('Use my Google Drive copy', function () { lockPath = 'drive'; notice = null; render(); }, '', { id: 'path-drive' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths);
+    var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
+      h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
+      h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths, reset);
+  }
+  // v2.6.0: Start over from the lock screen, for an owner who forgot the passphrase. No passphrase is asked for; typing RESET guards it,
+  // and the dialog says what it erases and what it cannot reach. eraseHere() is shared with Settings > Wipe all data.
+  var RESET_WORD = 'RESET';
+  function startOverDialog() {
+    var typed = h('input', { type: 'text', id: 'reset-confirm', autocomplete: 'off' });
+    openDialog({
+      title: 'Erase everything and start over?', yes: 'Erase everything', danger: true,
+      body: [h('p', { class: 'mut', id: 'reset-what', text: 'This permanently erases everything LifeOS keeps in this browser: your vault, the private vault, notes, projects, settings and history. It cannot be undone. Without a backup file, none of it can be brought back.' }),
+        h('p', { class: 'mut small', id: 'reset-keeps', text: 'Backup files you saved, and any copies on your NAS or Google Drive, are not touched. They stay locked with the old passphrase.' }),
+        field('Type RESET to confirm', typed)],
+      onYes: function () { return startOver(typed.value); }
+    });
+  }
+  function startOver(word) {
+    if (word !== RESET_WORD) throw new Error('Type RESET exactly to continue.');
+    return eraseHere('LifeOS was erased on this device. Create a new vault to start from zero, or restore a backup file.');
+  }
+  // Erases every LifeOS record in this browser (store.eraseAll), the small settings kept beside the vault (the theme, an unfinished
+  // Google sign-in) and this page's wrong-attempt counters, then shows the first-run screen.
+  function eraseHere(msg) {
+    if (L.sync) L.sync.disconnect();
+    return L.store.eraseAll().then(function () {
+      forgetLocal(function () { return window.localStorage; }); forgetLocal(function () { return window.sessionStorage; });
+      if (L.theme) { try { L.theme.set('auto'); } catch (e) { /* no page to restyle */ } }
+      clearTimeout(idleTimer); idleTimer = null;
+      mainFail = { n: 0, until: 0 }; privFail = { n: 0, until: 0 };
+      vaultExists = false; lockRecover = false; lockPath = 'create'; restorePick = null; driveCopy = null; driveCid = '';
+      view = { name: 'lock' }; notice = { kind: 'ok', text: msg }; hist.lock();
+      setTimeout(render, 0);
+    });
+  }
+  function forgetLocal(get) {
+    try {
+      var st = get(); if (!st) return;
+      var ks = [];
+      for (var i = 0; i < st.length; i++) { var k = st.key(i); if (typeof k === 'string' && /^lifeos[.-]/.test(k)) ks.push(k); }
+      ks.forEach(function (k) { st.removeItem(k); });
+    } catch (e) { /* storage blocked: nothing was kept there */ }
   }
   function unlockForm(create) {
     var p1 = h('input', { type: 'password', id: 'pass', autocomplete: create ? 'new-password' : 'current-password', required: true, minlength: create ? '12' : null });
@@ -19691,16 +19759,10 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         btn('Wipe all data', function () {
           openDialog({
             title: 'Wipe all data?', yes: 'Wipe everything', danger: true,
-            body: [h('p', { class: 'mut', text: 'This permanently deletes the vault from this device. Type WIPE to confirm.' }), field('Confirmation', typed)],
+            body: [h('p', { class: 'mut', text: 'This permanently erases everything LifeOS keeps in this browser: the vault, the private vault, notes and settings. Backup files and copies on your NAS or Google Drive are not touched. Type WIPE to confirm.' }), field('Confirmation', typed)],
             onYes: function () {
               if (typed.value !== 'WIPE') throw new Error('Type WIPE exactly to continue.');
-              if (L.sync) L.sync.disconnect();
-              return commit(null, 'wipe').catch(function () {}).then(function () { return L.store.wipe(); }).then(function () {
-                try { L.store.lock(); } catch (e) { /* already locked */ }
-                clearTimeout(idleTimer); idleTimer = null;
-                vaultExists = false; view = { name: 'lock' }; notice = { kind: 'ok', text: 'All data wiped.' }; hist.lock();
-                setTimeout(render, 0);
-              });
+              return eraseHere('All data wiped.');
             }
           });
         }, 'bad', { id: 'wipe-btn' }))));

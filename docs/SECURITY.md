@@ -1019,3 +1019,6 @@ Counts: 11 findings (Medium 1, Low 7, Info 3). All 11 fixed with a regression te
 
 ### Not tested
 The browser smokes (test/smoke-notes.mjs and the notes step of test/smoke-leaks.mjs) could not run here (no Chrome in this container); the Notes screen was drawn from real notes in a stand-in DOM instead. No real NAS service, Google Drive or IndexedDB was used (fake targets and an in-memory store), and the file downloads were checked as calls, not as files saved by a browser. Run `node test/smokes.mjs` on a machine with Chrome.
+
+## v2.6.0 Start over (5 Dec 2026)
+- The lock screen offers Erase everything and start over without a passphrase (type RESET). It deletes the LifeOS records and database in this browser and the page's own LifeOS keys in localStorage and sessionStorage. It reads and decrypts nothing, so it reveals nothing; it only removes, which anyone with the device could already do through the browser's settings. It cannot reach backup files, the NAS copy or the Drive copy. Tests: test/v260-reset.test.mjs.

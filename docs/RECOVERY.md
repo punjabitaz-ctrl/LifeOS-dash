@@ -56,4 +56,4 @@ Settings has a printable recovery sheet. It prints without the key and has 14 bo
 
 ## If both are lost
 
-If the passphrase and the recovery key are both lost, the data cannot be recovered by anyone.
+If the passphrase and the recovery key are both lost, the data cannot be recovered by anyone. To use LifeOS again on that device, choose "Forgot your passphrase?", Erase everything and start over, on the lock screen (type RESET). It erases everything in that browser and shows the first-run screen, where an older backup file can be restored. Backup files and NAS or Drive copies are not touched.

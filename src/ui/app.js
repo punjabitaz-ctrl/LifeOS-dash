@@ -124,7 +124,7 @@
     if (typeof p !== 'string' || p.length < 12) throw new Error('Passphrase must be at least 12 characters.');
   }
   function passNote() {
-    return h('p', { class: 'warn small', text: 'Your data is encrypted with this passphrase. If you forget it, your data cannot be recovered. There is no reset and no backdoor.' });
+    return h('p', { class: 'warn small', text: 'Your data is encrypted with this passphrase. If you forget it, your data cannot be recovered: without a recovery key or a backup file, the only way back in is to erase everything and start over. There is no backdoor.' });
   }
 
   // ---------- state ----------
@@ -502,7 +502,49 @@
       h('div', { class: 'row' },
         btn('Restore from a backup file', function () { lockPath = 'restore'; restorePick = null; notice = null; render(); }, '', { id: 'path-restore' }),
         btn('Use my Google Drive copy', function () { lockPath = 'drive'; notice = null; render(); }, '', { id: 'path-drive' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths);
+    var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
+      h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
+      h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths, reset);
+  }
+  // v2.6.0: Start over from the lock screen, for an owner who forgot the passphrase. No passphrase is asked for; typing RESET guards it,
+  // and the dialog says what it erases and what it cannot reach. eraseHere() is shared with Settings > Wipe all data.
+  var RESET_WORD = 'RESET';
+  function startOverDialog() {
+    var typed = h('input', { type: 'text', id: 'reset-confirm', autocomplete: 'off' });
+    openDialog({
+      title: 'Erase everything and start over?', yes: 'Erase everything', danger: true,
+      body: [h('p', { class: 'mut', id: 'reset-what', text: 'This permanently erases everything LifeOS keeps in this browser: your vault, the private vault, notes, projects, settings and history. It cannot be undone. Without a backup file, none of it can be brought back.' }),
+        h('p', { class: 'mut small', id: 'reset-keeps', text: 'Backup files you saved, and any copies on your NAS or Google Drive, are not touched. They stay locked with the old passphrase.' }),
+        field('Type RESET to confirm', typed)],
+      onYes: function () { return startOver(typed.value); }
+    });
+  }
+  function startOver(word) {
+    if (word !== RESET_WORD) throw new Error('Type RESET exactly to continue.');
+    return eraseHere('LifeOS was erased on this device. Create a new vault to start from zero, or restore a backup file.');
+  }
+  // Erases every LifeOS record in this browser (store.eraseAll), the small settings kept beside the vault (the theme, an unfinished
+  // Google sign-in) and this page's wrong-attempt counters, then shows the first-run screen.
+  function eraseHere(msg) {
+    if (L.sync) L.sync.disconnect();
+    return L.store.eraseAll().then(function () {
+      forgetLocal(function () { return window.localStorage; }); forgetLocal(function () { return window.sessionStorage; });
+      if (L.theme) { try { L.theme.set('auto'); } catch (e) { /* no page to restyle */ } }
+      clearTimeout(idleTimer); idleTimer = null;
+      mainFail = { n: 0, until: 0 }; privFail = { n: 0, until: 0 };
+      vaultExists = false; lockRecover = false; lockPath = 'create'; restorePick = null; driveCopy = null; driveCid = '';
+      view = { name: 'lock' }; notice = { kind: 'ok', text: msg }; hist.lock();
+      setTimeout(render, 0);
+    });
+  }
+  function forgetLocal(get) {
+    try {
+      var st = get(); if (!st) return;
+      var ks = [];
+      for (var i = 0; i < st.length; i++) { var k = st.key(i); if (typeof k === 'string' && /^lifeos[.-]/.test(k)) ks.push(k); }
+      ks.forEach(function (k) { st.removeItem(k); });
+    } catch (e) { /* storage blocked: nothing was kept there */ }
   }
   function unlockForm(create) {
     var p1 = h('input', { type: 'password', id: 'pass', autocomplete: create ? 'new-password' : 'current-password', required: true, minlength: create ? '12' : null });
@@ -5059,16 +5101,10 @@
         btn('Wipe all data', function () {
           openDialog({
             title: 'Wipe all data?', yes: 'Wipe everything', danger: true,
-            body: [h('p', { class: 'mut', text: 'This permanently deletes the vault from this device. Type WIPE to confirm.' }), field('Confirmation', typed)],
+            body: [h('p', { class: 'mut', text: 'This permanently erases everything LifeOS keeps in this browser: the vault, the private vault, notes and settings. Backup files and copies on your NAS or Google Drive are not touched. Type WIPE to confirm.' }), field('Confirmation', typed)],
             onYes: function () {
               if (typed.value !== 'WIPE') throw new Error('Type WIPE exactly to continue.');
-              if (L.sync) L.sync.disconnect();
-              return commit(null, 'wipe').catch(function () {}).then(function () { return L.store.wipe(); }).then(function () {
-                try { L.store.lock(); } catch (e) { /* already locked */ }
-                clearTimeout(idleTimer); idleTimer = null;
-                vaultExists = false; view = { name: 'lock' }; notice = { kind: 'ok', text: 'All data wiped.' }; hist.lock();
-                setTimeout(render, 0);
-              });
+              return eraseHere('All data wiped.');
             }
           });
         }, 'bad', { id: 'wipe-btn' }))));
