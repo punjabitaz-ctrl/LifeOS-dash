@@ -1,0 +1,21 @@
+// LifeOS at https://dashboard.tazabbas.com (v2.6.0, owner request 5 Dec 2026: "use dashboard.tazabbas.com").
+// A Worker with static assets only: no Worker script, nothing runs on the server. It serves the folder `site/` that
+// `node build.mjs && node scripts/site.mjs` makes. This file sits here, not at the repository root, so it can never
+// change the existing Worker that deploys from the root (docs/RUNBOOK.md, "How the live copy deploys").
+// The Cloudflare Access application for dashboard.tazabbas.com must exist before the first deploy (docs/RUNBOOK.md).
+{
+  "name": "lifeos-dashboard",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../../site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  // The only address is the custom domain, which Access protects. No workers.dev address and no preview addresses,
+  // because those would sit outside the Access application.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "dashboard.tazabbas.com", "custom_domain": true }
+  ]
+}

@@ -1030,3 +1030,11 @@ The browser smokes (test/smoke-notes.mjs and the notes step of test/smoke-leaks.
 - An older service answers 404 to these routes; the app reports it as older and writes nothing, so a slotted vault can never fall back onto the first copy's routes.
 - The lock-screen Drive install tries at most the 5 newest copies, each size-checked before download, and keeps nothing unless one opens with the passphrase.
 - Tests: test/v260-slots.test.mjs, server/test/slots.test.mjs.
+
+## v2.6.0 Live, Work, People and dashboard.tazabbas.com (5 Dec 2026)
+- Navigation: no data changes and no schema change. The two new People lists (`L.social.peopleIn`) read only the state they are given, so a private client or episode links nobody while the private vault is closed; rows go through the same private marker as other people rows. The last area seen in each group is kept in memory for the session only, as a view key, never stored or synced. History entries stay view keys only (`v:guests`, `v:contacts`).
+- Second address: `deploy/dashboard/wrangler.jsonc` is a static-assets Worker with no script, no bindings and no variables. Its only address is the custom domain; `workers_dev` and `preview_urls` are off, because either would answer outside the Access application. The runbook has the Access application made before the first deploy and a private-window check that the sign-in shows. The config sits in a subfolder so the existing Worker, which deploys from the root with no config, cannot read it (test/v130 keeps the root free of wrangler files).
+- `site/` holds only runtime files (start page, `_headers`, robots.txt, page, service worker, manifest, icons); `scripts/site.mjs` refuses a stale or missing build, so the address never serves a page older than its sources. The manifest keeps `crossorigin="use-credentials"` (SEC-98) and the service worker still keeps nothing that is not the version shell, so an Access sign-in page is never cached.
+- Every page sends `X-Robots-Tag: noindex, nofollow, noarchive`, and robots.txt disallows every crawler, GPTBot by name. These are on top of Access, not instead of it.
+- Not done: an independent review of this delta, and a run on a real Android phone behind Access.
+- Tests: test/v260-groups.test.mjs, test/v260-deploy.test.mjs.

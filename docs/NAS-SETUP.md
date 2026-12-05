@@ -6,7 +6,7 @@ Names below are the defaults in `config/hosts.json`. Change a name there, rebuil
 
 | Role | Default name | Where it runs |
 |---|---|---|
-| App | `lifeos.tazabbas.com` | Cloudflare Worker behind Access (as today) |
+| App | `dashboard.tazabbas.com` | Cloudflare Worker behind Access (as today) |
 | Sync service | `sync.lifeos.tazabbas.com` | NAS |
 | Small model | `ai-nas.lifeos.tazabbas.com` | NAS (see docs/AI-SETUP.md) |
 | Stronger model | `ai-pc.lifeos.tazabbas.com` | PC (see docs/AI-SETUP.md) |
@@ -23,7 +23,7 @@ Create a dataset for the service, for example `POOL/lifeos`, with two folders: `
 The service is `server/` in this repository: Node built-ins only, nothing to install.
 
 1. Copy the repository (or just `server/`) to the NAS and build the image from the repository root: `docker build -f server/Dockerfile -t lifeos-sync:2.0.0 .`
-2. In Apps, install a custom app by YAML and paste `server/compose.yaml`. Replace the two `/mnt/POOL/lifeos/...` paths with your dataset paths. Set `LIFEOS_APP_ORIGINS` to the app address (`https://lifeos.tazabbas.com`). While you still use the workers.dev copy, add it comma separated (for example `https://lifeos.tazabbas.com,https://your-name.workers.dev`); remove it when you retire that address. CORS allows only the origins listed here.
+2. In Apps, install a custom app by YAML and paste `server/compose.yaml`. Replace the two `/mnt/POOL/lifeos/...` paths with your dataset paths. Set `LIFEOS_APP_ORIGINS` to the app address (`https://dashboard.tazabbas.com`). While you still use the workers.dev copy, add it comma separated (for example `https://dashboard.tazabbas.com,https://your-name.workers.dev`); remove it when you retire that address. CORS allows only the origins listed here.
 3. The service listens on plain http on the NAS. The compose file publishes it on `127.0.0.1:8787` only, for Caddy on the same machine. Do not publish it to the internet and open no router ports.
 
 Settings are environment variables (or `config/config.json` in the config folder): `LIFEOS_APP_ORIGINS`, `LIFEOS_DATA_DIR`, `LIFEOS_CONFIG_DIR`, `LIFEOS_PORT`, `LIFEOS_HOST`, `LIFEOS_TRUST_PROXY=1` (behind Caddy, so rate limits use the real client address). Limits: 64 MB per vault copy or archive file, 2 uploads read at a time (`maxUploads` in config.json, at most 16), 30 vault versions kept, 200 archive files, 20 devices, rate limits per client.
@@ -70,7 +70,7 @@ LifeOS 2.6.0 lets a vault keep its own copy beside one it cannot open (for examp
 4. Device tokens are shared: the same token reaches every copy, and each copy is still only readable with its own passphrase.
 
 ## 8. Moving the vault to the new app address
-Browser storage belongs to one address, so the vault does not follow you to `lifeos.tazabbas.com` by itself. Either way, the old address keeps working until you retire it.
+Browser storage belongs to one address, so the vault does not follow you to `dashboard.tazabbas.com` by itself. Either way, the old address keeps working until you retire it.
 - Backup and restore: on the old address, Settings, export an encrypted backup. On the new address, on the lock screen, restore from that backup with its passphrase (a recovery key works too). Then create a NAS token for the new address and sync.
 - Or Google Drive: add the new origin to your Google OAuth client (authorised origin and redirect URI, docs/SYNC-SETUP.md), connect Drive on the new address and use the Drive copy as the first vault on the lock screen.
 A restored or downloaded copy never brings another device's NAS token: each browser creates its own.

@@ -895,3 +895,21 @@ The owner, on whether a new vault may replace an old NAS or Drive copy: "no repl
 - NAS: the first copy keeps `/v1/vault`, `/v1/notes`, `/v1/versions`, `/v1/archive`. A vault with a slot uses `/v1/s/<slot>/...` for the same routes; `/v1/health` stays shared and reports `slots: true`. The service keeps each slot in `data/slots/<slot>/` (vault, versions, notes, archives), made on its first write, at most 20 (`MAX_SLOTS`, then 507 FULL). An unwritten slot reads as empty. A service older than 2.6.0 answers 404 to these routes; the app then says the service is older, that this vault was not synced there and nothing there changed, and points to NAS-SETUP section 7b.
 - Merging old data is its own later step and needs the old copy's passphrase: save the old copy as a file (NAS history) or install it on another device, then bring the parts wanted across. No merge tool is built in 2.6.0.
 - Tests: test/v260-slots.test.mjs, server/test/slots.test.mjs.
+
+### Live, Work, People (owner decision, 5 Dec 2026)
+The owner: "I want to group the tabs in lifeos by "Live, Work, People"", then, on the placement asked about: personal money under Live and the LLC's Business under Work ("yes thats right"), "people should cover guests and contacts too", Learning and Goals "under Live", and the phone bar Overview, Live, Work, People ("thats right").
+- Groups (`L.nav.GROUPS`, in this order). Live: Money, Assets, By country, Health, Wellbeing, Home and property, Admin, Learning, Goals, Activities. Work: Projects and pipeline (the Work area, renamed so it is not the same word as its group), Command center, Job search, Business, AYiN and clients, Podcasts, Websites, Progress. People: All people (the Social area, now called People), Podcast guests, Work contacts.
+- Outside the groups: Overview, Notes, and the tools Review, Memory, Private vault, Settings.
+- Phone (under 820 px): the bottom bar is Overview, Live, Work, People and More. A group opens a sheet of its areas; More holds Notes, the tools and search. The group of the current screen is marked current.
+- Wide: the tabs are Overview, Notes, Live, Work, People, Review, Memory, Settings; the Private vault stays in the header. A row under the tabs lists the areas of the current group. A group tab opens the area of that group seen last in this session (in memory only, never stored), else its first area.
+- Podcast guests are the people on any podcast episode; Work contacts are the people linked to a client, a pipeline item or a project (`L.social.peopleIn`). Archived people are left out; a private client or episode counts only while the private vault is open. Details opens the same person screen, and Back returns to the list. The history keys are `v:guests` and `v:contacts`. No data changes, so the schema stays 26.
+- The tour's Getting around step says this, and By country is opened "from Assets or from Live". Tests: test/v260-groups.test.mjs.
+
+### dashboard.tazabbas.com (owner request, 5 Dec 2026)
+The owner: "i want to deploy lifeos the same way using a cloudflare worker and a subdomain to test it and install it on my android phone", then "use dashboard.tazabbas.com instead".
+- A second Worker, static assets only, named `lifeos-dashboard`, set by `deploy/dashboard/wrangler.jsonc`: the custom domain `dashboard.tazabbas.com`, `workers_dev` and `preview_urls` off, no script. Kept out of the repository root so the existing Worker, which deploys from the root with no config, cannot pick it up.
+- It serves `site/`, made by `scripts/site.mjs` after the build: index.html, `_headers`, robots.txt and the built app (page, service worker, manifest, icons). The script refuses to run on a stale build. `site/` is not committed.
+- Its own Access application, made before the first deploy (docs/RUNBOOK.md). The manifest and service worker work behind Access as before (credentials on the manifest fetch, nothing but the shell kept by the worker).
+- Every page sends `X-Robots-Tag: noindex, nofollow, noarchive` (both addresses), and robots.txt disallows every crawler, GPTBot by name.
+- `config/hosts.json` app is now `dashboard.tazabbas.com`; the sync and model host names are unchanged. The NAS compose file's `LIFEOS_APP_ORIGINS` example follows. Tests: test/v260-deploy.test.mjs.
+

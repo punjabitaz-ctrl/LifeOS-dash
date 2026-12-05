@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       # The one origin allowed by CORS: the app's address. Add the workers.dev address, comma separated, only while you still use it.
-      LIFEOS_APP_ORIGINS: "https://lifeos.tazabbas.com"
+      LIFEOS_APP_ORIGINS: "https://dashboard.tazabbas.com"
     ports:
       - "127.0.0.1:8787:8787"           # Caddy on the same machine reaches it here
     volumes:

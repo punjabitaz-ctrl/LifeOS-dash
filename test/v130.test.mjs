@@ -410,7 +410,7 @@ async function live(o, env, argv) {
 }
 nodeTest('B3 check-live: passes when headers and the page CSP match; the token goes in the two Access headers only, redirects are not followed', async () => {
   const r = await live();
-  assert.equal(r.code, 0); assert.match(r.out, /^PASS: 6 headers match/); assert.equal(r.calls.length, 1);
+  assert.equal(r.code, 0); assert.match(r.out, /^PASS: 7 headers match/ /* v2.6.0 adds X-Robots-Tag */); assert.equal(r.calls.length, 1);
   assert.equal(r.calls[0].url, 'https://live.example.test/dist/lifeos'); assert.equal(r.calls[0].init.redirect, 'manual');
   assert.equal(r.calls[0].init.headers['CF-Access-Client-Id'], ID); assert.equal(r.calls[0].init.headers['CF-Access-Client-Secret'], SECRET);
   assert.ok(!r.out.includes(ID) && !r.out.includes(SECRET));

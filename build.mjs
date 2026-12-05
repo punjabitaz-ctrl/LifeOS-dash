@@ -110,6 +110,8 @@ export function headersFor(csp) {
     '  Referrer-Policy: no-referrer',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()',
     '  Cross-Origin-Opener-Policy: same-origin',
+    // v2.6.0: LifeOS is private (owner decision, 24 Nov 2026), so no page of it is indexed, followed or archived, on any address.
+    '  X-Robots-Tag: noindex, nofollow, noarchive',
     '',
     '/',
     '  Cache-Control: no-cache',

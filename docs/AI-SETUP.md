@@ -27,7 +27,7 @@ Pick models yourself. Model names change often, so check the current options in 
 
 On each machine (NAS and PC):
 1. Install Ollama and pull a model (`ollama pull <model name>`).
-2. Allow calls from the app address only: set `OLLAMA_ORIGINS` to the exact app origin (scheme and host, no path), for example `OLLAMA_ORIGINS=https://lifeos.tazabbas.com`. Do not use `*`. Add the workers.dev origin, comma separated, only while you still use it. Restart Ollama. Keep Ollama listening on the machine's own address (`127.0.0.1:11434`) and let Caddy be the only way in.
+2. Allow calls from the app address only: set `OLLAMA_ORIGINS` to the exact app origin (scheme and host, no path), for example `OLLAMA_ORIGINS=https://dashboard.tazabbas.com`. Do not use `*`. Add the workers.dev origin, comma separated, only while you still use it. Restart Ollama. Keep Ollama listening on the machine's own address (`127.0.0.1:11434`) and let Caddy be the only way in.
 3. Caddy: the `ai-nas` block in `server/Caddyfile.example` shows the shape (Cloudflare DNS challenge, token from the environment). On the PC use the `ai-pc` name and the PC's own Tailscale address in Cloudflare DNS (DNS only, never proxied).
 4. In LifeOS, Settings, AI provider: choose Mode "NAS model" or "PC model", type the model name, Save provider, then press Test connection. Each host also has its own Test button under "Home model hosts".
 5. Optional fallback: choose "Try the NAS model if the first one cannot be reached" (or the PC one). It is used only when the first host cannot be reached or times out (for example the PC is off), never after an error reply, and it needs that host's model name filled in.
