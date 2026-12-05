@@ -65,7 +65,7 @@ test('toggle and move: pure, capped, clamped at the ends', () => {
 
 test('value: every key number works on an empty vault, opens its own area, and a failure shows a dash instead of breaking', () => {
   const s = S.validateState(clone(S.defaultState()));
-  const viewKeys = N.BAR.concat(N.MORE).map((x) => x.key);
+  const viewKeys = N.all(); // v2.6.0: the bar now holds groups, so every area comes from N.all()
   for (const m of Ov.METRICS) {
     const v = Ov.value(s, m.id, TODAY);
     assert.equal(v.id, m.id); assert.equal(v.area, m.label);

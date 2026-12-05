@@ -333,7 +333,7 @@ test('arriving: a search hit opens its note; the tab shows the list; unsaved cha
 test('wiring: Notes tab after Overview, Notes in More, routes, search hits, the leave guard, lock and private close, restore line, layout', () => {
   const app = src('src/ui/app.js'), nav = L.nav, build = src('build.mjs');
   assert.deepEqual(nav.TABS.slice(0, 2).map((x) => x.label), ['Overview', 'Notes']);
-  assert.deepEqual(nav.BAR.map((x) => x.label), ['Overview', 'Money', 'Work', 'Health'], 'the bottom bar is unchanged');
+  assert.deepEqual(nav.BAR.map((x) => x.label), ['Overview', 'Live', 'Work', 'People'], 'v2.6.0: the bottom bar is Overview and the three groups');
   assert.equal(nav.MORE[0].key, 'notes');
   assert.ok(nav.KEYS.has('notes')); assert.deepEqual(nav.viewOf('notes'), { name: 'notes' }); assert.equal(nav.keyOf({ name: 'notes', open: 'x' }), 'notes');
   assert.ok(app.includes(": view.name === 'notes' && L.notesUI ? L.notesUI.screen(notesCtx())"));

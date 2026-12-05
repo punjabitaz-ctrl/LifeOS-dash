@@ -62,7 +62,7 @@ async function run(label, viewport) {
     await layout(where + ' dashboard');
   };
   const noticeIs = (msg) => page.waitForSelector('.notice:has-text("' + msg + '")', T);
-  const openSocial = async () => { await dash(); await page.click('.tile[data-domain="social"]'); await page.waitForSelector('h1:has-text("Social")', T); };
+  const openSocial = async () => { await dash(); await page.click('.tile[data-domain="social"]'); await page.waitForSelector('h1:has-text("People")', T); };
   const openPerson = async (name) => { await openSocial(); await page.click('.soc-person-row[data-person="' + name + '"] .soc-details, .soc-person-row[data-person="' + name + '"] button'); await page.waitForSelector('h1:has-text("' + name + '")', T); };
   const stats = async (w, where) => { for (const [id, v] of Object.entries(w)) await expectText('#' + id, v); await layout(where); };
   async function addPerson(f) {

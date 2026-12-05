@@ -282,7 +282,7 @@ test('wiring: the By country screen, nav, build order, search area; nothing is f
   assert.match(build, /'business', 'countries', 'clients'/);
   assert.ok(/view\.name === 'countries' \? countriesScreen\(s\)/.test(ui));
   for (const id of ['cn-chips', 'cn-year', 'cn-assets', 'cn-taxes', 'cn-accounts', 'cn-profile', 'cn-records', 'cn-r-form', 'cn-settings', 'cn-c-form', 'aw-by-country', 'aw-unconverted', 'ac-country', 'ac-currency', 'ac-edit-country', 'tx-country']) assert.ok(ui.includes("'" + id + "'"), id);
-  assert.ok(/MORE = Object\.freeze\(\[\['notes', 'Notes'\], \['v:assets', 'Assets'\], \['countries', 'By country'\]/.test(src('src/core/nav.js')));
+  assert.ok(/\['v:money','Money'\],\['v:assets','Assets'\],\['countries','By country'\]/.test(src('src/core/nav.js').replace(/,\s+/g, ',')), 'By country sits after Assets in Live (v2.6.0)');
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|import\(/.test(core), 'countries.js makes no request');
   assert.ok(/LifeOS never looks rates up/.test(ui));
   const block = ui.slice(ui.indexOf('// ---------- v2.4.0 taxes and assets by country'), ui.indexOf('// ---------- insights and AI'));

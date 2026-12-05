@@ -419,25 +419,47 @@
 
   // ---------- navigation (v1.4.0 B5) ----------
   function isNarrow() { try { return !!(narrowMQ ? narrowMQ.matches : window.innerWidth < 820); } catch (e) { return window.innerWidth < 820; } }
-  // Under 820 px: the bottom bar (Overview, Money, Work, Health, More). Wider: tabs for the main areas (L.nav.TABS) and More for the rest.
+  // v2.6.0: the areas sit in three groups, Live, Work and People (L.nav.GROUPS). Under 820 px the bottom bar holds Overview, Live, Work,
+  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search. Wider, the top row holds Overview, Notes,
+  // the groups and the tools, and the row under it lists the areas of the group the current screen is in. A group tab opens the area of
+  // that group seen last in this session (kept in memory only), else its first area.
+  var lastInGroup = {};
   function mainNav() {
-    var key = L.nav.keyOf(view);
-    var narrow = isNarrow(), list = narrow ? L.nav.BAR : L.nav.TABS, rest = narrow ? L.nav.MORE : L.nav.TABS_MORE;
-    var inList = list.some(function (x) { return x.key === key; });
+    var key = L.nav.keyOf(view), cur = L.nav.groupOf(key);
+    if (cur) lastInGroup[cur] = key;
+    var narrow = isNarrow(), list = narrow ? L.nav.BAR : L.nav.TABS;
     var btns = list.map(function (n) {
+      if (n.group) {
+        return h('button', { type: 'button', class: 'navbtn navgroup', id: 'nav-' + n.group, text: n.label, 'data-group': n.group, 'aria-haspopup': narrow ? 'dialog' : null, 'aria-current': n.group === cur ? 'page' : null,
+          onclick: function () { if (narrow) groupSheet(n.group); else goKey(lastInGroup[n.group] || L.nav.group(n.group).items[0].key); } });
+      }
       return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } });
     });
-    btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inList ? null : 'page', onclick: function () { moreSheet(rest); } }));
-    return h('nav', { class: narrow ? 'nav bar' : 'nav', 'aria-label': 'Main' }, btns);
+    if (narrow) {
+      var inMore = L.nav.MORE.some(function (x) { return x.key === key; }) || (!cur && !list.some(function (x) { return x.key === key; }));
+      btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inMore ? 'page' : null, onclick: function () { moreSheet(L.nav.MORE); } }));
+      return h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns);
+    }
+    var top = h('nav', { class: 'nav', 'aria-label': 'Main' }, btns);
+    if (!cur) return top;
+    var g = L.nav.group(cur);
+    return h('div', { class: 'navwrap' }, top, h('nav', { class: 'nav subnav', id: 'subnav', 'data-group': cur, 'aria-label': g.label }, g.items.map(function (n) {
+      return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } });
+    })));
+  }
+  function sheetList(id, list) {
+    var key = L.nav.keyOf(view);
+    return h('ul', { class: 'sheetlist', id: id }, list.map(function (n) {
+      return h('li', null, h('button', { type: 'button', class: 'btn sheetbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { closeDialog(); goKey(n.key); } }));
+    }));
   }
   function moreSheet(list) {
-    var key = L.nav.keyOf(view);
-    openDialog({
-      title: 'More', sheet: true,
-      body: [searchBox('ms', function () { closeDialog(); }), h('ul', { class: 'sheetlist', id: 'more-list' }, (Array.isArray(list) ? list : L.nav.MORE).map(function (n) {
-        return h('li', null, h('button', { type: 'button', class: 'btn sheetbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { closeDialog(); goKey(n.key); } }));
-      }))]
-    });
+    openDialog({ title: 'More', sheet: true, body: [searchBox('ms', function () { closeDialog(); }), sheetList('more-list', Array.isArray(list) ? list : L.nav.MORE)] });
+  }
+  function groupSheet(gk) {
+    var g = L.nav.group(gk);
+    if (!g) return;
+    openDialog({ title: g.label, sheet: true, body: [sheetList('group-list', g.items)] });
   }
   // A newer version waits for this tap. Reloading locks the app, so while unlocked it asks first.
   function updateBanner() {
@@ -2344,7 +2366,7 @@
 
     var trend = h('div', { class: 'card' }, h('h2', { text: 'Outcomes completed, last 8 weeks' }), trendChart(L.metrics.series(s, 'work', 8, t)));
     var cc = carryCard(s, wk, render);
-    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Work' }), h('span', { class: 'row' }, btn('Job search', function () { go('domain', { domain: 'work', jobs: true }); }, 'pri', { id: 'open-jobs' }), btn('Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'pri', { id: 'open-revenue' }))), stats,
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Projects and pipeline' }), h('span', { class: 'row' }, btn('Job search', function () { go('domain', { domain: 'work', jobs: true }); }, 'pri', { id: 'open-jobs' }), btn('Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'pri', { id: 'open-revenue' }))), stats,
       oCard, cc, pCard, lCard, trend,
       details('work-data', 'Entries and CSV', [
         h('div', { class: 'row' },
@@ -2473,7 +2495,7 @@
         });
       }
     }, f2.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'ja-add', text: 'Add application' }));
-    return h('div', null, btn('Back to Work', function () { go('domain', { domain: 'work' }); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Job search' }), btn('Open Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'sm', { id: 'js-open-revenue' })),
+    return h('div', null, btn('Back to Projects and pipeline', function () { go('domain', { domain: 'work' }); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Job search' }), btn('Open Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'sm', { id: 'js-open-revenue' })),
       h('p', { class: 'mut small', text: 'Your applications are the job items in your Work pipeline. Numbers only; nothing here is sent anywhere.' }),
       stats, weekCard, funnelCard,
       h('div', { class: 'card', id: 'js-apps' }, h('h2', null, 'Applications (' + jobs.length + ') ', lockMark(['pipeline', 'people', 'contacts'])), jobs.length ? board : h('p', { class: 'mut', id: 'js-none', text: 'No applications yet. Add one below or import a tracker CSV.' })),
@@ -4385,12 +4407,13 @@
       h('h3', { text: 'Projects (' + projs.length + ')' }),
       projs.map(function (x) { return h('div', { class: 'item soc-proj', 'data-title': x.name }, h('div', null, h('span', { class: 'entry-t', text: x.name })), btn('Unlink', function () { actDo({ run: function (y) { A.unlinkProject(y, p.id, x.id); }, audit: 'person unlink' }, 'Unlinked. Nothing was deleted.'); }, 'sm soc-unlink-proj', { 'aria-label': 'Unlink ' + x.name })); }),
       linkPicker((s.projects || []).filter(function (x) { return !x.archived; }), p.projectIds, 'project', A.linkProject, function (x) { return x.name; }));
-    return h('div', null, btn('Back to Social', function () { view.person = null; render(); }, 'sm back', { id: 'soc-back' }), h('h1', { text: p.name }), h('div', { class: 'card', id: 'soc-person' }, head, h('div', { class: 'row' }, top)),
+    return h('div', null, btn(view.people === 'guests' ? 'Back to Podcast guests' : view.people === 'contacts' ? 'Back to Work contacts' : 'Back to People', function () { view.person = null; render(); }, 'sm back', { id: 'soc-back' }), h('h1', { text: p.name }), h('div', { class: 'card', id: 'soc-person' }, head, h('div', { class: 'row' }, top)),
       editCard, logCard, datesCard, factsCard, workCard, guestEpisodesCard(s, p));
   }
   function socialScreen(s) {
     var A = L.social;
     if (view.person) { var pp = personById(s, view.person); if (pp) return personScreen(s, pp); view.person = null; }
+    if (view.people === 'guests' || view.people === 'contacts') return peopleView(s, view.people);
     var t = today(), wk = L.metrics.weekStart(t);
     if (!A.current(s)) return socialIntro(s, t);
     var sm = A.summary(s, t), ros = A.roster(s, t);
@@ -4417,9 +4440,35 @@
       }))) : null,
       h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { return commit(function (x) { A.addGroup(x, gn.value, gc.value); }, 'social group add').then(function () { view.open = 'soc-groups'; gn.value = ''; setNotice('ok', 'Group added.'); render(); }); }); } },
         field('New group name', gn), field('Days between contacts', gc), h('button', { type: 'submit', class: 'btn', id: 'soc-g-add', text: 'Add group' }))], view.open === 'soc-groups');
-    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'Social' }),
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'People' }),
       h('p', { class: 'mut small', text: 'Dates and counts only. Nothing is logged, snoozed or archived unless you tap it.' }), stats,
       A.ambiguousNames(s) ? h('p', { class: 'small', id: 'soc-ambiguous', text: 'Two or more people share a name, so activities naming it count for none of them. Rename one to fix this.' }) : null, odCard, soonCard, groupCard, gCard, peopleCard(s, t), unlinkedCard(s), olderCard(s));
+  }
+  // v2.6.0 (owner, 5 Dec 2026): People covers podcast guests and work contacts too. Both lists are views of the same people records:
+  // a guest is a person on any episode, a work contact a person linked to a client, a pipeline item or a project. Nothing is copied.
+  // v2.6.0: Podcast guests and Work contacts, the two lists in the People group (L.social.peopleIn). Details opens the same person screen.
+  function peopleView(s, kind) {
+    var t = today(), last = L.social.lastContacts(s, t);
+    var rows = L.social.peopleIn(s, kind).map(function (r) {
+      var what = [];
+      if (kind === 'guests') what.push(r.episodes + (r.episodes === 1 ? ' episode' : ' episodes'));
+      else {
+        if (r.clients.length) what.push(r.clients.join(', '));
+        if (r.pipeline) what.push(r.pipeline + (r.pipeline === 1 ? ' pipeline item' : ' pipeline items'));
+        if (r.projects) what.push(r.projects + (r.projects === 1 ? ' project' : ' projects'));
+      }
+      return { p: r.person, what: what.join(', ') };
+    });
+    var title = kind === 'guests' ? 'Podcast guests' : 'Work contacts';
+    var why = kind === 'guests' ? 'People you added as a guest on a podcast episode.' : 'People linked to a client, a pipeline item or a project.';
+    var none = kind === 'guests' ? 'No guests yet. Add guests to an episode on the Podcasts screen.' : 'No work contacts yet. Link a person to a client on AYiN and clients, or to a pipeline item or project from the person\'s details.';
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: title }), btn('All people', function () { go('domain', { domain: 'social' }); }, 'sm', { id: 'ppl-all' })),
+      h('p', { class: 'mut small', text: why }),
+      h('div', { class: 'card', id: 'ppl-' + kind }, h('h2', { text: title + ' (' + rows.length + ')' }), rows.length ? rows.map(function (r) {
+        var lc = last.get(r.p.id);
+        return h('div', ROW({ class: 'item ppl-row', 'data-person': r.p.name }, 'people', r.p), h('div', null, h('span', { class: 'entry-t', text: r.p.name }), h('p', { class: 'small mut', text: r.what + '. ' + (lc ? 'Last contact ' + lc.date : 'No contact yet') + '.' })),
+          btn('Details', function () { go('domain', { domain: 'social', people: kind, person: r.p.id }); }, 'sm', { 'aria-label': 'Details for ' + r.p.name }));
+      }) : h('p', { class: 'mut', text: none })));
   }
   function addPersonForm(s, t) {
     var A = L.social;
@@ -4495,7 +4544,7 @@
     kids.push(details('soc-groups', 'Add a custom group', [h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { return commit(function (x) { A.addGroup(x, gn.value, gc.value); }, 'social group add').then(function () { view.open = 'soc-groups'; setNotice('ok', 'Group added.'); render(); }); }); } },
       field('Group name', gn), field('Days between contacts', gc), h('button', { type: 'submit', class: 'btn', id: 'soc-g-add', text: 'Add group' }))], view.open === 'soc-groups'));
     kids.push(details('soc-add', 'Add a person', [addPersonForm(s, t)], true));
-    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'Social' }), kids, socialFromActivities(s, t), olderCard(s));
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'People' }), kids, socialFromActivities(s, t), olderCard(s));
   }
   // Weekly review step: who became overdue this week, who is due next week, contacts made. Offers only.
   function reviewSocialCard(s, wk, t) {
@@ -5262,7 +5311,7 @@
       h('p', { class: 'mut small', text: 'Expected income is not counted in Money until you mark it received.' }),
       items.length ? items.map(function (x) { return expectedRow(s, x, ['received', 'move', 'writeoff']); }) : h('p', { class: 'mut', text: 'No expected income' + (sc.kind === 'all' ? '.' : ' for this line.') }));
     return h('div', null,
-      btn('Back to Work', function () { go('domain', { domain: 'work' }); }, 'sm back'),
+      btn('Back to Projects and pipeline', function () { go('domain', { domain: 'work' }); }, 'sm back'),
       h('div', { class: 'row sp' }, h('h1', { text: 'Revenue' }), lockMark(['entries', 'projects', 'recurring'])),
       h('div', { class: 'card' }, field('Period', perSel), per === 'custom' ? h('div', { class: 'row' }, field('From', cf), field('To', ct)) : null,
         rerr ? h('p', { class: 'small bad-t', role: 'alert', text: rerr }) : null,
@@ -5937,7 +5986,7 @@
       h('h3', { text: 'Tax set-aside' }), taxBlock,
       h('div', { class: 'row' }, btn('Open Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'sm', { id: 'cl-open-revenue' }), btn('Open Business', function () { go('business'); }, 'sm', { id: 'cl-open-business' })));
   }
-  // Entry points on desktop (the phone reaches the same screens from the More sheet).
+  // Entry points between the three screens (each is also in the Work group, on the phone and on a wide screen).
   function mediaLinks() {
     return h('div', { class: 'row media-links' }, btn('AYiN and clients', function () { go('clients'); }, 'sm', { id: 'go-clients' }), btn('Podcasts', function () { go('podcasts'); }, 'sm', { id: 'go-podcasts' }), btn('Websites', function () { go('websites'); }, 'sm', { id: 'go-websites' }));
   }

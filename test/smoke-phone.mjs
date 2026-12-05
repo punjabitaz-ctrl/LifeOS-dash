@@ -123,14 +123,15 @@ async function run(label, viewport) {
       await noHScroll(page, 'dashboard');
     });
     if (mobile) {
-      await s('bottom bar: five items, labels at least 14 px, targets at least 44 px, current area marked', async () => {
+      await s('bottom bar: Overview, Live, Work, People and More, labels at least 14 px, targets at least 44 px, current area marked', async () => {
         const info = await page.evaluate(() => [...document.querySelectorAll('.nav.bar button')].map((b) => ({ t: b.textContent, fs: parseFloat(getComputedStyle(b).fontSize), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height, cur: b.getAttribute('aria-current') })));
-        if (info.map((x) => x.t).join() !== 'Home,Money,Work,Health,More') throw new Error('bar: ' + info.map((x) => x.t));
+        if (info.map((x) => x.t).join() !== 'Overview,Live,Work,People,More') throw new Error('bar: ' + info.map((x) => x.t));
         for (const x of info) if (x.fs < 14 || x.w < 44 || x.h < 44) throw new Error(x.t + ' ' + x.fs + 'px ' + Math.round(x.w) + 'x' + Math.round(x.h));
-        if (info[0].cur !== 'page') throw new Error('Home is not marked current');
+        if (info[0].cur !== 'page') throw new Error('Overview is not marked current');
         await page.click('#nav-more'); await page.waitForSelector('#more-list', T);
         const bad = await a11y(page); if (bad.length) throw new Error(bad.join('; '));
-        const n = await page.locator('#more-list button').count(); if (n !== 18) throw new Error('More lists ' + n + ' areas');
+        const n = await page.locator('#more-list button').count(), want = await page.evaluate(() => globalThis.LifeOS.nav.MORE.length);
+        if (n !== want) throw new Error('More lists ' + n + ' areas, not ' + want);
         await page.keyboard.press('Escape'); await page.waitForSelector('#more-list', { state: 'detached', timeout: 5000 });
       });
       // v1.4.0 audit: the checker itself must fail on a missing name, a missing label and a target under 44 px, or its passes prove nothing
@@ -148,14 +149,17 @@ async function run(label, viewport) {
         if ((await a11y(page)).length) throw new Error('probes left behind');
       });
       await s('every area is two taps from anywhere, and the history entry holds only a view name', async () => {
-        const KEYS = await page.evaluate(() => globalThis.LifeOS.nav.MORE.map((m) => [m.label, m.key]));
+        // v2.6.0: an area is its group (or More), then the area in that sheet
+        const KEYS = await page.evaluate(() => { const N = globalThis.LifeOS.nav; return N.MORE.map((m) => [m.label, m.key, 'more']).concat(...N.GROUPS.map((g) => g.items.map((m) => [m.label, m.key, g.key]))); });
         for (const start of ['Overview', 'Settings']) {
-          for (const [label, key] of KEYS) {
-            await navTo(page, start); await page.click('#nav-more'); await page.click('#more-list button[data-key="' + key + '"]');
+          for (const [label, key, where] of KEYS) {
+            await navTo(page, start);
+            const open = where === 'more' ? '#nav-more' : '#nav-' + where, list = where === 'more' ? '#more-list' : '#group-list';
+            await page.click(open); await page.click(list + ' button[data-key="' + key + '"]');
             await page.waitForSelector('h1', T);
             const st = await histState(page); if (st !== key) throw new Error(label + ' from ' + start + ': history state ' + st + ' (want ' + key + ')');
-            if (await page.locator('#more-list').count()) throw new Error('the sheet stayed open');
-            const cur = await page.getAttribute('#nav-more', 'aria-current'); if (cur !== 'page') throw new Error(label + ': More is not marked current');
+            if (await page.locator(list).count()) throw new Error('the sheet stayed open');
+            const cur = await page.getAttribute(open, 'aria-current'); if (cur !== 'page') throw new Error(label + ': ' + open + ' is not marked current');
             if (!(await page.textContent('h1')).trim()) throw new Error(label + ': no heading');
           }
         }
@@ -274,7 +278,7 @@ async function pwa() {
         const e = L.store.getState().entries.find((x) => x.title === M + ' title'); await L.priv.moveIn('entries', e.id);
       }, PRIVMARK);
       const keys = await page.evaluate(() => globalThis.LifeOS.nav.all());
-      for (const k of keys) { await page.evaluate((key) => { const b = document.querySelector('.nav [data-key="' + key + '"]'); if (b) b.click(); }, k); if (!(await page.locator('.nav [data-key="' + k + '"]').count())) { await page.click('#nav-more'); await page.click('#more-list button[data-key="' + k + '"]'); } await page.waitForSelector('h1', T); }
+      for (const k of keys) { const name = await page.evaluate((key) => globalThis.LifeOS.nav.labelOf(key), k); if (!name) continue; await navTo(page, name); await page.waitForSelector('h1', T); }
       await navTo(page, 'Money'); if (!(await page.textContent('main')).includes(PRIVMARK)) throw new Error('the private marker is not shown, so the check would prove less');
       await navTo(page, 'Overview'); if (!(await page.textContent('main')).includes(ADV_MARK)) throw new Error('markers not shown on the dashboard');
       await page.reload(); await page.waitForSelector('#pass', T); await unlockWith(page);

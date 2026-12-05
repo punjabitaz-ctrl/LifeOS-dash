@@ -417,3 +417,8 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .pg-mini-name{min-width:0;overflow-wrap:anywhere}
 .pg-pick{flex:none;width:100%}
 #pg-plan h3{margin:12px 0 4px;font-size:1rem}
+/* v2.6.0 Live, Work, People: on a wide screen the row under the tabs lists the areas of the current group */
+@media (min-width:820px){
+  .nav.subnav{gap:0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .nav.subnav button{font-size:.86rem;min-height:40px;padding:9px 0}
+}

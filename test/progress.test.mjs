@@ -281,7 +281,7 @@ test('through the vault: an update is applied in one commit, and a private proje
   assert.equal(byName(S.getState(), 'Channel tool').key, 'channel-tool');
 });
 
-test('search, Overview and nav: a Progress area, a Projects key number, a Project progress module and a screen in More', async () => {
+test('search, Overview and nav: a Progress area, a Projects key number, a Project progress module and a screen under Work', async () => {
   const s = world();
   await vault(s);
   const r = Q.query('channel tool');
@@ -293,7 +293,7 @@ test('search, Overview and nav: a Progress area, a Projects key number, a Projec
   assert.equal(v.display, '0 of 2'); assert.equal(v.sub, '1 waiting on you, 2 on the way'); assert.equal(v.key, 'progress');
   assert.ok(Lay.MODULES.some((m) => m.id === 'progress'));
   assert.equal(Lay.isEmpty(fresh(), 'progress'), true); assert.equal(Lay.isEmpty(s, 'progress'), false);
-  assert.ok(N.MORE.some((x) => x.key === 'progress' && x.label === 'Progress'));
+  assert.equal(N.groupOf('progress'), 'work'); assert.equal(N.labelOf('progress'), 'Progress');
 });
 
 test('adversarial text: every marker in a project is typed text that search finds and the update never invents', () => {

@@ -474,7 +474,7 @@ test('search covers clients, shows, episodes, platforms and sites; fixed values 
   assert.equal(Q.AREAS.clients[1], 'clients'); assert.equal(Q.AREAS.podcasts[1], 'podcasts'); assert.equal(Q.AREAS.websites[1], 'websites');
   Q.drop();
 });
-test('at a glance: generic labels and counts only; navigation: the three screens are in the More sheet and resolve both ways', () => {
+test('at a glance: generic labels and counts only; navigation: the three screens are in the Work group and resolve both ways', () => {
   const { state } = buildAdversarial(L); state.invoices[0].dueDate = '2026-11-01';
   const before = Ac.glanceProviders().map((p) => p.id);
   Cl.registerGlance(); Cl.registerGlance();
@@ -485,10 +485,11 @@ test('at a glance: generic labels and counts only; navigation: the three screens
   Ac.unregisterGlanceProvider('client-flags');
   const N = L.nav;
   for (const [label, key] of [['AYiN and clients', 'clients'], ['Podcasts', 'podcasts'], ['Websites', 'websites']]) {
-    assert.ok(N.MORE.some((x) => x.label === label && x.key === key), label);
+    assert.ok(N.group('work').items.some((x) => x.label === label && x.key === key), label); // v2.6.0: Work group, was the More sheet
     assert.deepEqual(N.viewOf(key), { name: key }); assert.equal(N.keyOf({ name: key }), key); assert.ok(N.entryOk(key));
   }
-  assert.ok(N.MORE.findIndex((x) => x.key === 'clients') === N.MORE.findIndex((x) => x.key === 'business') + 1, 'beside Business');
+  const w = N.group('work').items;
+  assert.ok(w.findIndex((x) => x.key === 'clients') === w.findIndex((x) => x.key === 'business') + 1, 'beside Business');
 });
 test('banned patterns: no em dash, no advice wording and no unsafe DOM call in the new code, and every new input comes from the one helper that turns spell check off', () => {
   const files = ['src/core/clients.js', 'src/core/media.js'];

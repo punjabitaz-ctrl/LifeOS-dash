@@ -662,7 +662,7 @@ async function runPriv(label, viewport) {
       await sweep(open);
       if (!open.join('\n').includes(ADV_MARK)) throw new Error('markers not shown while open, so the check proves nothing');
       await nav('Overview'); await page.waitForSelector('.tile', T);
-      await page.click('.tile[data-domain="social"]'); await page.waitForSelector('h1:has-text("Social")', T);
+      await page.click('.tile[data-domain="social"]'); await page.waitForSelector('h1:has-text("People")', T);
       if (!(await dom()).includes(ADV_MARK)) throw new Error('private people not shown while open');
       await nav('Overview'); await page.waitForSelector('.tile', T);
       await page.click('.tile[data-domain="wellbeing"]'); await page.waitForSelector('.wb-area', T);

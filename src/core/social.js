@@ -550,12 +550,32 @@
     return out;
   }
 
+  // v2.6.0: the two lists in the People group (owner decision, 5 Dec 2026: People covers guests and contacts too). Podcast guests are
+  // people on any episode; work contacts are people linked to a client, a pipeline item or a project. Archived people are left out.
+  // It reads only the state it is given, so a private record counts only while the private vault is open.
+  function peopleIn(state, kind) {
+    if (kind !== 'guests' && kind !== 'contacts') throw new Error('Unknown list of people.');
+    const eps = list(state, 'episodes'), cls = list(state, 'clients'), out = [];
+    for (const p of list(state, 'people')) {
+      if (p.archived) continue;
+      if (kind === 'guests') {
+        const episodes = eps.filter((e) => Array.isArray(e.guestIds) && e.guestIds.includes(p.id)).length;
+        if (episodes) out.push({ person: p, episodes });
+        continue;
+      }
+      const clients = cls.filter((c) => Array.isArray(c.personIds) && c.personIds.includes(p.id)).map((c) => c.name);
+      const pipeline = Array.isArray(p.pipelineIds) ? p.pipelineIds.length : 0, projects = Array.isArray(p.projectIds) ? p.projectIds.length : 0;
+      if (clients.length || pipeline || projects) out.push({ person: p, clients, pipeline, projects });
+    }
+    return out.sort((a, b) => a.person.name.localeCompare(b.person.name) || (a.person.id < b.person.id ? -1 : 1));
+  }
+
   L.social = {
     PEOPLE_CAP, GROUP_CAP, CONTACT_CAP, DATES_MAX, LINKS_MAX, FACTS_MAX, NOTE_MAX, FACT_LABEL_MAX, FACT_TEXT_MAX, SOON_DAYS, SNOOZE_DAYS, WEEKS, CHANNELS, DEFAULT_GROUPS, SECRET_MESSAGE,
     nameKey, ambiguousNames, convertible, cleanGroups, cleanPeople, cleanContacts, cleanDates, cleanFacts, legacy, legacyEntries, hasPeople, current, convertEntries,
     cadenceOf, cadenceSource, lastContacts, roster, overdueList, dueSoonList, contactsBetween, contactsThisWeek, summary, byGroup, headline, weekValue, digest, reviewWeek, goalOverdue, goalContacts,
     occurrence, importantDates, search, suggestions,
     addGroup, addSuggestedGroups, updateGroup, deleteGroup, addPerson, updatePerson, setCadence, archivePerson, snooze, unsnooze, logContact, reachedOutToday, deleteContact, contactsOf, unlinkedContacts, deletePerson,
-    addDate, removeDate, addFact, removeFact, factsOf, linkPipeline, unlinkPipeline, linkProject, unlinkProject, peopleForPipeline, peopleForProject, suggestNames, unknownNames,
+    addDate, removeDate, addFact, removeFact, factsOf, linkPipeline, unlinkPipeline, linkProject, unlinkProject, peopleForPipeline, peopleForProject, suggestNames, unknownNames, peopleIn,
   };
 })();

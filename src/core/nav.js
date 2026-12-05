@@ -5,21 +5,38 @@
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DOMAINS = ['money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing'];
   const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries', 'progress'];
-  // The phone bottom bar, and every other area (the More sheet). Each entry is { key, label }; a key is a view key.
-  const BAR = Object.freeze([['dashboard', 'Overview'], ['v:money', 'Money'], ['v:work', 'Work'], ['v:health', 'Health']].map(([key, label]) => Object.freeze({ key: key === 'dashboard' ? 'dashboard' : key, label })));
-  const MORE = Object.freeze([['notes', 'Notes'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['progress', 'Progress'], ['v:goals', 'Goals'], ['v:home', 'Home and property'], ['v:admin', 'Admin'],
-    ['v:learning', 'Learning'], ['v:activities', 'Activities'], ['v:social', 'Social'], ['private', 'Private vault'], ['v:wellbeing', 'Wellbeing'], ['review', 'Review'], ['memory', 'Memory'], ['settings', 'Settings']]
-    .map(([key, label]) => Object.freeze({ key, label })));
-  // The tabs across the top on a wide screen (v2.5.0: Notes right after Overview): the main areas, in the order of the old desktop bar with the six areas it lacked
-  // (By country, Job search, Learning, Goals, Admin, Podcasts). Every other area sits behind More, as on the phone.
-  const TABS = Object.freeze([['dashboard', 'Overview'], ['notes', 'Notes'], ['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:work', 'Work'], ['v:jobs', 'Job search'],
-    ['v:health', 'Health'], ['v:learning', 'Learning'], ['v:goals', 'Goals'], ['business', 'Business'], ['v:admin', 'Admin'], ['clients', 'AYiN and clients'], ['podcasts', 'Podcasts'], ['progress', 'Progress'],
-    ['review', 'Review'], ['memory', 'Memory'], ['settings', 'Settings']].map(([key, label]) => Object.freeze({ key, label })));
-  const TABS_MORE = Object.freeze(MORE.filter((x) => !TABS.some((t) => t.key === x.key)));
-  const KEYS = new Set(['dashboard', 'v:command', 'v:jobs'].concat(NAMES, DOMAINS.map((d) => 'v:' + d)));
+  // v2.6.0 (owner request, 5 Dec 2026): the areas sit in three groups, Live, Work and People. Overview and Notes come first, the tools last.
+  // The owner placed personal Money, Learning and Goals under Live and the LLC's Business under Work; People covers relationships, podcast
+  // guests and work contacts. Podcast guests and Work contacts are two views of the same people records ('v:guests', 'v:contacts').
+  const E = (key, label) => Object.freeze({ key, label });
+  const TOP = Object.freeze([E('dashboard', 'Overview'), E('notes', 'Notes')]);
+  const GROUPS = Object.freeze([
+    ['live', 'Live', [['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:health', 'Health'], ['v:wellbeing', 'Wellbeing'], ['v:home', 'Home and property'],
+      ['v:admin', 'Admin'], ['v:learning', 'Learning'], ['v:goals', 'Goals'], ['v:activities', 'Activities']]],
+    ['work', 'Work', [['v:work', 'Projects and pipeline'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'],
+      ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['progress', 'Progress']]],
+    ['people', 'People', [['v:social', 'All people'], ['v:guests', 'Podcast guests'], ['v:contacts', 'Work contacts']]],
+  ].map(([key, label, items]) => Object.freeze({ key, label, items: Object.freeze(items.map(([k, l]) => E(k, l))) })));
+  const TOOLS = Object.freeze([E('review', 'Review'), E('memory', 'Memory'), E('private', 'Private vault'), E('settings', 'Settings')]);
+  // Every area once, in this order (the Overview shortcuts and search use it).
+  const ALL = Object.freeze(TOP.concat(...GROUPS.map((g) => g.items), TOOLS));
+  // The phone bottom bar: Overview, then the three groups (each opens a sheet of its areas), then More (Notes and the tools, and search).
+  const BAR = Object.freeze([E('dashboard', 'Overview')].concat(GROUPS.map((g) => Object.freeze({ group: g.key, label: g.label }))));
+  const MORE = Object.freeze(ALL.filter((x) => x.key === 'notes' || TOOLS.includes(x)));
+  // The top row on a wide screen: Overview, Notes, the three groups, then the tools (the private vault keeps its button in the top bar).
+  // The row under it lists the areas of the group the current screen is in.
+  const TABS = Object.freeze(TOP.concat(GROUPS.map((g) => Object.freeze({ group: g.key, label: g.label })), TOOLS.filter((x) => x.key !== 'private')));
+  const groupOf = (key) => { const g = GROUPS.find((x) => x.items.some((y) => y.key === key)); return g ? g.key : null; };
+  const group = (gk) => GROUPS.find((x) => x.key === gk) || null;
+  const labelOf = (key) => { const x = ALL.find((y) => y.key === key); return x ? x.label : ''; };
+  // Older names an area had, so a smoke or a habit that says Work or Social still finds it.
+  const ALIASES = Object.freeze({ Work: 'v:work', Social: 'v:social', People: 'v:social' });
+  const find = (name) => { const x = ALL.find((y) => y.label === name); return x ? x.key : (Object.prototype.hasOwnProperty.call(ALIASES, name) ? ALIASES[name] : null); };
+  const KEYS = new Set(['dashboard', 'v:command', 'v:jobs', 'v:guests', 'v:contacts'].concat(NAMES, DOMAINS.map((d) => 'v:' + d)));
   // A view object ({ name, domain, revenue }) to its key, and back. Anything unknown maps to the dashboard.
   function keyOf(view) {
     if (!view || typeof view !== 'object') return 'dashboard';
+    if (view.name === 'domain' && view.domain === 'social' && (view.people === 'guests' || view.people === 'contacts')) return 'v:' + view.people;
     if (view.name === 'domain') return view.domain === 'work' && view.jobs ? 'v:jobs' : view.domain === 'work' && view.revenue ? 'v:command' : (DOMAINS.includes(view.domain) ? 'v:' + view.domain : 'dashboard');
     if (view.name === 'print') return 'business';
     return NAMES.includes(view.name) ? view.name : 'dashboard';
@@ -27,11 +44,12 @@
   function viewOf(key) {
     if (key === 'v:command') return { name: 'domain', domain: 'work', revenue: true };
     if (key === 'v:jobs') return { name: 'domain', domain: 'work', jobs: true };
+    if (key === 'v:guests' || key === 'v:contacts') return { name: 'domain', domain: 'social', people: key.slice(2) };
     if (typeof key === 'string' && key.startsWith('v:') && DOMAINS.includes(key.slice(2))) return { name: 'domain', domain: key.slice(2) };
     return NAMES.includes(key) ? { name: key } : { name: 'dashboard' };
   }
   const entryOk = (x) => x === 'lock' || x === 'dialog' || KEYS.has(x);
-  const all = () => BAR.concat(MORE).map((x) => x.key);
+  const all = () => ALL.map((x) => x.key);
 
   // env: { history, getView(), setView(view), isUnlocked(), dialogOpen(), closeDialog(), onShow() }. Nothing here reads or stores user data.
   function create(env) {
@@ -85,5 +103,5 @@
     }
     return { start, reset, push, dialogOpened, dialogClosed, lock, onPop, _depth: () => depth };
   }
-  L.nav = { DOMAINS, BAR, MORE, TABS, TABS_MORE, KEYS, keyOf, viewOf, entryOk, all, create };
+  L.nav = { DOMAINS, TOP, GROUPS, TOOLS, ALL, BAR, MORE, TABS, KEYS, groupOf, group, labelOf, find, keyOf, viewOf, entryOk, all, create };
 })();

@@ -21,31 +21,35 @@ test('nav fix: the progress bar rule no longer matches the phone bottom bar', ()
   }
 });
 
-test('nav fix: wide-screen tabs include the areas that had none, and More holds the rest', () => {
-  const tabs = N.TABS.map((x) => x.label);
-  for (const w of ['By country', 'Job search', 'Learning', 'Goals', 'Admin', 'Podcasts']) assert.ok(tabs.includes(w), w);
-  // the tabs the wide bar had before stay, in the same order
-  const before = ['Overview', 'Money', 'Assets', 'Work', 'Health', 'Business', 'AYiN and clients', 'Review', 'Memory', 'Settings'];
-  assert.deepEqual(tabs.filter((x) => before.includes(x)), before);
-  const keys = N.TABS.concat(N.TABS_MORE).map((x) => x.key);
+test('nav fix: wide-screen tabs hold Overview, Notes, the three groups and the tools, and every area is reached once', () => {
+  // v2.6.0 (owner decision, 5 Dec 2026): the areas sit in Live, Work and People. A group tab opens the row of its areas.
+  assert.deepEqual(N.TABS.map((x) => x.label), ['Overview', 'Notes', 'Live', 'Work', 'People', 'Review', 'Memory', 'Settings']);
+  const inGroups = N.GROUPS.flatMap((g) => g.items.map((x) => x.label));
+  for (const w of ['By country', 'Job search', 'Learning', 'Goals', 'Admin', 'Podcasts']) assert.ok(inGroups.includes(w), w + ' sits in a group');
+  const keys = N.TOP.concat(...N.GROUPS.map((g) => g.items), N.TOOLS).map((x) => x.key);
   assert.equal(new Set(keys).size, keys.length, 'no area twice');
-  assert.deepEqual([...keys].sort(), [...N.all()].sort(), 'tabs plus More reach every area the phone reaches');
+  assert.deepEqual([...keys].sort(), [...N.all()].sort(), 'the tabs, the group rows and the header reach every area');
   for (const k of keys) assert.ok(N.KEYS.has(k), k);
-  assert.ok(!/[–—]/.test(JSON.stringify([N.TABS, N.TABS_MORE])));
+  assert.ok(!/[–—]/.test(JSON.stringify([N.TABS, N.GROUPS, N.TOOLS])));
 });
 
-test('nav fix: the wide bar uses the lists, has More, and wraps instead of hiding tabs off the side', () => {
+test('nav fix: both bars use the lists, groups open their areas, and the wide rows wrap instead of hiding tabs off the side', () => {
   const nav = app.slice(app.indexOf('function mainNav()'), app.indexOf('function moreSheet('));
-  assert.ok(/L\.nav\.TABS\b/.test(nav) && /L\.nav\.TABS_MORE\b/.test(nav), 'wide bar built from L.nav.TABS, More from TABS_MORE');
-  assert.ok(/id: 'nav-more'/.test(nav) && /moreSheet\(rest\)/.test(nav), 'a More button on both widths');
+  assert.ok(/narrow \? L\.nav\.BAR : L\.nav\.TABS/.test(nav), 'phone bar from L.nav.BAR, wide tabs from L.nav.TABS');
+  assert.ok(/id: 'nav-more'/.test(nav) && /moreSheet\(L\.nav\.MORE\)/.test(nav), 'a More button on the phone bar');
+  assert.ok(/groupSheet\(n\.group\)/.test(nav), 'on a phone a group opens a sheet of its areas');
+  assert.ok(/lastInGroup\[n\.group\] \|\| L\.nav\.group\(n\.group\)\.items\[0\]\.key/.test(nav), 'on a wide screen a group opens its last or first area');
+  assert.ok(/class: 'nav subnav', id: 'subnav'/.test(nav) && /g\.items\.map/.test(nav), 'the row under the tabs lists the current group');
+  assert.ok(/id: 'nav-private'/.test(app), 'the Private vault stays in the header on a wide screen');
   const wide = css.slice(css.indexOf('/* navigation: text tabs under the top bar'));
   const rule = wide.slice(wide.indexOf('.nav{'), wide.indexOf('}', wide.indexOf('.nav{')));
   assert.ok(/flex-wrap:wrap/.test(rule), 'tabs wrap to a second row');
   assert.ok(!/overflow-x:auto/.test(rule) && !/scrollbar-width:none/.test(rule), 'no hidden sideways scroll');
 });
 
-test('nav fix: the tour describes both bars and where the key numbers are', () => {
+test('nav fix: the tour describes the groups, both bars and where the key numbers are', () => {
   const g = src('src/ui/guide-ui.js');
   assert.ok(g.includes('near the top of the Overview'));
-  assert.ok(g.includes('On a wide screen, the tabs at the top open the main areas.'));
+  assert.ok(g.includes('Every area sits in Live, Work or People.'));
+  assert.ok(g.includes('On a wide screen, pick a group at the top, then an area in the row below it.'));
 });

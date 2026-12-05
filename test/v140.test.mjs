@@ -87,14 +87,16 @@ test('history: private vault entries are names only and nothing is reachable aft
   t.env.unlocked = false; t.nav.lock(); t.hist.go(5);
   assert.deepEqual(t.env.log, []);
 });
-test('navigation lists: five bar items plus More reach all areas; no duplicates; labels are plain', () => {
-  assert.deepEqual(N.BAR.map((x) => x.label), ['Overview', 'Money', 'Work', 'Health']);
-  const want = ['Assets', 'Command center', 'Business', 'Goals', 'Home and property', 'Admin', 'Learning', 'Activities', 'Social', 'Private vault', 'Wellbeing', 'Review', 'Settings'];
-  for (const w of want) assert.ok(N.MORE.some((x) => x.label === w), w);
+test('navigation lists: the phone bar is Overview and the three groups plus More, and together they reach all areas; labels are plain', () => {
+  // v2.6.0: the bar was Overview, Money, Work, Health; it is now Overview, Live, Work, People (owner decision, 5 Dec 2026).
+  assert.deepEqual(N.BAR.map((x) => x.label), ['Overview', 'Live', 'Work', 'People']);
+  const reach = (label) => N.MORE.some((x) => x.label === label) || N.GROUPS.some((g) => g.items.some((x) => x.label === label));
+  const want = ['Assets', 'Command center', 'Business', 'Goals', 'Home and property', 'Admin', 'Learning', 'Activities', 'All people', 'Private vault', 'Wellbeing', 'Review', 'Settings'];
+  for (const w of want) assert.ok(reach(w), w);
   const keys = N.all(); assert.equal(new Set(keys).size, keys.length);
   for (const d of N.DOMAINS) assert.ok(keys.includes('v:' + d), d);
   for (const k of ['review', 'memory', 'settings', 'private', 'business']) assert.ok(keys.includes(k), k);
-  assert.ok(!/—/.test(JSON.stringify([N.BAR, N.MORE])));
+  assert.ok(!/[—–]/.test(JSON.stringify([N.BAR, N.MORE, N.GROUPS])));
 });
 
 // ---------- service worker (B8) ----------
