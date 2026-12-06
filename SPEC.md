@@ -913,3 +913,43 @@ The owner: "i want to deploy lifeos the same way using a cloudflare worker and a
 - Every page sends `X-Robots-Tag: noindex, nofollow, noarchive` (both addresses), and robots.txt disallows every crawler, GPTBot by name.
 - `config/hosts.json` app is now `dashboard.tazabbas.com`; the sync and model host names are unchanged. The NAS compose file's `LIFEOS_APP_ORIGINS` example follows. Tests: test/v260-deploy.test.mjs.
 
+## v2.7.0 addendum: Start, follow-up and finish nudges (owner request, 5 Dec 2026)
+The owner asked for reminders, nudges and helpful mechanisms for starting, following up and finishing, LifeOS first and then Resume Engine, the people engine and ChannelVu. Answers: "getting started, follow up and finishing/closing the project with a proper finish"; "alerts in the app and phone alerts as well"; "start with game like and evolve to stern if no action taken". On the plan (Claude Doc "LifeOS: Start, follow-up and finish nudges"): quiet hours and windows "those work"; phone text "generic, escalate to more specific"; one level every 2 days "yes"; level 4 "daily with mirror to weekly until resolved"; scope "everything"; game layer "on".
+
+### What gets nudged
+- Progress items and Work projects waiting on the owner: a start nudge after 2 days with no action; a comeback nudge after 7 quiet days on anything past Idea; a finish nudge at Built, Your test and Fixes; a cue nudge at the time the owner planned.
+- Follow-ups: a Progress item or project waiting on someone else, a job application past its follow-up date (3 workdays by default); the line to send is offered to copy, never sent.
+- Social check-ins: at most 2 a day.
+- Read from the main state only. A private-vault record never gets a nudge, a runtime record, a calendar alarm or a phone alert.
+
+### The ladder
+- Four levels, one every 2 days with no action: 1 game-like, 2 friendly, 3 direct, 4 a decision for today. Levels come from dates, so the app and the phone agree with no background work.
+- Any action (start, shrink, date, park, snooze, done) drops the item back to level 1. Park returns it after 14 days at level 1.
+- Level 4 shows every day on the Overview and as "Decisions and parked items" in the weekly review until it is resolved.
+- Wording: at least seven lines per level and phase, so a line does not repeat within a week. Firm, never shaming: no "again", "always", "failed" or "lazy", no tally of misses, no dashes.
+
+### In the app (Release A)
+- One nudge card on the Overview at a time, the most pressing first, with Start (5, 10, 15, 25 or 45 minutes), Make it smaller, Pick a date, Park it, Snooze, Drop (pause or archive), Copy a follow-up line, Open and "Next nudge (N more)". Hidden while a timer runs.
+- A timer bar on every screen while a session runs. Stop asks for the minutes, where you left off and the next first step.
+- Plan fields on Progress items and Work projects: first step (120), if-then cue (120), a time, nickname (40). A leave-off note (500). Text sits on the item, so it moves with the item into and out of the private vault.
+- Finish line: a checklist per kind (app, website, other), editable, at Built, Your test and Fixes. Close out at Launched: what closed it (1000) and what is for later (1000). A trophy shelf on the Progress screen.
+- Game layer: points (session 10, plan 5, stage 25, launched 100, follow-up 5), a weekly streak, a cover token every 4 weeks (2 at most). Off in settings turns off points, chips and the shelf's points.
+- App badge with the count of due nudges, where the browser supports it.
+- Calendar export: nudge reminders with an alarm at the first window of the day, generic titles unless real titles are ticked.
+
+### On the phone (Release B)
+- A browser cannot schedule a notification by itself, so a small server sends a push at each time. Server: `deploy/push`, Worker `lifeos-push` on the route `dashboard.tazabbas.com/push/*` (a route Worker runs before the Custom Domain Worker), with one Durable Object (SQLite backend).
+- The server keeps, per phone (4 at most): the push address and up to 21 times in the next 8 days. Pushes carry no payload. It never gets a name, step, note or level.
+- While unlocked, LifeOS works out the next week's alerts (at most 20, at most 3 a day as set, 1 per item a day, never in quiet hours), writes their lines to IndexedDB `lifeos-nudge` on the phone and sends only the times. It does this again after each saved change (3 seconds later) and at each unlock.
+- What the phone shows follows the setting: a general line at levels 1 and 2, the kind or nickname at 3, the name at 4 only if "The name at the decision level" is chosen; "Never the name" keeps every alert general. The first step shows only if allowed, and never with "Never the name". Follow-ups (a line to copy) stay in the app and are not sent to the phone.
+- Start on an alert (or a tap on it) opens a lock-free Start screen (`#nudge=<id>`, `&go=1` for Start) that shows only what the alert showed and runs a timer. Tomorrow snoozes the item. These taps wait in the same store as ids, times and minutes, and are applied at the next unlock; a running timer carries over into LifeOS.
+- Every request must carry a valid Cloudflare Access token for this application (RS256, checked against the team's keys, audience, issuer and expiry), and every change must come from the app's own page (Origin and Sec-Fetch-Site). Without its four secrets the Worker answers "not set up" to everything.
+- Turn off on this device, or Erase on this device, removes the phone from the server, drops the push address and deletes the store.
+
+### Data (schema 27)
+- `nudges`: `{ startedOn, settings, items: { ref: dates and level marks }, sessions: [{ ref, on, min }] (500), log: [{ at, ref, level, ch, out }] (500), game: { points, weeks, tokens, covered } }`. Refs are `progress:`, `project:`, `job:` or `person:` and an id. Ids, dates and numbers only.
+- Settings: `on`, `game`, `badge`, `quietFrom` and `quietTo` (HH:MM), `windows` per day, `phone: { on, perDay (1 to 3), text (generic, kind, name), step }`.
+- On items: `firstStep`, `cue`, `planAt`, `leftOff`, `nickname`, `finish: { checks, close, later, closedOn }`.
+
+### Later (Release C, not in 2.7.0)
+Adaptive timing, wording chosen by what the owner responds to, and an optional focus room. Then the same patterns in Resume Engine, the people engine and ChannelVu, one at a time.

@@ -76,3 +76,60 @@ self.addEventListener('fetch', function (e) {
     return caches.open(CACHE).then(function (c) { return c.match(kind === 'page' ? abs(PAGE) : k); }).then(function (hit) { return hit || Response.error(); });
   }));
 });
+
+/* v2.7.0 phone alerts. A push carries no text. The worker shows the line LifeOS saved on this device for the alert that is due (in the
+   small store "lifeos-nudge", outside the vault), or a general line if none is. A tap on Start or on the alert opens the lock-free Start
+   screen (or tells an open LifeOS window); Tomorrow only notes the tap. Taps wait in the store as ids, times and minutes until the next
+   unlock. Nothing here reads the vault or sends anything. */
+var NDB = 'lifeos-nudge', NST = 'kv', NID = /^[a-z0-9]{4,24}$/;
+var ICON = (FILES.filter(function (f) { return f.kind === 'icon' && /192/.test(f.path); })[0] || {}).path;
+function ndb() {
+  return new Promise(function (res, rej) {
+    var r = indexedDB.open(NDB, 1);
+    r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains(NST)) r.result.createObjectStore(NST); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  });
+}
+function nget(k) {
+  return ndb().then(function (d) { return new Promise(function (res) { var q = d.transaction(NST, 'readonly').objectStore(NST).get(k); q.onsuccess = function () { d.close(); res(q.result === undefined ? null : q.result); }; q.onerror = function () { d.close(); res(null); }; }); }).catch(function () { return null; });
+}
+function nset(k, v) {
+  return ndb().then(function (d) { return new Promise(function (res) { var t = d.transaction(NST, 'readwrite'); t.objectStore(NST).put(v, k); t.oncomplete = t.onerror = t.onabort = function () { d.close(); res(); }; }); }).catch(function () {});
+}
+function ninbox(ev) { return nget('inbox').then(function (xs) { xs = Array.isArray(xs) ? xs : []; xs.push(ev); return nset('inbox', xs.slice(-200)); }); }
+// The alert due now: the latest saved one whose time has come (in the last six hours) and that has not been shown. Older ones are
+// marked shown too, so a phone that was off does not catch up with a burst.
+function pickDue(box, shown, now) {
+  var due = (Array.isArray(box) ? box : []).filter(function (e) { return e && typeof e.id === 'string' && NID.test(e.id) && e.at <= now + 60000 && e.at >= now - 6 * 3600000 && shown.indexOf(e.id) < 0; });
+  due.sort(function (a, b) { return b.at - a.at; });
+  return { e: due[0] || null, ids: due.map(function (x) { return x.id; }) };
+}
+self.addEventListener('push', function (ev) {
+  ev.waitUntil(Promise.all([nget('outbox'), nget('shown')]).then(function (r) {
+    var shown = Array.isArray(r[1]) ? r[1] : [], now = Date.now(), p = pickDue(r[0], shown, now), e = p.e;
+    var title = e && typeof e.title === 'string' ? e.title.slice(0, 80) : 'LifeOS';
+    var body = e && typeof e.body === 'string' ? e.body.slice(0, 160) : 'A next step is waiting in LifeOS.';
+    if (e && e.step) body += '\nFirst step: ' + String(e.step).slice(0, 120);
+    var real = !!(e && !e.test && e.ref);
+    var opts = { body: body, tag: 'lifeos-nudge', renotify: true, data: { id: e ? e.id : '', ref: real ? e.ref : '' }, actions: real ? [{ action: 'start', title: 'Start ' + (e.min || 10) + ' min' }, { action: 'snooze', title: 'Tomorrow' }] : [] };
+    if (ICON) opts.icon = abs(ICON);
+    return nset('shown', shown.concat(p.ids).slice(-100))
+      .then(function () { return real ? ninbox({ type: 'shown', ref: e.ref, at: now, level: e.level }) : null; })
+      .then(function () { return self.registration.showNotification(title, opts); });
+  }));
+});
+self.addEventListener('notificationclick', function (ev) {
+  var n = ev.notification, d = (n && n.data) || {}, id = typeof d.id === 'string' && NID.test(d.id) ? d.id : '', act = ev.action;
+  if (n) n.close();
+  if (act === 'snooze') {
+    if (id && d.ref) ev.waitUntil(ninbox({ type: 'snooze', ref: d.ref, at: Date.now() }));
+    return;
+  }
+  var go = act === 'start';
+  ev.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    var mine = cs.filter(function (c) { try { return new URL(c.url).origin === ORIGIN; } catch (x) { return false; } })[0];
+    if (mine) { mine.postMessage({ type: 'lifeos-nudge', id: id, go: go }); return mine.focus(); }
+    return self.clients.openWindow(abs(PAGE) + (id ? '#nudge=' + id + (go ? '&go=1' : '') : ''));
+  }));
+});

@@ -196,6 +196,7 @@
     if (!L.store.isUnlocked() || !N()) { stopTick(); return; }
     if (N().timerOf(c.mainState())) startTick(c); else stopTick();
     badge(c);
+    if (L.pushUI) L.pushUI.afterRender(c);
   }
   // After unlock: record the day nudges began (once), drop records of items that are gone or private, and take in phone taps.
   function afterUnlock(c) {
@@ -205,7 +206,7 @@
       return p.then(function () { return L.pushUI ? L.pushUI.afterUnlock(c) : null; }).then(function () { if (L.store.isUnlocked()) c.render(); }, function (e) { try { L.ops.recordError(e); } catch (x) { /* diagnostics never block */ } });
     } catch (e) { return Promise.resolve(); }
   }
-  function onLock() { stopTick(); idx = 0; }
+  function onLock() { stopTick(); idx = 0; if (L.pushUI) L.pushUI.onLock(); }
 
   // ---- plan fields on a project (the Progress add form and edit dialog) ----
   function planFields(c, x, pre) {
@@ -297,7 +298,7 @@
   }
 
   // ---- settings ----
-  var TEXT_OPTS = [['generic', 'Never the name: a general line only'], ['kind', 'At most the kind of item, or its nickname'], ['name', 'The name at the decision level']];
+  var TEXT_OPTS = [['generic', 'Never the name: a general line only, no first step'], ['kind', 'At most the kind of item, or its nickname'], ['name', 'The name at the decision level']];
   function settingsCard(c) {
     var h = c.h, M = N(), st = M.settingsOf(c.mainState());
     var boxes = {};

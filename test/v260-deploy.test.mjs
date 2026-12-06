@@ -36,7 +36,7 @@ test('dashboard: the Worker config serves site/ at the custom domain only, with 
   for (const k of ['vars', 'kv_namespaces', 'd1_databases', 'r2_buckets', 'services', 'durable_objects', 'secrets']) assert.ok(!(k in c), k);
   // the existing Worker deploys from the root with no config, and must keep finding none (test/v130 B6 too)
   for (const f of ['wrangler.toml', 'wrangler.json', 'wrangler.jsonc']) assert.ok(!existsSync(join(ROOT, f)), f);
-  assert.deepEqual(readdirSync(join(ROOT, 'deploy')), ['dashboard']); assert.deepEqual(readdirSync(join(ROOT, 'deploy/dashboard')), ['wrangler.jsonc']);
+  assert.deepEqual(readdirSync(join(ROOT, 'deploy')).sort(), ['dashboard', 'push']); assert.deepEqual(readdirSync(join(ROOT, 'deploy/dashboard')), ['wrangler.jsonc']);
   assert.ok(src('.gitignore').split('\n').includes('site/'), 'site/ is never committed');
 });
 

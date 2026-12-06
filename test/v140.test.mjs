@@ -195,7 +195,10 @@ test('service worker: activate removes other versions of its own cache only and 
 });
 test('service worker source: no reload call, no user data, no inline eval', () => {
   const s = src('src/sw.js');
-  assert.ok(!/\.reload\(|navigate\(|indexedDB|localStorage|eval\(|importScripts|new Function/.test(s));
+  assert.ok(!/\.reload\(|navigate\(|localStorage|eval\(|importScripts|new Function/.test(s));
+  // v2.7.0: the one store it opens is the small alert store outside the vault, never the vault's own database.
+  assert.deepEqual(s.match(/indexedDB\.[a-zA-Z]+\([^,)]*/g), ['indexedDB.open(NDB']);
+  assert.ok(s.includes("var NDB = 'lifeos-nudge'") && !/['"]lifeos['"]/.test(s));
 });
 
 // ---------- registration and update prompt ----------

@@ -740,7 +740,8 @@
   function outbox(state, now0) {
     const now = nowOf(now0), st = settingsOf(state), out = [];
     if (st.on === false) return out;
-    const per = st.phone && st.phone.perDay ? st.phone.perDay : WINDOWS_PER_DAY, step = !(st.phone && st.phone.step === false);
+    // "Never the name" keeps every alert to a general line, so it hides the owner's first step too.
+    const per = st.phone && st.phone.perDay ? st.phone.perDay : WINDOWS_PER_DAY, step = !(st.phone && (st.phone.step === false || st.phone.text === 'generic'));
     for (let k = 0; k < OUTBOX_DAYS && out.length < OUTBOX_CAP; k++) {
       const date = addDays(now.date, k), used = new Set(), slots = [];
       for (const t of (st.windows || DEFAULT_WINDOWS)[DAYS[dow(date)]] || []) slots.push({ min: hm(t), cue: false });

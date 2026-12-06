@@ -384,6 +384,8 @@
     if (L.recoveryUI && (view.name !== 'print' || view.kind !== 'recovery')) L.recoveryUI.dropSheet();
     root.replaceChildren();
     noticeEl = h('div', { class: 'notice' + (notice ? ' ' + notice.kind : ''), role: 'status', 'aria-live': 'polite', text: notice ? notice.text : '' });
+    // v2.7.0: an alert tapped while LifeOS is locked opens the lock-free Start screen (push-ui.js); it reads nothing from the vault.
+    if ((!L.store.isUnlocked() || view.name === 'lock') && nudgeOpen && L.pushUI) { if (L.guideUI) L.guideUI.onLock(); root.appendChild(h('div', null, noticeEl, L.pushUI.startScreen(nudgeCtx(), nudgeOpen, function () { nudgeOpen = null; notice = null; render(); }))); return; }
     if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); return; }
     var s = st();
     var body;
@@ -722,7 +724,18 @@
   function syncCtx() {
     return { h: h, field: field, btn: btn, openDialog: openDialog, commit: commit, download: download, setNotice: setNotice, render: render };
   }
+  // v2.7.0: an alert tapped while LifeOS is open: start its timer (Start) or show the Overview with its nudge.
+  var nudgeOpen = null;
+  function nudgeFromAlert(o) {
+    L.pushUI.entryOf(o.id).then(function (e) {
+      if (!e || !o.go) { go('dashboard'); return; }
+      act(function () {
+        return commit(function (x) { L.nudges.start(x, e.ref, e.min || L.nudges.DEFAULT_MIN, { today: today(), level: e.level, ch: 'phone' }); }, 'nudge').then(function () { go('dashboard'); setNotice('ok', 'Timer started: ' + (e.min || L.nudges.DEFAULT_MIN) + ' minutes.'); });
+      });
+    }, function () { go('dashboard'); });
+  }
   function afterUnlock() {
+    nudgeOpen = null;
     notice = null; csvPending = null; ai = null; lockRecover = false;
     resetIdle(true);
     view = { name: 'dashboard' };
@@ -6447,6 +6460,10 @@
   }
 
   function boot() {
+    if (L.pushUI) {
+      nudgeOpen = L.pushUI.fromHash(window.location.hash);
+      L.pushUI.listen(function (o) { if (L.store.isUnlocked()) nudgeFromAlert(o); else { nudgeOpen = o; if (!locking && !dlgEl) render(); } });
+    }
     if (L.clients) L.clients.registerGlance();
     if (L.learning) L.learning.registerGlance();
     // CR-9: frame-ancestors only exists in the HTTP header (Cloudflare); on any other host or file:// the page must refuse to run framed.

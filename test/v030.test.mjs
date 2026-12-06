@@ -130,7 +130,7 @@ test('SEC-18 _headers: CSP equals meta plus frame-ancestors, HSTS without preloa
   for (const l of headers.split('\n')) assert.ok(l.length < 2000, 'header line too long: ' + l.length);
   // v2.0.0: exactly the three names in config/hosts.json sit between Google and localhost; the original names and order are unchanged (v2.0.0 audit SEC-135: pinned, not any three hosts).
   const hj = JSON.parse(readFileSync(new URL('../config/hosts.json', import.meta.url), 'utf8'));
-  assert.ok(csp.includes('connect-src https://api.anthropic.com https://www.googleapis.com https://' + hj.sync + ' https://' + hj['ai-nas'] + ' https://' + hj['ai-pc'] + ' http://localhost:* http://127.0.0.1:*;'));
+  assert.ok(csp.includes('connect-src https://api.anthropic.com https://www.googleapis.com https://' + hj.sync + ' https://' + hj['ai-nas'] + ' https://' + hj['ai-pc'] + ' http://localhost:* http://127.0.0.1:* \'self\';'));
 });
 
 // ---- SEC-19: backup restore keeps this device's sync bookkeeping ----

@@ -27,18 +27,18 @@ test('the real config holds the spec defaults', () => {
 });
 test('the real build lists exactly the three home origins after Anthropic and Google, then the localhost entries; the app name is not in it', () => {
   const { html, csp, headers } = buildAll();
-  assert.deepEqual(connect(html), ['https://api.anthropic.com', 'https://www.googleapis.com', 'https://sync.lifeos.tazabbas.com', 'https://ai-nas.lifeos.tazabbas.com', 'https://ai-pc.lifeos.tazabbas.com', 'http://localhost:*', 'http://127.0.0.1:*']);
+  assert.deepEqual(connect(html), ['https://api.anthropic.com', 'https://www.googleapis.com', 'https://sync.lifeos.tazabbas.com', 'https://ai-nas.lifeos.tazabbas.com', 'https://ai-pc.lifeos.tazabbas.com', 'http://localhost:*', 'http://127.0.0.1:*', "'self'"]);
   assert.ok(!/https:\/\/lifeos\.tazabbas\.com/.test(csp));
   assert.ok(headers.includes(csp));
   assert.ok(html.includes('globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com"'));
 });
 test('a changed name is a config change plus a rebuild: the origins follow the file, nothing else', () => {
   const html = build(fixture(good));
-  assert.deepEqual(connect(html), ['https://api.anthropic.com', 'https://www.googleapis.com', 'https://s.example.test', 'https://n.example.test', 'https://p.example.test', 'http://localhost:*', 'http://127.0.0.1:*']);
+  assert.deepEqual(connect(html), ['https://api.anthropic.com', 'https://www.googleapis.com', 'https://s.example.test', 'https://n.example.test', 'https://p.example.test', 'http://localhost:*', 'http://127.0.0.1:*', "'self'"]);
   assert.ok(!html.includes('a.example.test') || html.includes('"app":"a.example.test"'));
 });
 test('with no config file the policy is the pre-2.0 one (no extra origins)', () => {
-  assert.deepEqual(connect(build(fixture())), ['https://api.anthropic.com', 'https://www.googleapis.com', 'http://localhost:*', 'http://127.0.0.1:*']);
+  assert.deepEqual(connect(build(fixture())), ['https://api.anthropic.com', 'https://www.googleapis.com', 'http://localhost:*', 'http://127.0.0.1:*', "'self'"]);
 });
 test('bad names fail the build: scheme, port, path, wildcard, uppercase, spaces, single label, duplicates, unknown or missing keys', () => {
   for (const bad of ['https://s.example.test', 's.example.test:443', 's.example.test/x', '*.example.test', 'S.Example.Test', 's example.test', 'localhost', 's.example.test.', '', 'api.anthropic.com', 'www.googleapis.com', "s.example.test; script-src *"]) {

@@ -2,6 +2,18 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
+## 2.7.0 (schema 27): Start, follow-up and finish nudges
+- A nudge engine (src/core/nudges.js) for everything that waits on you: Progress items, Work projects with a next date, job follow-ups and social check-ins. Private-vault records are never nudged.
+- A four-level ladder that climbs one level every 2 days with no action: game-like, friendly, direct, then a daily decision that also shows in the weekly review until it is shrunk, dated, parked or finished. Any action drops it back to level 1. Owner decisions in SPEC.md "v2.7.0 addendum: Start, follow-up and finish nudges".
+- On the Overview: one nudge card at a time, hardest first, with Start (5 to 45 minutes), Make it smaller, Pick a date, Park it, Snooze, Drop, and Copy a follow-up line (LifeOS never sends it). A timer bar while a session runs, with a leave-off note and the next first step when you stop.
+- On every Progress item and Work project: a first step, an if-then plan, a time and a nickname. Built, Your test and Fixes get a Finish line checklist, and Launched asks for a close-out note. A trophy shelf on the Progress screen.
+- Game layer (on by default, can be turned off): points for sessions, plans, stage moves and launches, a weekly streak with up to two cover tokens. Never a tally of misses.
+- Nudge settings: on or off, quiet hours (11pm to 6am by default), windows for each day, the app badge, alerts a day on the phone, what the phone may show (a general line only, the kind or nickname, or the name at the decision level) and the first step on the phone.
+- Weekly review: a "Decisions and parked items" step with the week's sessions and minutes. The calendar file can carry nudge reminders with an alarm (generic titles unless real titles are ticked). A tour step after the Overview (20 steps).
+- Phone alerts (Release B): `deploy/push` is a second Worker on `dashboard.tazabbas.com/push/*` behind the same Access application, with one Durable Object that keeps only push addresses and times and sends a push with no text. The phone shows the line LifeOS saved on the phone (IndexedDB `lifeos-nudge`, outside the vault, disclosed in Settings), with Start and Tomorrow. A lock-free Start screen runs a timer without unlocking; taps are applied at the next unlock. Setup steps are the owner's: deploy/push/README.md.
+- The page's connect-src adds 'self' (the push Worker on the same address); the service worker's policy adds img-src 'self' for the alert icon.
+- Tests: test/nudges.test.mjs, test/nudges-render.test.mjs, test/v270-push-worker.test.mjs, test/v270-push-sw.test.mjs, test/v270-push-ui.test.mjs. Existing tests: schema 26 to 27, version strings 2.6.0 to 2.7.0, tour 19 to 20 steps, the deploy folder holds dashboard and push, the CSP lists, and the service worker may open the alert store only.
+
 ## 2.6.0 (schema 26): Project progress
 - New Progress screen (in the Work group): every app, website and other project on a meter of seven stages, Idea, Spec, Building, Built, Your test, Fixes, Launched, with the date it reached its stage, who it waits on, where it stands, the next step and your own notes. Back and Forward move it one stage; Edit changes the rest; Archive and Delete. Filters for apps, websites, other, waiting on you and archived.
 - A Project progress card on the Overview (waiting on you first, six at most) and a Projects key number in the picker.
