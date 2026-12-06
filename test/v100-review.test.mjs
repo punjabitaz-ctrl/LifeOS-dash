@@ -276,7 +276,7 @@ describe('v1.0.0 final review regressions', () => {
     for (const f of ['src/core/store.js', 'src/core/sync.js', 'src/core/vault.js', 'src/core/priv.js']) assert.ok(!/['"]v?(1\.0\.0|0\.12\.0)['"]|appVersion/.test(src(f)), f);
     // The envelope and the backup carry the schema number and revision only, never an app version.
     const s = S.defaultState();
-    assert.equal(s.schema, 26);
+    assert.equal(s.schema, 27);
     assert.ok(!('version' in s) && !('appVersion' in s));
   });
 });

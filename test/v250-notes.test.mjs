@@ -38,7 +38,7 @@ async function backupOf(pass, obj) { realKeys(); try { const salt = V.newSalt(),
 
 // ---------------------------------------------------------------- the store
 test('schema 25 adds the notes keys; older schemas migrate with none; bad keys are refused; an older app refuses schema 25', async () => {
-  assert.equal(S.SCHEMA, 26);
+  assert.equal(S.SCHEMA, 27);
   assert.equal(S.defaultState().notesKeys, undefined);
   for (const n of [1, 10, 20, 24]) { const got = S.validateState(Object.assign(S.defaultState(), { schema: n })); assert.equal(got.notesKeys, undefined); assert.equal(got.sourceSchema, n); }
   const k = N._newKey();
@@ -48,7 +48,7 @@ test('schema 25 adds the notes keys; older schemas migrate with none; bad keys a
   }
   // A schema 24 copy that carries notesKeys anyway: the field is ignored (an older format never had it).
   assert.equal(S.validateState(Object.assign(S.defaultState(), { schema: 24, notesKeys: [k] })).notesKeys, undefined);
-  assert.ok(/22, 23, 24, 25, SCHEMA\]/.test(src('src/core/store.js')));
+  assert.ok(/22, 23, 24, 25, 26, SCHEMA\]/.test(src('src/core/store.js')));
 });
 
 test('notes live in their own sealed record: nothing in plaintext, the key is in the vault, the main envelope does not change on a note save', async () => {

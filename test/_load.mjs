@@ -20,6 +20,7 @@ import '../src/core/countries.js';
 import '../src/core/clients.js';
 import '../src/core/media.js';
 import '../src/core/progress.js';
+import '../src/core/nudges.js';
 import '../src/core/layout.js';
 import '../src/core/overview.js';
 import '../src/core/goals.js';

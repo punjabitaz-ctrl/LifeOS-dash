@@ -67,6 +67,8 @@
         if (!V().isObj(x.held)) V().fail('progress held move');
         o.held = { stage: V().oneOf(x.held.stage, STAGES, 'progress held stage'), on: V().date(x.held.on, 'progress held date') };
       }
+      // v2.7.0: the nudge fields (first step, if-then plan, leave-off note, nickname, Finish line). They move with the project.
+      L.nudges.cleanPlan(x, o);
       return o;
     });
   }

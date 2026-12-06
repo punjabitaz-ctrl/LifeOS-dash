@@ -2,7 +2,7 @@
   'use strict';
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const KEY = 'envelope', NOTES_KEY = 'notes'; // v2.5.0: the notes store is a second record (notes.js)
-  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 26, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
+  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 27, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
   const HABIT_CAP = 8, HABIT_LOG_CAP = 100000, KIND_CAP = 30;
   const RENEWAL_TOTAL_CAP = 2000;
   const ENTRY_CAP = 50000, INSIGHT_CAP = 5000, REVIEW_CAP = 1000, LESSON_CAP = 30, AUDIT_CAP = 200;
@@ -325,6 +325,8 @@
         o.budgetPeriod = oneOf(x.budgetPeriod, ['month', 'project'], 'budget period');
       }
       if (x.parentId !== undefined && x.parentId !== null && x.parentId !== '') o.parentId = str(x.parentId, 100, 'project parent');
+      // v2.7.0: a first step, an if-then plan, a leave-off note and a nickname for nudges (optional; empty ones are left out).
+      L.nudges.cleanPlan(x, o);
       return o;
     });
     // v0.12.0: a line of work may sit under one parent (one level only). A parent that does not exist or is archived is dropped and
@@ -757,7 +759,7 @@
   function validateStateRaw(o, opts) {
     if (!isObj(o)) fail('state must be an object');
     scan(o, 0, { n: 4e6 });
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, SCHEMA].includes(o.schema)) fail('unsupported schema');
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, SCHEMA].includes(o.schema)) fail('unsupported schema');
     if (!L.metrics) fail('metrics module missing');
     const settings = cleanSettings(o.settings, o.schema), entries = cleanEntries(o.entries);
     const out = { schema: SCHEMA, settings, entries };
@@ -886,6 +888,9 @@
     L.countries.fill(out, o, o.schema);
     // Schema 26 (v2.6.0) adds project progress: each project's stage on the way from Idea to Launched. Older formats have none.
     out.progress = o.schema >= 26 ? L.progress.cleanItems(o.progress) : [];
+    // Schema 27 (v2.7.0) adds nudges: settings, per-item dates, work sessions, a capped log and points. Ids, dates and numbers only;
+    // the text the owner types for a nudge sits on the item. Older formats start with the defaults (nudges on, phone alerts off).
+    if (o.schema >= 27) out.nudges = L.nudges.clean(o.nudges); else if (L.nudges) out.nudges = L.nudges.defaultState();
     // Schema 14 adds the archive index and the yearly summaries (numbers only). Older formats have neither.
     out.archives = o.schema >= 14 ? L.archive.cleanArchives(o.archives) : [];
     out.summaries = o.schema >= 14 ? L.archive.cleanSummaries(o.summaries, out.archives) : {};
@@ -1013,6 +1018,13 @@
       const pg = cur.settings && cur.settings.progress;
       if (pg && ((pg.declined || []).length || pg.updateOn)) out.push('progress update choices');
     }
+    if (src < 27) {
+      // v2.7.0: first steps, if-then plans, leave-off notes and Finish lines on projects, and the nudge settings, sessions and points.
+      if ((cur.progress || []).concat(cur.projects || []).some((x) => L.nudges.hasPlan(x))) out.push('first steps, plans and Finish lines');
+      const nd = cur.nudges;
+      if (nd && ((nd.sessions || []).length || (nd.game && nd.game.points) || Object.keys(nd.items || {}).length)) out.push('nudge history and points');
+      if (nd && nd.settings && !sameJson(nd.settings, L.nudges.defaultSettings())) out.push('nudge settings');
+    }
     if (src < 4) {
       if (cur.cycle) out.push('training cycle');
       if ((cur.habits || []).length) out.push('daily checks');
@@ -1036,7 +1048,7 @@
   const nameList = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1] : l.join(''));
 
   function defaultState() {
-    return {
+    return Object.assign({
       schema: SCHEMA,
       settings: {
         currency: 'USD', autoLockMin: 15,
@@ -1077,7 +1089,7 @@
       progress: [],
       memory: { insights: [], lessons: [], reviews: [], lastReviewAt: '', mutes: [], startedOn: localToday() },
       audit: [],
-    };
+    }, L.nudges ? { nudges: L.nudges.defaultState() } : {});
   }
   function newId() {
     const c = L._webcrypto;

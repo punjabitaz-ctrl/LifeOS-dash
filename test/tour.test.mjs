@@ -184,7 +184,7 @@ test('the vault keeps the flag: true or false only, absent on new and older vaul
   assert.equal(S.getState().settings.setup.tour, false);
   await S.commit((x) => { delete x.settings.setup.tour; });
   assert.equal('tour' in S.getState().settings.setup, false);
-  assert.equal(S.getState().schema, 26, 'no schema change');
+  assert.equal(S.getState().schema, 27, 'no schema change');
 });
 
 test('wiring: every render ends with the tour, the lock screen ends it, and Settings and the Getting started page start it again', () => {

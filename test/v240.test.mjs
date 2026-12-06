@@ -35,7 +35,7 @@ function world() {
 
 // ---------------------------------------------------------------- migration
 test('schema 24: every older schema migrates with US and USD on every account and tax item, the default list and no rates', () => {
-  assert.equal(S.SCHEMA, 26); assert.equal(S.defaultState().schema, 26);
+  assert.equal(S.SCHEMA, 27); assert.equal(S.defaultState().schema, 27);
   assert.deepEqual(S.defaultState().settings.countries, { home: 'US', list: [{ code: 'US', name: 'United States', currency: 'USD' }, { code: 'ES', name: 'Spain', currency: 'EUR' }] });
   assert.deepEqual(S.defaultState().settings.fx, []); assert.deepEqual(S.defaultState().countryTax, []); assert.deepEqual(S.defaultState().countryTaxYears, []);
   for (const n of [1, 11, 21, 22, 23]) {
@@ -50,7 +50,7 @@ test('schema 24: every older schema migrates with US and USD on every account an
     // An older copy cannot carry the new fields: anything there is dropped, not trusted.
     o.accounts[0].country = 'ES'; o.accounts[0].currency = 'EUR'; o.countryTax = [{ id: 'x' }];
     const v = S.validateState(o);
-    assert.equal(v.schema, 26, 'from ' + n); assert.equal(v.sourceSchema, n);
+    assert.equal(v.schema, 27, 'from ' + n); assert.equal(v.sourceSchema, n);
     assert.deepEqual([v.accounts[0].country, v.accounts[0].currency], ['US', 'USD'], 'account from ' + n);
     if (n >= 6) assert.equal(v.taxItems[0].country, 'US');
     assert.deepEqual(v.countryTax, []); assert.deepEqual(v.countryTaxYears, []); assert.deepEqual(v.settings.fx, []);
@@ -68,8 +68,8 @@ test('a stored schema 23 vault migrates on unlock and is written back as 24; a n
   const ad = memAdapter(); S._setAdapter(ad); S.lock(); await S.init(PASS);
   await S.commit((x) => { Object.assign(x, S.validateState(o)); });
   const st = await (async () => { S.lock(); return S.unlock(PASS); })();
-  assert.equal(st.schema, 26); assert.equal(st.accounts[0].country, 'US');
-  const newer = clone(S.defaultState()); newer.schema = 27;
+  assert.equal(st.schema, 27); assert.equal(st.accounts[0].country, 'US');
+  const newer = clone(S.defaultState()); newer.schema = 28;
   assert.throws(() => S.validateState(newer), /schema/);
 });
 

@@ -109,12 +109,12 @@ test('schema 15: a schema 14 backup imports with default ops and settings; ops a
   const st14 = clone(S.getState()); st14.schema = 14; delete st14.ops; delete st14.settings.backupReminderDays; delete st14.settings.syncReminder;
   const salt = V.newSalt(), key = await V.deriveKey(PASS, salt);
   const imp = await V.importBackup(PASS, JSON.stringify(await V.makeEnvelope(key, salt, st14)));
-  assert.equal(imp.schema, 26); assert.equal(imp.sourceSchema, 14); assert.deepEqual(imp.ops, O.defaultOps()); assert.equal(imp.settings.backupReminderDays, 7); assert.equal(imp.settings.syncReminder, false);
+  assert.equal(imp.schema, 27); assert.equal(imp.sourceSchema, 14); assert.deepEqual(imp.ops, O.defaultOps()); assert.equal(imp.settings.backupReminderDays, 7); assert.equal(imp.settings.syncReminder, false);
   // a stored schema 14 vault migrates on unlock
   const ad = memAdapter(); S._setAdapter(ad); S.lock();
   const s2 = V.newSalt(), k2 = await V.deriveKey(PASS, s2);
   await ad.set('envelope', Object.assign(await V.makeEnvelope(k2, s2, Object.assign(clone(st14), { _meta: { rev: 3, updatedAt: '2026-11-01T00:00:00.000Z', deviceId: 'd' } })), { rev: 3, updatedAt: '2026-11-01T00:00:00.000Z', deviceId: 'd' }));
-  const st = await S.unlock(PASS); assert.equal(st.schema, 26); assert.deepEqual(st.ops, O.defaultOps());
+  const st = await S.unlock(PASS); assert.equal(st.schema, 27); assert.deepEqual(st.ops, O.defaultOps());
   // validation
   const bad = (f) => assert.throws(() => S.validateState(Object.assign(clone(fresh()), f(clone(fresh())))), /Invalid data/);
   for (const d of [0, 61, 1.5, '7', null]) bad((x) => ({ settings: Object.assign(x.settings, { backupReminderDays: d }) }));
@@ -138,7 +138,7 @@ test('schema 15: the sync fingerprint ignores ops (so backup dates and diagnosti
   assert.equal(await L.sync.fingerprint(S.getState()), fp);
   await S.commit((x) => { x.settings.backupReminderDays = 9; });
   assert.notEqual(await L.sync.fingerprint(S.getState()), fp, 'a setting is still a change');
-  assert.ok(/\[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, SCHEMA\]/.test(src('src/core/store.js')));
+  assert.ok(/\[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, SCHEMA\]/.test(src('src/core/store.js')));
 });
 
 // ---------- B1 persistent storage ----------
@@ -258,7 +258,7 @@ test('B2 verify: a good file shows schema, revision, date and counts against the
   await S.commit((x) => { x.entries.push(L.metrics.validateEntry({ domain: 'money', type: 'expense', date: '2026-11-11', title: 'Later', value: 1, category: 'Dining' })); });
   const before = adapterJson(ad), rev = S.getMeta().rev, pend = O._pending().length, live = clone(S.getState());
   const r = await O.verifyBackup('backup passphrase 1', file, S.getState());
-  assert.equal(r.ok, true); assert.equal(r.schema, 26); assert.equal(r.sourceSchema, 26); assert.equal(r.madeOn, '2026-11-09'); assert.equal(r.rev, copy.ops.backupRev); assert.ok(r.rev >= 1);
+  assert.equal(r.ok, true); assert.equal(r.schema, 27); assert.equal(r.sourceSchema, 27); assert.equal(r.madeOn, '2026-11-09'); assert.equal(r.rev, copy.ops.backupRev); assert.ok(r.rev >= 1);
   assert.deepEqual(r.rows.find((x) => x.key === 'entries'), { key: 'entries', label: 'Entries', backup: 1, live: 2 });
   assert.deepEqual(r.rows.find((x) => x.key === 'accounts'), { key: 'accounts', label: 'Accounts', backup: 1, live: 1 });
   assert.equal(r.priv, false); assert.equal(r.livePriv, false);
@@ -289,8 +289,8 @@ test('B2 verify: a wrong passphrase, a tampered file, a truncated file, a non-ba
   assert.equal((await O.verifyBackup('', file, live)).reason, 'NO_PASSPHRASE');
   // a newer schema: the contents are not read further, the schema number is reported
   const salt = V.newSalt(), key = await V.deriveKey('backup passphrase 1', salt);
-  const newer = await O.verifyBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(live), { schema: 27, futureField: MARK }))), live);
-  assert.deepEqual([newer.ok, newer.reason, newer.schema], [false, 'NEWER_SCHEMA', 27]); assert.match(newer.message, /newer version of LifeOS \(schema 27\)/); assert.ok(!JSON.stringify(newer).includes(MARK));
+  const newer = await O.verifyBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(live), { schema: 28, futureField: MARK }))), live);
+  assert.deepEqual([newer.ok, newer.reason, newer.schema], [false, 'NEWER_SCHEMA', 28]); assert.match(newer.message, /newer version of LifeOS \(schema 28\)/); assert.ok(!JSON.stringify(newer).includes(MARK));
   // decrypts but is not a vault
   const junk = await O.verifyBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, { schema: 15, entries: 'x' })), live);
   assert.deepEqual([junk.ok, junk.reason], [false, 'INVALID']);
