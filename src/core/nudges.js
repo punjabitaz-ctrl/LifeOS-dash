@@ -291,15 +291,15 @@
         continue;
       }
       if (p.waitingOn === 'you') {
-        const due = r.dateOn && r.dateOn >= maxDate(act, p.since) ? r.dateOn : addDays(base, START_DAYS), level = levelFor(due, date);
+        const due = maxDate(r.dateOn && r.dateOn >= maxDate(act, p.since) ? r.dateOn : addDays(base, START_DAYS), r.park), level = levelFor(due, date);
         if (level) push(Object.assign({}, common, { phase: fin ? 'finish' : 'start', due, level, max: MAX_LEVEL, days: daysBetween(date, base), step: stepText(p, fin && fin.next ? lcFirst(fin.next) : '') }));
       } else if (p.waitingOn === 'someone') {
         if (r.dateOn) {
-          const level = levelFor(r.dateOn, date);
-          if (level) push(Object.assign({}, common, { phase: 'followup', due: r.dateOn, level, max: MAX_LEVEL, days: null, step: 'send a one-line follow-up' }));
+          const due = maxDate(r.dateOn, r.park), level = levelFor(due, date);
+          if (level) push(Object.assign({}, common, { phase: 'followup', due, level, max: MAX_LEVEL, days: null, step: 'send a one-line follow-up' }));
         } else push(Object.assign({}, common, { phase: 'followup', ask: true, due: base, level: 1, max: 1, days: daysBetween(date, base), step: 'pick a follow-up date' }));
       } else if (p.waitingOn === 'none' && p.stage !== 'idea') {
-        const due = r.dateOn && r.dateOn >= maxDate(act, p.since) ? r.dateOn : addDays(base, COMEBACK_DAYS), level = levelFor(due, date);
+        const due = maxDate(r.dateOn && r.dateOn >= maxDate(act, p.since) ? r.dateOn : addDays(base, COMEBACK_DAYS), r.park), level = levelFor(due, date);
         if (level) push(Object.assign({}, common, { phase: 'comeback', due, level, max: MAX_LEVEL, days: daysBetween(date, base), step: stepText(p, fin && fin.next ? lcFirst(fin.next) : '') }));
       }
     }
@@ -307,20 +307,21 @@
       if (p.archived || p.status !== 'active' || !isDate(p.nextDate)) continue;
       const ref = 'project:' + p.id, r = items[ref] || {};
       if (hidden(r)) continue;
-      const act = maxDate(r.act, last.get(ref)), due = act && act >= p.nextDate ? addDays(act, START_DAYS) : p.nextDate, level = levelFor(due, date);
+      const act = maxDate(r.act, last.get(ref)), due = maxDate(act && act >= p.nextDate ? addDays(act, START_DAYS) : p.nextDate, r.park), level = levelFor(due, date);
       if (level) push({ ref, src: 'project', id: p.id, name: p.name, kind: 'project', nick: p.nickname || '', leftOff: p.leftOff || '', phase: 'start', due, level, max: MAX_LEVEL, days: daysBetween(date, p.nextDate), step: stepText(p, p.nextAction), cue: p.cue || '' });
     }
     if (L.jobs) for (const j of L.jobs.followUps(state, date)) {
       if (!j.due) continue;
       const ref = 'job:' + j.id, r = items[ref] || {};
       if (hidden(r)) continue;
-      const level = levelFor(j.date, date);
-      if (level) push({ ref, src: 'job', id: j.id, name: j.org ? j.title + ' at ' + j.org : j.title, kind: 'job', nick: '', phase: 'followup', due: j.date, level, max: MAX_LEVEL, days: null, step: 'send a short follow-up', job: true });
+      const due = maxDate(j.date, r.park), level = levelFor(due, date);
+      if (level) push({ ref, src: 'job', id: j.id, name: j.title || j.org || 'A job follow-up', kind: 'job', nick: '', phase: 'followup', due, level, max: MAX_LEVEL, days: null, step: 'send a short follow-up', job: true });
     }
     if (L.social) for (const x of L.social.overdueList(state, date)) {
       const ref = 'person:' + x.id, r = items[ref] || {};
       if (hidden(r)) continue;
-      const due = x.dueDate ? addDays(x.dueDate, 1) : maxDate(start), level = levelFor(due, date, SOCIAL_MAX) || 1;
+      const due = maxDate(x.dueDate ? addDays(x.dueDate, 1) : start, r.park), level = levelFor(due, date, SOCIAL_MAX);
+      if (!level) continue;
       push({ ref, src: 'person', id: x.id, name: x.name, kind: 'person', nick: '', phase: 'social', due, level, max: SOCIAL_MAX, days: x.never ? null : x.daysSince, step: 'send a quick hello' });
     }
     return out.sort(rank);
@@ -402,18 +403,36 @@
     if (n.sessions.length > SESSIONS_CAP) n.sessions = n.sessions.slice(n.sessions.length - SESSIONS_CAP);
     if (n.log.length > LOG_CAP) n.log = n.log.slice(n.log.length - LOG_CAP);
   }
-  // Records left behind by an item that is gone from this state (deleted, or moved into the private vault while the vault is closed)
-  // are dropped at the next nudge write. In a merged view (vault open) the private items are present, so nothing is dropped there.
+  // Records left behind by an item that is gone from this state (deleted) or is private now are dropped at the next nudge write, so no
+  // private item's id or dates stay in the main state. needsTidy (on the main state) tells the app when a write is worth making.
+  function needsTidy(state) {
+    const n = stateOf(state), gone = (ref) => !recordOf(state, ref) || isPriv(ref);
+    return Object.keys(n.items || {}).some(gone) || (!!n.timer && gone(n.timer.ref)) || (n.sessions || []).some((x) => isPriv(x.ref)) || (n.log || []).some((x) => isPriv(x.ref));
+  }
   function tidy(state) {
     const n = own(state);
-    for (const ref of Object.keys(n.items)) if (!recordOf(state, ref)) delete n.items[ref];
-    if (n.timer && !recordOf(state, n.timer.ref)) delete n.timer;
+    const gone = (ref) => !recordOf(state, ref) || isPriv(ref);
+    for (const ref of Object.keys(n.items)) if (gone(ref)) delete n.items[ref];
+    if (n.timer && gone(n.timer.ref)) delete n.timer;
+    if (n.sessions.some((x) => isPriv(x.ref))) n.sessions = n.sessions.filter((x) => !isPriv(x.ref));
+    if (n.log.some((x) => isPriv(x.ref))) n.log = n.log.filter((x) => !isPriv(x.ref));
   }
   function logOut(n, ref, level, ch, out, at) {
     n.log.push({ at: typeof at === 'string' && at.length <= 40 ? at : new Date().toISOString(), ref, level: Number.isInteger(level) && level >= 0 && level <= MAX_LEVEL ? level : 0, ch: CHANNELS.includes(ch) ? ch : 'app', out });
   }
   function begin(state, today) { const n = own(state); if (!isDate(n.startedOn)) n.startedOn = day(today); return n; }
-  function need(state, ref) { cleanRef(ref, 'nudge item'); const x = recordOf(state, ref); if (!x) fail('That item is gone. It may have been deleted or made private.'); return x; }
+  // A private record never gets a nudge record (ids, dates and the log live in the main state), so every nudge action refuses one.
+  const PRIV_COLL = Object.freeze({ progress: 'progress', project: 'projects', job: 'pipeline', person: 'people' });
+  function isPriv(ref) {
+    try { const r = parse(ref); return !!(L.priv && L.priv.isOpen && L.priv.isOpen() && L.priv.isPrivate(PRIV_COLL[r.src], r.id)); } catch (e) { return false; }
+  }
+  function need(state, ref) {
+    cleanRef(ref, 'nudge item');
+    const x = recordOf(state, ref);
+    if (!x) fail('That item is gone. It may have been deleted or made private.');
+    if (isPriv(ref)) fail('Nudges skip private items.');
+    return x;
+  }
   function touch(n, ref, today) { const r = rec(n, ref); r.act = day(today); delete r.snooze; delete r.park; return r; }
   // Records today as begun (sets startedOn), once. The app calls it after unlock, so the first ladder starts from that day.
   function startOnce(state, today) { begin(state, today); }
@@ -445,7 +464,7 @@
     if (!Number.isInteger(min) || min < 1 || min > SESSION_MAX) fail('Minutes must be a whole number from 1 to ' + SESSION_MAX + '.');
     const x = recordOf(state, t.ref);
     delete n.timer;
-    if (!x) { tidy(state); return 0; }
+    if (!x || isPriv(t.ref)) { tidy(state); return 0; }
     if (i.leftOff !== undefined && (t.ref.indexOf('progress:') === 0 || t.ref.indexOf('project:') === 0)) {
       const v = text(i.leftOff, LEFT_OFF_MAX, 'leave-off note', true);
       if (v) x.leftOff = v; else delete x.leftOff;
@@ -550,7 +569,10 @@
   // The first step, the if-then plan and the nickname of a Progress item or a Work project. A new first step or plan earns plan points.
   // input: { firstStep, cue, planAt ('YYYY-MM-DDTHH:MM' or ''), nickname }
   function setPlan(state, ref, input, opts) {
-    const o = opts || {}, today = day(o.today), n = begin(state, today), x = need(state, ref), src = parse(ref).src;
+    const o = opts || {}, today = day(o.today), n = begin(state, today), src = parse(ref).src;
+    cleanRef(ref, 'nudge item');
+    const x = recordOf(state, ref), priv = isPriv(ref);
+    if (!x) fail('That item is gone. It may have been deleted or made private.');
     if (src !== 'progress' && src !== 'project') fail('Only projects have a first step and a plan.');
     const i = isObj(input) ? input : {}, before = (x.firstStep || '') + '|' + (x.cue || '') + '|' + (x.planAt || '');
     const set = (k, v) => { if (v) x[k] = v; else delete x[k]; };
@@ -564,7 +586,7 @@
     if (i.nickname !== undefined) set('nickname', text(i.nickname, NICK_MAX, 'nickname'));
     if (x.planAt && !x.firstStep) fail('Add the first step the plan starts with.');
     const after = (x.firstStep || '') + '|' + (x.cue || '') + '|' + (x.planAt || '');
-    if (after !== before && (x.firstStep || x.planAt)) { touch(n, ref, today); award(n, POINTS.plan, today, false); }
+    if (after !== before && (x.firstStep || x.planAt) && !priv) { touch(n, ref, today); award(n, POINTS.plan, today, false); }
     tidy(state); trim(n);
   }
   // ---- Finish line ----
@@ -601,14 +623,14 @@
     const i = isObj(input) ? input : {}, close = text(i.close, CLOSE_MAX, 'close-out note', true), later = text(i.later, LATER_MAX, 'Later list', true);
     if (!close) fail('Write a short close-out note: what shipped and anything to remember.');
     let pts = 0;
-    if (x.stage !== 'launched') { onStage(state, x, 'launched', today); L.progress.setStage(state, id, 'launched', today); }
+    if (x.stage !== 'launched') L.progress.setStage(state, id, 'launched', today);
     const f = finishFor(x);
     f.close = close; if (later) f.later = later; else delete f.later; f.closedOn = today;
     x.archived = true;
     const ref = 'progress:' + id;
     delete n.items[ref];
     if (n.timer && n.timer.ref === ref) delete n.timer;
-    logOut(n, ref, 0, 'app', 'closed', o.stamp);
+    if (!isPriv(ref)) logOut(n, ref, 0, 'app', 'closed', o.stamp);
     pts += award(n, POINTS.launched, today, true);
     tidy(state); trim(n);
     return pts;
@@ -748,7 +770,7 @@
     if (!Array.isArray(events)) return 0;
     const n = begin(state, today);
     for (const e of events.slice(0, 200)) {
-      if (!isObj(e) || typeof e.ref !== 'string' || !REF_RE.test(e.ref) || !recordOf(state, e.ref)) continue;
+      if (!isObj(e) || typeof e.ref !== 'string' || !REF_RE.test(e.ref) || !recordOf(state, e.ref) || isPriv(e.ref)) continue;
       const at = typeof e.at === 'number' && isFinite(e.at) ? e.at : Date.now(), stamp = new Date(at).toISOString(), on = nowLocal(new Date(at)).date, lvl = Number.isInteger(e.level) ? e.level : 0;
       if (on > today) continue;
       if (e.type === 'shown') { logOut(n, e.ref, lvl, 'phone', 'sent', stamp); k++; }
@@ -787,6 +809,6 @@
     defaultState, defaultSettings, clean, cleanPlan, cleanSettings, hasPlan, stateOf, settingsOf, nowLocal, addWorkdays, quiet,
     candidates, top, decisions, parked, levelFor, lineFor, phoneText, followUpLine, recordOf, finishOf, checksOf, trophies, laterList, gameOf, counts,
     startOnce, start, stop, timerOf, cancelTimer, snooze, setDate, park, unpark, shrink, drop, done, followedUp, setPlan, toggleCheck, setChecks, resetChecks, closeOut, onStage,
-    setSettings, outbox, ingest, alarms, tidy,
+    setSettings, outbox, ingest, alarms, tidy, needsTidy, isPriv,
   };
 })();

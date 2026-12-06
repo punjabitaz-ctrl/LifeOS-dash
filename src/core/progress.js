@@ -156,6 +156,8 @@
     if (!STAGES.includes(stage)) fail('Pick a stage from the list.');
     if (stage === item.stage) return item;
     const t = day(today);
+    // v2.7.0: a move forward by the owner to a stage the project never reached earns nudge points once (an update's moves earn none).
+    if (L.nudges && by !== 'update') L.nudges.onStage(state, item, stage, t);
     item.stage = stage; item.since = t;
     pushHistory(item, stage, t, by === 'update' ? 'update' : 'you');
     // The owner moved it by hand: a move they held back earlier no longer stands in the way of the next update.
