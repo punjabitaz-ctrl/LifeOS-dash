@@ -49,6 +49,8 @@
       text: 'A short tour of where things are. Next opens each screen in turn. Skip any time; to see it again, open Settings and tap Rerun getting started guide.' },
     { name: 'overview', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Overview',
       text: 'Your home screen. It opens each time you unlock and puts your numbers, cards and shortcuts in one place.' },
+    { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '.ov-head'], title: 'Next step',
+      text: 'One small next step at a time sits at the top. Start a short timer, make it smaller, pick a date or park it. Unanswered nudges get firmer every two days. Settings has quiet hours and windows.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
       text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
     { name: 'kpis', key: 'dashboard', at: ['.mod[data-mod="kpis"]', '#ov-pick'], title: 'Key numbers',

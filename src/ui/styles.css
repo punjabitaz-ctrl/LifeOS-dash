@@ -409,6 +409,25 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .pg-meter.sm{gap:2px;margin:4px 0 0;flex:0 1 220px;min-width:120px}
 .pg-meter.sm .pg-seg{height:6px}
 .pg-ends{display:flex;justify-content:space-between;margin:0 0 6px}
+/* v2.7.0 nudges: one next step at a time (blue at levels 1 and 2, gold at 3, a decision at 4), the timer bar, the Finish line and the trophy shelf */
+.nudge-card{border-left:4px solid var(--acc);background:var(--acc-soft)}
+.nudge-card[data-level="3"]{border-left-color:var(--warn);background:var(--warn-soft)}
+.nudge-card[data-level="4"]{border-left-color:var(--bad);background:var(--card)}
+.nudge-card[data-phase=cue]{border-left-color:var(--ok);background:var(--ok-soft)}
+.nudge-card .nd-line{font-size:1.05rem;margin:6px 0 8px}
+.nd-actions{flex-wrap:wrap;gap:8px}
+.nd-actions select{width:auto;min-width:96px}
+.nudge-timer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--acc);border-radius:var(--r);background:var(--acc-soft)}
+.nudge-timer .nd-tleft{font-variant-numeric:tabular-nums;font-weight:600;font-size:1.1rem}
+.nudge-timer .nd-tleft[data-done]{color:var(--ok)}
+.nudge-plan{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:8px 0}
+.nudge-plan legend{font-weight:600;padding:0 4px}
+.nd-checks{list-style:none;padding:0;margin:6px 0}
+.nd-checks li{margin:2px 0}
+.nd-wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px}
+.nd-trophies,.nd-decisions{list-style:none;padding:0;margin:6px 0}
+.nd-trophy,.nd-decision{border-top:1px solid var(--line);padding:8px 0}
+.nd-later{color:var(--mut)}
 .pg-stage{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
 .chip.warnchip{background:var(--warn-soft);color:var(--warn)}
 .pg-arch{opacity:.8}

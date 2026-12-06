@@ -567,11 +567,12 @@
     return pts;
   }
   // The first step, the if-then plan and the nickname of a Progress item or a Work project. A new first step or plan earns plan points.
-  // input: { firstStep, cue, planAt ('YYYY-MM-DDTHH:MM' or ''), nickname }
+  // input: { firstStep, cue, planAt ('YYYY-MM-DDTHH:MM' or ''), nickname }. opts.private: the item is being made private in this write
+  // (an add with "New items are private" ticked), so it gets its fields and no nudge record.
   function setPlan(state, ref, input, opts) {
     const o = opts || {}, today = day(o.today), n = begin(state, today), src = parse(ref).src;
     cleanRef(ref, 'nudge item');
-    const x = recordOf(state, ref), priv = isPriv(ref);
+    const x = recordOf(state, ref), priv = isPriv(ref) || o.private === true;
     if (!x) fail('That item is gone. It may have been deleted or made private.');
     if (src !== 'progress' && src !== 'project') fail('Only projects have a first step and a plan.');
     const i = isObj(input) ? input : {}, before = (x.firstStep || '') + '|' + (x.cue || '') + '|' + (x.planAt || '');

@@ -490,3 +490,25 @@ test('caps: records, sessions and the log stay inside their limits', () => {
   assert.equal(s.nudges.log.length, 500);
   assert.ok(S.validateState(s));
 });
+
+test('calendar file: nudge reminders only when ticked, as 15 minute local events with an alarm, generic titles unless real titles are ticked, never private', async () => {
+  const { s, x } = one();
+  const now = at(add(D0, 2), '08:00');
+  const C = L.calendar;
+  const plain = C.build(s, { today: now.date, now, stamp: new Date('2026-12-09T13:00:00Z') });
+  assert.equal(plain.nudges, 0); assert.ok(!/VALARM/.test(plain.text), 'nothing unless ticked');
+  const r = C.build(s, { today: now.date, now, nudges: true, stamp: new Date('2026-12-09T13:00:00Z') });
+  assert.equal(r.nudges, 1);
+  assert.match(r.text, /DTSTART:20261209T125500\r\nDTEND:20261209T131000\r\n/, 'the first window left that day, 15 minutes, floating local time');
+  assert.match(r.text, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:LifeOS: next step\r\nTRIGGER:PT0M\r\nEND:VALARM/);
+  assert.match(r.text, /SUMMARY:LifeOS: next step/); assert.ok(!r.text.includes('Channel tool'), 'generic by default');
+  assert.ok(r.text.includes('UID:' + C.uidOf('nudge', 'progress:' + x.id)), 'one UID per item, so a new import moves it');
+  assert.match(C.build(s, { today: now.date, now, nudges: true, realTitles: true }).text, /SUMMARY:LifeOS: Channel tool/);
+  // a private item is never in the file, even with the vault open and private items ticked
+  await vault(S.validateState(s));
+  await P.setUp(PRIV);
+  await P.moveIn('progress', x.id);
+  assert.ok(P.isPrivate('progress', x.id));
+  const q = C.build(S.getState(), { today: now.date, now, nudges: true, includePrivate: true, realTitles: true });
+  assert.equal(q.nudges, 0); assert.ok(!q.text.includes('VALARM'));
+});

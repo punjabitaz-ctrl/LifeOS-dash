@@ -342,6 +342,7 @@
       if (L.recoveryUI) L.recoveryUI.clear(); lockRecover = false;
       privNew = false; goalMemo = new Map(); searchQ = ''; eatDay = '';
       if (L.notesUI) L.notesUI.reset();
+      if (L.nudgesUI) L.nudgesUI.onLock();
       closeDialog();
       csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; pgUpd = null; pgFilter = 'all'; pgArchived = false; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
       view = { name: 'lock' };
@@ -409,7 +410,9 @@
         h('span', { class: 'row' }, isNarrow() ? null : searchBox('hs'), L.theme ? L.theme.control(isNarrow()) : null, btn(L.priv.isOpen() ? 'Private (open)' : 'Private', function () { go('private'); }, 'sm', { id: 'nav-private', 'aria-current': view.name === 'private' ? 'page' : null }),
           btn('Lock', function () { lockNow(); }, 'sm lockbtn'))),
       nav,
-      h('main', { class: 'main' }, noticeEl, updateBanner(), view.name === 'print' ? null : backupBanner(), privBar(), screenMark(), body)));
+      h('main', { class: 'main' }, noticeEl, updateBanner(), view.name === 'print' ? null : backupBanner(), privBar(), view.name === 'print' || !L.nudgesUI ? null : L.nudgesUI.timerBar(nudgeCtx()), screenMark(), body)));
+    // v2.7.0: the timer tick and the number on the app icon.
+    if (L.nudgesUI) L.nudgesUI.afterRender(nudgeCtx());
     markAddForms();
     decorateRows();
     // The first-run tour (guide-ui.js) draws its card over the finished screen.
@@ -548,6 +551,8 @@
   // Google sign-in) and this page's wrong-attempt counters, then shows the first-run screen.
   function eraseHere(msg) {
     if (L.sync) L.sync.disconnect();
+    if (L.nudgesUI) L.nudgesUI.clearBadge();
+    if (L.pushUI) L.pushUI.onErase();
     return L.store.eraseAll().then(function () {
       forgetLocal(function () { return window.localStorage; }); forgetLocal(function () { return window.sessionStorage; });
       if (L.theme) { try { L.theme.set('auto'); } catch (e) { /* no page to restyle */ } }
@@ -709,6 +714,11 @@
   function tourCtx() {
     return { h: h, btn: btn, go: go, commit: commit, view: function () { return view; }, state: mainState, dialogOpen: function () { return !!dlgEl; } };
   }
+  // v2.7.0: what the nudge screens need (nudges-ui.js and push-ui.js).
+  function nudgeCtx() {
+    return { h: h, field: field, btn: btn, sel: sel, details: details, openDialog: openDialog, closeDialog: closeDialog, setNotice: setNotice, render: render, go: go, act: act,
+      commit: commit, mainState: mainState, st: st, today: today, addDays: addDays, friendly: friendly, newPriv: newPriv };
+  }
   function syncCtx() {
     return { h: h, field: field, btn: btn, openDialog: openDialog, commit: commit, download: download, setNotice: setNotice, render: render };
   }
@@ -719,6 +729,8 @@
     hist.start();
     render();
     if (L.syncUI) L.syncUI.afterUnlock(syncCtx());
+    // v2.7.0: nudges start counting from the first unlock, records of gone or private items are dropped, and phone taps are taken in.
+    if (L.nudgesUI) L.nudgesUI.afterUnlock(nudgeCtx());
     // v1.5.0 B11: one line after unlock when a weekly review is due. The dashboard card has the button; nothing starts by itself.
     try { var rd = L.memory.reviewDue(mainState(), today()); if (rd.due) setNotice('ok', rd.never ? 'Weekly review due: none finished yet.' : 'Weekly review due: the last one was ' + rd.days + ' days ago.'); } catch (e) { /* the notice is optional */ }
     // v1.3.0 B1: ask the browser to keep this storage (until granted); the result is recorded. Never blocks and never throws.
@@ -924,6 +936,7 @@
     });
     return h('div', null, h('div', { class: 'row sp pagehead ov-hero' }, h('div', { class: 'ov-head' }, h('h1', { text: 'Overview' }), h('p', { class: 'mut small', id: 'ov-date', text: longDate(t) })),
       h('div', { class: 'row' }, btn('Log study', function () { studyDialog(''); }, 'qa-btn', { id: 'quick-study' }), btn('Add activity', function () { go('domain', { domain: 'activities', open: 'act-add' }); }, 'qa-btn', { id: 'quick-activity' }), btn('Quick add', quickAdd, 'pri qa-btn', { id: 'quick-add' }), btn('Choose what shows', function () { overviewPicker(w); }, 'qa-btn', { id: 'ov-pick' }), btn(dashEdit ? 'Done' : 'Arrange', function () { dashEdit = !dashEdit; render(); }, 'qa-btn', { id: 'dash-customize' }))),
+      L.nudgesUI ? L.nudgesUI.card(nudgeCtx()) : null,
       reviewDueCard(mainState(), t),
       setupCard(mainState()),
       L.archiveUI ? L.archiveUI.proposal(archCtx()) : null,
@@ -2108,8 +2121,9 @@
       reviewJobsCard(s, wk, t),
       reviewClientsCard(s, t),
       reviewMediaCard(s, wk, t),
-      reviewWellbeingStep(t),
-      h('h2', { text: (L.priv.isOpen() ? '10' : '9') + '. Your three priorities' }),
+      L.nudgesUI ? L.nudgesUI.reviewStep(nudgeCtx(), 9) : null,
+      reviewWellbeingStep(t, L.nudgesUI ? 10 : 9),
+      h('h2', { text: (8 + (L.nudgesUI ? 1 : 0) + (L.priv.isOpen() ? 1 : 0) + 1) + '. Your three priorities' }),
       h('form', {
         class: 'card',
         onsubmit: function (e) {
@@ -2131,10 +2145,10 @@
 
   // A step shown only while the private vault is open. It reads the vault for the screen and stores nothing: not in the review
   // record, the digest, an insight or the audit log.
-  function reviewWellbeingStep(t) {
+  function reviewWellbeingStep(t, num) {
     if (!L.priv.isOpen()) return null;
     var W = L.wellbeing, wb = L.priv.getWellbeing();
-    return h('div', { id: 'rv-wellbeing' }, h('h2', { text: '9. Wellbeing' }),
+    return h('div', { id: 'rv-wellbeing' }, h('h2', { text: num + '. Wellbeing' }),
       h('div', { class: 'card' }, h('p', { class: 'mut small', text: 'Shown only while the private vault is open. Nothing here is saved with the review.' }),
         h('table', null, h('thead', null, h('tr', null, ['Area', 'Today', '7-day average', 'Check-ins'].map(function (x) { return h('th', { text: x }); }))),
           h('tbody', null, W.AREAS.map(function (a) {
@@ -4939,7 +4953,7 @@
   }
   // v1.5.0 B17: the calendar file. Two ticks, both off; each shows a plain warning when ticked. Download only.
   function calendarCard() {
-    var real = h('input', { type: 'checkbox', id: 'cal-real' }), priv = h('input', { type: 'checkbox', id: 'cal-priv' });
+    var real = h('input', { type: 'checkbox', id: 'cal-real' }), priv = h('input', { type: 'checkbox', id: 'cal-priv' }), nud = h('input', { type: 'checkbox', id: 'cal-nudges' });
     var open = L.priv.isOpen();
     var warnReal = h('p', { class: 'warn small hidden', id: 'cal-real-warn', role: 'status', text: 'Warning: the calendar file is not encrypted. With this ticked, the titles of your items are written into it, and any calendar app or provider you add it to can read them.' });
     var warnPriv = h('p', { class: 'warn small hidden', id: 'cal-priv-warn', role: 'status', text: 'Warning: items from the private vault would be written into a file that is not encrypted, outside the vault lock.' });
@@ -4948,10 +4962,11 @@
     return h('div', { class: 'card', id: 'calendar-card' }, h('h2', { text: 'Calendar file' }),
       h('p', { class: 'mut small', text: 'Dated items in the next 12 months as a file you add to your own calendar app: renewals, maintenance, estimated tax payments, invoice due dates, goal due dates, exams and certification expiries, planned activities and important dates. Built on this device and downloaded; nothing is sent anywhere. Titles are generic by default, for example "LifeOS: renewal due". Importing the file again updates the same events.' }),
       h('label', { class: 'field check' }, real, ' Include real titles'), warnReal,
+      L.nudges ? h('label', { class: 'field check' }, nud, ' Include nudge reminders with an alarm (the next two weeks, at your nudge windows; never private items)') : null,
       open ? h('label', { class: 'field check' }, priv, ' Include private items') : h('p', { class: 'mut small', text: 'Private items are left out. Open the private vault to offer them.' }), open ? warnPriv : null,
       h('div', { class: 'row' }, btn('Download calendar file', function () {
         act(function () {
-          var r = L.calendar.build(L.store.getState(), { today: today(), realTitles: real.checked, includePrivate: open && priv.checked });
+          var r = L.calendar.build(L.store.getState(), { today: today(), realTitles: real.checked, includePrivate: open && priv.checked, nudges: nud.checked });
           download(L.calendar.filename(today()), r.text, 'text/calendar');
           return commit(null, 'calendar export').then(function () { setNotice('ok', 'Calendar file downloaded with ' + r.count + (r.count === 1 ? ' event.' : ' events.')); });
         });
@@ -5064,6 +5079,7 @@
 
     // storage, reminders, verify and diagnostics (v1.3.0)
     out.push(safetySettings(mainState()));
+    if (L.nudgesUI) out.push(L.nudgesUI.settingsCard(nudgeCtx()));
     out.push(calendarCard());
 
     // backup
@@ -6249,10 +6265,12 @@
     var next = h('input', { id: pre + 'next', maxlength: String(P.NEXT_MAX), value: x ? x.next : '' });
     var status = h('textarea', { id: pre + 'status', maxlength: String(P.STATUS_MAX), rows: '2', value: x ? x.status : '' });
     var notes = h('textarea', { id: pre + 'notes', maxlength: String(P.NOTES_MAX), rows: '3', value: x ? x.notes : '' });
+    var plan = L.nudgesUI ? L.nudgesUI.planFields(nudgeCtx(), x, pre) : null;
     return {
       nodes: [field('Project name', name), field('Kind', kind), field('Stage', stage), field('Next step', next), field('Waiting on', wait),
-        field('Where it stands', status), field('Your notes', notes, 'A progress update never changes your notes.')],
-      read: function () { return { name: name.value, kind: kind.value, stage: stage.value, waitingOn: wait.value, next: next.value, status: status.value, notes: notes.value }; }
+        field('Where it stands', status), field('Your notes', notes, 'A progress update never changes your notes.')].concat(plan ? plan.nodes : []),
+      read: function () { return { name: name.value, kind: kind.value, stage: stage.value, waitingOn: wait.value, next: next.value, status: status.value, notes: notes.value }; },
+      plan: function () { return plan ? plan.read() : null; }
     };
   }
   function pgEditDialog(x) {
@@ -6271,7 +6289,10 @@
             openDialog({ title: 'Delete this project?', yes: 'Delete', danger: true, body: [h('p', { class: 'mut', text: x.name }), h('p', { class: 'small', text: 'Its stage history and notes go too. A later progress update may offer it again as a new project.' })],
               onYes: function () { return commit(function (s) { P.remove(s, x.id); }, 'progress delete').then(function () { render(); }); } });
           }, 'sm bad', { id: 'pge-del' }))],
-      onYes: function () { var input = f.read(); return commit(function (s) { P.edit(s, x.id, input, t); }, 'progress edit').then(function () { setNotice('ok', 'Project saved.'); render(); }); }
+      onYes: function () {
+        var input = f.read(), plan = f.plan();
+        return commit(function (s) { P.edit(s, x.id, input, t); if (L.nudgesUI) L.nudgesUI.savePlan(s, 'progress:' + x.id, plan, t, false, false); }, 'progress edit').then(function () { setNotice('ok', 'Project saved.'); render(); });
+      }
     });
   }
   function pgCard(s, x, t) {
@@ -6290,6 +6311,7 @@
       x.notes ? h('p', { class: 'small mut pg-notes', text: x.notes }) : null,
       x.checkedOn ? h('p', { class: 'small mut pg-checked', text: 'In the update of ' + x.checkedOn + '.' }) : null,
       x.held ? h('p', { class: 'small mut pg-held', text: 'You kept it here when an update suggested ' + P.STAGE_LABEL[x.held.stage] + '.' }) : null,
+      L.nudgesUI ? L.nudgesUI.pgExtras(nudgeCtx(), s, x) : null,
       x.archived ? null : h('div', { class: 'row' },
         prev ? btn('Back to ' + P.STAGE_LABEL[prev], function () { move(-1); }, 'sm pg-back', { 'aria-label': 'Move ' + x.name + ' back to ' + P.STAGE_LABEL[prev] }) : null,
         nxt ? btn('Forward to ' + P.STAGE_LABEL[nxt], function () { move(1); }, 'sm pg-fwd', { 'aria-label': 'Move ' + x.name + ' forward to ' + P.STAGE_LABEL[nxt] }) : null));
@@ -6387,7 +6409,13 @@
       return pgFilter === 'all' ? true : pgFilter === 'you' ? x.waitingOn === 'you' : x.kind === pgFilter;
     }));
     var f = pgFields(null, 'pga-');
-    var form = h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { var input = f.read(); return commit(function (x) { P.add(x, input, t); }, 'progress add').then(function () { setNotice('ok', 'Project added.'); render(); }); }); } },
+    var form = h('form', { onsubmit: function (e) {
+      e.preventDefault();
+      act(function () {
+        var input = f.read(), plan = f.plan(), np = newPriv();
+        return commit(function (x) { var it = P.add(x, input, t); if (L.nudgesUI) L.nudgesUI.savePlan(x, 'progress:' + it.id, plan, t, true, np); }, 'progress add').then(function () { setNotice('ok', 'Project added.'); render(); });
+      });
+    } },
       f.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'pga-add', text: 'Add project' }));
     var filters = [['all', 'All'], ['app', 'Apps'], ['website', 'Websites'], ['other', 'Other'], ['you', 'Waiting on you']];
     return h('div', { id: 'progress' }, btn('Back to overview', function () { go('dashboard'); }, 'sm back'),
@@ -6401,6 +6429,7 @@
       }), archN ? h('button', { type: 'button', class: 'chipbtn', id: 'pg-show-arch', 'aria-pressed': pgArchived ? 'true' : 'false', onclick: function () { pgArchived = !pgArchived; render(); }, text: 'Archived (' + archN + ')' }) : null) : null,
       h('div', { id: 'pg-list' }, shown.length ? shown.map(function (x) { return pgCard(s, x, t); })
         : h('p', { class: 'mut', id: 'pg-none', text: all.length ? 'Nothing to show with this filter.' : pgHidden() ? 'Your projects are in the private vault. Open it to see them.' : 'No projects yet. Add one below, or read a progress update.' })),
+      L.nudgesUI ? L.nudgesUI.trophies(nudgeCtx(), s) : null,
       pgUpdateCard(s, t),
       details('pg-new', 'Add a project', form, !all.length && !pgUpd));
   }
