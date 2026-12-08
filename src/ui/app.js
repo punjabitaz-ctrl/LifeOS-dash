@@ -525,7 +525,24 @@
     var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
       h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
       h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths, reset);
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
+  }
+  // v2.6.1: install LifeOS as an app. Chrome on Android then opens it from the home screen full screen, with no address bar. On the
+  // lock screen the card shows only while the browser offers the install; in Settings it always says where things stand. https only.
+  function installCard(where) {
+    var id = 'install-' + where;
+    var st = L.pwa && window.location.protocol === 'https:' ? L.pwa.state(window) : '';
+    if (!st || (where === 'lock' && st !== 'ready')) return h('div', { id: id, hidden: true });
+    var text = st === 'app' ? 'LifeOS is open as an installed app on this device.'
+      : st === 'installed' ? 'Installed. Open LifeOS from your home screen or app list. It opens full screen, with no address bar.'
+      : st === 'ready' ? 'Install LifeOS on this device. It then opens from your home screen, full screen, with no address bar, like any other app.'
+      : 'To install, open the browser menu and choose Install app (in Chrome on Android: the three-dot menu, then Add to home screen, then Install). If it only offers a shortcut, reload this page and look again.';
+    return h('div', { class: 'card', id: id }, h('h2', { text: 'Install as an app' }), h('p', { class: 'mut small', id: id + '-text', text: text }),
+      st === 'ready' ? h('div', { class: 'row' }, btn('Install app', function () { L.pwa.install(); }, where === 'lock' ? '' : 'pri', { id: id + '-btn' })) : null);
+  }
+  // Redraws only the install cards, in place, so a passphrase being typed on the lock screen is never lost.
+  function repaintInstall() {
+    ['lock', 'settings'].forEach(function (w) { var old = document.getElementById('install-' + w); if (old && old.parentNode) old.parentNode.replaceChild(installCard(w), old); });
   }
   // v2.6.0: Start over from the lock screen, for an owner who forgot the passphrase. No passphrase is asked for; typing RESET guards it,
   // and the dialog says what it erases and what it cannot reach. eraseHere() is shared with Settings > Wipe all data.
@@ -5059,6 +5076,7 @@
     }, h('h2', { text: 'Change passphrase' }), field('Current passphrase', o), field('New passphrase (12 characters or more)', n1), field('Confirm new passphrase', n2), rcf.nodes, passNote(),
       h('button', { type: 'submit', class: 'btn', text: 'Change passphrase' })));
     out.push(L.recoveryUI.mainCard(recCtx()));
+    out.push(installCard('settings'));
     if (L.guideUI) out.push(h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
       h('div', { class: 'row' }, btn('Rerun getting started guide', function () { L.guideUI.start(tourCtx()); }, 'sm pri', { id: 'settings-tour' }), btn('Open setup steps', function () { L.guideUI.open(recCtx()); }, 'sm', { id: 'settings-guide' }))));
 
@@ -6435,6 +6453,7 @@
       if (ret && ret.error) { notice = { kind: 'err', text: ret.error }; if (!vaultExists) lockPath = 'drive'; }
       render();
       // v1.4.0 B8: https only; a new version shows a prompt and never reloads by itself.
+      if (L.pwa && L.pwa.onInstallChange) L.pwa.onInstallChange(repaintInstall);
       if (L.pwa) L.pwa.register({ loc: window.location, navigator: navigator, document: document, onUpdate: function (apply) { pwaApply = apply; showUpdate(); } });
     });
     // The bottom bar and the full desktop bar differ; redraw when the window crosses the breakpoint.

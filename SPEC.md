@@ -913,3 +913,11 @@ The owner: "i want to deploy lifeos the same way using a cloudflare worker and a
 - Every page sends `X-Robots-Tag: noindex, nofollow, noarchive` (both addresses), and robots.txt disallows every crawler, GPTBot by name.
 - `config/hosts.json` app is now `dashboard.tazabbas.com`; the sync and model host names are unchanged. The NAS compose file's `LIFEOS_APP_ORIGINS` example follows. Tests: test/v260-deploy.test.mjs.
 
+## v2.6.1 addendum: Install as an app on Android (owner request, 8 Dec 2026)
+The owner asked: "can we have it act more like a pwa?", then "make it full screen and make it an installable app". Defaults chosen in the build are marked (default).
+- `L.pwa` gains `watchInstall(win)`, `state(win)` ('app', 'installed', 'ready' or 'menu'), `install()`, `onInstallChange(f)` and `isApp(win)`. `beforeinstallprompt` is kept (its default banner is replaced by the app's own button) and used once; `appinstalled` marks the install. On the https copy the script links the manifest (crossorigin use-credentials, SEC-98) and attaches these listeners as it loads, before the vault is unlocked.
+- An Install as an app card: on the lock screen only while the browser offers the install (`ready`), in Settings always on https. It is redrawn in place when the state changes, so a passphrase being typed is never lost. The button only opens the browser's own install dialog.
+- Display stays `standalone`: no address bar, the phone's status bar stays (default; `fullscreen` would also hide the clock and battery). Manifest, start_url (./lifeos) and scope (./) are unchanged, so the app keeps its identity.
+- In display mode standalone or fullscreen: `overscroll-behavior-y: none` on html and body (a pull down would reload, which locks the vault) and no tap highlight. The page carries `<meta name="mobile-web-app-capable" content="yes">` for a plain shortcut.
+- Cloudflare Access stays on for every path (no bypass). When its sign-in has expired, the installed app shows the Access sign-in page and comes back to the app after it.
+

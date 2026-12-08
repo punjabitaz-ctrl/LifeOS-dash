@@ -2,6 +2,12 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
+## 2.6.1 (schema 26): Install as an app on Android
+- Install app button (owner request, 8 Dec 2026: "make it full screen and make it an installable app"): when Chrome offers to install LifeOS, the lock screen shows an Install as an app card with an Install app button, and Settings always has the card with where things stand (installed and open as an app, installed from this tab, ready to install, or how to install from the browser menu). The button opens Chrome's own install dialog; nothing installs without it. The installed app opens from the home screen with no address bar (display standalone, unchanged).
+- The manifest link and the install listener are added as soon as the page script runs on the https copy, before the vault is unlocked, so Chrome sees an installable app on the first visit. The file:// copy and plain http still get neither (SEC-98).
+- As an installed app, pulling down no longer reloads the page (a reload locks LifeOS) and a tap shows no grey flash. The page also carries `mobile-web-app-capable`, so even a plain home-screen shortcut opens without the address bar.
+- The setup step Install on phone and PC points to the new button. Tests: test/v261-install.test.mjs. Existing tests: version strings 2.6.0 to 2.6.1 and the changelog count.
+
 ## 2.6.0 (schema 26): Project progress
 - New Progress screen (in the Work group): every app, website and other project on a meter of seven stages, Idea, Spec, Building, Built, Your test, Fixes, Launched, with the date it reached its stage, who it waits on, where it stands, the next step and your own notes. Back and Forward move it one stage; Edit changes the rest; Archive and Delete. Filters for apps, websites, other, waiting on you and archived.
 - A Project progress card on the Overview (waiting on you first, six at most) and a Projects key number in the picker.

@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oCrugdUTlxnhQKgLI7TTV6DzNCcOm3U1HjIp1cyCPyw='; style-src 'sha256-DTQgapW9bg/9hDtT4Tf/4YngJFTm0ZVwwJw1Pj+XTVw='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rpb3pUTV/SqZp9Bp0f9LPb9vHXLEkKPlRHkSKmVwTFo='; style-src 'sha256-p2Z/nNN64P0DYJtlhzd/nb0oQzgGYMayuPxBAW1zVDY='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
-<meta name="lifeos-shell" content="2.6.0">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi42LjD4rFqUAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="lifeos-shell" content="2.6.1">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi42LjGPq2oCAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
 <title>LifeOS</title>
 <style>:root{color-scheme:light dark;--bg:#f8f7f3;--card:#fff;--fg:#061325;--mut:#5b6878;--line:#e6e2d7;--acc:#1f55d6;--acc-fg:#fff;--ok:#0e7a4f;--warn:#8a5a12;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(6,19,37,.05);--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071425;--card:#0d1e33;--fg:#f3efe6;--mut:#9aa6b4;--line:#1f3550;--acc:#7aa2ff;--acc-fg:#071425;--ok:#5fd39e;--warn:#f0c060;--bad:#ff9a91;--sh:0 1px 2px rgba(0,0,0,.35)}}
@@ -59,6 +60,8 @@ input[type=file]{padding:8px}
 .notice.ok{border-color:var(--ok);color:var(--ok)}
 .warn{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;margin:0 0 12px}
 .lockwrap{max-width:420px;margin:8vh auto;padding:0 16px}
+/* v2.6.1: as an installed app, a pull down never reloads the page (a reload locks LifeOS) and a tap shows no grey flash. */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{overscroll-behavior-y:none}body{-webkit-tap-highlight-color:transparent}}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6}
 .nav button{flex:1;font:inherit;color:var(--mut);background:none;border:0;padding:12px 4px;min-height:52px;cursor:pointer}
 .nav button[aria-current=page]{color:var(--acc);font-weight:700}
@@ -446,7 +449,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 <body>
 <div id="app"></div>
 <script>globalThis.LifeOS = globalThis.LifeOS || {};
-globalThis.LifeOS.VERSION = "2.6.0";
+globalThis.LifeOS.VERSION = "2.6.1";
 globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com","sync":"sync.lifeos.tazabbas.com","ai-nas":"ai-nas.lifeos.tazabbas.com","ai-pc":"ai-pc.lifeos.tazabbas.com"};
 Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });
 ;
@@ -15328,7 +15331,24 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
       h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
       h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths, reset);
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
+  }
+  // v2.6.1: install LifeOS as an app. Chrome on Android then opens it from the home screen full screen, with no address bar. On the
+  // lock screen the card shows only while the browser offers the install; in Settings it always says where things stand. https only.
+  function installCard(where) {
+    var id = 'install-' + where;
+    var st = L.pwa && window.location.protocol === 'https:' ? L.pwa.state(window) : '';
+    if (!st || (where === 'lock' && st !== 'ready')) return h('div', { id: id, hidden: true });
+    var text = st === 'app' ? 'LifeOS is open as an installed app on this device.'
+      : st === 'installed' ? 'Installed. Open LifeOS from your home screen or app list. It opens full screen, with no address bar.'
+      : st === 'ready' ? 'Install LifeOS on this device. It then opens from your home screen, full screen, with no address bar, like any other app.'
+      : 'To install, open the browser menu and choose Install app (in Chrome on Android: the three-dot menu, then Add to home screen, then Install). If it only offers a shortcut, reload this page and look again.';
+    return h('div', { class: 'card', id: id }, h('h2', { text: 'Install as an app' }), h('p', { class: 'mut small', id: id + '-text', text: text }),
+      st === 'ready' ? h('div', { class: 'row' }, btn('Install app', function () { L.pwa.install(); }, where === 'lock' ? '' : 'pri', { id: id + '-btn' })) : null);
+  }
+  // Redraws only the install cards, in place, so a passphrase being typed on the lock screen is never lost.
+  function repaintInstall() {
+    ['lock', 'settings'].forEach(function (w) { var old = document.getElementById('install-' + w); if (old && old.parentNode) old.parentNode.replaceChild(installCard(w), old); });
   }
   // v2.6.0: Start over from the lock screen, for an owner who forgot the passphrase. No passphrase is asked for; typing RESET guards it,
   // and the dialog says what it erases and what it cannot reach. eraseHere() is shared with Settings > Wipe all data.
@@ -19862,6 +19882,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     }, h('h2', { text: 'Change passphrase' }), field('Current passphrase', o), field('New passphrase (12 characters or more)', n1), field('Confirm new passphrase', n2), rcf.nodes, passNote(),
       h('button', { type: 'submit', class: 'btn', text: 'Change passphrase' })));
     out.push(L.recoveryUI.mainCard(recCtx()));
+    out.push(installCard('settings'));
     if (L.guideUI) out.push(h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
       h('div', { class: 'row' }, btn('Rerun getting started guide', function () { L.guideUI.start(tourCtx()); }, 'sm pri', { id: 'settings-tour' }), btn('Open setup steps', function () { L.guideUI.open(recCtx()); }, 'sm', { id: 'settings-guide' }))));
 
@@ -21238,6 +21259,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (ret && ret.error) { notice = { kind: 'err', text: ret.error }; if (!vaultExists) lockPath = 'drive'; }
       render();
       // v1.4.0 B8: https only; a new version shows a prompt and never reloads by itself.
+      if (L.pwa && L.pwa.onInstallChange) L.pwa.onInstallChange(repaintInstall);
       if (L.pwa) L.pwa.register({ loc: window.location, navigator: navigator, document: document, onUpdate: function (apply) { pwaApply = apply; showUpdate(); } });
     });
     // The bottom bar and the full desktop bar differ; redraw when the window crosses the breakpoint.
@@ -21705,7 +21727,59 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       return { registered: true, reg: reg };
     }, function () { return { registered: false }; });
   }
-  L.pwa = { eligible: eligible, register: register, addLinks: addLinks };
+
+  // v2.6.1: install as a real app. Chrome on Android installs LifeOS as an app (it opens from the home screen with no address bar) when
+  // it offers its install prompt; the page keeps that offer and shows its own Install button instead of waiting for the browser's banner.
+  // Nothing is installed without the owner's tap and the browser's own dialog. state():
+  //    'app'       this page is running as the installed app (standalone or fullscreen)
+  //   'installed' installed from this tab just now; open it from the home screen
+  //   'ready'     the browser offers to install; install() shows its dialog
+  //   'menu'      no offer (not offered yet, dismissed, or not supported): install from the browser menu
+  var offer = null, justInstalled = false, subs = [], watched = [];
+  function changed() { subs.slice().forEach(function (f) { try { f(); } catch (e) { /* a listener never breaks another */ } }); }
+  function isApp(win) {
+    try {
+      var mm = function (q) { return !!(win.matchMedia && win.matchMedia(q).matches); };
+      return mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || !!(win.navigator && win.navigator.standalone === true);
+    } catch (e) { return false; }
+  }
+  // Attaches once per window. The offer can come before the app has drawn anything, so this runs as the script loads.
+  function watchInstall(win) {
+    if (!win || typeof win.addEventListener !== 'function' || watched.indexOf(win) >= 0) return false;
+    watched.push(win);
+    win.addEventListener('beforeinstallprompt', function (e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (!e || typeof e.prompt !== 'function') return;
+      offer = e; justInstalled = false; changed();
+    });
+    win.addEventListener('appinstalled', function () { offer = null; justInstalled = true; changed(); });
+    return true;
+  }
+  function state(win) { return isApp(win) ? 'app' : justInstalled ? 'installed' : offer ? 'ready' : 'menu'; }
+  // Shows the browser's own install dialog. Resolves 'accepted', 'dismissed' or 'menu' (no offer to show). An offer is used once.
+  function install() {
+    var o = offer;
+    if (!o) return Promise.resolve('menu');
+    offer = null;
+    return Promise.resolve().then(function () { return o.prompt(); }).then(function () { return o.userChoice; }).then(function (c) {
+      var ok = !!(c && c.outcome === 'accepted');
+      if (ok) justInstalled = true;
+      changed();
+      return ok ? 'accepted' : 'dismissed';
+    }, function () { changed(); return 'dismissed'; });
+  }
+  function onInstallChange(f) { if (typeof f === 'function') subs.push(f); }
+  function _reset() { offer = null; justInstalled = false; subs = []; watched = []; }
+
+  L.pwa = { eligible: eligible, register: register, addLinks: addLinks, watchInstall: watchInstall, state: state, install: install, onInstallChange: onInstallChange, isApp: isApp, _reset: _reset };
+  // On the https copy, link the manifest and listen for the install offer as soon as the script runs, so Chrome sees an installable app
+  // before the vault is even unlocked. The file:// copy and plain http get neither (SEC-98).
+  try {
+    if (typeof window !== 'undefined' && window.location && window.location.protocol === 'https:' && window.document && window.document.head) {
+      addLinks(window.document);
+      watchInstall(window);
+    }
+  } catch (e) { /* the page still works as a tab */ }
 })();
 
 ;
@@ -22247,7 +22321,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       { id: 'passphrase', title: 'Choose a passphrase', text: 'The passphrase locks the vault on this device. It is set when the vault is created and can be changed in Settings. It has 12 or more characters.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
       { id: 'recovery', title: 'Turn on the recovery key and fill in the recovery sheet', text: 'A recovery key opens the vault if the passphrase is forgotten. It is shown once. The recovery sheet prints without the key and has boxes to write it by hand.', doc: 'docs/RECOVERY.md', go: ['settings', 'Open Settings'], sheet: true },
       { id: 'backup', title: 'Turn on persistent storage and make the first backup', text: 'Persistent storage asks the browser to keep the vault. A backup is an encrypted file made from Settings, under its own passphrase.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
-      { id: 'install', title: 'Install on phone and PC', text: 'The app installs from the browser menu on each device. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
+      { id: 'install', title: 'Install on phone and PC', text: 'Tap Install app on the lock screen or in Settings, or install from the browser menu, on each device. The installed app opens full screen, with no address bar. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
       { id: 'sync', title: 'Set up Drive sync', text: 'Drive sync stores the sealed vault file in your Google Drive. It is set up in Settings with your own Google client ID.', doc: 'docs/SYNC-SETUP.md', go: ['settings', 'Open Settings'] },
       { id: 'private', title: 'Set up the private vault', text: 'The private vault is a second lock with its own passphrase and its own recovery key. While it is closed, its items are missing everywhere.', doc: 'docs/RECOVERY.md', go: ['private', 'Open the private vault'] },
       { id: 'ai', title: 'Set up your own AI, or use none', text: 'AI is optional. Settings holds the provider choice. With none chosen, nothing leaves the device for AI.', doc: 'docs/AI-SETUP.md', go: ['settings', 'Open Settings'] },
