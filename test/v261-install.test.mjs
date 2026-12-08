@@ -154,3 +154,9 @@ test('installed app: no pull-down reload (it would lock LifeOS) and no tap flash
   assert.ok(head.includes('<meta name="mobile-web-app-capable" content="yes">'));
   assert.ok(!/<link rel="manifest"/.test(head), 'the manifest link is still added on https only, by the script (SEC-98)');
 });
+test('SEC-156: the page policy lets Chrome load the same-origin manifest icons (img-src data: and self, nothing else)', () => {
+  const img = all.csp.split('; ').find((d) => d.startsWith('img-src'));
+  assert.equal(img, "img-src data: 'self'");
+  assert.ok(all.headers.includes("img-src data: 'self'"), 'the header policy matches the page');
+  for (const i of JSON.parse(all.manifest).icons) assert.ok(!/^[a-z]+:|^\/\//i.test(i.src), i.src + ' is same-origin');
+});

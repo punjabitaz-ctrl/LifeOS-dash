@@ -34,7 +34,7 @@ test('SEC-98: on https the manifest link asks for credentials; file and http add
   const f = fakeEnv('https:'); await P.register(f.env);
   assert.deepEqual(f.links.map((l) => l.attrs), [{ rel: 'manifest', href: 'manifest.webmanifest', crossorigin: 'use-credentials' }]);
 });
-test('SEC-98 (apple-touch-icon): the page carries a 180 px opaque PNG as a data: link, inside the unchanged img-src data: policy', () => {
+test('SEC-98 (apple-touch-icon): the page carries a 180 px opaque PNG as a data: link, inside the img-src policy (data:, and since v2.6.2 self for the manifest icons)', () => {
   const links = all.html.match(/<link rel="apple-touch-icon" href="([^"]+)">/g) || []; assert.equal(links.length, 1);
   const href = /href="([^"]+)"/.exec(links[0])[1]; assert.equal(href, appleIconDataUrl(VERSION));
   assert.ok(href.startsWith('data:image/png;base64,') && href.length < 4000);
@@ -44,8 +44,8 @@ test('SEC-98 (apple-touch-icon): the page carries a 180 px opaque PNG as a data:
   const idat = []; let o = 8; while (o < b.length) { const n = b.readUInt32BE(o), t = b.subarray(o + 4, o + 8).toString('latin1'); if (t === 'IDAT') idat.push(b.subarray(o + 8, o + 8 + n)); o += 12 + n; }
   const px = inflateSync(Buffer.concat(idat)), alpha = (x, y) => px[y * (180 * 4 + 1) + 1 + x * 4 + 3];
   for (const [x, y] of [[0, 0], [179, 0], [0, 179], [179, 179], [90, 90]]) assert.equal(alpha(x, y), 255, 'opaque at ' + x + ',' + y);
-  // the policy is not loosened: images stay data: only, and the directives are the v1.4.0 list plus the design language's font-src data: (built-in typefaces)
-  const dirs = all.csp.split('; '); assert.equal(dirs.find((d) => d.startsWith('img-src')), 'img-src data:');
+  // the policy is not loosened: images are data: and, since v2.6.2, self only (SEC-156), and the directives are the v1.4.0 list plus the design language's font-src data: (built-in typefaces)
+  const dirs = all.csp.split('; '); assert.equal(dirs.find((d) => d.startsWith('img-src')), "img-src data: 'self'", 'v2.6.2 (SEC-156): same-origin images too, so Chrome can load the manifest icons');
   assert.deepEqual(dirs.map((d) => d.split(' ')[0]), ['default-src', 'script-src', 'style-src', 'connect-src', 'font-src', 'img-src', 'base-uri', 'form-action', 'manifest-src', 'worker-src']);
   assert.ok(!JSON.parse(all.manifest).icons.some((i) => /apple|data:/.test(i.src)) && !/apple/.test(swFor(ROOT)));
   assert.ok(!src('src/ui/shell.html').includes('base64') && src('src/ui/shell.html').includes('href="__APPLE_ICON__"'));

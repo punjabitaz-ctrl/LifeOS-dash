@@ -29,7 +29,7 @@ test('build inlines, escapes </script and writes matching hashes', () => {
   assert.ok(html.includes(`script-src '${h(js)}'`));
   assert.ok(html.includes(`style-src '${h(css)}'`));
   assert.ok(html.includes(`default-src 'none'`) && html.includes(`connect-src https://api.anthropic.com https://www.googleapis.com http://localhost:* http://127.0.0.1:*`));
-  assert.ok(html.includes(`img-src data:; base-uri 'none'; form-action 'none'`));
+  assert.ok(html.includes(`img-src data: 'self'; base-uri 'none'; form-action 'none'`));
   assert.ok(!html.includes('__CSP__') && !html.includes('__JS__') && !html.includes('__CSS__'));
 });
 test('build fails clearly on missing files and placeholders', () => {

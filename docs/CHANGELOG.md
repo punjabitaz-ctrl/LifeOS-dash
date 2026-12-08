@@ -2,6 +2,9 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
+## 2.6.2 (schema 26): Android install fix
+- Chrome on Android said "This app cannot be installed": it loads the manifest icons under the page's image policy, which allowed only data: images, so it found no icon. The policy now also allows images from LifeOS's own address (`img-src data: 'self'`). Nothing else in the policy changes. SEC-156 in docs/SECURITY.md. Tests: test/build.test.mjs, test/v140-audit.test.mjs, test/v261-install.test.mjs; version strings 2.6.1 to 2.6.2 and the changelog count.
+
 ## 2.6.1 (schema 26): Install as an app on Android
 - Install app button (owner request, 8 Dec 2026: "make it full screen and make it an installable app"): when Chrome offers to install LifeOS, the lock screen shows an Install as an app card with an Install app button, and Settings always has the card with where things stand (installed and open as an app, installed from this tab, ready to install, or how to install from the browser menu). The button opens Chrome's own install dialog; nothing installs without it. The installed app opens from the home screen with no address bar (display standalone, unchanged).
 - The manifest link and the install listener are added as soon as the page script runs on the https copy, before the vault is unlocked, so Chrome sees an installable app on the first visit. The file:// copy and plain http still get neither (SEC-98).

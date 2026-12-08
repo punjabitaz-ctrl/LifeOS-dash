@@ -920,4 +920,4 @@ The owner asked: "can we have it act more like a pwa?", then "make it full scree
 - Display stays `standalone`: no address bar, the phone's status bar stays (default; `fullscreen` would also hide the clock and battery). Manifest, start_url (./lifeos) and scope (./) are unchanged, so the app keeps its identity.
 - In display mode standalone or fullscreen: `overscroll-behavior-y: none` on html and body (a pull down would reload, which locks the vault) and no tap highlight. The page carries `<meta name="mobile-web-app-capable" content="yes">` for a plain shortcut.
 - Cloudflare Access stays on for every path (no bypass). When its sign-in has expired, the installed app shows the Access sign-in page and comes back to the app after it.
-
+- v2.6.2 amendment (SEC-156): Chrome loads the manifest icons under the page's Content-Security-Policy `img-src`. With `img-src data:` alone no icon loaded and Chrome refused the install, so the policy is `img-src data: 'self'`. Every other directive is unchanged.

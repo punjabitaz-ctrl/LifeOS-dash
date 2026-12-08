@@ -89,7 +89,7 @@ function assemble(root) {
   // Neutralise </style in CSS: in a CSS escape, \3c is '<', so the text stays inert but the HTML parser never sees the tag.
   css = css.replace(/<\/style/gi, (m) => '\\3c ' + m.slice(1));
   if (!html.includes('__CSP__')) throw new Error('Build failed: shell.html is missing the __CSP__ placeholder');
-  const csp = `default-src 'none'; script-src '${sha(js)}'; style-src '${sha(css)}'; connect-src https://api.anthropic.com https://www.googleapis.com${hosts ? ' ' + ['sync', 'ai-nas', 'ai-pc'].map((k) => 'https://' + hosts[k]).join(' ') : ''} http://localhost:* http://127.0.0.1:*; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'`;
+  const csp = `default-src 'none'; script-src '${sha(js)}'; style-src '${sha(css)}'; connect-src https://api.anthropic.com https://www.googleapis.com${hosts ? ' ' + ['sync', 'ai-nas', 'ai-pc'].map((k) => 'https://' + hosts[k]).join(' ') : ''} http://localhost:* http://127.0.0.1:*; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'`;
   html = html.split('__CSP__').join(csp).split('__VERSION__').join(versionOf(root)).split('__APPLE_ICON__').join(appleIconDataUrl(versionOf(root)));
   html = inline(html, 'style', '/*__CSS__*/', css);
   html = inline(html, 'script', '/*__JS__*/', js);

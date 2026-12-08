@@ -1038,3 +1038,7 @@ The browser smokes (test/smoke-notes.mjs and the notes step of test/smoke-leaks.
 - Every page sends `X-Robots-Tag: noindex, nofollow, noarchive`, and robots.txt disallows every crawler, GPTBot by name. These are on top of Access, not instead of it.
 - Not done: an independent review of this delta, and a run on a real Android phone behind Access.
 - Tests: test/v260-groups.test.mjs, test/v260-deploy.test.mjs.
+
+## v2.6.2 Android install (8 Dec 2026)
+- SEC-156 (Medium, fixed): the app could not be installed on Android. Chrome fetches web app manifest icons under the page's CSP `img-src` (as the web platform tests for the icons member expect), and the policy was `img-src data:` since v1.4.0 (SEC-98 kept the iPhone icon as a data: link for that reason), so the same-origin PNG icons were refused and Chrome showed "This app cannot be installed". Fix: `img-src data: 'self'`. Risk: the page may now load images from its own origin, which serves only the built app (the lean `site/` folder, or the repository's `dist/` on the first Worker); no other origin is allowed and nothing user-supplied becomes an image URL. Regression tests: test/build.test.mjs, test/v140-audit.test.mjs (SEC-98), test/v261-install.test.mjs.
+
