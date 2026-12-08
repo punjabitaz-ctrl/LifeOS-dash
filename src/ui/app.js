@@ -383,7 +383,7 @@
     if (L.recoveryUI && (view.name !== 'print' || view.kind !== 'recovery')) L.recoveryUI.dropSheet();
     root.replaceChildren();
     noticeEl = h('div', { class: 'notice' + (notice ? ' ' + notice.kind : ''), role: 'status', 'aria-live': 'polite', text: notice ? notice.text : '' });
-    if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); return; }
+    if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); if (L.syncUI && L.syncUI.onLock && vaultExists) L.syncUI.onLock(); return; }
     var s = st();
     var body;
     try {

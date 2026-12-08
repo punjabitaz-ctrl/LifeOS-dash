@@ -6,7 +6,7 @@
   const API = 'https://www.googleapis.com';
   const FILE_NAME = 'lifeos-vault.json';
   const MAX_REMOTE = 64 * 1024 * 1024, TIMEOUT_MS = 30000;
-  const NONCE_KEY = 'lifeos.oauth.state', CID_KEY = 'lifeos.oauth.client';
+  const NONCE_KEY = 'lifeos.oauth.state', CID_KEY = 'lifeos.oauth.client', SILENT_KEY = 'lifeos.oauth.silent';
   const ID_RE = /^[A-Za-z0-9_-]{5,200}$/;
   // v2.6.0: each vault made from 2.6.0 on has a copy of its own (settings.syncSlot): lifeos-vault-<slot>.json, lifeos-notes-<slot>.json and
   // lifeos-archive-<slot>-<year>.json. A vault from before keeps the names it already uses. A vault never reads or writes another's files.
@@ -49,7 +49,7 @@
     const b = L._webcrypto.getRandomValues(new Uint8Array(16));
     return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
   }
-  function buildAuthUrl(clientId, redirectUri, nonce) {
+  function buildAuthUrl(clientId, redirectUri, nonce, silent) {
     const u = new URL(AUTH_URL);
     u.searchParams.set('client_id', validateClientId(clientId));
     u.searchParams.set('redirect_uri', redirectUri);
@@ -57,13 +57,17 @@
     u.searchParams.set('scope', SCOPE);
     u.searchParams.set('state', nonce);
     u.searchParams.set('include_granted_scopes', 'false');
+    // v2.6.3: the automatic reconnect at start asks Google not to show anything; when a sign-in or consent would be needed it comes
+    // back with an error, which is dropped quietly (Connect in Settings still works as before).
+    if (silent === true) u.searchParams.set('prompt', 'none');
     return u.toString();
   }
   function begin(clientId, env) {
     if (!isAvailable(env.loc)) throw err('NOT_HTTPS', 'Google Drive sync needs this page to be served over https.');
     const nonce = newNonce();
-    const url = buildAuthUrl(clientId, env.loc.origin + env.loc.pathname, nonce);
+    const url = buildAuthUrl(clientId, env.loc.origin + env.loc.pathname, nonce, env.silent === true);
     env.storage.setItem(NONCE_KEY, nonce);
+    if (env.silent === true) env.storage.setItem(SILENT_KEY, '1'); else env.storage.removeItem(SILENT_KEY);
     // v1.4.0: on the lock screen there is no vault to hold the client ID across the redirect; the tab's session storage carries it (never the token).
     if (env.keepClientId === true) env.storage.setItem(CID_KEY, validateClientId(clientId));
     return url;
@@ -96,13 +100,13 @@
   function consumeReturn(loc, storage, hist) {
     const hash = loc && loc.hash;
     if (!hash || !/(^#|&)(access_token|error)=/.test(hash)) return;
-    let nonce = null;
+    let nonce = null, silent = false;
     try { hist.replaceState(null, '', loc.pathname + loc.search); } catch (e) { /* ignore */ }
-    try { if (storage) { nonce = storage.getItem(NONCE_KEY); storage.removeItem(NONCE_KEY); } } catch (e) { /* ignore */ }
+    try { if (storage) { nonce = storage.getItem(NONCE_KEY); storage.removeItem(NONCE_KEY); silent = storage.getItem(SILENT_KEY) === '1'; storage.removeItem(SILENT_KEY); } } catch (e) { /* ignore */ }
     try {
       const r = parseFragment(hash, nonce);
-      if (r) { _setToken(r.token, r.expiresIn); returned = { connected: true }; }
-    } catch (e) { returned = { error: e.message }; }
+      if (r) { _setToken(r.token, r.expiresIn); returned = silent ? { connected: true, silent: true } : { connected: true }; }
+    } catch (e) { returned = silent ? { silentFailed: true } : { error: e.message }; }
   }
   function takeReturn() { const r = returned; returned = null; return r; }
   if (typeof location !== 'undefined' && typeof history !== 'undefined') {
@@ -301,12 +305,14 @@
     return JSON.stringify(v);
   }
   // Fingerprint of the content that counts as "changed": everything except the audit log and sync bookkeeping.
-  async function fingerprint(state) {
+  async function fingerprint(state, legacy) {
     const s = JSON.parse(JSON.stringify(state));
     delete s.audit; delete s.ops;
     if (s.settings) { delete s.settings.sync; delete s.settings.setup; }
     // v2.0.0: the NAS token and bookkeeping describe this device, not the content.
     if (s.settings) delete s.settings.nas;
+    // v2.6.3: so does the AI provider and key, which never leave this device in a sync copy.
+    if (s.settings && !legacy) delete s.settings.provider;
     const d = await L._webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(stable(s)));
     return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('');
   }
@@ -337,13 +343,26 @@
       while (x.audit.length > 200) x.audit.shift();
     }, { quiet: true });
   }
-  const exportSnap = (minRev) => L.store.exportEnvelope(minRev, { snapshot: fingerprint });
+  // v2.6.3: every upload is a sync copy (no AI provider or key, no NAS token) and returns its state (the base of the next merge).
+  const exportSnap = (minRev) => L.store.exportForSync(minRev, (st) => fingerprint(st));
+  // A fingerprint recorded before 2.6.3 counted the AI provider: an unchanged vault still matches it, so the update alone is no change.
+  const sameAsSynced = async (st, recorded) => (await fingerprint(st)) === recorded || (await fingerprint(st, true)) === recorded;
   const b64 = (u8) => btoa(String.fromCharCode.apply(null, u8));
   const hide = (o, ctx) => { Object.defineProperty(o, '_ctx', { value: ctx, enumerable: false }); return o; };
 
   // Compare local and Drive. Uploads when safe; otherwise returns a decision request and writes nothing.
+  // v2.6.3: opts.merge: when Drive changed, take it (only Drive changed) or merge it with this device's changes (both changed) through
+  // L.merge.resolve; only what cannot be merged safely still comes back as a decision. A Drive copy that changes while this runs is read
+  // again (up to three tries).
   async function run(opts) {
     opts = opts || {};
+    if (!opts.merge) return runOnce(opts);
+    for (let i = 0; ; i++) {
+      try { return await runOnce(opts); }
+      catch (e) { if (!e || e.code !== 'REMOTE_CHANGED' || i >= 2) throw e; }
+    }
+  }
+  async function runOnce(opts) {
     const S = L.store;
     const cur = S.getState();
     const sy = cur.settings.sync;
@@ -354,30 +373,45 @@
       const ex = await exportSnap();
       const id = await upload(null, JSON.stringify(ex.env), '');
       await bookkeeping(clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
-      return { kind: 'uploaded', rev: ex.env.rev };
+      await S.saveSyncBase('drive', ex.env.rev, ex.state);
+      return { kind: 'uploaded', rev: ex.env.rev, outgoing: L.merge.changes(S.defaultState(), ex.state) };
     }
     const copies = file.copies > 1 ? { copies: file.copies } : {};
     const dl = await download(file);
     const info = await inspect(dl.text, opts.passphrase);
     const rr = info.meta.rev;
     if (rr < sy.remoteRev) throw err('ROLLBACK', 'The Drive copy is older than the last sync. It was rejected as a possible rollback and nothing changed.');
-    const base = sy.fp || (await fingerprint(S.validateState(S.defaultState())));
     // A different passphrase on Drive (salt differs) counts as a local change: after a passphrase change the Drive copy
     // must be re-uploaded under the new key, and a newer Drive copy under the old key must never be adopted silently.
     // keySalt records the key in use at the last sync, which tells "this device changed its passphrase" apart from
     // "another device did". Without a record, an unchanged Drive copy under another key can only mean a local change.
     const keyDiffers = !info.sameKey, remoteChanged = rr > sy.remoteRev;
     const localKeyChanged = keyDiffers && (!remoteChanged || (!!sy.keySalt && sy.keySalt !== S.saltId()));
-    const localChanged = fp !== base || localKeyChanged;
+    const unchanged = sy.fp ? await sameAsSynced(cur, sy.fp) : fp === (await fingerprint(S.validateState(S.defaultState())));
+    const localChanged = !unchanged || localKeyChanged;
     if (!remoteChanged && !localChanged) {
-      await S.commit((x) => { if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev); }, { quiet: true });
+      await S.commit(async (x) => {
+        if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev);
+        // v2.6.3: a fingerprint recorded before 2.6.3 is brought up to date, so the automatic sync does not keep finding a change.
+        if (x.settings.sync.fp !== fp && (await fingerprint(x)) === fp) x.settings.sync.fp = fp;
+      }, { quiet: true });
+      if (opts.merge && !keyDiffers && !(await S.loadSyncBase('drive', rr))) await S.saveSyncBase('drive', rr, info.state);
       return Object.assign({ kind: 'in-sync', rev: rr }, copies);
     }
     if (!remoteChanged) {
       const ex = await exportSnap(Math.max(rr, sy.remoteRev) + 1);
       const id = await upload(file, JSON.stringify(ex.env), dl.etag);
       await bookkeeping(clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
-      return Object.assign({ kind: 'uploaded', rev: ex.env.rev }, copies);
+      await S.saveSyncBase('drive', ex.env.rev, ex.state);
+      return Object.assign({ kind: 'uploaded', rev: ex.env.rev, outgoing: L.merge.changes(info.state, ex.state) }, copies);
+    }
+    if (opts.merge && L.merge) {
+      const m = await L.merge.resolve({
+        target: 'drive', where: 'Drive', info, remoteText: dl.text, lastRev: sy.remoteRev, localChanged, keyDiffers, fp,
+        write: (text) => upload(file, text, dl.etag), remoteTag: file.id,
+        book: (rev, id, action, f, salt) => bookkeeping(clientId, rev, id, action, f, salt),
+      });
+      if (m) return Object.assign(m, copies);
     }
     const lm = S.getMeta();
     // An older-format Drive copy has no projects, pipeline (before schema 3), cycle, daily checks, workout types, body targets (before schema 4) or goals (before schema 5): using it would drop this device's data.
@@ -417,12 +451,14 @@
       const afp = await fingerprint(ctx.info.state);
       await S.adoptEnvelope(ctx.info);
       await bookkeeping(ctx.clientId, ctx.info.meta.rev, ctx.file.id, 'sync: downloaded from Drive', afp, S.saltId());
+      await S.saveSyncBase('drive', ctx.info.meta.rev, ctx.info.state);
       return { kind: 'downloaded', rev: ctx.info.meta.rev };
     }
     await S.keepNotesKeysOf(ctx.info.state);
     const ex = await exportSnap(ctx.info.meta.rev + 1);
     const id = await upload(ctx.file, JSON.stringify(ex.env), ctx.dl.etag);
     await bookkeeping(ctx.clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
+    await S.saveSyncBase('drive', ex.env.rev, ex.state);
     return { kind: 'uploaded', rev: ex.env.rev };
   }
 
@@ -482,7 +518,7 @@
     if (!info && wrong && ctx.files.length > 1) { const e = new Error('None of the newest ' + ctx.files.length + ' LifeOS copies on Drive opens with that passphrase.'); e.code = 'WRONG_PASSPHRASE'; throw e; }
     if (!info) throw wrong || err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
     const id = typeof clientId === 'string' && clientId ? validateClientId(clientId) : '';
-    if (id) await bookkeeping(id, info.meta.rev, file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId());
+    if (id) { await bookkeeping(id, info.meta.rev, file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId()); await L.store.saveSyncBase('drive', info.meta.rev, info.state); }
     return { kind: 'downloaded', rev: info.meta.rev };
   }
 
@@ -491,6 +527,6 @@
     SCOPE, FILE_NAME, MAX_REMOTE, isAvailable, validateClientId, buildAuthUrl, begin, parseFragment, consumeReturn, takeReturn,
     isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, notesTarget, NOTES_FILE, vaultName, notesName, _setFetch, _setToken,
     // shared with the NAS target (src/core/nas.js): the same summary, fingerprint and snapshot export
-    _shared: { summary, hide, exportSnap, fingerprint, OWN, err },
+    _shared: { summary, hide, exportSnap, fingerprint, sameAsSynced, OWN, err },
   };
 })();

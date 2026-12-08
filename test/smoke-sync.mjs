@@ -87,6 +87,8 @@ async function connect(page) {
   await page.fill('#sync-cid', CID);
   await page.click('#sync-save');
   await page.waitForFunction(() => /Client ID saved/.test(document.querySelector('#sync-status').textContent));
+  // v2.6.3: this smoke covers the manual path, so the automatic reconnect is turned off (the mock sign-in would answer prompt=none).
+  if (await page.isChecked('#sync-auto')) await page.uncheck('#sync-auto');
   await Promise.all([page.waitForNavigation({ url: ORIGIN + '/' }), page.click('#sync-connect')]);
   await page.waitForSelector('#pass');
   const leak = await page.evaluate(() => ({ hash: location.hash, href: location.href, ss: JSON.stringify(Object.assign({}, sessionStorage)), ls: localStorage.length }));
@@ -94,8 +96,10 @@ async function connect(page) {
   if (leak.ls || leak.ss.includes('SMOKETOKEN')) throw new Error('storage holds data');
   await page.fill('#pass', PASS);
   await page.click('button:has-text("Unlock")');
-  await page.waitForSelector('.dialog:has-text("Sync with Google Drive?")', T);
+  // v2.6.3: no "Sync with Google Drive?" dialog; one sync runs by itself after unlock.
+  await page.waitForSelector('.tile', T);
 }
+const until = async (fn, what) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > 15000) throw new Error('timed out: ' + what); await new Promise((r) => setTimeout(r, 100)); } };
 // Schema 2 money data, entered through the UI (same selectors as smoke-money.mjs).
 async function addMoney(page) {
   await navTo(page, 'Assets');
@@ -154,8 +158,8 @@ try {
   await step('A', 'create+entry', async () => { await create(A.page); await addRun(A.page, 'Run A1'); await addMoney(A.page); });
   await step('A', 'connect', async () => {
     await connect(A.page);
-    await A.page.click('.dialog button:has-text("Sync now")');
-    await A.page.waitForFunction(() => !document.querySelector('.dialog'), null, T);
+    await until(() => drive.file && drive.writes === 1, 'first upload after unlock');
+    if (await A.page.locator('.dialog').count()) throw new Error('a dialog opened on the first upload');
     if (!drive.file || drive.writes !== 1) throw new Error('first upload did not happen');
     const env = JSON.parse(drive.file);
     // Root cause of a rare failure here: the old check ran the name regex over the whole envelope, including ct,
@@ -173,7 +177,6 @@ try {
   await step('B', 'download with same passphrase', async () => {
     await create(B.page);
     await connect(B.page);
-    await B.page.click('.dialog button:has-text("Sync now")');
     await B.page.waitForSelector('.notice:has-text("another vault")', T);
     await run(B.page);
     await B.page.waitForSelector('#sync-pass', T);
@@ -199,30 +202,30 @@ try {
     if (!(await B.page.isDisabled('#sync-now'))) throw new Error('still connected after lock');
     if (!/Not connected/.test(await B.page.textContent('#sync-conn'))) throw new Error('connection state wrong after lock');
     await connect(B.page);
-    await B.page.click('.dialog button:has-text("Sync now")');
-    await B.page.waitForSelector('.notice:has-text("Already in sync")', T);
+    await B.page.waitForTimeout(500);
+    await run(B.page);
+    await B.page.waitForFunction(() => /Already in sync/.test(document.querySelector('#sync-status').textContent), null, T);
+    await navTo(B.page, 'Overview');
     await B.page.click('.tile[data-domain="health"]');
     await B.page.waitForSelector('.entry:has-text("Run A1")');
   });
-  await step('A+B', 'conflict', async () => {
+  await step('A+B', 'merge (v2.6.3)', async () => {
     await addRun(A.page, 'Run A2');
     await run(A.page);
     await A.page.waitForFunction(() => /Uploaded/.test(document.querySelector('#sync-status').textContent), null, T);
     await addRun(B.page, 'Run B2');
     const w = drive.writes;
     await run(B.page);
-    await B.page.waitForSelector('.dialog:has-text("Both copies changed")', T);
-    const txt = await B.page.textContent('.dialog');
-    if (!/This device/.test(txt) || !/Google Drive/.test(txt) || !/Revision \d+/.test(txt) || !/entries/.test(txt)) throw new Error('summaries missing: ' + txt);
-    if (drive.writes !== w) throw new Error('conflict wrote to Drive');
-    await B.page.selectOption('#sync-choice', 'remote');
-    const [dl] = await Promise.all([B.page.waitForEvent('download'), B.page.click('.dialog button:has-text("Continue")')]);
-    if (!/lifeos-local-copy/.test(dl.suggestedFilename())) throw new Error('no local backup download: ' + dl.suggestedFilename());
-    await B.page.waitForSelector('.notice:has-text("Downloaded")', T);
+    await B.page.waitForFunction(() => /Merged/.test(document.querySelector('#sync-status').textContent), null, T);
+    if (await B.page.locator('.dialog').count()) throw new Error('a choose dialog opened for a mergeable change');
+    if (drive.writes !== w + 1) throw new Error('merge should write once, wrote ' + (drive.writes - w));
     await navTo(B.page, 'Overview');
     await B.page.click('.tile[data-domain="health"]');
     await B.page.waitForSelector('.entry:has-text("Run A2")');
-    if (await B.page.locator('.entry:has-text("Run B2")').count()) throw new Error('local copy should have been replaced');
+    await B.page.waitForSelector('.entry:has-text("Run B2")');
+    const { L } = await import('./_load.mjs');
+    const back = await L.vault.importBackup(PASS, drive.file);
+    if (!back.entries.some((e) => e.title === 'Run A2') || !back.entries.some((e) => e.title === 'Run B2')) throw new Error('merged copy on Drive lacks an entry');
   });
   await step('C', 'forged state rejected', async () => {
     await create(C.page);
@@ -249,7 +252,6 @@ try {
     await D.page.fill('#sync-cid', CID); await D.page.click('#sync-save');
     await D.page.waitForFunction(() => /Client ID saved/.test(document.querySelector('#sync-status').textContent));
     await connect(D.page);
-    await D.page.click('.dialog button:has-text("Sync now")');
     await D.page.waitForSelector('.notice:has-text("another vault")', T);
     await run(D.page);
     await D.page.waitForSelector('#sync-pass', T);
@@ -272,4 +274,4 @@ try {
 await browser.close();
 server.close();
 if (problems.length) { console.error('SMOKE-SYNC FAILED:\n' + problems.join('\n')); process.exit(1); }
-console.log('smoke-sync OK: connect, first upload (schema 2 money data), second context download, token dropped on lock, conflict dialog, forged state rejected, schema 1 device downloads schema 2 remote');
+console.log('smoke-sync OK: connect, first upload (schema 2 money data), second context download, token dropped on lock, two-device merge, forged state rejected, schema 1 device downloads schema 2 remote');

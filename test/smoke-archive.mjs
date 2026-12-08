@@ -182,9 +182,10 @@ async function run(label, viewport) {
       await assertFields('settings'); await assertNoScroll('settings');
       await page.fill('#sync-cid', CID); await page.click('#sync-save');
       await page.waitForFunction(() => /Client ID saved/.test(document.querySelector('#sync-status').textContent), null, T);
+      if (await page.isChecked('#sync-auto')) await page.uncheck('#sync-auto'); // v2.6.3: one sync after unlock, no automatic reconnect here
       await Promise.all([page.waitForNavigation({ url: ORIGIN + '/' }), page.click('#sync-connect')]);
       await page.waitForSelector('#pass', T); await unlock();
-      await page.waitForSelector('.dialog:has-text("Sync with Google Drive?")', T); await page.keyboard.press('Escape');
+      await page.waitForSelector('.tile', T); await page.waitForTimeout(1500); // the sync after unlock runs by itself (v2.6.3: no dialog)
       before = await screens();
       if (before.months.length < 60 || before.fig.monthViews['2021-05'] === undefined) throw new Error('before snapshot is thin');
       sizeBefore = await idb();
