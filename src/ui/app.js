@@ -387,6 +387,12 @@
     // v2.7.0: an alert tapped while LifeOS is locked opens the lock-free Start screen (push-ui.js); it reads nothing from the vault.
     if ((!L.store.isUnlocked() || view.name === 'lock') && nudgeOpen && !nudgeOpen.alerts && L.pushUI) { if (L.guideUI) L.guideUI.onLock(); root.appendChild(h('div', null, noticeEl, L.pushUI.startScreen(nudgeCtx(), nudgeOpen, function () { nudgeOpen = null; notice = null; render(); }))); return; }
     if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); if (L.syncUI && L.syncUI.onLock && vaultExists) L.syncUI.onLock(); return; }
+    // v2.8.0: the focus room takes the whole screen while it is open and its timer runs (nudges-ui.js).
+    if (L.nudgesUI && view.name !== 'print' && L.nudgesUI.focusOpen(nudgeCtx())) {
+      root.appendChild(h('div', { class: 'app focus-app' }, h('main', { class: 'main' }, noticeEl, L.nudgesUI.focusRoom(nudgeCtx()))));
+      L.nudgesUI.afterRender(nudgeCtx());
+      return;
+    }
     var s = st();
     var body;
     try {
@@ -531,7 +537,7 @@
     var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
       h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
       h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), !create && L.nudgesUI ? L.nudgesUI.lockClock(nudgeCtx()) : null, intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
   }
   // v2.6.1: install LifeOS as an app. Chrome on Android then opens it from the home screen full screen, with no address bar. On the
   // lock screen the card shows only while the browser offers the install; in Settings it always says where things stand. https only.

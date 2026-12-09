@@ -422,6 +422,19 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .nudge-timer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--acc);border-radius:var(--r);background:var(--acc-soft)}
 .nudge-timer .nd-tleft{font-variant-numeric:tabular-nums;font-weight:600;font-size:1.1rem}
 .nudge-timer .nd-tleft[data-done]{color:var(--ok)}
+/* v2.8.0 focus room: the whole screen for one item, a big clock, a slim bar and one calm line; the lock screen shows the clock alone */
+.focus-app .main{max-width:640px;margin:0 auto;padding:6vh 16px}
+.focus-room{display:flex;flex-direction:column;gap:12px;text-align:center}
+.focus-room .focus-kicker{text-transform:uppercase;letter-spacing:.08em;margin:0}
+.focus-room h1{margin:0;font-size:1.6rem;overflow-wrap:anywhere}
+.focus-room .focus-step{font-size:1.15rem;margin:0}
+.focus-clock{font-size:clamp(3rem,16vw,6rem);font-weight:600;font-variant-numeric:tabular-nums;margin:12px 0 0;line-height:1}
+.focus-clock[data-done]{color:var(--ok)}
+.focus-bar{width:100%;height:8px;accent-color:var(--acc)}
+.focus-line{font-size:1.05rem;color:var(--mut);min-height:1.5em;margin:4px 0 8px}
+.focus-actions{justify-content:center}
+.focus-actions a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.focus-lock{font-variant-numeric:tabular-nums;border-left:4px solid var(--acc)}
 .nudge-plan{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:8px 0}
 .nudge-plan legend{font-weight:600;padding:0 4px}
 .nd-checks{list-style:none;padding:0;margin:6px 0}

@@ -975,5 +975,35 @@ The owner asked for "alerts for all the things it manages", on the phone even wh
 - On the phone: one dates line a day at the first free window (counted in the alerts a day, never in quiet hours), and one evening line for checks left at the last window from 5 pm no nudge took. Its text follows the phone text setting: names (3 at most), kinds, or counts. It runs with nudges off. A tap opens Alerts after unlock.
 - Data: `nudges.due: { key: { snooze, ack } }` (1000 at most), `nudges.settings.due: { on, areas: { id: { on, lead } } }`. Keys are an area tag and an id; no text.
 
-### Later (Release C, not in 2.7.0)
-Adaptive timing, wording chosen by what the owner responds to, and an optional focus room. Then the same patterns in Resume Engine, the people engine and ChannelVu, one at a time.
+### Later (Release C)
+Built in 2.8.0: see "v2.8.0 addendum: Release C". Then the same patterns in Resume Engine, the people engine and ChannelVu, one at a time.
+
+## v2.8.0 addendum: Release C (owner request, 9 Dec 2026)
+The owner asked to "continue work on the open items" after 2.7.0 was merged. Release C was the open item in the nudge plan: adaptive timing, wording chosen by what the owner responds to, and an optional focus room. Built on its own branch, merged only after the owner says yes.
+
+### What counts as an answer
+- Answered: start, pick a date, park, shrink, drop or finish (the outcomes `started`, `dated`, `parked`, `shrunk`, `dropped`, `done`). Snooze and Not today are not answers.
+- In the app, the card's line counts as shown once a day (the top card at unlock, and any card the owner acts on), and as answered when the owner acts on that card.
+- On the phone, a shown alert counts its line as shown. An answer for the same item within 3 hours after it answers that alert (the latest one only, once), on any device once synced, and credits its line.
+
+### Wording that follows the answers
+- Lines are counted per list (`do.1` to `do.3`, `followup.1` to `followup.3`, `comeback.1` to `comeback.3`, `social.1`, `social.2`, `cue`, `ask`, `decide`, and the phone lists `pg` and `pk`) and per line: `[shown, answered, day last shown]`. Counts over 30 shown halve, so recent answers weigh more.
+- A line shown 3 times with no answer rests until 21 days after it was last shown, while at least five lines of its list that fill (or all, if fewer) stay in turn; the rested lines shown least come back first. The day's line is still a fixed rotation over the lines in turn, so a sentence does not repeat within a week.
+- With nothing resting, or learning off, the pick is exactly the 2.7.0 rotation.
+
+### Alert times that follow the answers
+- Each phone alert carries its planned time (minutes after midnight). Over the last 28 days (and since learning last started over), a time whose last four alerts all went unanswered rests for 7 days from the last of them, then gets another try. A day where every usable time would rest keeps its best one (equal scores: the earliest).
+- The times are ordered by (answered + 1) / (sent + 2), best first, so an item gets the best free time of the day. Cue times, quiet hours, windows, the alerts a day cap and the due-date lines are unchanged. Calendar alarms keep the set windows.
+
+### Screens
+- Settings, Nudges: Learn from what I answer (on by default), What LifeOS has learned (times with counts and rests, the three lines answered most with sample words, the resting count), Start learning over (a confirm; it clears the line counts and counts alerts from today on; the log stays), and the co-working room link.
+- Weekly review: "Best alert time lately: HH:MM (N of M answered)." once a time has 3 alerts and an answer.
+- Focus room: from the timer bar. Full screen: the item's name, first step and leave-off note, a countdown (`role=timer`), a progress bar, one calm line (changes every 5 minutes; a halfway line for a minute; a last stretch for the last fifth, 1 to 5 minutes; time up). Stop and save, Leave the room (the timer keeps running), Copy a starting line (minutes and the end time only, no name; LifeOS sends nothing), and Open my co-working room when a link is set (new tab, `noopener noreferrer`, no referrer). The screen wake lock is asked for while the room is open and let go when it closes or LifeOS locks; it is asked for again when the page comes back into view. Nothing else changes when the browser refuses it.
+- Lock: if the room was open, the lock screen shows the clock alone ("Focus session: mm:ss left. Unlock to stop and save."). The end time and minutes are kept in memory as numbers only. After unlock, the room comes back if the timer still runs.
+
+### Data (schema 27, unchanged)
+- `nudges.words`: `{ list: { line: [shown 0 to 1000, answered 0 to shown, day 0 to 200000] } }`, lists and line numbers checked against fixed patterns. `nudges.learnFrom`: a date. Log entries may carry `w` (the line, `list:n`), `slot` (0 to 1439) and `r` (answered).
+- Settings: `learn` (boolean, default true), `focusLink` (https, no user name or password, no spaces, 300 characters at most; empty by default).
+- Phone alert store (`lifeos-nudge`, outside the vault): each alert line also carries `w` and `slot`; the service worker sends them back with the shown note.
+- A 2.7.0 copy opening a 2.8.0 vault drops `words`, `learnFrom`, `learn`, `focusLink` and the new log fields on its next save, since the 2.7.0 checks do not know them. Nothing else is lost.
+- Merge sync: `nudges.words` merges per line, the larger of each number, never a conflict; a side that is empty where the base was not (Start learning over) wins.

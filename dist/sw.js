@@ -1,8 +1,8 @@
-/* LifeOS service worker (v2.7.0). Built by build.mjs. It keeps only the app shell for offline use: the built page, the manifest and
+/* LifeOS service worker (v2.8.0). Built by build.mjs. It keeps only the app shell for offline use: the built page, the manifest and
    the icons. It never touches requests to other origins (the AI provider, Google), never caches a redirect, a non-200 answer or anything
    that does not carry this version's shell marker (so a Cloudflare Access sign-in page is never kept as the app), and it holds no user data. */
 'use strict';
-var VERSION = '2.7.0';
+var VERSION = '2.8.0';
 var PREFIX = 'lifeos-shell-';
 var CACHE = PREFIX + VERSION;
 var PAGE = 'lifeos';
@@ -97,6 +97,12 @@ function nget(k) {
 function nset(k, v) {
   return ndb().then(function (d) { return new Promise(function (res) { var t = d.transaction(NST, 'readwrite'); t.objectStore(NST).put(v, k); t.oncomplete = t.onerror = t.onabort = function () { d.close(); res(); }; }); }).catch(function () {});
 }
+function shownEv(e, now) {
+  var ev = { type: 'shown', ref: e.ref, at: now, level: e.level };
+  if (typeof e.w === 'string' && e.w.length <= 20) ev.w = e.w;
+  if (typeof e.slot === 'number' && e.slot % 1 === 0 && e.slot >= 0 && e.slot <= 1439) ev.slot = e.slot;
+  return ev;
+}
 function ninbox(ev) { return nget('inbox').then(function (xs) { xs = Array.isArray(xs) ? xs : []; xs.push(ev); return nset('inbox', xs.slice(-200)); }); }
 // The alert due now: the latest saved one whose time has come (in the last six hours) and that has not been shown. Older ones are
 // marked shown too, so a phone that was off does not catch up with a burst.
@@ -116,7 +122,8 @@ self.addEventListener('push', function (ev) {
     var opts = { body: body, tag: dates ? 'lifeos-dates' : 'lifeos-nudge', renotify: true, data: dates ? { id: e.id, ref: '', due: true } : { id: e ? e.id : '', ref: real ? e.ref : '' }, actions: real ? [{ action: 'start', title: 'Start ' + (e.min || 10) + ' min' }, { action: 'snooze', title: 'Tomorrow' }] : [] };
     if (ICON) opts.icon = abs(ICON);
     return nset('shown', shown.concat(p.ids).slice(-100))
-      .then(function () { return real ? ninbox({ type: 'shown', ref: e.ref, at: now, level: e.level }) : null; })
+      // The line and the planned time go back with it (v2.8.0), so LifeOS can learn which lines and times get answered.
+      .then(function () { return real ? ninbox(shownEv(e, now)) : null; })
       .then(function () { return self.registration.showNotification(title, opts); });
   }));
 });

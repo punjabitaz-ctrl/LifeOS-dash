@@ -4,9 +4,13 @@
   // screen, the plan fields on a project, the Finish line and close-out on a Progress card, the trophy shelf, the nudge settings, the
   // weekly review step and the number on the app icon. Nudges are read from the main state only, so a private item never shows as a
   // nudge. Every write goes through the app's commit. No network in this file; phone alerts are in push-ui.js.
+  // v2.8.0 (SPEC.md "v2.8.0 addendum: Release C"): the focus room, the lock screen clock, and what learning found (Settings, review).
   var L = (globalThis.LifeOS = globalThis.LifeOS || {});
   var N = function () { return L.nudges; };
   var idx = 0, tick = null, lastBadge = null, pickMin = 10;
+  // The focus room is a screen state, never saved. roomEnd and roomMin are plain numbers, kept so the lock screen can show the clock
+  // after the vault (and the timer in it) is locked away. lockAt holds those numbers while locked; ltick redraws them.
+  var focus = false, wake = null, wakeHooked = false, roomEnd = 0, roomMin = 0, lockAt = null, ltick = null;
 
   function nowL() { return N().nowLocal(); }
   function list(c) { try { return N().candidates(c.mainState(), nowL()); } catch (e) { return []; } }
@@ -24,7 +28,8 @@
       return c.commit(function (x) { out = fn(x); }, 'nudge').then(function () { idx = 0; c.setNotice('ok', typeof msg === 'function' ? msg(out) : msg); c.render(); });
     });
   }
-  function opts(c, cand) { return { today: c.today(), level: cand ? cand.level : 0, ch: 'app' }; }
+  // w: the line the owner saw on this card, so the action can count toward the lines that get answered (v2.8.0).
+  function opts(c, cand) { return { today: c.today(), level: cand ? cand.level : 0, ch: 'app', w: cand && cand.w ? cand.w : undefined }; }
 
   // ---- the small dialogs ----
   function dateDialog(c, cand, title, def, help) {
@@ -165,19 +170,101 @@
       c.h('span', { class: 'nd-tname' }, c.h('strong', { text: 'Working on: ' }), nameOf(c, tm.ref)),
       c.h('span', { class: 'nd-tleft', id: 'nudge-left', role: 'timer', text: timerText(tm) }),
       c.h('span', { class: 'row' }, c.btn('Stop and save', function () { stopDialog(c); }, 'sm pri', { id: 'nudge-stop' }),
+        c.btn('Focus room', function () { focus = true; wakeOn(); c.render(); }, 'sm', { id: 'nudge-focus', 'aria-label': 'Open the focus room for ' + nameOf(c, tm.ref) }),
         c.btn('Cancel', function () { run(c, function (x) { N().cancelTimer(x); }, 'Timer cancelled. Nothing was logged.'); }, 'sm', { id: 'nudge-cancel' })));
   }
   function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
   function startTick(c) {
     if (tick) return;
     tick = setInterval(function () {
-      var el = document.getElementById('nudge-left');
+      var el = document.getElementById('nudge-left'), fl = document.getElementById('focus-left');
       var tm = L.store.isUnlocked() && N() ? N().timerOf(c.mainState()) : null;
-      if (!el || !tm) { stopTick(); return; }
-      el.textContent = timerText(tm);
-      if (tm.done) el.setAttribute('data-done', 'true');
+      if ((!el && !fl) || !tm) { stopTick(); return; }
+      if (el) { el.textContent = timerText(tm); if (tm.done) el.setAttribute('data-done', 'true'); }
+      if (fl) roomTick(tm, fl);
     }, 1000);
     if (tick && tick.unref) tick.unref();
+  }
+
+  // ---- the focus room (v2.8.0): one item, a big clock and a calm line, full screen; the screen stays on where the browser allows ----
+  var CALM = ['One thing on the screen, and you are on it.', 'Stay with the first step. Everything else can wait.', 'If your thoughts drift, read the step again and pick it back up.',
+    'Small, steady work counts. Keep going.', 'You only need the next few minutes.', 'No need to get it perfect. Get it moving.'];
+  function presence(tm) {
+    var total = tm.min * 60000, half = total / 2;
+    if (tm.done) return 'Time is up. Keep going, or stop and save.';
+    if (tm.leftMs <= Math.min(5, Math.max(1, Math.round(tm.min / 5))) * 60000) return 'Last stretch. Finish the piece you are on.';
+    if (tm.elapsedMs >= half && tm.elapsedMs - half < 60000) return 'Halfway there. Same pace.';
+    return CALM[Math.floor(tm.elapsedMs / 300000) % CALM.length];
+  }
+  function roomClock(tm) { return tm.done ? 'Time is up' : clock(tm.leftMs); }
+  function roomTick(tm, fl) {
+    fl.textContent = roomClock(tm);
+    if (tm.done) fl.setAttribute('data-done', 'true');
+    var b = document.getElementById('focus-bar'), ln = document.getElementById('focus-line'), t = presence(tm);
+    if (b) b.value = Math.min(tm.min * 60, Math.round(tm.elapsedMs / 1000));
+    if (ln && ln.textContent !== t) ln.textContent = t;
+  }
+  function hm(ms) { var d = new Date(ms); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  // A line the owner can paste into a co-working chat. It never names the item, and LifeOS sends it nowhere.
+  function startLine(tm) { var left = Math.max(1, Math.ceil(tm.leftMs / 60000)); return 'Focusing for ' + left + (left === 1 ? ' minute' : ' minutes') + ' now. Back at ' + hm(tm.at + tm.min * 60000) + '.'; }
+  function copyStart(c) {
+    var tm = N().timerOf(c.mainState());
+    if (!tm) return;
+    var line = startLine(tm);
+    var p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(line) : Promise.reject(new Error('no clipboard'));
+    p.then(function () { c.setNotice('ok', 'Copied. Paste it where you co-work. LifeOS sends nothing.'); }, function () { c.setNotice('ok', 'Copy this line: ' + line); });
+  }
+  function wakeOn() {
+    try {
+      if (!wake && typeof navigator !== 'undefined' && navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function (w) {
+          if (!focus || wake) { w.release().catch(function () {}); return; }
+          wake = w;
+          w.addEventListener('release', function () { if (wake === w) wake = null; });
+        }, function () { /* not allowed now: the room works without it */ });
+      }
+      // The browser drops the wake lock when the page is hidden; ask again when it comes back, while the room is open.
+      if (!wakeHooked && typeof document !== 'undefined' && document.addEventListener) {
+        wakeHooked = true;
+        document.addEventListener('visibilitychange', function () { if (focus && document.visibilityState === 'visible' && L.store.isUnlocked()) wakeOn(); });
+      }
+    } catch (e) { /* optional */ }
+  }
+  function wakeOff() { var w = wake; wake = null; if (w) { try { w.release().catch(function () {}); } catch (e) { /* optional */ } } }
+  function focusOpen(c) { return focus && !!(L.store.isUnlocked() && N() && N().timerOf(c.mainState())); }
+  function leaveRoom(c) { focus = false; wakeOff(); c.render(); }
+  function focusRoom(c) {
+    var h = c.h, M = N(), ms = c.mainState(), tm = M ? M.timerOf(ms) : null;
+    if (!tm) return null;
+    var x = M.recordOf(ms, tm.ref) || {}, link = M.settingsOf(ms).focusLink || '';
+    return h('section', { class: 'focus-room', id: 'focus-room', 'aria-label': 'Focus room' },
+      h('p', { class: 'mut small focus-kicker', text: 'Focus room' }),
+      h('h1', { id: 'focus-name', text: nameOf(c, tm.ref) }),
+      x.firstStep ? h('p', { class: 'focus-step', id: 'focus-step' }, h('strong', { text: 'First step: ' }), x.firstStep) : null,
+      x.leftOff ? h('p', { class: 'small mut', id: 'focus-leftoff' }, h('strong', { text: 'Where you left off: ' }), x.leftOff) : null,
+      h('p', { class: 'focus-clock', id: 'focus-left', role: 'timer', 'aria-label': 'Time left', 'data-done': tm.done ? 'true' : null, text: roomClock(tm) }),
+      h('progress', { class: 'focus-bar', id: 'focus-bar', max: String(tm.min * 60), value: String(Math.min(tm.min * 60, Math.round(tm.elapsedMs / 1000))), 'aria-label': 'Time used' }),
+      h('p', { class: 'focus-line', id: 'focus-line', 'aria-live': 'polite', text: presence(tm) }),
+      h('div', { class: 'row focus-actions' },
+        c.btn('Stop and save', function () { stopDialog(c); }, 'pri', { id: 'focus-stop' }),
+        c.btn('Leave the room', function () { leaveRoom(c); }, '', { id: 'focus-leave' }),
+        tm.done ? null : c.btn('Copy a starting line', function () { copyStart(c); }, '', { id: 'focus-copy' }),
+        link ? h('a', { class: 'btn', id: 'focus-cowork', href: link, target: '_blank', rel: 'noopener noreferrer', referrerpolicy: 'no-referrer', text: 'Open my co-working room' }) : null),
+      h('p', { class: 'mut small', id: 'focus-note', text: 'The screen stays on while this room is open, where the browser allows it. Leaving the room keeps the timer running.' }));
+  }
+  // On the lock screen: the session clock as numbers only, never the item's name.
+  function lockText() { var left = lockAt ? lockAt.end - Date.now() : 0; return left > 0 ? 'Focus session: ' + clock(left) + ' left. Unlock to stop and save.' : 'Focus session: time is up. Unlock to stop and save.'; }
+  function lockClock(c) { return lockAt ? c.h('p', { class: 'card focus-lock', id: 'focus-lock', role: 'timer', text: lockText() }) : null; }
+  function stopLockTick() { if (ltick) { clearInterval(ltick); ltick = null; } }
+  function startLockTick() {
+    stopLockTick();
+    if (!lockAt) return;
+    ltick = setInterval(function () {
+      if (!lockAt || L.store.isUnlocked()) { stopLockTick(); return; }
+      var el = document.getElementById('focus-lock');
+      if (el) el.textContent = lockText();
+    }, 1000);
+    if (ltick && ltick.unref) ltick.unref();
   }
 
   // ---- the app badge: a number only ----
@@ -194,19 +281,35 @@
 
   function afterRender(c) {
     if (!L.store.isUnlocked() || !N()) { stopTick(); return; }
-    if (N().timerOf(c.mainState())) startTick(c); else stopTick();
+    var tm = N().timerOf(c.mainState());
+    if (focus && !tm) { focus = false; wakeOff(); }
+    if (focus) { roomEnd = tm.at + tm.min * 60000; roomMin = tm.min; }
+    if (tm) startTick(c); else stopTick();
     badge(c);
     if (L.pushUI) L.pushUI.afterRender(c);
   }
   // After unlock: record the day nudges began (once), drop records of items that are gone or private, and take in phone taps.
   function afterUnlock(c) {
     try {
-      var ms = c.mainState(), n = N().stateOf(ms);
-      var p = (!n.startedOn || N().needsTidy(ms)) ? c.commit(function (x) { N().startOnce(x, c.today()); N().tidy(x); }) : Promise.resolve();
-      return p.then(function () { return L.pushUI ? L.pushUI.afterUnlock(c) : null; }).then(function () { if (L.store.isUnlocked()) c.render(); }, function (e) { try { L.ops.recordError(e); } catch (x) { /* diagnostics never block */ } });
+      var ms = c.mainState(), n = N().stateOf(ms), back = lockAt;
+      lockAt = null; stopLockTick();
+      // v2.8.0: the top nudge's line counts as shown once a day (only while learning is on).
+      var p = (!n.startedOn || N().needsTidy(ms) || N().needsSeen(ms, nowL())) ? c.commit(function (x) { N().startOnce(x, c.today()); N().tidy(x); N().seen(x, nowL()); }) : Promise.resolve();
+      return p.then(function () { return L.pushUI ? L.pushUI.afterUnlock(c) : null; }).then(function () {
+        if (!L.store.isUnlocked()) return;
+        // A focus session that was open when LifeOS locked comes back to its room.
+        if (back && N().timerOf(c.mainState())) { focus = true; wakeOn(); }
+        c.render();
+      }, function (e) { try { L.ops.recordError(e); } catch (x) { /* diagnostics never block */ } });
     } catch (e) { return Promise.resolve(); }
   }
-  function onLock() { stopTick(); idx = 0; if (L.pushUI) L.pushUI.onLock(); }
+  function onLock() {
+    stopTick(); idx = 0;
+    lockAt = focus && roomEnd ? { end: roomEnd, min: roomMin } : null;
+    focus = false; wakeOff(); roomEnd = 0; roomMin = 0;
+    startLockTick();
+    if (L.pushUI) L.pushUI.onLock();
+  }
 
   // ---- plan fields on a project (the Progress add form and edit dialog) ----
   function planFields(c, x, pre) {
@@ -310,13 +413,15 @@
     var per = c.sel('nds-per', [1, 2, 3].map(function (n) { return { v: String(n), t: n + (n === 1 ? ' a day' : ' a day at most') }; }), String(st.phone.perDay));
     var txt = c.sel('nds-text', TEXT_OPTS.map(function (o) { return { v: o[0], t: o[1] }; }), st.phone.text);
     var step = tick('nds-step', st.phone.step !== false, 'Show the first step on the phone');
+    var learnT = tick('nds-learn', st.learn !== false, 'Learn from what I answer');
+    var flink = h('input', { type: 'url', id: 'nds-flink', value: st.focusLink || '', maxlength: String(M.FOCUS_LINK_MAX), placeholder: 'https://', inputmode: 'url' });
     return h('form', { class: 'card', id: 'nudge-settings', onsubmit: function (e) {
       e.preventDefault();
       c.act(function () {
         var w = {};
         M.DAYS.forEach(function (d) { w[d] = wins[d].value; });
         var input = { on: boxes['nds-on'].checked, game: boxes['nds-game'].checked, badge: boxes['nds-badge'].checked, quietFrom: qf.value, quietTo: qt.value, windows: w,
-          phone: { perDay: Number(per.value), text: txt.value, step: boxes['nds-step'].checked } };
+          phone: { perDay: Number(per.value), text: txt.value, step: boxes['nds-step'].checked }, learn: boxes['nds-learn'].checked, focusLink: flink.value.trim() };
         return c.commit(function (x) { M.setSettings(x, input); }, 'nudge settings').then(function () { return L.pushUI ? L.pushUI.refresh(c) : null; })
           .then(function () { c.setNotice('ok', 'Nudge settings saved.'); c.render(); });
       });
@@ -330,16 +435,49 @@
       h('div', { class: 'nd-wins' }, M.DAYS.map(function (d) { return c.field(M.DAY_NAME[d], wins[d]); })),
       h('h3', { text: 'On the phone' }),
       c.field('Alerts a day', per), c.field('How much the alert shows', txt, 'Levels 1 and 2 are always a general line. Level 3 shows the kind of item or its nickname. Level 4 shows the name if you allow it.'), step,
+      h('h3', { text: 'Learning' }), learnT,
+      h('p', { class: 'mut small', id: 'nds-learn-help', text: 'An alert counts as answered when you start, pick a date, park, shrink, drop or finish that item within three hours. Alert times that keep going unanswered rest for a week, and the best times go first. Lines you keep passing over rest for three weeks, and at least five lines always stay in turn. Only counts are kept for this. Turn it off to keep your set times and a fixed order of lines.' }),
+      h('h3', { text: 'Focus room' }),
+      c.field('Co-working room link', flink, 'Optional. A video room or co-working page you already use. The focus room shows a button that opens it in a new tab; LifeOS never opens it by itself. https only.'),
       h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'nds-save', text: 'Save nudge settings' })),
+      learnedCard(c),
       L.pushUI ? L.pushUI.card(c) : h('p', { class: 'mut small', text: 'Phone alerts are not part of this copy of LifeOS. The calendar file can carry nudge reminders with an alarm instead.' }));
+  }
+
+  // What learning has found so far, and a way to start it over.
+  function learnedCard(c) {
+    var h = c.h, M = N(), r = M.learning(c.mainState(), nowL());
+    var head = h('h3', { text: 'What LifeOS has learned' });
+    if (!r.on) return h('div', { id: 'nds-learned' }, head, h('p', { class: 'mut small', id: 'nds-learn-off', text: 'Learning is off. Phone alerts keep your set times, and the lines take turns in a fixed order.' }));
+    var times = r.times.length ? h('ul', { id: 'nds-times' }, r.times.map(function (t) {
+      return h('li', { class: 'small', text: t.time + ': ' + t.answered + ' of ' + t.sent + (t.sent === 1 ? ' alert' : ' alerts') + ' answered' + (t.restUntil ? ', resting until ' + t.restUntil : '') + '.' });
+    })) : h('p', { class: 'mut small', id: 'nds-times-none', text: 'No phone alerts in the last four weeks yet.' });
+    var best = r.best.length ? h('ul', { id: 'nds-best' }, r.best.map(function (b) {
+      return h('li', { class: 'small', text: '"' + b.text + '" (answered ' + b.answered + ' of ' + b.shown + ')' });
+    })) : h('p', { class: 'mut small', id: 'nds-best-none', text: 'No line has been answered yet.' });
+    return h('div', { id: 'nds-learned' }, head,
+      h('p', { class: 'small', text: 'Phone alert times' + (r.since ? ' since ' + r.since : '') + ':' }), times,
+      h('p', { class: 'small', text: 'Lines you answer most (shown here with sample words):' }), best,
+      h('p', { class: 'small mut', id: 'nds-resting', text: r.resting ? r.resting + (r.resting === 1 ? ' line is' : ' lines are') + ' resting for now.' : 'No lines are resting.' }),
+      h('div', { class: 'row' }, c.btn('Start learning over', function () {
+        c.openDialog({ title: 'Start learning over?', yes: 'Start over',
+          body: [h('p', { class: 'mut', id: 'nds-reset-what', text: 'LifeOS forgets which lines and alert times you answer, and counts again from today. Your nudges, sessions, points and settings stay.' })],
+          onYes: function () {
+            return c.commit(function (x) { M.resetLearning(x, c.today()); }, 'nudge settings').then(function () { return L.pushUI ? L.pushUI.refresh(c) : null; })
+              .then(function () { c.setNotice('ok', 'Learning starts over from today.'); c.render(); });
+          } });
+      }, 'sm', { id: 'nds-learn-reset' })));
   }
 
   // ---- the weekly review step: today's decisions and the Park list, until each is resolved ----
   function reviewStep(c, num) {
     var h = c.h, M = N(), ms = c.mainState(), now = nowL(), ds = M.decisions(ms, now), pk = M.parked(ms, now), k = M.counts(ms, now), g = M.gameOf(ms, now.date);
+    var lr = M.learning(ms, now), bt = lr.on ? lr.times.filter(function (t) { return t.sent >= 3 && t.answered > 0; })
+      .sort(function (a, b) { return b.answered / b.sent - a.answered / a.sent || b.sent - a.sent || (a.time < b.time ? -1 : 1); })[0] : null;
     return h('div', { id: 'rv-nudges' }, h('h2', { text: num + '. Decisions and parked items' }),
       h('div', { class: 'card' },
         h('p', { class: 'small', id: 'rv-nd-week', text: 'This week: ' + k.sessionsWeek + (k.sessionsWeek === 1 ? ' work session, ' : ' work sessions, ') + k.minutesWeek + ' minutes.' + (g.on ? ' Streak: ' + g.streak + (g.streak === 1 ? ' week.' : ' weeks.') : '') }),
+        bt ? h('p', { class: 'small', id: 'rv-nd-best', text: 'Best alert time lately: ' + bt.time + ' (' + bt.answered + ' of ' + bt.sent + ' answered).' }) : null,
         ds.length ? h('ul', { class: 'nd-decisions', id: 'rv-nd-decisions' }, ds.map(function (d, i) {
           return h('li', { class: 'nd-decision' }, h('p', null, h('strong', { text: d.name }), h('span', { class: 'small mut', text: ' ' + d.line })), h('div', { class: 'row' }, actions(c, d, 'rvd' + i)));
         })) : h('p', { class: 'mut small', id: 'rv-nd-none', text: 'Nothing waits for a decision.' }),
@@ -350,5 +488,6 @@
   }
 
   L.nudgesUI = { card: card, timerBar: timerBar, afterRender: afterRender, afterUnlock: afterUnlock, onLock: onLock, clearBadge: clearBadge, planFields: planFields, savePlan: savePlan,
-    pgExtras: pgExtras, trophies: trophies, settingsCard: settingsCard, reviewStep: reviewStep, actions: actions, headOf: headOf };
+    pgExtras: pgExtras, trophies: trophies, settingsCard: settingsCard, reviewStep: reviewStep, actions: actions, headOf: headOf,
+    focusOpen: focusOpen, focusRoom: focusRoom, lockClock: lockClock, presence: presence, startLine: startLine };
 })();

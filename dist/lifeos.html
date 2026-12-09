@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i9wIsQ6WFgMiGwDeVQHAmA51pl2smtAOGDbLX7TxUwI='; style-src 'sha256-OuBkXoOrGTINriF+Os+lFktjwqXwDlJQDdvdD5sMh7M='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8EEuxKqWQJPg05WklY8k3cpFiyFB+xIKtLE2UhJppLA='; style-src 'sha256-jhqL8PlyBL+Y3dHUEvCMUSqkfjx9rDGbVRj/gKuRlos='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="lifeos-shell" content="2.7.0">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi43LjD5bjCjAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
+<meta name="lifeos-shell" content="2.8.0">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi44LjDyMneeAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
 <title>LifeOS</title>
 <style>:root{color-scheme:light dark;--bg:#f8f7f3;--card:#fff;--fg:#061325;--mut:#5b6878;--line:#e6e2d7;--acc:#1f55d6;--acc-fg:#fff;--ok:#0e7a4f;--warn:#8a5a12;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(6,19,37,.05);--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071425;--card:#0d1e33;--fg:#f3efe6;--mut:#9aa6b4;--line:#1f3550;--acc:#7aa2ff;--acc-fg:#071425;--ok:#5fd39e;--warn:#f0c060;--bad:#ff9a91;--sh:0 1px 2px rgba(0,0,0,.35)}}
@@ -433,6 +433,19 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .nudge-timer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--acc);border-radius:var(--r);background:var(--acc-soft)}
 .nudge-timer .nd-tleft{font-variant-numeric:tabular-nums;font-weight:600;font-size:1.1rem}
 .nudge-timer .nd-tleft[data-done]{color:var(--ok)}
+/* v2.8.0 focus room: the whole screen for one item, a big clock, a slim bar and one calm line; the lock screen shows the clock alone */
+.focus-app .main{max-width:640px;margin:0 auto;padding:6vh 16px}
+.focus-room{display:flex;flex-direction:column;gap:12px;text-align:center}
+.focus-room .focus-kicker{text-transform:uppercase;letter-spacing:.08em;margin:0}
+.focus-room h1{margin:0;font-size:1.6rem;overflow-wrap:anywhere}
+.focus-room .focus-step{font-size:1.15rem;margin:0}
+.focus-clock{font-size:clamp(3rem,16vw,6rem);font-weight:600;font-variant-numeric:tabular-nums;margin:12px 0 0;line-height:1}
+.focus-clock[data-done]{color:var(--ok)}
+.focus-bar{width:100%;height:8px;accent-color:var(--acc)}
+.focus-line{font-size:1.05rem;color:var(--mut);min-height:1.5em;margin:4px 0 8px}
+.focus-actions{justify-content:center}
+.focus-actions a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.focus-lock{font-variant-numeric:tabular-nums;border-left:4px solid var(--acc)}
 .nudge-plan{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:8px 0}
 .nudge-plan legend{font-weight:600;padding:0 4px}
 .nd-checks{list-style:none;padding:0;margin:6px 0}
@@ -468,7 +481,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 <body>
 <div id="app"></div>
 <script>globalThis.LifeOS = globalThis.LifeOS || {};
-globalThis.LifeOS.VERSION = "2.7.0";
+globalThis.LifeOS.VERSION = "2.8.0";
 globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com","sync":"sync.lifeos.tazabbas.com","ai-nas":"ai-nas.lifeos.tazabbas.com","ai-pc":"ai-pc.lifeos.tazabbas.com"};
 Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });
 ;
@@ -10845,6 +10858,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const PHASES = Object.freeze(['start', 'finish', 'followup', 'comeback', 'cue', 'social']);
   const OUTS = Object.freeze(['started', 'snoozed', 'dated', 'parked', 'shrunk', 'dropped', 'done', 'sent', 'closed']);
   const CHANNELS = Object.freeze(['app', 'phone']);
+  // v2.8.0 Release C: learning from what the owner answers. An answer is an action that moves the item (not a snooze).
+  const ACTED = Object.freeze(['started', 'dated', 'parked', 'shrunk', 'dropped', 'done']);
+  const LEARN_DAYS = 28, REPLY_MS = 3 * 3600000, REST_AFTER = 4, REST_DAYS = 7, LINE_REST = 3, LINE_KEEP = 5, LINE_BACK_DAYS = 21, WORD_HALF = 30, FOCUS_LINK_MAX = 300;
+  // A wording key names one list of lines: a bank and level, or the phone's general (pg) and kind (pk) lines. 'do.2:4' is line 4 of BANK.do[2].
+  const WKEY_RE = /^(do\.[1-3]|followup\.[1-3]|comeback\.[1-3]|social\.[12]|cue|ask|decide|pg|pk)$/;
+  const W_RE = /^(do\.[1-3]|followup\.[1-3]|comeback\.[1-3]|social\.[12]|cue|ask|decide|pg|pk):\d{1,2}$/;
   const TEXT_CAPS = Object.freeze(['generic', 'kind', 'name']);
   const DAYS = Object.freeze(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
   const FINISH_STAGES = Object.freeze(['built', 'test', 'fixes']);
@@ -10979,7 +10998,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   // due: the due-date alert settings (reminders.js), kept beside the nudge settings so the phone setup, quiet hours and windows serve both.
   const dueDefaults = () => (L.reminders ? L.reminders.defaultSettings() : undefined);
-  const defaultSettings = () => Object.assign({ on: true, game: true, badge: true, quietFrom: '23:00', quietTo: '06:00', windows: JSON.parse(JSON.stringify(DEFAULT_WINDOWS)), phone: { on: false, perDay: WINDOWS_PER_DAY, text: 'name', step: true } }, L.reminders ? { due: dueDefaults() } : {});
+  // learn (v2.8.0): rest alert times and lines the owner keeps passing over. focusLink (v2.8.0): the owner's own co-working room, opened only on a click.
+  const defaultSettings = () => Object.assign({ on: true, game: true, badge: true, learn: true, focusLink: '', quietFrom: '23:00', quietTo: '06:00', windows: JSON.parse(JSON.stringify(DEFAULT_WINDOWS)), phone: { on: false, perDay: WINDOWS_PER_DAY, text: 'name', step: true } }, L.reminders ? { due: dueDefaults() } : {});
   const defaultState = () => ({ startedOn: '', settings: defaultSettings(), items: {}, sessions: [], log: [], game: { points: 0, weeks: [], tokens: 0, covered: [] } });
   function cleanHm(v, name) { if (typeof v !== 'string' || !HM_RE.test(v)) V().fail(name); return v; }
   function cleanWindows(w) {
@@ -10992,6 +11012,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     }
     return out;
   }
+  // The co-working room link: https only, no user name or password in it, up to 300 characters. '' means none.
+  function linkOf(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (s.length > FOCUS_LINK_MAX || /[\s<>"'`\\\u0000-\u001f\u007f]/.test(s) || !/^https:\/\//i.test(s)) return null;
+    try { const u = new URL(s); if (u.protocol !== 'https:' || !u.hostname || u.username || u.password) return null; return u.href.length <= FOCUS_LINK_MAX ? u.href : null; } catch (e) { return null; }
+  }
+  function cleanLink(v, name) { if (v === undefined || v === '') return ''; const u = typeof v === 'string' ? linkOf(v) : null; if (u === null) V().fail(name); return u; }
   function cleanSettings(x) {
     if (x === undefined) return defaultSettings();
     if (!V().isObj(x)) V().fail('nudge settings');
@@ -10999,6 +11027,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (!V().isObj(p)) V().fail('phone nudge settings');
     return {
       on: V().bool(x.on, 'nudges on', true), game: V().bool(x.game, 'nudge points', true), badge: V().bool(x.badge, 'app badge', true),
+      learn: V().bool(x.learn, 'learn from what you answer', true), focusLink: cleanLink(x.focusLink, 'co-working room link'),
       quietFrom: x.quietFrom === undefined ? d.quietFrom : cleanHm(x.quietFrom, 'quiet hours start'), quietTo: x.quietTo === undefined ? d.quietTo : cleanHm(x.quietTo, 'quiet hours end'),
       windows: cleanWindows(x.windows),
       phone: { on: V().bool(p.on, 'phone alerts on', false), perDay: p.perDay === undefined ? WINDOWS_PER_DAY : V().num(p.perDay, 1, WINDOWS_PER_DAY, 'phone alerts a day', true),
@@ -11034,8 +11063,33 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (x === undefined) return [];
     return V().arr(x, LOG_CAP, 'nudge log').map((e) => {
       if (!V().isObj(e)) V().fail('nudge log entry');
-      return { at: V().str(e.at, 40, 'nudge log time'), ref: cleanRef(e.ref, 'nudge log item'), level: V().num(e.level, 0, MAX_LEVEL, 'nudge log level', true), ch: V().oneOf(e.ch, CHANNELS, 'nudge log channel'), out: V().oneOf(e.out, OUTS, 'nudge log outcome') };
+      const o = { at: V().str(e.at, 40, 'nudge log time'), ref: cleanRef(e.ref, 'nudge log item'), level: V().num(e.level, 0, MAX_LEVEL, 'nudge log level', true), ch: V().oneOf(e.ch, CHANNELS, 'nudge log channel'), out: V().oneOf(e.out, OUTS, 'nudge log outcome') };
+      // v2.8.0: the line shown (w), the planned alert time in minutes (slot) and whether a phone alert was answered (r).
+      if (given(e.w)) { if (typeof e.w !== 'string' || !W_RE.test(e.w)) V().fail('nudge log line'); o.w = e.w; }
+      if (given(e.slot)) o.slot = V().num(e.slot, 0, 1439, 'nudge log alert time', true);
+      if (e.r !== undefined) o.r = V().bool(e.r, 'nudge log answered', false);
+      return o;
     });
+  }
+  // v2.8.0 line stats: { key: { index: [shown, answered, day number last shown] } }.
+  function cleanWords(x) {
+    if (!V().isObj(x)) V().fail('nudge wording');
+    const out = {};
+    for (const k of Object.keys(x)) {
+      if (!WKEY_RE.test(k)) V().fail('nudge wording key');
+      const m = x[k];
+      if (!V().isObj(m)) V().fail('nudge wording');
+      const o = {};
+      for (const i of Object.keys(m)) {
+        if (!/^\d{1,2}$/.test(i)) V().fail('nudge wording line');
+        const a = m[i];
+        if (!Array.isArray(a) || a.length !== 3) V().fail('nudge wording line');
+        const sh = V().num(a[0], 0, 1000, 'nudge wording shown', true), ac = V().num(a[1], 0, 1000, 'nudge wording answered', true), d = V().num(a[2], 0, 200000, 'nudge wording day', true);
+        o[i] = [sh, Math.min(ac, sh), d];
+      }
+      out[k] = o;
+    }
+    return out;
   }
   function cleanWeeks(x, name) {
     const out = [...new Set(V().arr(x === undefined ? [] : x, WEEKS_CAP, name).map((d) => V().date(d, name)))].sort();
@@ -11060,6 +11114,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     };
     // v2.7.0 due-date alerts: per-item snoozes and "got it" marks (reminders.js).
     if (L.reminders && x.due !== undefined) o.due = L.reminders.cleanRecs(x.due);
+    if (x.words !== undefined) o.words = cleanWords(x.words);
+    if (given(x.learnFrom)) o.learnFrom = V().date(x.learnFrom, 'learning start date');
     if (x.timer !== undefined && x.timer !== null) o.timer = cleanTimer(x.timer);
     return o;
   }
@@ -11102,9 +11158,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function candidates(state, now0) {
     const now = nowOf(now0), date = now.date, n = stateOf(state), st = n.settings || defaultSettings();
     if (st.on === false) return [];
-    const start = isDate(n.startedOn) ? n.startedOn : date, items = n.items || {}, last = lastSessions(n), out = [];
+    const start = isDate(n.startedOn) ? n.startedOn : date, items = n.items || {}, last = lastSessions(n), out = [], stats = statsOf(n);
     const hidden = (r) => !!r && ((r.park && date < r.park) || (r.snooze && date < r.snooze));
-    const push = (c) => { c.line = lineFor(c, date); out.push(c); };
+    const push = (c) => { c.line = lineFor(c, date, stats); out.push(c); };
     for (const p of listOf(state, 'progress')) {
       if (p.archived || p.stage === 'launched') continue;
       const ref = 'progress:' + p.id, r = items[ref] || {};
@@ -11180,33 +11236,66 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const s = line.replace(/\{(name|step|days|cue|label)\}/g, (m, k) => { const v = vals[k]; if (v === undefined || v === null || v === '') { ok = false; return ''; } return String(v); });
     return ok ? s : null;
   }
-  function pickLine(lines, vals, seed, date) {
-    const n = lines.length, start = (hash(seed) + dayNum(date)) % n;
-    for (let i = 0; i < n; i++) { const s = fill(lines[(start + i) % n], vals); if (s !== null) return s; }
-    return vals.name ? vals.name + ': a 10-minute step is ready.' : 'A 10-minute step is ready.';
+  // The list a candidate's line comes from: 'do.2', 'followup.3', 'decide' and so on (v2.8.0 learns per list).
+  function keyOf(c) {
+    if (c.phase === 'cue') return 'cue';
+    if (c.ask) return 'ask';
+    if (c.level >= MAX_LEVEL) return 'decide';
+    if (c.phase === 'social') return 'social.' + Math.min(c.level, SOCIAL_MAX);
+    if (c.phase === 'followup') return 'followup.' + c.level;
+    if (c.phase === 'comeback') return 'comeback.' + c.level;
+    return 'do.' + c.level;
   }
-  function bankFor(c) {
-    if (c.phase === 'cue') return BANK.cue;
-    if (c.ask) return BANK.ask;
-    if (c.level >= MAX_LEVEL) return BANK.decide;
-    if (c.phase === 'social') return BANK.social[Math.min(c.level, SOCIAL_MAX)];
-    if (c.phase === 'followup') return BANK.followup[c.level];
-    if (c.phase === 'comeback') return BANK.comeback[c.level];
-    return BANK.do[c.level];
+  function linesOf(key) {
+    if (key === 'pg') return PHONE.generic;
+    if (key === 'pk') return PHONE.kind;
+    if (key === 'cue' || key === 'ask' || key === 'decide') return BANK[key];
+    const p = key.split('.');
+    return BANK[p[0]][Number(p[1])];
+  }
+  // Line stats are used only while learning is on (v2.8.0, Settings, Nudges).
+  const statsOf = (n) => (n && n.settings && n.settings.learn === false ? null : (n && isObj(n.words) ? n.words : null));
+  // Lines the owner keeps passing over rest: a line shown 3 times with no answer sits out until 21 days after it was last shown, as long
+  // as five lines of its list (or all of them, if fewer fill) stay in turn; the rested lines shown least come back first. With nothing
+  // resting, the pick is the same as before learning: the day's line in a fixed rotation, so a sentence does not repeat within a week.
+  function restingOf(key, ok, stats, date) {
+    const m = stats && stats[key];
+    if (!m) return [];
+    const today = dayNum(date);
+    return ok.filter((i) => { const a = m[i]; return !!a && a[0] >= LINE_REST && a[1] === 0 && today - a[2] < LINE_BACK_DAYS; });
+  }
+  function pick(key, vals, seed, date, stats) {
+    const lines = linesOf(key), ok = [];
+    for (let i = 0; i < lines.length; i++) if (fill(lines[i], vals) !== null) ok.push(i);
+    const fallback = { text: vals.name ? vals.name + ': a 10-minute step is ready.' : 'A 10-minute step is ready.', i: -1 };
+    if (!ok.length) return fallback;
+    const rest = restingOf(key, ok, stats, date);
+    if (!rest.length) {
+      const n = lines.length, start = (hash(seed) + dayNum(date)) % n;
+      for (let k = 0; k < n; k++) { const i = (start + k) % n, t = fill(lines[i], vals); if (t !== null) return { text: t, i }; }
+      return fallback;
+    }
+    const keep = ok.filter((i) => rest.indexOf(i) < 0), need = Math.min(LINE_KEEP, ok.length) - keep.length;
+    const back = need > 0 ? rest.slice().sort((a, b) => stats[key][a][0] - stats[key][b][0] || a - b).slice(0, need) : [];
+    const ids = keep.concat(back).sort((a, b) => a - b), i = ids[(hash(seed) + dayNum(date)) % ids.length];
+    return { text: fill(lines[i], vals), i };
   }
   const NO_STEP = 'choose a first step you can do in 10 minutes';
-  function lineFor(c, date) {
-    const step = c.step ? c.step : NO_STEP;
-    return pickLine(bankFor(c), { name: c.name, step, days: c.days > 0 ? c.days : '', cue: trimEnd(c.cue) }, c.ref + '|' + c.phase + '|' + c.level, date);
+  // The card's line. Sets c.w to the line shown ('do.2:4'), so an action on the card can credit it.
+  function lineFor(c, date, stats) {
+    const step = c.step ? c.step : NO_STEP, key = keyOf(c);
+    const p = pick(key, { name: c.name, step, days: c.days > 0 ? c.days : '', cue: trimEnd(c.cue) }, c.ref + '|' + c.phase + '|' + c.level, date, stats);
+    c.w = p.i >= 0 ? key + ':' + p.i : '';
+    return p.text;
   }
-  // Phone text for one candidate, capped by the owner's setting: { title, body }.
-  function phoneText(c, settings, date) {
-    const cap = (settings && settings.phone && settings.phone.text) || 'name', seed = c.ref + '|phone|' + c.level;
-    const generic = { title: 'LifeOS', body: pickLine(PHONE.generic, {}, seed, date) };
-    if (cap === 'generic' || c.level <= 2) return generic;
+  // Phone text for one candidate, capped by the owner's setting: { title, body, w }.
+  function phoneText(c, settings, date, stats) {
+    const cap = (settings && settings.phone && settings.phone.text) || 'name', seed = c.ref + '|phone|' + c.level, days = c.days > 0 ? c.days : '';
+    const as = (key, p, title) => ({ title, body: p.text, w: p.i >= 0 ? key + ':' + p.i : '' });
+    if (cap === 'generic' || c.level <= 2) return as('pg', pick('pg', {}, seed, date, stats), 'LifeOS');
     const label = c.nick || KIND_LABEL[c.kind] || 'An item';
-    if (cap === 'kind' || c.level === 3) return { title: 'LifeOS', body: pickLine(PHONE.kind, { label, days: c.days > 0 ? c.days : '' }, seed, date) };
-    return { title: 'LifeOS: ' + c.name, body: pickLine(BANK.decide, { name: c.name, days: c.days > 0 ? c.days : '' }, seed, date) };
+    if (cap === 'kind' || c.level === 3) return as('pk', pick('pk', { label, days }, seed, date, stats), 'LifeOS');
+    return as('decide', pick('decide', { name: c.name, days }, seed, date, stats), 'LifeOS: ' + c.name);
   }
   // The line offered to copy for a follow-up. LifeOS sends nothing: the owner copies it into their own message.
   function followUpLine(c) {
@@ -11245,8 +11334,121 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (n.sessions.some((x) => isPriv(x.ref))) n.sessions = n.sessions.filter((x) => !isPriv(x.ref));
     if (n.log.some((x) => isPriv(x.ref))) n.log = n.log.filter((x) => !isPriv(x.ref));
   }
-  function logOut(n, ref, level, ch, out, at) {
-    n.log.push({ at: typeof at === 'string' && at.length <= 40 ? at : new Date().toISOString(), ref, level: Number.isInteger(level) && level >= 0 && level <= MAX_LEVEL ? level : 0, ch: CHANNELS.includes(ch) ? ch : 'app', out });
+  // extra: { w, slot, date } (v2.8.0): the line the owner saw, the planned alert time, and the local day of the action.
+  function logOut(n, ref, level, ch, out, at, extra) {
+    const x = isObj(extra) ? extra : {};
+    const e = { at: typeof at === 'string' && at.length <= 40 ? at : new Date().toISOString(), ref, level: Number.isInteger(level) && level >= 0 && level <= MAX_LEVEL ? level : 0, ch: CHANNELS.includes(ch) ? ch : 'app', out };
+    if (typeof x.w === 'string' && W_RE.test(x.w)) e.w = x.w;
+    if (Number.isInteger(x.slot) && x.slot >= 0 && x.slot <= 1439) e.slot = x.slot;
+    n.log.push(e);
+    if (out === 'sent' || out === 'closed') return e;
+    const atMs = Date.parse(e.at), date = isDate(x.date) ? x.date : isFinite(atMs) ? nowLocal(new Date(atMs)).date : day();
+    if (e.ch === 'app' && e.w) { seenApp(n, ref, e.w, date); if (ACTED.includes(out) && learnOn(n)) bumpLine(n, e.w, 0, 1, date); }
+    if (ACTED.includes(out) && isFinite(atMs)) answer(n, ref, atMs, date);
+    return e;
+  }
+
+  // ---- learning (v2.8.0 Release C) ----
+  const learnOn = (n) => !(n && n.settings && n.settings.learn === false);
+  function bumpLine(n, w, shown, answered, date) {
+    if (typeof w !== 'string' || !W_RE.test(w)) return;
+    const c = w.indexOf(':'), k = w.slice(0, c), i = String(Number(w.slice(c + 1)));
+    if (!isObj(n.words)) n.words = {};
+    const m = n.words[k] || (n.words[k] = {}), a = m[i] || (m[i] = [0, 0, 0]);
+    a[0] += shown; a[1] += answered;
+    if (a[1] > a[0]) a[0] = a[1];
+    if (shown && isDate(date)) a[2] = dayNum(date);
+    if (a[0] > WORD_HALF) { a[0] = Math.ceil(a[0] / 2); a[1] = Math.floor(a[1] / 2); }
+  }
+  // A line on a card counts as shown at most once a day (the top card at unlock, and any card the owner acts on). The day it was last
+  // shown is kept with its counts, so this needs nothing on the item's own record.
+  function seenOn(n, w, date) {
+    if (typeof w !== 'string' || !W_RE.test(w) || !isObj(n.words)) return false;
+    const c = w.indexOf(':'), m = n.words[w.slice(0, c)], a = m && m[String(Number(w.slice(c + 1)))];
+    return Array.isArray(a) && a[2] === dayNum(date);
+  }
+  function seenApp(n, ref, w, date) {
+    if (!learnOn(n) || typeof w !== 'string' || !W_RE.test(w) || seenOn(n, w, date)) return;
+    bumpLine(n, w, 1, 0, date);
+  }
+  // An action within 3 hours after a phone alert for the same item answers that alert (the latest one only, once): the alert is marked,
+  // which is what the alert times learn from, and its line gets the credit.
+  function answer(n, ref, atMs, date) {
+    let best = null, bt = -Infinity;
+    for (const e of n.log) {
+      if (e.ref !== ref || e.ch !== 'phone' || e.out !== 'sent') continue;
+      const t = Date.parse(e.at);
+      if (!isFinite(t) || t > atMs || atMs - t > REPLY_MS || t <= bt) continue;
+      best = e; bt = t;
+    }
+    if (!best || best.r) return;
+    best.r = true;
+    if (learnOn(n)) bumpLine(n, best.w, 0, 1, date);
+  }
+  // The top card's line counts as shown when LifeOS is unlocked (once a day per item). needsSeen tells the app a write is worth making.
+  function topLine(state, now) {
+    const n = stateOf(state);
+    if (!learnOn(n) || n.timer || (n.settings && n.settings.on === false)) return null;
+    const c = top(state, now);
+    if (!c || !c.w) return null;
+    return seenOn(n, c.w, nowOf(now).date) ? null : c;
+  }
+  const needsSeen = (state, now) => !!topLine(state, now);
+  function seen(state, now0) {
+    const now = nowOf(now0), c = topLine(state, now);
+    if (!c) return false;
+    const n = begin(state, now.date);
+    seenApp(n, c.ref, c.w, now.date);
+    return true;
+  }
+  // Phone alert times: for each window time, the phone alerts of the last 28 days (since learning started over) and how many were
+  // answered. A time whose last four alerts all went unanswered rests for 7 days from the last of them, then gets one more try.
+  function timeStats(state, now0) {
+    const now = nowOf(now0), n = stateOf(state), from = maxDate(addDays(now.date, -LEARN_DAYS), n.learnFrom), by = new Map();
+    for (const e of n.log || []) {
+      if (e.ch !== 'phone' || e.out !== 'sent' || !Number.isInteger(e.slot)) continue;
+      const t = Date.parse(e.at);
+      if (!isFinite(t)) continue;
+      const on = nowLocal(new Date(t)).date;
+      if (on < from || on > now.date) continue;
+      const s = by.get(e.slot) || { slot: e.slot, time: hmOf(e.slot), sent: 0, answered: 0, marks: [] };
+      s.sent++; if (e.r) s.answered++;
+      s.marks.push({ t, on, r: !!e.r });
+      by.set(e.slot, s);
+    }
+    const out = [];
+    for (const s of by.values()) {
+      const last = s.marks.sort((a, b) => a.t - b.t).slice(-REST_AFTER);
+      s.restUntil = last.length === REST_AFTER && last.every((m) => !m.r) ? addDays(last[last.length - 1].on, REST_DAYS) : '';
+      s.score = (s.answered + 1) / (s.sent + 2);
+      delete s.marks;
+      out.push(s);
+    }
+    return out.sort((a, b) => a.slot - b.slot);
+  }
+  const SAMPLE = Object.freeze({ name: 'your project', step: 'the first step', days: '3', cue: 'after lunch', label: 'A project' });
+  // What learning has found, for Settings and the weekly review: alert times with their counts (and any rest), the lines answered most,
+  // and how many lines rest now. Counts only; never an item's name.
+  function learning(state, now0) {
+    const now = nowOf(now0), n = stateOf(state), today = dayNum(now.date), lines = [];
+    const times = timeStats(state, now).map((x) => ({ time: x.time, sent: x.sent, answered: x.answered, restUntil: x.restUntil && now.date < x.restUntil ? x.restUntil : '' }));
+    for (const k of Object.keys(isObj(n.words) ? n.words : {})) {
+      if (!WKEY_RE.test(k)) continue;
+      const ls = linesOf(k);
+      for (const i of Object.keys(n.words[k])) {
+        const a = n.words[k][i], t = ls[Number(i)];
+        if (!t || !Array.isArray(a)) continue;
+        lines.push({ w: k + ':' + i, text: fill(t, SAMPLE) || t, shown: a[0], answered: a[1], resting: a[0] >= LINE_REST && a[1] === 0 && today - a[2] < LINE_BACK_DAYS });
+      }
+    }
+    const best = lines.filter((x) => x.answered > 0).sort((a, b) => (b.answered / b.shown) - (a.answered / a.shown) || b.answered - a.answered || a.w.localeCompare(b.w)).slice(0, 3);
+    return { on: learnOn(n), since: n.learnFrom || n.startedOn || '', times, best, resting: lines.filter((x) => x.resting).length };
+  }
+  // Start learning over: line stats go, and alert times count only alerts from today on. The log itself stays.
+  function resetLearning(state, today) {
+    const n = begin(state, today);
+    n.words = {};
+    n.learnFrom = day(today);
   }
   function begin(state, today) { const n = own(state); if (!isDate(n.startedOn)) n.startedOn = day(today); return n; }
   // A private record never gets a nudge record (ids, dates and the log live in the main state), so every nudge action refuses one.
@@ -11272,7 +11474,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const min = Number.isInteger(minutes) && minutes >= 1 && minutes <= SESSION_MAX ? minutes : DEFAULT_MIN;
     n.timer = { ref, at: typeof o.at === 'number' && isFinite(o.at) ? Math.round(o.at) : Date.now(), min };
     touch(n, ref, today);
-    logOut(n, ref, o.level, o.ch, 'started', o.stamp);
+    logOut(n, ref, o.level, o.ch, 'started', o.stamp, { w: o.w, date: today });
     tidy(state); trim(n);
     return n.timer;
   }
@@ -11312,7 +11514,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const o = opts || {}, today = day(o.today), n = begin(state, today);
     need(state, ref);
     rec(n, ref).snooze = addDays(today, 1);
-    logOut(n, ref, o.level, o.ch, 'snoozed', o.stamp);
+    logOut(n, ref, o.level, o.ch, 'snoozed', o.stamp, { w: o.w, date: today });
     tidy(state); trim(n);
   }
   // A new date: a Work project's next date, a job's follow-up date, otherwise the date the owner set for the item.
@@ -11325,7 +11527,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     else if (src === 'job') x.followUp = on;
     const r = touch(n, ref, today);
     if (src === 'progress' || src === 'person') r.dateOn = on; else delete r.dateOn;
-    logOut(n, ref, o.level, o.ch, 'dated', o.stamp);
+    logOut(n, ref, o.level, o.ch, 'dated', o.stamp, { w: o.w, date: today });
     tidy(state); trim(n);
   }
   function park(state, ref, until, opts) {
@@ -11335,7 +11537,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (to <= today) fail('Pick a date after today.');
     const r = touch(n, ref, today);
     r.park = to;
-    logOut(n, ref, o.level, o.ch, 'parked', o.stamp);
+    logOut(n, ref, o.level, o.ch, 'parked', o.stamp, { w: o.w, date: today });
     tidy(state); trim(n);
   }
   function unpark(state, ref, opts) {
@@ -11352,7 +11554,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (!v) fail('Enter a first step you can do in 10 minutes.');
     x.firstStep = v;
     touch(n, ref, today);
-    logOut(n, ref, o.level, o.ch, 'shrunk', o.stamp);
+    logOut(n, ref, o.level, o.ch, 'shrunk', o.stamp, { w: o.w, date: today });
     award(n, POINTS.plan, today, false);
     tidy(state); trim(n);
   }
@@ -11362,8 +11564,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (src === 'progress') x.archived = true;
     else if (src === 'project') x.status = 'paused';
     else fail('Snooze or park this one instead.');
+    logOut(n, ref, o.level, o.ch, 'dropped', o.stamp, { w: o.w, date: today });
     delete n.items[ref];
-    logOut(n, ref, o.level, o.ch, 'dropped', o.stamp);
     tidy(state); trim(n);
   }
   // Done: a job follow-up marked as done, or a person marked as reached out today.
@@ -11375,7 +11577,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     else fail('Start the timer on this one instead.');
     const r = touch(n, ref, today);
     delete r.dateOn;
-    logOut(n, ref, o.level, o.ch, 'done', o.stamp);
+    logOut(n, ref, o.level, o.ch, 'done', o.stamp, { w: o.w, date: today });
     const pts = award(n, POINTS.followup, today, true);
     tidy(state); trim(n);
     return pts;
@@ -11389,7 +11591,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (on <= today) fail('Pick a date after today.');
     const r = touch(n, ref, today);
     r.dateOn = on;
-    logOut(n, ref, o.level, o.ch, 'done', o.stamp);
+    logOut(n, ref, o.level, o.ch, 'done', o.stamp, { w: o.w, date: today });
     const pts = award(n, POINTS.followup, today, true);
     tidy(state); trim(n);
     return pts;
@@ -11531,7 +11733,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function setSettings(state, input) {
     const n = own(state), cur = n.settings || defaultSettings(), i = isObj(input) ? input : {};
     const next = JSON.parse(JSON.stringify(cur));
-    for (const k of ['on', 'game', 'badge']) if (i[k] !== undefined) next[k] = !!i[k];
+    for (const k of ['on', 'game', 'badge', 'learn']) if (i[k] !== undefined) next[k] = !!i[k];
+    if (i.focusLink !== undefined) {
+      const u = linkOf(i.focusLink);
+      if (u === null) fail('The co-working room link must start with https:// and have no spaces, user name or password (up to ' + FOCUS_LINK_MAX + ' characters).');
+      next.focusLink = u;
+    }
     for (const k of ['quietFrom', 'quietTo']) if (i[k] !== undefined) { if (typeof i[k] !== 'string' || !HM_RE.test(i[k])) fail('Enter quiet hours as HH:MM.'); next[k] = i[k]; }
     if (i.windows !== undefined) {
       if (!isObj(i.windows)) fail('Windows must be a list of times per day.');
@@ -11570,6 +11777,10 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function outbox(state, now0, opts) {
     const now = nowOf(now0), st = settingsOf(state), out = [];
     const dueOn = !!L.reminders && !(st.due && st.due.on === false);
+    // v2.8.0: with learning on, nudges skip a resting alert time (a day keeps its best time if all would rest) and take the best times
+    // first. The dates line and the checks line keep their times.
+    const learn = st.learn !== false, stats = statsOf(stateOf(state)), tm = new Map(learn ? timeStats(state, now).map((x) => [x.slot, x]) : []);
+    const scoreOf = (x) => (tm.get(x.min) ? tm.get(x.min).score : 0.5);
     if (st.on === false && !dueOn) return out;
     // "Never the name" keeps every alert to a general line, so it hides the owner's first step too.
     const per = st.phone && st.phone.perDay ? st.phone.perDay : WINDOWS_PER_DAY, step = !(st.phone && (st.phone.step === false || st.phone.text === 'generic'));
@@ -11581,6 +11792,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         if (pa && pa[1] === date && !p.archived && p.stage !== 'launched') slots.push({ min: hm(pa[2]), cue: true, ref: 'progress:' + p.id });
       }
       slots.sort((a, b) => (b.cue - a.cue) || a.min - b.min);
+      if (learn && tm.size) {
+        const usable = slots.filter((x) => !x.cue && !quiet(st, x.min) && !(k === 0 && x.min <= now.min));
+        const resting = (x) => { const t = tm.get(x.min); return !!t && !!t.restUntil && date < t.restUntil; };
+        const fresh = usable.filter((x) => !resting(x));
+        const keep = fresh.length ? null : usable.slice().sort((a, b) => scoreOf(b) - scoreOf(a) || a.min - b.min)[0];
+        for (const x of usable) if (x !== keep && resting(x)) x.rest = true;
+        slots.sort((a, b) => (b.cue - a.cue) || scoreOf(b) - scoreOf(a) || a.min - b.min);
+      }
       let sent = 0;
       if (dueOn) {
         const sl = slots.filter((x) => !x.cue && !quiet(st, x.min) && !(k === 0 && x.min <= now.min)).sort((a, b) => a.min - b.min)[0];
@@ -11588,15 +11807,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         if (dg) { sl.used = true; sent++; out.push({ at: localMs(date, sl.min), ref: 'due:day', due: true, level: 0, title: dg.title, body: dg.body, step: '', min: DEFAULT_MIN, count: dg.count }); }
       }
       if (st.on !== false) for (const sl of slots) {
-        if (sl.used) continue;
+        if (sl.used || sl.rest) continue;
         if (sent >= per || out.length >= OUTBOX_CAP) break;
         if (quiet(st, sl.min) || (k === 0 && sl.min <= now.min)) continue;
         const cs = candidates(state, { date, min: sl.min }).filter((c) => !c.ask && !used.has(c.ref) && (!sl.cue || c.ref === sl.ref));
         const c = cs[0];
         if (!c) continue;
         used.add(c.ref); sent++; sl.used = true;
-        const t = phoneText(c, st, date);
-        out.push({ at: localMs(date, sl.min), ref: c.ref, level: c.level, title: t.title, body: t.body, step: step && c.step ? c.step : '', min: DEFAULT_MIN });
+        const t = phoneText(c, st, date, stats);
+        out.push({ at: localMs(date, sl.min), ref: c.ref, level: c.level, title: t.title, body: t.body, step: step && c.step ? c.step : '', min: DEFAULT_MIN, w: t.w, slot: sl.min });
       }
       // Daily checks left: one line at the last window from 5 pm that no nudge took.
       if (dueOn) {
@@ -11618,9 +11837,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (!isObj(e) || typeof e.ref !== 'string' || !REF_RE.test(e.ref) || !recordOf(state, e.ref) || isPriv(e.ref)) continue;
       const at = typeof e.at === 'number' && isFinite(e.at) ? e.at : Date.now(), stamp = new Date(at).toISOString(), on = nowLocal(new Date(at)).date, lvl = Number.isInteger(e.level) ? e.level : 0;
       if (on > today) continue;
-      if (e.type === 'shown') { logOut(n, e.ref, lvl, 'phone', 'sent', stamp); k++; }
-      else if (e.type === 'snooze') { rec(n, e.ref).snooze = maxDate(rec(n, e.ref).snooze, addDays(on, 1)); logOut(n, e.ref, lvl, 'phone', 'snoozed', stamp); k++; }
-      else if (e.type === 'start') { touch(n, e.ref, on); logOut(n, e.ref, lvl, 'phone', 'started', stamp); k++; }
+      if (e.type === 'shown') {
+        const s = logOut(n, e.ref, lvl, 'phone', 'sent', stamp, { w: e.w, slot: e.slot });
+        if (learnOn(n)) bumpLine(n, s.w, 1, 0, on);
+        // LifeOS was open when the alert came: an action already logged within 3 hours after it answers it.
+        if (n.log.some((x) => x !== s && x.ref === e.ref && ACTED.includes(x.out) && Date.parse(x.at) >= at && Date.parse(x.at) - at <= REPLY_MS)) { s.r = true; if (learnOn(n)) bumpLine(n, s.w, 0, 1, on); }
+        k++;
+      }
+      else if (e.type === 'snooze') { rec(n, e.ref).snooze = maxDate(rec(n, e.ref).snooze, addDays(on, 1)); logOut(n, e.ref, lvl, 'phone', 'snoozed', stamp, { date: on }); k++; }
+      else if (e.type === 'start') { touch(n, e.ref, on); logOut(n, e.ref, lvl, 'phone', 'started', stamp, { date: on }); k++; }
       else if (e.type === 'session') {
         const min = Number.isInteger(e.min) && e.min >= 1 && e.min <= SESSION_MAX ? e.min : DEFAULT_MIN;
         n.sessions.push({ ref: e.ref, on, min }); touch(n, e.ref, on); award(n, POINTS.session, on, true); k++;
@@ -11655,6 +11880,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     candidates, top, decisions, parked, levelFor, lineFor, phoneText, followUpLine, recordOf, finishOf, checksOf, trophies, laterList, gameOf, counts,
     startOnce, start, stop, timerOf, cancelTimer, snooze, setDate, park, unpark, shrink, drop, done, followedUp, setPlan, toggleCheck, setChecks, resetChecks, closeOut, onStage,
     setSettings, outbox, ingest, alarms, tidy, needsTidy, isPriv,
+    ACTED, LEARN_DAYS, REPLY_MS, REST_AFTER, REST_DAYS, LINE_REST, LINE_KEEP, LINE_BACK_DAYS, FOCUS_LINK_MAX, keyOf, linesOf, pick, linkOf, seen, needsSeen, timeStats, learning, resetLearning,
   };
 })();
 
@@ -14673,6 +14899,26 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return lv === MISSING ? MISSING : clone(lv);
   }
   const keepLocal = (bv, lv) => (lv === MISSING ? MISSING : clone(lv));
+  // v2.8.0: what nudges learned (nudges.words: { list: { line: [shown, answered, day last shown] } }). Counts changed on both sides take
+  // the larger of each number per line, never a conflict. A side that started learning over (now empty, though the base was not) wins.
+  function mergeCounts(bv, lv, rv) {
+    if (eq(lv, rv)) return lv === MISSING ? MISSING : clone(lv);
+    if (bv !== MISSING && eq(lv, bv)) return rv === MISSING ? MISSING : clone(rv);
+    if (bv !== MISSING && eq(rv, bv)) return lv === MISSING ? MISSING : clone(lv);
+    const empty = (v) => isObj(v) && !Object.keys(v).length;
+    if (isObj(bv) && Object.keys(bv).length && (empty(lv) || empty(rv))) return {};
+    const a = isObj(lv) ? lv : {}, b = isObj(rv) ? rv : {}, out = {}, num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+    for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) {
+      const x = isObj(a[k]) ? a[k] : {}, y = isObj(b[k]) ? b[k] : {}, o = {};
+      for (const i of new Set(Object.keys(x).concat(Object.keys(y)))) {
+        const p = Array.isArray(x[i]) ? x[i] : [], q = Array.isArray(y[i]) ? y[i] : [];
+        const sh = Math.max(num(p[0]), num(q[0])), an = Math.min(sh, Math.max(num(p[1]), num(q[1])));
+        o[i] = [sh, an, Math.max(num(p[2]), num(q[2]))];
+      }
+      out[k] = o;
+    }
+    return out;
+  }
 
   // Merge two whole vault states against a base (or null). opts.prefer: 'local' | 'remote', the copy saved last (used for a field changed
   // on both sides when the record has no updatedAt of its own). Returns { state, conflicts: [{ area, count }], revived: [area], priv }:
@@ -14684,6 +14930,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     for (const p of DEVICE) ctx.special[p] = keepLocal;
     ctx.special.audit = mergeAudit;
     ctx.special.notesKeys = mergeNotesKeys;
+    ctx.special['nudges.words'] = mergeCounts;
     let priv = 'same';
     ctx.special.priv = (bv, lv, rv) => {
       if (eq(lv, rv)) return lv === MISSING ? MISSING : clone(lv);
@@ -16820,6 +17067,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     // v2.7.0: an alert tapped while LifeOS is locked opens the lock-free Start screen (push-ui.js); it reads nothing from the vault.
     if ((!L.store.isUnlocked() || view.name === 'lock') && nudgeOpen && !nudgeOpen.alerts && L.pushUI) { if (L.guideUI) L.guideUI.onLock(); root.appendChild(h('div', null, noticeEl, L.pushUI.startScreen(nudgeCtx(), nudgeOpen, function () { nudgeOpen = null; notice = null; render(); }))); return; }
     if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); if (L.syncUI && L.syncUI.onLock && vaultExists) L.syncUI.onLock(); return; }
+    // v2.8.0: the focus room takes the whole screen while it is open and its timer runs (nudges-ui.js).
+    if (L.nudgesUI && view.name !== 'print' && L.nudgesUI.focusOpen(nudgeCtx())) {
+      root.appendChild(h('div', { class: 'app focus-app' }, h('main', { class: 'main' }, noticeEl, L.nudgesUI.focusRoom(nudgeCtx()))));
+      L.nudgesUI.afterRender(nudgeCtx());
+      return;
+    }
     var s = st();
     var body;
     try {
@@ -16964,7 +17217,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
       h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
       h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), !create && L.nudgesUI ? L.nudgesUI.lockClock(nudgeCtx()) : null, intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
   }
   // v2.6.1: install LifeOS as an app. Chrome on Android then opens it from the home screen full screen, with no address bar. On the
   // lock screen the card shows only while the browser offers the install; in Settings it always says where things stand. https only.
@@ -24655,9 +24908,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // screen, the plan fields on a project, the Finish line and close-out on a Progress card, the trophy shelf, the nudge settings, the
   // weekly review step and the number on the app icon. Nudges are read from the main state only, so a private item never shows as a
   // nudge. Every write goes through the app's commit. No network in this file; phone alerts are in push-ui.js.
+  // v2.8.0 (SPEC.md "v2.8.0 addendum: Release C"): the focus room, the lock screen clock, and what learning found (Settings, review).
   var L = (globalThis.LifeOS = globalThis.LifeOS || {});
   var N = function () { return L.nudges; };
   var idx = 0, tick = null, lastBadge = null, pickMin = 10;
+  // The focus room is a screen state, never saved. roomEnd and roomMin are plain numbers, kept so the lock screen can show the clock
+  // after the vault (and the timer in it) is locked away. lockAt holds those numbers while locked; ltick redraws them.
+  var focus = false, wake = null, wakeHooked = false, roomEnd = 0, roomMin = 0, lockAt = null, ltick = null;
 
   function nowL() { return N().nowLocal(); }
   function list(c) { try { return N().candidates(c.mainState(), nowL()); } catch (e) { return []; } }
@@ -24675,7 +24932,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       return c.commit(function (x) { out = fn(x); }, 'nudge').then(function () { idx = 0; c.setNotice('ok', typeof msg === 'function' ? msg(out) : msg); c.render(); });
     });
   }
-  function opts(c, cand) { return { today: c.today(), level: cand ? cand.level : 0, ch: 'app' }; }
+  // w: the line the owner saw on this card, so the action can count toward the lines that get answered (v2.8.0).
+  function opts(c, cand) { return { today: c.today(), level: cand ? cand.level : 0, ch: 'app', w: cand && cand.w ? cand.w : undefined }; }
 
   // ---- the small dialogs ----
   function dateDialog(c, cand, title, def, help) {
@@ -24816,19 +25074,101 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.h('span', { class: 'nd-tname' }, c.h('strong', { text: 'Working on: ' }), nameOf(c, tm.ref)),
       c.h('span', { class: 'nd-tleft', id: 'nudge-left', role: 'timer', text: timerText(tm) }),
       c.h('span', { class: 'row' }, c.btn('Stop and save', function () { stopDialog(c); }, 'sm pri', { id: 'nudge-stop' }),
+        c.btn('Focus room', function () { focus = true; wakeOn(); c.render(); }, 'sm', { id: 'nudge-focus', 'aria-label': 'Open the focus room for ' + nameOf(c, tm.ref) }),
         c.btn('Cancel', function () { run(c, function (x) { N().cancelTimer(x); }, 'Timer cancelled. Nothing was logged.'); }, 'sm', { id: 'nudge-cancel' })));
   }
   function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
   function startTick(c) {
     if (tick) return;
     tick = setInterval(function () {
-      var el = document.getElementById('nudge-left');
+      var el = document.getElementById('nudge-left'), fl = document.getElementById('focus-left');
       var tm = L.store.isUnlocked() && N() ? N().timerOf(c.mainState()) : null;
-      if (!el || !tm) { stopTick(); return; }
-      el.textContent = timerText(tm);
-      if (tm.done) el.setAttribute('data-done', 'true');
+      if ((!el && !fl) || !tm) { stopTick(); return; }
+      if (el) { el.textContent = timerText(tm); if (tm.done) el.setAttribute('data-done', 'true'); }
+      if (fl) roomTick(tm, fl);
     }, 1000);
     if (tick && tick.unref) tick.unref();
+  }
+
+  // ---- the focus room (v2.8.0): one item, a big clock and a calm line, full screen; the screen stays on where the browser allows ----
+  var CALM = ['One thing on the screen, and you are on it.', 'Stay with the first step. Everything else can wait.', 'If your thoughts drift, read the step again and pick it back up.',
+    'Small, steady work counts. Keep going.', 'You only need the next few minutes.', 'No need to get it perfect. Get it moving.'];
+  function presence(tm) {
+    var total = tm.min * 60000, half = total / 2;
+    if (tm.done) return 'Time is up. Keep going, or stop and save.';
+    if (tm.leftMs <= Math.min(5, Math.max(1, Math.round(tm.min / 5))) * 60000) return 'Last stretch. Finish the piece you are on.';
+    if (tm.elapsedMs >= half && tm.elapsedMs - half < 60000) return 'Halfway there. Same pace.';
+    return CALM[Math.floor(tm.elapsedMs / 300000) % CALM.length];
+  }
+  function roomClock(tm) { return tm.done ? 'Time is up' : clock(tm.leftMs); }
+  function roomTick(tm, fl) {
+    fl.textContent = roomClock(tm);
+    if (tm.done) fl.setAttribute('data-done', 'true');
+    var b = document.getElementById('focus-bar'), ln = document.getElementById('focus-line'), t = presence(tm);
+    if (b) b.value = Math.min(tm.min * 60, Math.round(tm.elapsedMs / 1000));
+    if (ln && ln.textContent !== t) ln.textContent = t;
+  }
+  function hm(ms) { var d = new Date(ms); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  // A line the owner can paste into a co-working chat. It never names the item, and LifeOS sends it nowhere.
+  function startLine(tm) { var left = Math.max(1, Math.ceil(tm.leftMs / 60000)); return 'Focusing for ' + left + (left === 1 ? ' minute' : ' minutes') + ' now. Back at ' + hm(tm.at + tm.min * 60000) + '.'; }
+  function copyStart(c) {
+    var tm = N().timerOf(c.mainState());
+    if (!tm) return;
+    var line = startLine(tm);
+    var p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(line) : Promise.reject(new Error('no clipboard'));
+    p.then(function () { c.setNotice('ok', 'Copied. Paste it where you co-work. LifeOS sends nothing.'); }, function () { c.setNotice('ok', 'Copy this line: ' + line); });
+  }
+  function wakeOn() {
+    try {
+      if (!wake && typeof navigator !== 'undefined' && navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function (w) {
+          if (!focus || wake) { w.release().catch(function () {}); return; }
+          wake = w;
+          w.addEventListener('release', function () { if (wake === w) wake = null; });
+        }, function () { /* not allowed now: the room works without it */ });
+      }
+      // The browser drops the wake lock when the page is hidden; ask again when it comes back, while the room is open.
+      if (!wakeHooked && typeof document !== 'undefined' && document.addEventListener) {
+        wakeHooked = true;
+        document.addEventListener('visibilitychange', function () { if (focus && document.visibilityState === 'visible' && L.store.isUnlocked()) wakeOn(); });
+      }
+    } catch (e) { /* optional */ }
+  }
+  function wakeOff() { var w = wake; wake = null; if (w) { try { w.release().catch(function () {}); } catch (e) { /* optional */ } } }
+  function focusOpen(c) { return focus && !!(L.store.isUnlocked() && N() && N().timerOf(c.mainState())); }
+  function leaveRoom(c) { focus = false; wakeOff(); c.render(); }
+  function focusRoom(c) {
+    var h = c.h, M = N(), ms = c.mainState(), tm = M ? M.timerOf(ms) : null;
+    if (!tm) return null;
+    var x = M.recordOf(ms, tm.ref) || {}, link = M.settingsOf(ms).focusLink || '';
+    return h('section', { class: 'focus-room', id: 'focus-room', 'aria-label': 'Focus room' },
+      h('p', { class: 'mut small focus-kicker', text: 'Focus room' }),
+      h('h1', { id: 'focus-name', text: nameOf(c, tm.ref) }),
+      x.firstStep ? h('p', { class: 'focus-step', id: 'focus-step' }, h('strong', { text: 'First step: ' }), x.firstStep) : null,
+      x.leftOff ? h('p', { class: 'small mut', id: 'focus-leftoff' }, h('strong', { text: 'Where you left off: ' }), x.leftOff) : null,
+      h('p', { class: 'focus-clock', id: 'focus-left', role: 'timer', 'aria-label': 'Time left', 'data-done': tm.done ? 'true' : null, text: roomClock(tm) }),
+      h('progress', { class: 'focus-bar', id: 'focus-bar', max: String(tm.min * 60), value: String(Math.min(tm.min * 60, Math.round(tm.elapsedMs / 1000))), 'aria-label': 'Time used' }),
+      h('p', { class: 'focus-line', id: 'focus-line', 'aria-live': 'polite', text: presence(tm) }),
+      h('div', { class: 'row focus-actions' },
+        c.btn('Stop and save', function () { stopDialog(c); }, 'pri', { id: 'focus-stop' }),
+        c.btn('Leave the room', function () { leaveRoom(c); }, '', { id: 'focus-leave' }),
+        tm.done ? null : c.btn('Copy a starting line', function () { copyStart(c); }, '', { id: 'focus-copy' }),
+        link ? h('a', { class: 'btn', id: 'focus-cowork', href: link, target: '_blank', rel: 'noopener noreferrer', referrerpolicy: 'no-referrer', text: 'Open my co-working room' }) : null),
+      h('p', { class: 'mut small', id: 'focus-note', text: 'The screen stays on while this room is open, where the browser allows it. Leaving the room keeps the timer running.' }));
+  }
+  // On the lock screen: the session clock as numbers only, never the item's name.
+  function lockText() { var left = lockAt ? lockAt.end - Date.now() : 0; return left > 0 ? 'Focus session: ' + clock(left) + ' left. Unlock to stop and save.' : 'Focus session: time is up. Unlock to stop and save.'; }
+  function lockClock(c) { return lockAt ? c.h('p', { class: 'card focus-lock', id: 'focus-lock', role: 'timer', text: lockText() }) : null; }
+  function stopLockTick() { if (ltick) { clearInterval(ltick); ltick = null; } }
+  function startLockTick() {
+    stopLockTick();
+    if (!lockAt) return;
+    ltick = setInterval(function () {
+      if (!lockAt || L.store.isUnlocked()) { stopLockTick(); return; }
+      var el = document.getElementById('focus-lock');
+      if (el) el.textContent = lockText();
+    }, 1000);
+    if (ltick && ltick.unref) ltick.unref();
   }
 
   // ---- the app badge: a number only ----
@@ -24845,19 +25185,35 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   function afterRender(c) {
     if (!L.store.isUnlocked() || !N()) { stopTick(); return; }
-    if (N().timerOf(c.mainState())) startTick(c); else stopTick();
+    var tm = N().timerOf(c.mainState());
+    if (focus && !tm) { focus = false; wakeOff(); }
+    if (focus) { roomEnd = tm.at + tm.min * 60000; roomMin = tm.min; }
+    if (tm) startTick(c); else stopTick();
     badge(c);
     if (L.pushUI) L.pushUI.afterRender(c);
   }
   // After unlock: record the day nudges began (once), drop records of items that are gone or private, and take in phone taps.
   function afterUnlock(c) {
     try {
-      var ms = c.mainState(), n = N().stateOf(ms);
-      var p = (!n.startedOn || N().needsTidy(ms)) ? c.commit(function (x) { N().startOnce(x, c.today()); N().tidy(x); }) : Promise.resolve();
-      return p.then(function () { return L.pushUI ? L.pushUI.afterUnlock(c) : null; }).then(function () { if (L.store.isUnlocked()) c.render(); }, function (e) { try { L.ops.recordError(e); } catch (x) { /* diagnostics never block */ } });
+      var ms = c.mainState(), n = N().stateOf(ms), back = lockAt;
+      lockAt = null; stopLockTick();
+      // v2.8.0: the top nudge's line counts as shown once a day (only while learning is on).
+      var p = (!n.startedOn || N().needsTidy(ms) || N().needsSeen(ms, nowL())) ? c.commit(function (x) { N().startOnce(x, c.today()); N().tidy(x); N().seen(x, nowL()); }) : Promise.resolve();
+      return p.then(function () { return L.pushUI ? L.pushUI.afterUnlock(c) : null; }).then(function () {
+        if (!L.store.isUnlocked()) return;
+        // A focus session that was open when LifeOS locked comes back to its room.
+        if (back && N().timerOf(c.mainState())) { focus = true; wakeOn(); }
+        c.render();
+      }, function (e) { try { L.ops.recordError(e); } catch (x) { /* diagnostics never block */ } });
     } catch (e) { return Promise.resolve(); }
   }
-  function onLock() { stopTick(); idx = 0; if (L.pushUI) L.pushUI.onLock(); }
+  function onLock() {
+    stopTick(); idx = 0;
+    lockAt = focus && roomEnd ? { end: roomEnd, min: roomMin } : null;
+    focus = false; wakeOff(); roomEnd = 0; roomMin = 0;
+    startLockTick();
+    if (L.pushUI) L.pushUI.onLock();
+  }
 
   // ---- plan fields on a project (the Progress add form and edit dialog) ----
   function planFields(c, x, pre) {
@@ -24961,13 +25317,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var per = c.sel('nds-per', [1, 2, 3].map(function (n) { return { v: String(n), t: n + (n === 1 ? ' a day' : ' a day at most') }; }), String(st.phone.perDay));
     var txt = c.sel('nds-text', TEXT_OPTS.map(function (o) { return { v: o[0], t: o[1] }; }), st.phone.text);
     var step = tick('nds-step', st.phone.step !== false, 'Show the first step on the phone');
+    var learnT = tick('nds-learn', st.learn !== false, 'Learn from what I answer');
+    var flink = h('input', { type: 'url', id: 'nds-flink', value: st.focusLink || '', maxlength: String(M.FOCUS_LINK_MAX), placeholder: 'https://', inputmode: 'url' });
     return h('form', { class: 'card', id: 'nudge-settings', onsubmit: function (e) {
       e.preventDefault();
       c.act(function () {
         var w = {};
         M.DAYS.forEach(function (d) { w[d] = wins[d].value; });
         var input = { on: boxes['nds-on'].checked, game: boxes['nds-game'].checked, badge: boxes['nds-badge'].checked, quietFrom: qf.value, quietTo: qt.value, windows: w,
-          phone: { perDay: Number(per.value), text: txt.value, step: boxes['nds-step'].checked } };
+          phone: { perDay: Number(per.value), text: txt.value, step: boxes['nds-step'].checked }, learn: boxes['nds-learn'].checked, focusLink: flink.value.trim() };
         return c.commit(function (x) { M.setSettings(x, input); }, 'nudge settings').then(function () { return L.pushUI ? L.pushUI.refresh(c) : null; })
           .then(function () { c.setNotice('ok', 'Nudge settings saved.'); c.render(); });
       });
@@ -24981,16 +25339,49 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       h('div', { class: 'nd-wins' }, M.DAYS.map(function (d) { return c.field(M.DAY_NAME[d], wins[d]); })),
       h('h3', { text: 'On the phone' }),
       c.field('Alerts a day', per), c.field('How much the alert shows', txt, 'Levels 1 and 2 are always a general line. Level 3 shows the kind of item or its nickname. Level 4 shows the name if you allow it.'), step,
+      h('h3', { text: 'Learning' }), learnT,
+      h('p', { class: 'mut small', id: 'nds-learn-help', text: 'An alert counts as answered when you start, pick a date, park, shrink, drop or finish that item within three hours. Alert times that keep going unanswered rest for a week, and the best times go first. Lines you keep passing over rest for three weeks, and at least five lines always stay in turn. Only counts are kept for this. Turn it off to keep your set times and a fixed order of lines.' }),
+      h('h3', { text: 'Focus room' }),
+      c.field('Co-working room link', flink, 'Optional. A video room or co-working page you already use. The focus room shows a button that opens it in a new tab; LifeOS never opens it by itself. https only.'),
       h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'nds-save', text: 'Save nudge settings' })),
+      learnedCard(c),
       L.pushUI ? L.pushUI.card(c) : h('p', { class: 'mut small', text: 'Phone alerts are not part of this copy of LifeOS. The calendar file can carry nudge reminders with an alarm instead.' }));
+  }
+
+  // What learning has found so far, and a way to start it over.
+  function learnedCard(c) {
+    var h = c.h, M = N(), r = M.learning(c.mainState(), nowL());
+    var head = h('h3', { text: 'What LifeOS has learned' });
+    if (!r.on) return h('div', { id: 'nds-learned' }, head, h('p', { class: 'mut small', id: 'nds-learn-off', text: 'Learning is off. Phone alerts keep your set times, and the lines take turns in a fixed order.' }));
+    var times = r.times.length ? h('ul', { id: 'nds-times' }, r.times.map(function (t) {
+      return h('li', { class: 'small', text: t.time + ': ' + t.answered + ' of ' + t.sent + (t.sent === 1 ? ' alert' : ' alerts') + ' answered' + (t.restUntil ? ', resting until ' + t.restUntil : '') + '.' });
+    })) : h('p', { class: 'mut small', id: 'nds-times-none', text: 'No phone alerts in the last four weeks yet.' });
+    var best = r.best.length ? h('ul', { id: 'nds-best' }, r.best.map(function (b) {
+      return h('li', { class: 'small', text: '"' + b.text + '" (answered ' + b.answered + ' of ' + b.shown + ')' });
+    })) : h('p', { class: 'mut small', id: 'nds-best-none', text: 'No line has been answered yet.' });
+    return h('div', { id: 'nds-learned' }, head,
+      h('p', { class: 'small', text: 'Phone alert times' + (r.since ? ' since ' + r.since : '') + ':' }), times,
+      h('p', { class: 'small', text: 'Lines you answer most (shown here with sample words):' }), best,
+      h('p', { class: 'small mut', id: 'nds-resting', text: r.resting ? r.resting + (r.resting === 1 ? ' line is' : ' lines are') + ' resting for now.' : 'No lines are resting.' }),
+      h('div', { class: 'row' }, c.btn('Start learning over', function () {
+        c.openDialog({ title: 'Start learning over?', yes: 'Start over',
+          body: [h('p', { class: 'mut', id: 'nds-reset-what', text: 'LifeOS forgets which lines and alert times you answer, and counts again from today. Your nudges, sessions, points and settings stay.' })],
+          onYes: function () {
+            return c.commit(function (x) { M.resetLearning(x, c.today()); }, 'nudge settings').then(function () { return L.pushUI ? L.pushUI.refresh(c) : null; })
+              .then(function () { c.setNotice('ok', 'Learning starts over from today.'); c.render(); });
+          } });
+      }, 'sm', { id: 'nds-learn-reset' })));
   }
 
   // ---- the weekly review step: today's decisions and the Park list, until each is resolved ----
   function reviewStep(c, num) {
     var h = c.h, M = N(), ms = c.mainState(), now = nowL(), ds = M.decisions(ms, now), pk = M.parked(ms, now), k = M.counts(ms, now), g = M.gameOf(ms, now.date);
+    var lr = M.learning(ms, now), bt = lr.on ? lr.times.filter(function (t) { return t.sent >= 3 && t.answered > 0; })
+      .sort(function (a, b) { return b.answered / b.sent - a.answered / a.sent || b.sent - a.sent || (a.time < b.time ? -1 : 1); })[0] : null;
     return h('div', { id: 'rv-nudges' }, h('h2', { text: num + '. Decisions and parked items' }),
       h('div', { class: 'card' },
         h('p', { class: 'small', id: 'rv-nd-week', text: 'This week: ' + k.sessionsWeek + (k.sessionsWeek === 1 ? ' work session, ' : ' work sessions, ') + k.minutesWeek + ' minutes.' + (g.on ? ' Streak: ' + g.streak + (g.streak === 1 ? ' week.' : ' weeks.') : '') }),
+        bt ? h('p', { class: 'small', id: 'rv-nd-best', text: 'Best alert time lately: ' + bt.time + ' (' + bt.answered + ' of ' + bt.sent + ' answered).' }) : null,
         ds.length ? h('ul', { class: 'nd-decisions', id: 'rv-nd-decisions' }, ds.map(function (d, i) {
           return h('li', { class: 'nd-decision' }, h('p', null, h('strong', { text: d.name }), h('span', { class: 'small mut', text: ' ' + d.line })), h('div', { class: 'row' }, actions(c, d, 'rvd' + i)));
         })) : h('p', { class: 'mut small', id: 'rv-nd-none', text: 'Nothing waits for a decision.' }),
@@ -25001,7 +25392,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
 
   L.nudgesUI = { card: card, timerBar: timerBar, afterRender: afterRender, afterUnlock: afterUnlock, onLock: onLock, clearBadge: clearBadge, planFields: planFields, savePlan: savePlan,
-    pgExtras: pgExtras, trophies: trophies, settingsCard: settingsCard, reviewStep: reviewStep, actions: actions, headOf: headOf };
+    pgExtras: pgExtras, trophies: trophies, settingsCard: settingsCard, reviewStep: reviewStep, actions: actions, headOf: headOf,
+    focusOpen: focusOpen, focusRoom: focusRoom, lockClock: lockClock, presence: presence, startLine: startLine };
 })();
 
 ;

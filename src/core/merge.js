@@ -140,6 +140,26 @@
     return lv === MISSING ? MISSING : clone(lv);
   }
   const keepLocal = (bv, lv) => (lv === MISSING ? MISSING : clone(lv));
+  // v2.8.0: what nudges learned (nudges.words: { list: { line: [shown, answered, day last shown] } }). Counts changed on both sides take
+  // the larger of each number per line, never a conflict. A side that started learning over (now empty, though the base was not) wins.
+  function mergeCounts(bv, lv, rv) {
+    if (eq(lv, rv)) return lv === MISSING ? MISSING : clone(lv);
+    if (bv !== MISSING && eq(lv, bv)) return rv === MISSING ? MISSING : clone(rv);
+    if (bv !== MISSING && eq(rv, bv)) return lv === MISSING ? MISSING : clone(lv);
+    const empty = (v) => isObj(v) && !Object.keys(v).length;
+    if (isObj(bv) && Object.keys(bv).length && (empty(lv) || empty(rv))) return {};
+    const a = isObj(lv) ? lv : {}, b = isObj(rv) ? rv : {}, out = {}, num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+    for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) {
+      const x = isObj(a[k]) ? a[k] : {}, y = isObj(b[k]) ? b[k] : {}, o = {};
+      for (const i of new Set(Object.keys(x).concat(Object.keys(y)))) {
+        const p = Array.isArray(x[i]) ? x[i] : [], q = Array.isArray(y[i]) ? y[i] : [];
+        const sh = Math.max(num(p[0]), num(q[0])), an = Math.min(sh, Math.max(num(p[1]), num(q[1])));
+        o[i] = [sh, an, Math.max(num(p[2]), num(q[2]))];
+      }
+      out[k] = o;
+    }
+    return out;
+  }
 
   // Merge two whole vault states against a base (or null). opts.prefer: 'local' | 'remote', the copy saved last (used for a field changed
   // on both sides when the record has no updatedAt of its own). Returns { state, conflicts: [{ area, count }], revived: [area], priv }:
@@ -151,6 +171,7 @@
     for (const p of DEVICE) ctx.special[p] = keepLocal;
     ctx.special.audit = mergeAudit;
     ctx.special.notesKeys = mergeNotesKeys;
+    ctx.special['nudges.words'] = mergeCounts;
     let priv = 'same';
     ctx.special.priv = (bv, lv, rv) => {
       if (eq(lv, rv)) return lv === MISSING ? MISSING : clone(lv);

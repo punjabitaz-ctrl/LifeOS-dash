@@ -2,6 +2,18 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
+## 2.8.0 (schema 27): Nudges that learn, and a focus room
+- Release C of the nudge plan, built on 2.7.0. Schema stays 27: the new fields sit inside `nudges` and are optional.
+- Wording that follows what you answer: each nudge card and phone alert remembers which line it showed. A line counts as answered when you start, pick a date, park, shrink, drop or finish that item (on a phone alert, within three hours). A line passed over three times with no answer rests for three weeks; at least five lines of each list always stay in turn, the least shown come back first. With nothing learned yet, the lines are exactly as in 2.7.0.
+- Alert times that follow what you answer: a phone alert time whose last four alerts all went unanswered rests for a week, then gets another try; a day whose times would all rest keeps its best one. The times you answer most go first. Only the last four weeks count. Due-date lines, quiet hours, windows and the alerts a day cap are unchanged.
+- Settings, Nudges: "Learn from what I answer" (on by default; off keeps your set times and a fixed order of lines), "What LifeOS has learned" (each alert time with its answered count and any rest, the three lines you answer most shown with sample words, how many lines rest) and Start learning over.
+- Weekly review: "Best alert time lately" once a time has three alerts with an answer.
+- Focus room: a Focus room button on the timer bar opens a full screen with the item, its first step, where you left off, a big countdown, a slim progress bar and one calm line (a new one every five minutes, a halfway line and a last stretch). The screen stays on while the room is open where the browser allows it (Wake Lock). Stop and save, Leave the room (the timer keeps running), and Copy a starting line ("Focusing for 25 minutes now. Back at 14:30.", never the item's name; LifeOS sends nothing).
+- Settings, Nudges, Focus room: an optional co-working room link (https only, no user name or password, 300 characters at most). The room shows "Open my co-working room", which opens it in a new tab with no referrer; LifeOS never opens it by itself.
+- If LifeOS locks during a focus session, the lock screen shows only the clock ("Focus session: 12:34 left. Unlock to stop and save."), never the item. Unlocking brings the room back while the timer runs.
+- Merge sync: what was learned merges per line, the larger count on each side, never a conflict; a copy that started learning over wins.
+- Tests: test/v280-learn.test.mjs, test/v280-focus.test.mjs. Existing tests: version strings 2.7.0 to 2.8.0, the default nudge settings gain `learn` and `focusLink`.
+
 ## 2.7.0 (schema 27): Start, follow-up and finish nudges, and alerts for every date
 - Built on 2.6.3 (Drive merge sync). Owner request (8 Dec 2026): "LifeOS has alerts for all the things it manages", delivered to the phone even while LifeOS is closed ("Push when closed").
 - A nudge engine (src/core/nudges.js) for everything that waits on you: Progress items, Work projects with a next date, job follow-ups and social check-ins. Private-vault records are never nudged.
