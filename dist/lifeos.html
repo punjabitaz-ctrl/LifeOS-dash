@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t4RsyMNO+bV4NaHRw3K/TbzpRSzHX8rZBv0oWKKYVQo='; style-src 'sha256-IMyoK2JvPIOVA3QsBpXa+XSlnSSi3d74LD43lkuTi5s='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hkbHZj8sfqCh2kwwPqkf2wgseR4MwbPXxU97JCmT5G4='; style-src 'sha256-OuBkXoOrGTINriF+Os+lFktjwqXwDlJQDdvdD5sMh7M='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="lifeos-shell" content="2.7.0">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi43LjD5bjCjAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
 <title>LifeOS</title>
@@ -59,6 +60,8 @@ input[type=file]{padding:8px}
 .notice.ok{border-color:var(--ok);color:var(--ok)}
 .warn{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;margin:0 0 12px}
 .lockwrap{max-width:420px;margin:8vh auto;padding:0 16px}
+/* v2.6.1: as an installed app, a pull down never reloads the page (a reload locks LifeOS) and a tap shows no grey flash. */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{overscroll-behavior-y:none}body{-webkit-tap-highlight-color:transparent}}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6}
 .nav button{flex:1;font:inherit;color:var(--mut);background:none;border:0;padding:12px 4px;min-height:52px;cursor:pointer}
 .nav button[aria-current=page]{color:var(--acc);font-weight:700}
@@ -2628,6 +2631,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (st.settings && st.settings.nas) next.settings.nas = JSON.parse(JSON.stringify(st.settings.nas));
       // v2.6.0: and so does which copy is this vault's own: a download never moves this device to another copy.
       if (st.settings) next.settings.syncSlot = st.settings.syncSlot || '';
+      // v2.6.3: and so does this device's AI provider and key (sync copies leave them out).
+      if (st.settings && st.settings.provider) next.settings.provider = JSON.parse(JSON.stringify(st.settings.provider));
       // v2.5.0: a downloaded copy keeps every notes key this device knew. When that adds a key the copy lacks, the merged state is sealed
       // (under the copy's key set, same revision) and stored in place of the copy, so a stop before the bookkeeping write never leaves a
       // stored vault that cannot open this device's notes. The fingerprint then differs, so the next sync uploads the key.
@@ -2641,6 +2646,97 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       replaceContents(st, next);
       if (L.search) L.search.invalidate();
     }).then(() => (L.notes ? L.notes.reloadKeys() : undefined));
+  }
+
+  // ---- v2.6.3: merge sync support ----
+  // What leaves this device for a sync copy (Drive or the NAS): the vault without this device's AI provider and key and without its NAS
+  // token. Both describe this device only; the other device keeps its own (adoptEnvelope and the merge keep them).
+  function syncCopy(clean) {
+    const out = JSON.parse(JSON.stringify(clean));
+    const d = defaultState().settings;
+    out.settings.provider = d.provider;
+    out.settings.nas = d.nas;
+    return out;
+  }
+  // Seal a state (already merged and validated by the caller) as a sync copy at revision rev, under the live key. Nothing is stored here.
+  async function sealForSync(next, rev) {
+    requireUnlocked();
+    const k = ks;
+    const clean = syncCopy(validateState(next));
+    if (!deviceId) deviceId = newId();
+    const m = { rev, updatedAt: new Date().toISOString(), deviceId };
+    const env = await V().sealEnvelope(k, Object.assign({}, clean, { _meta: m }), m);
+    if (ks !== k) throw new Error('LOCKED');
+    return { env, state: clean };
+  }
+  // Like exportEnvelope(minRev, { snapshot }), but the envelope returned is the sync copy (syncCopy above) at the stored revision, and
+  // its state comes back too (the base of the next merge). The stored vault itself is only re-sealed when it must reach minRev.
+  function exportForSync(minRev, snapshot) {
+    return serial(async () => {
+      requireUnlocked();
+      const a = getAdapter(), st = state, k = ks;
+      const env0 = await a.get(KEY);
+      if (!env0) throw new Error('NO_VAULT');
+      const want = Math.max(meta.rev, Number.isInteger(minRev) ? minRev : 0);
+      const clean = validateState(st);
+      if (env0.rev === undefined || env0.rev < want || env0.fmt !== 2) {
+        const sealed = await seal(k, clean, want);
+        if (state !== st || ks !== k) throw new Error('LOCKED');
+        await a.set(KEY, sealed.env);
+        meta = sealed.m;
+      }
+      const out = syncCopy(clean), m = Object.assign({}, meta);
+      const env = await V().sealEnvelope(k, Object.assign({}, out, { _meta: m }), m);
+      const snap = typeof snapshot === 'function' ? await snapshot(st) : undefined;
+      if (state !== st || ks !== k) throw new Error('LOCKED');
+      return { env, snap, saltId: saltOf(k), state: out };
+    });
+  }
+  // The base of the next merge with a target: the content as last synced with it, sealed under the data key in its own record. It only
+  // opens for this vault (same data key, same sync copy) at the revision the target was last synced at; anything else reads as no base.
+  const SYNC_TARGETS = ['drive', 'nas'], BASE_PREFIX = 'syncbase:', PREMERGE_KEY = 'premerge';
+  const baseKey = (t) => { if (!SYNC_TARGETS.includes(t)) throw new Error('Invalid data: sync target'); return BASE_PREFIX + t; };
+  async function saveSyncBase(target, rev, st) {
+    requireUnlocked();
+    const k = ks, slot = state.settings.syncSlot || '';
+    const box = await V().encrypt(k.key, { kind: 'lifeos-syncbase', target, slot, rev, state: syncCopy(validateState(st)) });
+    if (ks !== k) throw new Error('LOCKED');
+    await getAdapter().set(baseKey(target), box);
+  }
+  async function loadSyncBase(target, rev) {
+    requireUnlocked();
+    const box = await getAdapter().get(baseKey(target));
+    if (!box) return null;
+    try {
+      const o = await V().decrypt(ks.key, box);
+      if (!isObj(o) || o.kind !== 'lifeos-syncbase' || o.target !== target || o.slot !== (state.settings.syncSlot || '') || o.rev !== rev || !isObj(o.state)) return null;
+      return validateState(o.state);
+    } catch (e) { return null; }
+  }
+  // The two copies from before the last merge that settled a conflict (this device's vault envelope and the other copy as it came),
+  // kept on this device until the owner saves them to files or the next such merge replaces them. Both stay encrypted.
+  async function keepPremerge(target, localEnv, remoteText) {
+    requireUnlocked();
+    if (!SYNC_TARGETS.includes(target) || typeof remoteText !== 'string') throw new Error('Invalid data: premerge');
+    await getAdapter().set(PREMERGE_KEY, { at: new Date().toISOString(), target, local: JSON.stringify(localEnv), remote: remoteText });
+  }
+  async function getPremerge() {
+    requireUnlocked();
+    const p = await getAdapter().get(PREMERGE_KEY);
+    return isObj(p) && typeof p.local === 'string' && typeof p.remote === 'string' && SYNC_TARGETS.includes(p.target) ? { at: String(p.at || ''), target: p.target, local: p.local, remote: p.remote } : null;
+  }
+  async function dropPremerge() { await getAdapter().del(PREMERGE_KEY); }
+  async function dropSyncRecords(a) { for (const t of SYNC_TARGETS) await a.del(baseKey(t)); await a.del(PREMERGE_KEY); await a.del(DEVICE_KEY); }
+  // This device's own sync choice, kept beside the vault (not in it, so it can be read on the lock screen): the Google OAuth client ID to
+  // reconnect with by itself, or nothing. A client ID is not a secret (it is in every sign-in address). No token is ever kept.
+  const DEVICE_KEY = 'device', CID_RE = /^[A-Za-z0-9._-]{1,150}\.apps\.googleusercontent\.com$/;
+  async function getDriveAuto() {
+    try { const d = await getAdapter().get(DEVICE_KEY); return isObj(d) && typeof d.driveAuto === 'string' && CID_RE.test(d.driveAuto) ? d.driveAuto : ''; } catch (e) { return ''; }
+  }
+  async function setDriveAuto(clientId) {
+    if (!clientId) { await getAdapter().del(DEVICE_KEY); return; }
+    if (typeof clientId !== 'string' || !CID_RE.test(clientId)) throw new Error('Invalid data: clientId');
+    await getAdapter().set(DEVICE_KEY, { driveAuto: clientId });
   }
 
   // ---- v1.4.0: first-run paths on the lock screen (no vault exists yet) ----
@@ -2720,7 +2816,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return slot;
   }
   async function wipe() {
-    await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
+    await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); await dropSyncRecords(getAdapter()); });
     lock();
   }
   // v2.6.0: Start over, for an owner who forgot the passphrase and has no recovery key. It needs no passphrase and reads or decrypts
@@ -2734,6 +2830,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       const a = getAdapter();
       await a.del(KEY);
       await a.del(NOTES_KEY);
+      await dropSyncRecords(a);
       if (typeof a.drop === 'function') dropped = (await a.drop()) === true;
     });
     lock();
@@ -2742,7 +2839,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, SLOT_RE, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, newSyncSlot, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, SLOT_RE, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, newSyncSlot, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, sealForSync, exportForSync, syncCopy, saveSyncBase, loadSyncBase, keepPremerge, getPremerge, dropPremerge, getDriveAuto, setDriveAuto, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();
 
 ;
@@ -3559,8 +3656,51 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     try { return await V().decrypt(k, box); } catch (e) { throw new Error('BAD_PRIVATE_PASSPHRASE'); }
   }
 
+  // v2.6.3: merge sync. Both this device and the sync copy changed the private vault since the last sync. With the vault open (its key in
+  // memory), the two copies (and the copy as last synced, when it opens with the same key) are decrypted here, merged record by record
+  // (merge.mergeInner) and sealed again under the same key. Never stored here: the caller uploads and applies it.
+  // blobs: { base, local, remote } (outer blobs); pub: the merged main state. Returns { state (pub with the merged blob), conflicts },
+  // { closed: true } when the vault is not open, or null when the copies use different private passphrases (not merged).
+  async function mergeForSync(blobs, pub, prefer) {
+    return pserial(async () => {
+      if (!isOpen()) return { closed: true };
+      const k = key, wr = wraps;
+      const sameKey = (b) => !!b && b.v === 2 && JSON.stringify(b.wraps) === JSON.stringify(wr);
+      if (!sameKey(blobs.local) || !sameKey(blobs.remote)) return null;
+      const dec = async (b) => checkInner(await V().decrypt(k, b), b.rev);
+      let li = null, ri = null, bi = null, out = null, w = null;
+      try {
+        try { li = await dec(blobs.local); ri = await dec(blobs.remote); } catch (e) { return null; }
+        if (sameKey(blobs.base)) { try { bi = await dec(blobs.base); } catch (e) { bi = null; } }
+        const m = L.merge.mergeInner(bi, li, ri, { prefer });
+        out = m.inner;
+        out.schema = 1; out.rev = Math.max(li.rev, ri.rev) + 1;
+        if (!isObj(out.records)) out.records = {};
+        if (!Array.isArray(out.links)) out.links = [];
+        if (!isObj(out.wellbeing)) out.wellbeing = {};
+        try { checkInner(out, out.rev); } catch (e) { return null; }
+        // A record that is private on either side stays private: a public copy of it (kept because it was edited on the other device
+        // before it was moved in) is dropped from the main state.
+        const p2 = clone(pub);
+        delete p2.priv;
+        for (const c of COLLECTIONS) {
+          if (c === 'cycle') continue;
+          const recs = out.records[c] || [];
+          if (!recs.length || !Array.isArray(p2[c])) continue;
+          const ks = new Set(recs.map((r) => keyOf(c, r)));
+          p2[c] = p2[c].filter((r) => !ks.has(keyOf(c, r)));
+        }
+        const v = merge(p2, out); w = clone(v.out); overlay(w, out.links, false);
+        try { S().validateState(w, PRIVATE_OK); } catch (e) { return null; }
+        if (key !== k) return { closed: true };
+        p2.priv = await sealPlain(out, k, wr, p2);
+        return { state: p2, conflicts: m.conflicts.map((x) => Object.assign({}, x, { area: 'priv', label: 'private ' + x.label })) };
+      } finally { scrub(li); scrub(ri); scrub(bi); scrub(out); scrubState(w); }
+    });
+  }
+
   L.priv = {
-    COLLECTIONS, MARK_NAMES, isSetUp, setUp, open, close, isOpen, view, commit, write, moveIn, moveOut, childrenOf, changePassphrase, hasRecovery, beginRecovery, turnOffRecovery, openWithRecovery, destroy, marks,
+    mergeForSync, COLLECTIONS, MARK_NAMES, isSetUp, setUp, open, close, isOpen, view, commit, write, moveIn, moveOut, childrenOf, changePassphrase, hasRecovery, beginRecovery, turnOffRecovery, openWithRecovery, destroy, marks,
     touch, checkExpiry, onClose, sealBox, openBox, isView, mainOnly, isPrivateRecord, isPrivate, cleanBlob, matches, getWellbeing, getNotes, secsLeft: () => (isOpen() ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0),
   };
 })();
@@ -14106,13 +14246,288 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 ;
 (function () {
   'use strict';
+  // v2.6.3: merge sync. When this device and the sync copy (Google Drive or the NAS) both changed since the last sync, the two vaults are
+  // merged against what this device last synced (the base, kept sealed on this device by store.saveSyncBase), one record and one field
+  // at a time, instead of asking the owner to keep one whole copy:
+  //   - a change made on one side only is taken;
+  //   - a record added on either side is kept; a record deleted on one side and unchanged on the other is deleted;
+  //   - a record deleted on one side and edited on the other is kept (an edit beats a delete);
+  //   - a field changed differently on both sides takes the newer change (the record's own updatedAt when both have one, else the copy
+  //     saved last) and is counted as a conflict; the copies from before the merge are kept on this device (store.keepPremerge).
+  // Lists of records match by id (or a fixed key for the few lists without one); other lists merge as sets. Settings that describe this
+  // device (sync and NAS bookkeeping, which copy is this vault's own, the AI provider and key, the setup checklist, diagnostics) are never
+  // taken from the other copy. Without a base (the first merge on this device) nothing is treated as deleted: both sides are kept.
+  const L = (globalThis.LifeOS = globalThis.LifeOS || {});
+  const MISSING = Object.freeze({ missing: true });
+  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
+  const has = (o, k) => isObj(o) && Object.prototype.hasOwnProperty.call(o, k);
+  function stable(v) {
+    if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+    return v === undefined ? 'undefined' : JSON.stringify(v);
+  }
+  const eq = (a, b) => a === b || (a !== MISSING && b !== MISSING && stable(a) === stable(b));
+  const AUDIT_MAX = 200;
+
+  // Paths whose value is always this device's own (never merged, never taken from the other copy).
+  const DEVICE = new Set(['ops', 'settings.sync', 'settings.nas', 'settings.syncSlot', 'settings.provider', 'settings.setup']);
+  // Lists whose records carry no id: the key that names a record (the same keys the private vault uses).
+  const KEYS = {
+    budgets: (r) => r.category, habitLog: (r) => r.habitId + '|' + r.date, countryTaxYears: (r) => r.country + '|' + r.year,
+    'records.cycle': () => 'cycle', 'records.budgets': (r) => r.category, 'records.habitLog': (r) => r.habitId + '|' + r.date, 'records.countryTaxYears': (r) => r.country + '|' + r.year,
+  };
+  const LABELS = {
+    entries: 'entries', accounts: 'accounts', recurring: 'recurring items', budgets: 'budgets', categories: 'categories', projects: 'projects', pipeline: 'pipeline items',
+    goals: 'goals', properties: 'properties', vehicles: 'vehicles', maintenance: 'maintenance items', renewals: 'renewals', documents: 'documents', taxItems: 'tax checklist items',
+    learningItems: 'learning items', studySessions: 'study sessions', takeaways: 'takeaways', activities: 'activities', groups: 'groups', people: 'people', contacts: 'logged contacts',
+    payees: 'payees', invoices: 'invoices', trips: 'trips', taxPayments: 'tax payments', taxYears: 'tax years', clients: 'clients', shows: 'shows', episodes: 'episodes',
+    platformStats: 'platform numbers', sites: 'sites', siteTraffic: 'site traffic', habits: 'daily checks', habitLog: 'daily check ticks', meals: 'saved meals', mealLog: 'logged meals',
+    countryTax: 'country tax amounts', countryTaxYears: 'country tax years', progress: 'progress projects', memory: 'review memory', settings: 'settings', cycle: 'training cycle',
+    priv: 'private vault', records: 'private records', wellbeing: 'wellbeing check-ins', notes: 'private notes', links: 'private links',
+  };
+  const label = (top) => LABELS[top] || top;
+
+  function keyFnFor(path, lists) {
+    if (KEYS[path]) return KEYS[path];
+    let any = false;
+    for (const a of lists) {
+      if (!Array.isArray(a)) continue;
+      for (const x of a) { if (!isObj(x) || typeof x.id !== 'string' || !x.id) return null; any = true; }
+    }
+    return any ? (r) => r.id : null;
+  }
+  // Newer side for a record changed on both sides: its own updatedAt when both carry one and they differ, else the copy-level choice.
+  function preferFor(l, r, prefer) {
+    if (isObj(l) && isObj(r) && typeof l.updatedAt === 'string' && typeof r.updatedAt === 'string' && l.updatedAt !== r.updatedAt) return l.updatedAt > r.updatedAt ? 'local' : 'remote';
+    return prefer;
+  }
+  function conflict(ctx, path, l, r, prefer) {
+    const top = path.split('.')[0] || 'vault';
+    ctx.conflicts.set(top, (ctx.conflicts.get(top) || 0) + 1);
+    return clone(prefer === 'remote' ? r : l);
+  }
+
+  // Three-way merge of one value. b may be MISSING (no base, or the key was not there).
+  function m3(b, l, r, path, ctx, prefer) {
+    if (eq(l, r)) return clone(l);
+    if (b !== MISSING && eq(l, b)) return clone(r);
+    if (b !== MISSING && eq(r, b)) return clone(l);
+    if (isObj(l) && isObj(r)) return mObj(isObj(b) ? b : MISSING, l, r, path, ctx, prefer);
+    if (Array.isArray(l) && Array.isArray(r)) return mArr(Array.isArray(b) ? b : MISSING, l, r, path, ctx, prefer);
+    return conflict(ctx, path, l, r, prefer);
+  }
+  function mObj(b, l, r, path, ctx, prefer) {
+    const out = {};
+    const keys = Object.keys(l).concat(Object.keys(r).filter((k) => !has(l, k)));
+    for (const k of keys) {
+      const p = path ? path + '.' + k : k;
+      const lv = has(l, k) ? l[k] : MISSING, rv = has(r, k) ? r[k] : MISSING, bv = has(b, k) ? b[k] : MISSING;
+      if (ctx.special && ctx.special[p]) { const v = ctx.special[p](bv, lv, rv); if (v !== MISSING) out[k] = v; continue; }
+      if (lv === MISSING) {
+        if (bv !== MISSING && eq(rv, bv)) continue; // removed here, unchanged there
+        out[k] = clone(rv); continue; // added there, or changed there (an edit beats a removal)
+      }
+      if (rv === MISSING) {
+        if (bv !== MISSING && eq(lv, bv)) continue; // removed there, unchanged here
+        out[k] = clone(lv); continue;
+      }
+      out[k] = m3(bv, lv, rv, p, ctx, prefer);
+    }
+    return out;
+  }
+  function mArr(b, l, r, path, ctx, prefer) {
+    const kf = keyFnFor(path, [b === MISSING ? null : b, l, r]);
+    if (kf) {
+      const lm = new Map(), rm = new Map(), bm = b === MISSING ? null : new Map();
+      let dup = false;
+      for (const x of l) { const k = kf(x); if (lm.has(k)) dup = true; lm.set(k, x); }
+      for (const x of r) { const k = kf(x); if (rm.has(k)) dup = true; rm.set(k, x); }
+      if (bm) for (const x of b) bm.set(kf(x), x);
+      if (!dup) {
+        const out = [];
+        for (const x of l) {
+          const k = kf(x), bx = bm && bm.has(k) ? bm.get(k) : MISSING;
+          if (rm.has(k)) { const y = rm.get(k); out.push(m3(bx, x, y, path, ctx, preferFor(x, y, prefer))); continue; }
+          if (bx !== MISSING && eq(bx, x)) continue; // deleted there, unchanged here
+          if (bx !== MISSING) ctx.revived.push(path.split('.')[0]); // deleted there, edited here: kept
+          out.push(clone(x));
+        }
+        for (const y of r) {
+          const k = kf(y);
+          if (lm.has(k)) continue;
+          const bx = bm && bm.has(k) ? bm.get(k) : MISSING;
+          if (bx !== MISSING && eq(bx, y)) continue; // deleted here, unchanged there
+          if (bx !== MISSING) ctx.revived.push(path.split('.')[0]);
+          out.push(clone(y));
+        }
+        return out;
+      }
+    }
+    // A list of plain values (or records without a key): merged as a set. What the other side removed since the base goes, what it added comes in.
+    const ls = l.map(stable), rs = new Set(r.map(stable)), bs = b === MISSING ? null : new Set(b.map(stable)), lset = new Set(ls);
+    const out = [];
+    l.forEach((x, i) => { const s = ls[i]; if (bs && bs.has(s) && !rs.has(s)) return; out.push(clone(x)); });
+    for (const y of r) { const s = stable(y); if (lset.has(s) || (bs && bs.has(s))) continue; lset.add(s); out.push(clone(y)); }
+    return out;
+  }
+
+  // The audit list: both sides' lines, oldest first, the newest 200 kept.
+  function mergeAudit(bv, lv, rv) {
+    const a = (Array.isArray(lv) ? lv : []).concat(Array.isArray(rv) ? rv : []);
+    const seen = new Set(), out = [];
+    for (const x of a) { const s = stable(x); if (seen.has(s)) continue; seen.add(s); out.push(clone(x)); }
+    out.sort((x, y) => String(x && x.ts).localeCompare(String(y && y.ts)));
+    return out.slice(-AUDIT_MAX);
+  }
+  // The notes keys: this device's first (the key in use stays), then any the other copy adds.
+  function mergeNotesKeys(bv, lv, rv) {
+    if (L.notes && typeof L.notes.mergeKeys === 'function') { const mk = L.notes.mergeKeys(lv === MISSING ? undefined : lv, rv === MISSING ? undefined : rv); return mk ? clone(mk) : MISSING; }
+    return lv === MISSING ? MISSING : clone(lv);
+  }
+  const keepLocal = (bv, lv) => (lv === MISSING ? MISSING : clone(lv));
+
+  // Merge two whole vault states against a base (or null). opts.prefer: 'local' | 'remote', the copy saved last (used for a field changed
+  // on both sides when the record has no updatedAt of its own). Returns { state, conflicts: [{ area, count }], revived: [area], priv }:
+  // priv is 'same' | 'local' | 'remote' | 'both' (which side changed the private vault since the base); for 'both' the state holds this
+  // device's private vault and the caller merges the two private vaults (priv.mergeForSync, which needs the private vault open).
+  function mergeState(base, local, remote, opts) {
+    const prefer = opts && opts.prefer === 'remote' ? 'remote' : 'local';
+    const ctx = { conflicts: new Map(), revived: [], special: {} };
+    for (const p of DEVICE) ctx.special[p] = keepLocal;
+    ctx.special.audit = mergeAudit;
+    ctx.special.notesKeys = mergeNotesKeys;
+    let priv = 'same';
+    ctx.special.priv = (bv, lv, rv) => {
+      if (eq(lv, rv)) return lv === MISSING ? MISSING : clone(lv);
+      if (bv !== MISSING ? eq(lv, bv) : lv === MISSING) { priv = 'remote'; return rv === MISSING ? MISSING : clone(rv); }
+      if (bv !== MISSING ? eq(rv, bv) : rv === MISSING) { priv = 'local'; return lv === MISSING ? MISSING : clone(lv); }
+      priv = 'both';
+      return lv === MISSING ? clone(rv) : clone(lv);
+    };
+    const b = base && isObj(base) ? base : MISSING;
+    const state = mObj(b, local, remote, '', ctx, prefer);
+    return { state, conflicts: Array.from(ctx.conflicts, ([area, count]) => ({ area, label: label(area), count })), revived: Array.from(new Set(ctx.revived)), priv };
+  }
+  // The private vault's inner data (records by collection, links, wellbeing, summaries, notes). keyOf(collection, record) names a record.
+  function mergeInner(base, local, remote, opts) {
+    const prefer = opts && opts.prefer === 'remote' ? 'remote' : 'local';
+    const ctx = { conflicts: new Map(), revived: [], special: { schema: keepLocal, rev: keepLocal } };
+    const b = base && isObj(base) ? base : MISSING;
+    const out = mObj(b, local, remote, '', ctx, prefer);
+    return { inner: out, conflicts: Array.from(ctx.conflicts, ([area, count]) => ({ area, label: label(area), count })) };
+  }
+
+  // How many records (or values) differ between two states, for the "came in" and "went out" counts. Device settings and the audit are left out.
+  function changes(a, b) {
+    let n = 0;
+    const keys = new Set(Object.keys(a || {}).concat(Object.keys(b || {})));
+    for (const k of keys) {
+      if (k === 'audit' || k === 'ops' || k === 'notesKeys') continue;
+      const x = a ? a[k] : undefined, y = b ? b[k] : undefined;
+      if (k === 'settings') {
+        const sk = new Set(Object.keys(x || {}).concat(Object.keys(y || {})));
+        for (const s of sk) if (!DEVICE.has('settings.' + s) && !eq(x && x[s], y && y[s])) n++;
+        continue;
+      }
+      if (Array.isArray(x) && Array.isArray(y)) {
+        const kf = keyFnFor(k, [x, y]);
+        if (kf) {
+          const xm = new Map(x.map((r) => [kf(r), stable(r)])), ym = new Map(y.map((r) => [kf(r), stable(r)]));
+          for (const [id, s] of xm) if (ym.get(id) !== s) n++;
+          for (const id of ym.keys()) if (!xm.has(id)) n++;
+          continue;
+        }
+      }
+      if (!eq(x === undefined ? MISSING : x, y === undefined ? MISSING : y)) n++;
+    }
+    return n;
+  }
+
+  // ---- the sync step (shared by Google Drive and the NAS) ----
+  const err = (code, message) => { const e = L.sync && L.sync._shared ? L.sync._shared.err(code, message) : new Error(message); e.code = code; return e; };
+  const content = (st) => { const s = clone(st); delete s.audit; delete s.ops; if (s.settings) for (const p of DEVICE) if (p.indexOf('settings.') === 0) delete s.settings[p.slice(9)]; return s; };
+  const sameContent = (a, b) => stable(content(a)) === stable(content(b));
+  // Called by sync.run / nas.run ({ merge: true }) when the other copy changed since the last sync. c: { target: 'drive' | 'nas', where (for
+  // the audit), info (the inspected other copy), remoteText, lastRev, localChanged, keyDiffers, fp, write(text) -> tag, remoteTag,
+  // book(rev, tag, action, fp, keySalt) }. Returns a result ({ kind: 'downloaded' | 'merged' | 'needs-private', ... }), or null when the
+  // copies cannot be merged safely (another passphrase, an older format that would drop data, different archived years, different private
+  // vault passphrases, or a merge that does not validate): the caller then asks the owner to choose a copy, as before 2.6.3.
+  async function resolve(c) {
+    const S = L.store, fingerprint = L.sync._shared.fingerprint, info = c.info, rr = info.meta.rev;
+    if (c.keyDiffers) return null;
+    const cur = S.getState();
+    const probe = Object.defineProperty(Object.assign({}, info.state), 'sourceSchema', { value: info.sourceSchema, enumerable: false });
+    if (S.droppedData(cur, probe).length) return null;
+    const local = clone(cur);
+    const privOpen = () => !!(L.priv && L.priv.isOpen());
+    // Only the other copy changed: take it whole (this device's own settings stay), unless this device changed while it was read.
+    if (!c.localChanged && (await fingerprint(S.getState())) === c.fp) {
+      if (L.priv && !eq(local.priv === undefined ? MISSING : local.priv, info.state.priv === undefined ? MISSING : info.state.priv)) L.priv.close('system');
+      const afp = await fingerprint(info.state);
+      await S.adoptEnvelope(info);
+      await c.book(rr, c.remoteTag, 'sync: downloaded from ' + c.where, afp, S.saltId());
+      await S.saveSyncBase(c.target, rr, info.state);
+      return { kind: 'downloaded', rev: rr, target: c.target, incoming: changes(content(local), content(info.state)) };
+    }
+    // Both changed. Archived years move records out of the vault into year files; a year archived on one side only is not merged.
+    if (stable(local.archives || []) !== stable(info.state.archives || [])) return null;
+    const base = await S.loadSyncBase(c.target, c.lastRev);
+    const prefer = String(info.meta.updatedAt) > String(S.getMeta().updatedAt) ? 'remote' : 'local';
+    const r = mergeState(base, local, info.state, { prefer });
+    let merged = r.state, conflicts = r.conflicts;
+    if (r.priv === 'both') {
+      if (!privOpen()) return { kind: 'needs-private', target: c.target };
+      const pm = await L.priv.mergeForSync({ base: base ? base.priv : null, local: local.priv, remote: info.state.priv }, merged, prefer);
+      if (!pm) return null;
+      if (pm.closed) return { kind: 'needs-private', target: c.target };
+      merged = pm.state;
+      conflicts = conflicts.filter((x) => x.area !== 'priv').concat(pm.conflicts);
+    }
+    try { merged = S.validateState(merged); } catch (e) { return null; }
+    // The other copy already holds everything this device changed: nothing goes up, this device takes the merge.
+    const upload = !sameContent(merged, info.state);
+    let rev = rr, tag = c.remoteTag;
+    if (conflicts.length) await S.keepPremerge(c.target, await S.exportEnvelope(), c.remoteText);
+    if (upload) {
+      rev = Math.max(rr, c.lastRev, S.getMeta().rev) + 1;
+      const sealed = await S.sealForSync(merged, rev);
+      tag = await c.write(JSON.stringify(sealed.env));
+    }
+    // Apply here. Anything changed on this device while the copies were read and sent is merged on top (an edit made meanwhile wins
+    // over the merge; the next sync sends it). A private vault replaced by the merge is closed first, as after a download.
+    const privChanged = !eq(local.priv === undefined ? MISSING : local.priv, merged.priv === undefined ? MISSING : merged.priv);
+    if (privChanged && L.priv) L.priv.close('system');
+    await S.commit((x) => {
+      const r2 = mergeState(local, x, merged, { prefer: 'local' });
+      if (r2.priv === 'both') throw err('LOCAL_CHANGED', 'This device changed while syncing. Nothing on this device was replaced. Run sync again.');
+      for (const k of Object.keys(x)) delete x[k];
+      Object.assign(x, r2.state);
+    });
+    if (L.notes && !eq(local.notesKeys === undefined ? MISSING : local.notesKeys, merged.notesKeys === undefined ? MISSING : merged.notesKeys)) await L.notes.reloadKeys();
+    const action = 'sync: merged with ' + c.where + (conflicts.length ? ' (' + conflicts.reduce((n, x) => n + x.count, 0) + ' changed on both)' : '');
+    await c.book(rev, tag, action, await fingerprint(merged), S.saltId());
+    await S.saveSyncBase(c.target, rev, merged);
+    return {
+      kind: 'merged', rev, target: c.target, uploaded: upload, firstMerge: !base,
+      incoming: changes(content(local), content(merged)), outgoing: upload ? changes(content(info.state), content(merged)) : 0,
+      conflicts, kept: r.revived, premerge: conflicts.length > 0,
+    };
+  }
+
+  L.merge = { mergeState, mergeInner, changes, resolve, stable, eq: (a, b) => eq(a, b), DEVICE, label };
+})();
+
+;
+(function () {
+  'use strict';
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
   const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
   const API = 'https://www.googleapis.com';
   const FILE_NAME = 'lifeos-vault.json';
   const MAX_REMOTE = 64 * 1024 * 1024, TIMEOUT_MS = 30000;
-  const NONCE_KEY = 'lifeos.oauth.state', CID_KEY = 'lifeos.oauth.client';
+  const NONCE_KEY = 'lifeos.oauth.state', CID_KEY = 'lifeos.oauth.client', SILENT_KEY = 'lifeos.oauth.silent';
   const ID_RE = /^[A-Za-z0-9_-]{5,200}$/;
   // v2.6.0: each vault made from 2.6.0 on has a copy of its own (settings.syncSlot): lifeos-vault-<slot>.json, lifeos-notes-<slot>.json and
   // lifeos-archive-<slot>-<year>.json. A vault from before keeps the names it already uses. A vault never reads or writes another's files.
@@ -14155,7 +14570,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const b = L._webcrypto.getRandomValues(new Uint8Array(16));
     return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
   }
-  function buildAuthUrl(clientId, redirectUri, nonce) {
+  function buildAuthUrl(clientId, redirectUri, nonce, silent) {
     const u = new URL(AUTH_URL);
     u.searchParams.set('client_id', validateClientId(clientId));
     u.searchParams.set('redirect_uri', redirectUri);
@@ -14163,13 +14578,17 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     u.searchParams.set('scope', SCOPE);
     u.searchParams.set('state', nonce);
     u.searchParams.set('include_granted_scopes', 'false');
+    // v2.6.3: the automatic reconnect at start asks Google not to show anything; when a sign-in or consent would be needed it comes
+    // back with an error, which is dropped quietly (Connect in Settings still works as before).
+    if (silent === true) u.searchParams.set('prompt', 'none');
     return u.toString();
   }
   function begin(clientId, env) {
     if (!isAvailable(env.loc)) throw err('NOT_HTTPS', 'Google Drive sync needs this page to be served over https.');
     const nonce = newNonce();
-    const url = buildAuthUrl(clientId, env.loc.origin + env.loc.pathname, nonce);
+    const url = buildAuthUrl(clientId, env.loc.origin + env.loc.pathname, nonce, env.silent === true);
     env.storage.setItem(NONCE_KEY, nonce);
+    if (env.silent === true) env.storage.setItem(SILENT_KEY, '1'); else env.storage.removeItem(SILENT_KEY);
     // v1.4.0: on the lock screen there is no vault to hold the client ID across the redirect; the tab's session storage carries it (never the token).
     if (env.keepClientId === true) env.storage.setItem(CID_KEY, validateClientId(clientId));
     return url;
@@ -14202,13 +14621,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function consumeReturn(loc, storage, hist) {
     const hash = loc && loc.hash;
     if (!hash || !/(^#|&)(access_token|error)=/.test(hash)) return;
-    let nonce = null;
+    let nonce = null, silent = false;
     try { hist.replaceState(null, '', loc.pathname + loc.search); } catch (e) { /* ignore */ }
-    try { if (storage) { nonce = storage.getItem(NONCE_KEY); storage.removeItem(NONCE_KEY); } } catch (e) { /* ignore */ }
+    try { if (storage) { nonce = storage.getItem(NONCE_KEY); storage.removeItem(NONCE_KEY); silent = storage.getItem(SILENT_KEY) === '1'; storage.removeItem(SILENT_KEY); } } catch (e) { /* ignore */ }
     try {
       const r = parseFragment(hash, nonce);
-      if (r) { _setToken(r.token, r.expiresIn); returned = { connected: true }; }
-    } catch (e) { returned = { error: e.message }; }
+      if (r) { _setToken(r.token, r.expiresIn); returned = silent ? { connected: true, silent: true } : { connected: true }; }
+    } catch (e) { returned = silent ? { silentFailed: true } : { error: e.message }; }
   }
   function takeReturn() { const r = returned; returned = null; return r; }
   if (typeof location !== 'undefined' && typeof history !== 'undefined') {
@@ -14407,12 +14826,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return JSON.stringify(v);
   }
   // Fingerprint of the content that counts as "changed": everything except the audit log and sync bookkeeping.
-  async function fingerprint(state) {
+  async function fingerprint(state, legacy) {
     const s = JSON.parse(JSON.stringify(state));
     delete s.audit; delete s.ops;
     if (s.settings) { delete s.settings.sync; delete s.settings.setup; }
     // v2.0.0: the NAS token and bookkeeping describe this device, not the content.
     if (s.settings) delete s.settings.nas;
+    // v2.6.3: so does the AI provider and key, which never leave this device in a sync copy.
+    if (s.settings && !legacy) delete s.settings.provider;
     const d = await L._webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(stable(s)));
     return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('');
   }
@@ -14443,13 +14864,26 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       while (x.audit.length > 200) x.audit.shift();
     }, { quiet: true });
   }
-  const exportSnap = (minRev) => L.store.exportEnvelope(minRev, { snapshot: fingerprint });
+  // v2.6.3: every upload is a sync copy (no AI provider or key, no NAS token) and returns its state (the base of the next merge).
+  const exportSnap = (minRev) => L.store.exportForSync(minRev, (st) => fingerprint(st));
+  // A fingerprint recorded before 2.6.3 counted the AI provider: an unchanged vault still matches it, so the update alone is no change.
+  const sameAsSynced = async (st, recorded) => (await fingerprint(st)) === recorded || (await fingerprint(st, true)) === recorded;
   const b64 = (u8) => btoa(String.fromCharCode.apply(null, u8));
   const hide = (o, ctx) => { Object.defineProperty(o, '_ctx', { value: ctx, enumerable: false }); return o; };
 
   // Compare local and Drive. Uploads when safe; otherwise returns a decision request and writes nothing.
+  // v2.6.3: opts.merge: when Drive changed, take it (only Drive changed) or merge it with this device's changes (both changed) through
+  // L.merge.resolve; only what cannot be merged safely still comes back as a decision. A Drive copy that changes while this runs is read
+  // again (up to three tries).
   async function run(opts) {
     opts = opts || {};
+    if (!opts.merge) return runOnce(opts);
+    for (let i = 0; ; i++) {
+      try { return await runOnce(opts); }
+      catch (e) { if (!e || e.code !== 'REMOTE_CHANGED' || i >= 2) throw e; }
+    }
+  }
+  async function runOnce(opts) {
     const S = L.store;
     const cur = S.getState();
     const sy = cur.settings.sync;
@@ -14460,30 +14894,45 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       const ex = await exportSnap();
       const id = await upload(null, JSON.stringify(ex.env), '');
       await bookkeeping(clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
-      return { kind: 'uploaded', rev: ex.env.rev };
+      await S.saveSyncBase('drive', ex.env.rev, ex.state);
+      return { kind: 'uploaded', rev: ex.env.rev, outgoing: L.merge.changes(S.defaultState(), ex.state) };
     }
     const copies = file.copies > 1 ? { copies: file.copies } : {};
     const dl = await download(file);
     const info = await inspect(dl.text, opts.passphrase);
     const rr = info.meta.rev;
     if (rr < sy.remoteRev) throw err('ROLLBACK', 'The Drive copy is older than the last sync. It was rejected as a possible rollback and nothing changed.');
-    const base = sy.fp || (await fingerprint(S.validateState(S.defaultState())));
     // A different passphrase on Drive (salt differs) counts as a local change: after a passphrase change the Drive copy
     // must be re-uploaded under the new key, and a newer Drive copy under the old key must never be adopted silently.
     // keySalt records the key in use at the last sync, which tells "this device changed its passphrase" apart from
     // "another device did". Without a record, an unchanged Drive copy under another key can only mean a local change.
     const keyDiffers = !info.sameKey, remoteChanged = rr > sy.remoteRev;
     const localKeyChanged = keyDiffers && (!remoteChanged || (!!sy.keySalt && sy.keySalt !== S.saltId()));
-    const localChanged = fp !== base || localKeyChanged;
+    const unchanged = sy.fp ? await sameAsSynced(cur, sy.fp) : fp === (await fingerprint(S.validateState(S.defaultState())));
+    const localChanged = !unchanged || localKeyChanged;
     if (!remoteChanged && !localChanged) {
-      await S.commit((x) => { if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev); }, { quiet: true });
+      await S.commit(async (x) => {
+        if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev);
+        // v2.6.3: a fingerprint recorded before 2.6.3 is brought up to date, so the automatic sync does not keep finding a change.
+        if (x.settings.sync.fp !== fp && (await fingerprint(x)) === fp) x.settings.sync.fp = fp;
+      }, { quiet: true });
+      if (opts.merge && !keyDiffers && !(await S.loadSyncBase('drive', rr))) await S.saveSyncBase('drive', rr, info.state);
       return Object.assign({ kind: 'in-sync', rev: rr }, copies);
     }
     if (!remoteChanged) {
       const ex = await exportSnap(Math.max(rr, sy.remoteRev) + 1);
       const id = await upload(file, JSON.stringify(ex.env), dl.etag);
       await bookkeeping(clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
-      return Object.assign({ kind: 'uploaded', rev: ex.env.rev }, copies);
+      await S.saveSyncBase('drive', ex.env.rev, ex.state);
+      return Object.assign({ kind: 'uploaded', rev: ex.env.rev, outgoing: L.merge.changes(info.state, ex.state) }, copies);
+    }
+    if (opts.merge && L.merge) {
+      const m = await L.merge.resolve({
+        target: 'drive', where: 'Drive', info, remoteText: dl.text, lastRev: sy.remoteRev, localChanged, keyDiffers, fp,
+        write: (text) => upload(file, text, dl.etag), remoteTag: file.id,
+        book: (rev, id, action, f, salt) => bookkeeping(clientId, rev, id, action, f, salt),
+      });
+      if (m) return Object.assign(m, copies);
     }
     const lm = S.getMeta();
     // An older-format Drive copy has no projects, pipeline (before schema 3), cycle, daily checks, workout types, body targets (before schema 4) or goals (before schema 5): using it would drop this device's data.
@@ -14523,12 +14972,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       const afp = await fingerprint(ctx.info.state);
       await S.adoptEnvelope(ctx.info);
       await bookkeeping(ctx.clientId, ctx.info.meta.rev, ctx.file.id, 'sync: downloaded from Drive', afp, S.saltId());
+      await S.saveSyncBase('drive', ctx.info.meta.rev, ctx.info.state);
       return { kind: 'downloaded', rev: ctx.info.meta.rev };
     }
     await S.keepNotesKeysOf(ctx.info.state);
     const ex = await exportSnap(ctx.info.meta.rev + 1);
     const id = await upload(ctx.file, JSON.stringify(ex.env), ctx.dl.etag);
     await bookkeeping(ctx.clientId, ex.env.rev, id, 'sync: uploaded to Drive', ex.snap, ex.saltId);
+    await S.saveSyncBase('drive', ex.env.rev, ex.state);
     return { kind: 'uploaded', rev: ex.env.rev };
   }
 
@@ -14588,7 +15039,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (!info && wrong && ctx.files.length > 1) { const e = new Error('None of the newest ' + ctx.files.length + ' LifeOS copies on Drive opens with that passphrase.'); e.code = 'WRONG_PASSPHRASE'; throw e; }
     if (!info) throw wrong || err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
     const id = typeof clientId === 'string' && clientId ? validateClientId(clientId) : '';
-    if (id) await bookkeeping(id, info.meta.rev, file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId());
+    if (id) { await bookkeeping(id, info.meta.rev, file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId()); await L.store.saveSyncBase('drive', info.meta.rev, info.state); }
     return { kind: 'downloaded', rev: info.meta.rev };
   }
 
@@ -14597,7 +15048,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     SCOPE, FILE_NAME, MAX_REMOTE, isAvailable, validateClientId, buildAuthUrl, begin, parseFragment, consumeReturn, takeReturn,
     isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, notesTarget, NOTES_FILE, vaultName, notesName, _setFetch, _setToken,
     // shared with the NAS target (src/core/nas.js): the same summary, fingerprint and snapshot export
-    _shared: { summary, hide, exportSnap, fingerprint, OWN, err },
+    _shared: { summary, hide, exportSnap, fingerprint, sameAsSynced, OWN, err },
   };
 })();
 
@@ -14846,8 +15297,17 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   const SH = () => L.sync._shared;
 
+  // v2.6.3: opts.merge as sync.run: a NAS copy that changed is taken or merged (L.merge.resolve); only what cannot be merged safely
+  // comes back as a decision. A NAS copy that changes while this runs is read again (up to three tries).
   async function run(opts) {
     opts = opts || {};
+    if (!opts.merge) return runOnce(opts);
+    for (let i = 0; ; i++) {
+      try { return await runOnce(opts); }
+      catch (e) { if (!e || e.code !== 'REMOTE_CHANGED' || i >= 2) throw e; }
+    }
+  }
+  async function runOnce(opts) {
     const S = L.store, sh = SH();
     const cur = S.getState();
     const sy = cur.settings.nas;
@@ -14857,24 +15317,39 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       const ex = await sh.exportSnap();
       const srev = await putVault(JSON.stringify(ex.env), 'none');
       await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
-      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
+      await S.saveSyncBase('nas', ex.env.rev, ex.state);
+      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas', outgoing: L.merge.changes(S.defaultState(), ex.state) };
     }
     const info = await inspect(g.text, opts.passphrase);
     const rr = info.meta.rev;
     if (rr < sy.remoteRev) throw err('ROLLBACK', 'The NAS copy is older than the last sync. It was rejected as a possible rollback and nothing changed.');
-    const base0 = sy.fp || (await sh.fingerprint(S.validateState(S.defaultState())));
     const keyDiffers = !info.sameKey, remoteChanged = rr > sy.remoteRev;
     const localKeyChanged = keyDiffers && (!remoteChanged || (!!sy.keySalt && sy.keySalt !== S.saltId()));
-    const localChanged = fp !== base0 || localKeyChanged;
+    const unchanged = sy.fp ? await sh.sameAsSynced(cur, sy.fp) : fp === (await sh.fingerprint(S.validateState(S.defaultState())));
+    const localChanged = !unchanged || localKeyChanged;
     if (!remoteChanged && !localChanged) {
-      await S.commit((x) => { if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev); }, { quiet: true });
+      await S.commit(async (x) => {
+        if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev);
+        // v2.6.3: a fingerprint recorded before 2.6.3 is brought up to date, so the automatic sync does not keep finding a change.
+        if (x.settings.nas.fp !== fp && (await sh.fingerprint(x)) === fp) x.settings.nas.fp = fp;
+      }, { quiet: true });
+      if (opts.merge && !keyDiffers && !(await S.loadSyncBase('nas', rr))) await S.saveSyncBase('nas', rr, info.state);
       return { kind: 'in-sync', rev: rr, target: 'nas' };
     }
     if (!remoteChanged) {
       const ex = await sh.exportSnap(Math.max(rr, sy.remoteRev) + 1);
       const srev = await putVault(JSON.stringify(ex.env), g.rev);
       await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
-      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
+      await S.saveSyncBase('nas', ex.env.rev, ex.state);
+      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas', outgoing: L.merge.changes(info.state, ex.state) };
+    }
+    if (opts.merge && L.merge) {
+      const m = await L.merge.resolve({
+        target: 'nas', where: 'NAS', info, remoteText: g.text, lastRev: sy.remoteRev, localChanged, keyDiffers, fp,
+        write: (text) => putVault(text, g.rev), remoteTag: g.rev,
+        book: (rev, srev, action, f, salt) => bookkeeping(rev, srev, action, f, salt),
+      });
+      if (m) return m;
     }
     const lm = S.getMeta();
     const dropped = S.droppedData(cur, Object.defineProperty(Object.assign({}, info.state), 'sourceSchema', { value: info.sourceSchema, enumerable: false })), dropsWork = dropped.length > 0;
@@ -14910,12 +15385,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       const afp = await sh.fingerprint(ctx.info.state);
       await S.adoptEnvelope(ctx.info);
       await bookkeeping(ctx.info.meta.rev, ctx.g.rev, 'sync: downloaded from NAS', afp, S.saltId());
+      await S.saveSyncBase('nas', ctx.info.meta.rev, ctx.info.state);
       return { kind: 'downloaded', rev: ctx.info.meta.rev, target: 'nas' };
     }
     await S.keepNotesKeysOf(ctx.info.state);
     const ex = await sh.exportSnap(ctx.info.meta.rev + 1);
     const srev = await putVault(JSON.stringify(ex.env), ctx.g.rev);
     await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
+    await S.saveSyncBase('nas', ex.env.rev, ex.state);
     return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
   }
 
@@ -14935,6 +15412,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const ex = await sh.exportSnap(Math.max(rr, sy.remoteRev) + 1);
     const srev = await putVault(JSON.stringify(ex.env), g.rev);
     await bookkeeping(ex.env.rev, srev, 'sync: replaced an older NAS copy', ex.snap, ex.saltId);
+    await S.saveSyncBase('nas', ex.env.rev, ex.state);
     return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
   }
 
@@ -16054,7 +16532,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     noticeEl = h('div', { class: 'notice' + (notice ? ' ' + notice.kind : ''), role: 'status', 'aria-live': 'polite', text: notice ? notice.text : '' });
     // v2.7.0: an alert tapped while LifeOS is locked opens the lock-free Start screen (push-ui.js); it reads nothing from the vault.
     if ((!L.store.isUnlocked() || view.name === 'lock') && nudgeOpen && L.pushUI) { if (L.guideUI) L.guideUI.onLock(); root.appendChild(h('div', null, noticeEl, L.pushUI.startScreen(nudgeCtx(), nudgeOpen, function () { nudgeOpen = null; notice = null; render(); }))); return; }
-    if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); return; }
+    if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); if (L.syncUI && L.syncUI.onLock && vaultExists) L.syncUI.onLock(); return; }
     var s = st();
     var body;
     try {
@@ -16198,7 +16676,24 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
       h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
       h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), inner, paths, reset);
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
+  }
+  // v2.6.1: install LifeOS as an app. Chrome on Android then opens it from the home screen full screen, with no address bar. On the
+  // lock screen the card shows only while the browser offers the install; in Settings it always says where things stand. https only.
+  function installCard(where) {
+    var id = 'install-' + where;
+    var st = L.pwa && window.location.protocol === 'https:' ? L.pwa.state(window) : '';
+    if (!st || (where === 'lock' && st !== 'ready')) return h('div', { id: id, hidden: true });
+    var text = st === 'app' ? 'LifeOS is open as an installed app on this device.'
+      : st === 'installed' ? 'Installed. Open LifeOS from your home screen or app list. It opens full screen, with no address bar.'
+      : st === 'ready' ? 'Install LifeOS on this device. It then opens from your home screen, full screen, with no address bar, like any other app.'
+      : 'To install, open the browser menu and choose Install app (in Chrome on Android: the three-dot menu, then Add to home screen, then Install). If it only offers a shortcut, reload this page and look again.';
+    return h('div', { class: 'card', id: id }, h('h2', { text: 'Install as an app' }), h('p', { class: 'mut small', id: id + '-text', text: text }),
+      st === 'ready' ? h('div', { class: 'row' }, btn('Install app', function () { L.pwa.install(); }, where === 'lock' ? '' : 'pri', { id: id + '-btn' })) : null);
+  }
+  // Redraws only the install cards, in place, so a passphrase being typed on the lock screen is never lost.
+  function repaintInstall() {
+    ['lock', 'settings'].forEach(function (w) { var old = document.getElementById('install-' + w); if (old && old.parentNode) old.parentNode.replaceChild(installCard(w), old); });
   }
   // v2.6.0: Start over from the lock screen, for an owner who forgot the passphrase. No passphrase is asked for; typing RESET guards it,
   // and the dialog says what it erases and what it cannot reach. eraseHere() is shared with Settings > Wipe all data.
@@ -20755,6 +21250,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     }, h('h2', { text: 'Change passphrase' }), field('Current passphrase', o), field('New passphrase (12 characters or more)', n1), field('Confirm new passphrase', n2), rcf.nodes, passNote(),
       h('button', { type: 'submit', class: 'btn', text: 'Change passphrase' })));
     out.push(L.recoveryUI.mainCard(recCtx()));
+    out.push(installCard('settings'));
     if (L.guideUI) out.push(h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
       h('div', { class: 'row' }, btn('Rerun getting started guide', function () { L.guideUI.start(tourCtx()); }, 'sm pri', { id: 'settings-tour' }), btn('Open setup steps', function () { L.guideUI.open(recCtx()); }, 'sm', { id: 'settings-guide' }))));
 
@@ -22149,6 +22645,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (ret && ret.error) { notice = { kind: 'err', text: ret.error }; if (!vaultExists) lockPath = 'drive'; }
       render();
       // v1.4.0 B8: https only; a new version shows a prompt and never reloads by itself.
+      if (L.pwa && L.pwa.onInstallChange) L.pwa.onInstallChange(repaintInstall);
       if (L.pwa) L.pwa.register({ loc: window.location, navigator: navigator, document: document, onUpdate: function (apply) { pwaApply = apply; showUpdate(); } });
     });
     // The bottom bar and the full desktop bar differ; redraw when the window crosses the breakpoint.
@@ -22234,6 +22731,110 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     });
   }
 
+  // v2.6.3: what a sync did, in one line. r.kind 'merged' counts the changes that came in and went out, and the fields changed on both.
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function resultLine(r, where) {
+    if (r.kind === 'uploaded') return 'Sent this device\'s changes to ' + where + '.';
+    if (r.kind === 'in-sync') return 'Already in sync with ' + where + '.';
+    if (r.kind === 'downloaded') return 'Brought in the changes from ' + where + (r.incoming ? ' (' + plural(r.incoming, 'change', 'changes') + ')' : '') + '.';
+    if (r.kind === 'merged') {
+      var t = 'Merged this device with ' + where + ': ' + plural(r.incoming || 0, 'change', 'changes') + ' came in' + (r.uploaded ? ', ' + plural(r.outgoing || 0, 'change', 'changes') + ' went out' : '') + '.';
+      if (r.conflicts && r.conflicts.length) {
+        var n = r.conflicts.reduce(function (a, x) { return a + x.count; }, 0);
+        t += ' ' + plural(n, 'item was', 'items were') + ' changed on both devices (' + r.conflicts.map(function (x) { return x.label; }).join(', ') + '); the newer change was kept. The copies from before the merge are kept on this device (Settings, Google Drive sync).';
+      }
+      if (r.firstMerge) t += ' This was the first merge on this device, so nothing deleted on one device was removed from the other this time.';
+      return t;
+    }
+    return 'Nothing changed.';
+  }
+  // The private vault changed on both devices: its two copies can only be merged while it is open. Asks for its passphrase, opens it and
+  // runs again. retry() resolves like start().
+  function askPrivate(c, where, retry) {
+    var h = c.h, p = h('input', { type: 'password', id: 'sync-priv-pass', autocomplete: 'off' });
+    c.openDialog({
+      title: 'Open the private vault to merge it', yes: 'Open and merge',
+      body: [h('p', { class: 'mut', id: 'sync-priv-why', text: 'The private vault changed on this device and on ' + where + '. Its two copies are merged only while it is open, on this device. Nothing has changed yet.' }), c.field('Private passphrase', p)],
+      onYes: function () { var v = p.value; p.value = ''; return L.priv.open(v).then(function () { return retry(); }); }
+    });
+  }
+  // Save the two copies kept from before the last merge that settled a conflict, then forget them.
+  function savePremerge(c, say) {
+    return L.store.getPremerge().then(function (pm) {
+      if (!pm) { say('No copies from before a merge are kept on this device.'); return; }
+      var d = String(pm.at).slice(0, 10), where = pm.target === 'nas' ? 'nas' : 'drive';
+      c.download('lifeos-before-merge-this-device-' + d + '.json', pm.local, 'application/json');
+      c.download('lifeos-before-merge-' + where + '-' + d + '.json', pm.remote, 'application/json');
+      return L.store.dropPremerge().then(function () { say('Saved both copies from before the last merge. Each opens with its own passphrase, like a sync copy.'); });
+    });
+  }
+
+  // ---- v2.6.3: automatic sync with Google Drive ----
+  // On this device, when the owner chose it: LifeOS reconnects to Google by itself on the lock screen (no prompt; at most every 10
+  // minutes), syncs after unlock, a minute after a change, every 5 minutes for changes made elsewhere, and when the app is put away.
+  // Anything that needs the owner (a copy that could not be merged, the private vault, another passphrase) stops the automatic sync until
+  // Sync now is pressed in Settings. The token stays in memory only and is dropped on lock, as before.
+  var AUTO_AT = 'lifeos.oauth.auto', AUTO_GAP = 10 * 60 * 1000, TICK = 60 * 1000, REMOTE_EVERY = 5 * 60 * 1000;
+  var auto = { timer: null, busy: false, paused: false, lastRun: 0, ctx: null };
+  function onLock() {
+    stopAuto();
+    try {
+      if (!L.sync.isAvailable(window.location) || L.sync.isConnected() || (navigator && navigator.onLine === false)) return;
+      var at = Number(window.sessionStorage.getItem(AUTO_AT) || 0);
+      if (at && Date.now() - at < AUTO_GAP) return;
+    } catch (e) { return; }
+    L.store.getDriveAuto().then(function (cid) {
+      if (!cid || L.store.isUnlocked() || document.hidden) return;
+      var pass = document.getElementById('pass');
+      if (pass && pass.value) return; // never pull the page away while the passphrase is being typed
+      try {
+        window.sessionStorage.setItem(AUTO_AT, String(Date.now()));
+        window.location.assign(L.sync.begin(cid, { loc: window.location, storage: window.sessionStorage, silent: true }));
+      } catch (e) { /* stays on the lock screen */ }
+    }, function () {});
+  }
+  function stopAuto() { clearInterval(auto.timer); auto.timer = null; auto.busy = false; auto.paused = false; auto.ctx = null; }
+  function editing() {
+    var a = document.activeElement;
+    return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('.dialog');
+  }
+  function autoRun(c, force) {
+    if (auto.busy || auto.paused || !L.store.isUnlocked() || !L.sync.isConnected() || !L.sync.isAvailable(window.location)) return Promise.resolve();
+    var st = L.store.getState(), sy = st.settings.sync || {};
+    if (!sy.clientId) return Promise.resolve();
+    auto.busy = true;
+    return L.sync.fingerprint(st).then(function (fp) {
+      if (!force && fp === sy.fp && Date.now() - auto.lastRun < REMOTE_EVERY) return;
+      auto.lastRun = Date.now();
+      return L.sync.run({ merge: true }).then(function (r) {
+        if (r.kind === 'conflict' || r.kind === 'download-offer' || r.kind === 'needs-private') {
+          auto.paused = true;
+          c.setNotice('ok', r.kind === 'needs-private' ? 'The private vault changed here and on Google Drive. Open Settings, Google Drive sync, and press Sync now to merge it.' : 'This device and Google Drive could not be merged by themselves. Open Settings, Google Drive sync, and press Sync now to choose.');
+          return;
+        }
+        var came = r.kind === 'downloaded' || (r.kind === 'merged' && (r.incoming || 0) > 0);
+        if (came || (r.conflicts && r.conflicts.length)) c.setNotice('ok', resultLine(r, 'Google Drive'));
+        if (came && !editing()) c.render();
+        if (L.notes && L.notes.status() === 'ready') return L.notes.sync(L.sync.notesTarget()).then(function () {}, function (e) { notesDiag(e); });
+      });
+    }).then(function () { auto.busy = false; }, function (e) {
+      auto.busy = false;
+      if (e && e.code === 'RECONNECT') return; // sign-in ran out: Settings shows it; the next lock screen reconnects
+      auto.paused = true;
+      notesDiag(e);
+      c.setNotice('ok', e && e.code === 'NEED_PASSPHRASE' ? 'The Drive copy was made with another passphrase or by another vault. Open Settings and press Sync now to enter its passphrase, or to give this vault its own copy.' : 'Sync with Google Drive stopped: ' + String((e && e.message) || 'it failed').slice(0, 200) + ' Press Sync now in Settings to try again.');
+    });
+  }
+  function startAuto(c) {
+    stopAuto();
+    auto.ctx = c;
+    auto.timer = setInterval(function () { autoRun(c, false); }, TICK);
+    return autoRun(c, true);
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () { if (document.hidden && auto.ctx && auto.timer) autoRun(auto.ctx, false); });
+  }
+
   // c is the context app.js passes in: { h, field, btn, openDialog, commit, download, setNotice, render }
   function section(c) {
     var s = L.store.getState(), sy = s.settings.sync || { clientId: '', remoteRev: -1 };
@@ -22246,11 +22847,22 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var status = h('p', { class: 'small', id: 'sync-status', role: 'status', text: '' });
     var cid = h('input', { type: 'text', id: 'sync-cid', value: sy.clientId || '', autocomplete: 'off', maxlength: '200', placeholder: 'xxxx.apps.googleusercontent.com' });
     var connState = h('p', { class: 'small mut', id: 'sync-conn' });
+    var autoBox = h('input', { type: 'checkbox', id: 'sync-auto' });
+    L.store.getDriveAuto().then(function (v) { autoBox.checked = !!v; paint(); }, function () {});
+    autoBox.onchange = function () {
+      var id = L.store.getState().settings.sync.clientId;
+      if (autoBox.checked && !id) { autoBox.checked = false; say('Save your client ID first.'); return; }
+      L.store.setDriveAuto(autoBox.checked ? id : '').then(function () {
+        say(autoBox.checked ? 'This device will reconnect and sync by itself.' : 'Automatic sync is off on this device. Sync now still works.');
+        if (autoBox.checked && L.sync.isConnected()) startAuto(c); else if (!autoBox.checked) stopAuto();
+        paint();
+      }, fail);
+    };
     var syncBtn;
     function paint() {
       var on = L.sync.isConnected();
-      connState.textContent = on ? 'Connected to Google until about ' + new Date(L.sync.expiresAt()).toLocaleTimeString() + '. Reconnect each session.'
-        : 'Not connected. Sign-in lasts about an hour, so reconnect each session.';
+      connState.textContent = on ? 'Connected to Google until about ' + new Date(L.sync.expiresAt()).toLocaleTimeString() + '.' + (autoBox.checked ? ' Syncing by itself while connected.' : '')
+        : 'Not connected. Sign-in lasts about an hour.' + (autoBox.checked ? ' This device reconnects by itself the next time LifeOS opens or locks.' : ' Connect each session.');
       if (syncBtn) syncBtn.disabled = !on;
     }
     function say(t) { status.textContent = t; }
@@ -22260,11 +22872,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (r.kind === 'uploaded') say('Uploaded the encrypted vault to Drive (revision ' + r.rev + ').');
       else if (r.kind === 'in-sync') say('Already in sync (revision ' + r.rev + ').');
       else if (r.kind === 'downloaded') { c.setNotice('ok', 'Downloaded the Drive copy (revision ' + r.rev + ').'); c.render(); }
+      else if (r.kind === 'merged') { c.setNotice('ok', resultLine(r, 'Google Drive')); c.render(); }
       else say('Nothing changed.');
       // CR-5: Drive holds more than one LifeOS copy (two devices made one each); this device keeps using the one it synced with.
       if (r.copies > 1) say(status.textContent + ' Google Drive holds ' + r.copies + ' LifeOS copies. This device uses the one it synced with last.');
       paint();
-      return r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded' ? notesStep(c, 'drive') : Promise.resolve();
+      // A manual sync that went through lets the automatic one run again.
+      if (r.kind !== 'cancelled') auto.paused = false;
+      return r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded' || r.kind === 'merged' ? notesStep(c, 'drive') : Promise.resolve();
     }
     // SEC-95: a failed sync leaves a fixed code in diagnostics (only a known code key maps; never the message).
     function diag(e) { try { if (L.ops && !L.ops.recordError(e, 'sync')) L.ops.record('SYNC_FAIL', 'sync'); } catch (x) { /* diagnostics never block */ } }
@@ -22292,7 +22907,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.openDialog({
         title: conflict ? 'Both copies changed' : 'A newer copy is on Drive', yes: 'Continue',
         body: [
-          h('p', { class: 'mut', text: conflict ? 'Nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
+          h('p', { class: 'mut', id: 'sync-why-choose', text: conflict ? 'LifeOS merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of LifeOS, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
           d.passphraseDiffers ? h('p', { class: 'small', id: 'sync-passdiff', text: 'The Drive copy uses a different passphrase from this device. Using the Drive copy switches this device to that passphrase. Keeping this device uploads it under this device\'s passphrase.' }) : null,
           sumList(c, 'This device', d.local), sumList(c, 'Google Drive', d.remote), c.field('Choice', pick),
           ack ? h('p', { class: 'small', id: 'sync-olderformat', text: L.store.lossWhy(d.dropped, d.remote.schema < 14, 'The Drive copy') + 'Using it removes this device\'s ' + L.store.lossText(L.store.getState(), null, d.dropped || []) + '.' }) : null,
@@ -22307,8 +22922,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     }
     function start(pass) {
       say('Syncing...');
-      return L.sync.run({ passphrase: pass }).then(function (r) {
+      return L.sync.run({ passphrase: pass, merge: true }).then(function (r) {
         if (r.kind === 'conflict' || r.kind === 'download-offer') { say('Choose how to continue.'); decide(r); return true; }
+        if (r.kind === 'needs-private') { say('The private vault needs to be open to merge it.'); askPrivate(c, 'Google Drive', function () { return start(pass); }); return true; }
         return finish(r).then(function () { return false; });
       }, function (e) {
         if (e && e.code === 'WRONG_PASSPHRASE') { diag(e); say(e.message + ' Check the passphrase and try again.'); } else fail(e);
@@ -22336,14 +22952,23 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.btn('Connect Google Drive', function () {
         var id = L.store.getState().settings.sync.clientId;
         if (!id) { say('Save your client ID first.'); return; }
-        try { window.location.assign(L.sync.begin(id, { loc: window.location, storage: window.sessionStorage })); }
-        catch (e) { say(e.message); }
+        var url;
+        try { url = L.sync.begin(id, { loc: window.location, storage: window.sessionStorage }); } catch (e) { say(e.message); return; }
+        (autoBox.checked ? L.store.setDriveAuto(id) : Promise.resolve()).then(function () { window.location.assign(url); }, fail);
       }, '', { id: 'sync-connect' }),
       syncBtn,
-      c.btn('Disconnect', function () { L.sync.disconnect(); say('Disconnected.'); paint(); }, '', { id: 'sync-off' })));
+      c.btn('Disconnect', function () { L.sync.disconnect(); stopAuto(); say('Disconnected.' + (autoBox.checked ? ' This device still reconnects by itself the next time LifeOS opens or locks; untick the box below to stop that.' : '')); paint(); }, '', { id: 'sync-off' })));
+    card.appendChild(h('label', { class: 'row small', id: 'sync-auto-row' }, autoBox, h('span', { text: 'Reconnect and sync by itself on this device' })));
     card.appendChild(status);
     card.appendChild(h('p', { class: 'small', id: 'sync-notes-status', role: 'status', text: '' }));
-    card.appendChild(h('p', { class: 'mut small', text: 'Only the encrypted vault and the encrypted notes are uploaded, to a hidden app folder in your Drive. Google never sees your data or passphrase. Notes are merged one note at a time; when both copies of a note changed, the other one is kept as a conflict copy. Sync is manual.' }));
+    var pmRow = h('div', { class: 'row', id: 'sync-premerge-row' });
+    card.appendChild(pmRow);
+    L.store.getPremerge().then(function (pm) {
+      if (!pm) return;
+      pmRow.appendChild(h('p', { class: 'small', id: 'sync-premerge-why', text: 'A merge on ' + String(pm.at).slice(0, 10) + ' kept the newer of two changes to the same item. The two copies from before it are kept on this device.' }));
+      pmRow.appendChild(c.btn('Save the copies from before the merge', function () { savePremerge(c, say).then(function () { pmRow.replaceChildren(); }, fail); }, '', { id: 'sync-premerge' }));
+    }, function () {});
+    card.appendChild(h('p', { class: 'mut small', text: 'Only the encrypted vault and the encrypted notes are uploaded, to a hidden app folder in your Drive. Google never sees your data or passphrase. Your AI provider and key stay on this device. When this device and Drive both changed, the changes are merged one item at a time; when the same item changed on both, the newer change is kept. Notes are merged one note at a time; when both copies of a note changed, the other one is kept as a conflict copy.' }));
     paint();
     return card;
   }
@@ -22354,29 +22979,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.openDialog({ title: 'Google sign-in', yes: 'OK', body: [c.h('p', { text: r.error })], onYes: function () {} });
       return;
     }
+    // v2.6.3: connected (by Connect, or by the automatic reconnect on the lock screen): sync now and keep syncing while unlocked.
     if (!L.sync.isConnected() || !L.sync.isAvailable(window.location)) return;
-    c.openDialog({
-      title: 'Sync with Google Drive?', yes: 'Sync now',
-      body: [c.h('p', { class: 'mut', text: 'You are connected to Google. Sync the encrypted vault now?' })],
-      onYes: function () {
-        return L.sync.run({}).then(function (x) {
-          if (x.kind === 'conflict' || x.kind === 'download-offer') { c.setNotice('ok', 'Open Settings and press Sync now to choose between the copies.'); return; }
-          var head = x.kind === 'uploaded' ? 'Uploaded the encrypted vault to Drive.' : 'Already in sync.';
-          if (!L.notes || L.notes.status() !== 'ready') { c.setNotice('ok', head); return; }
-          // v2.5.0: the notes copy follows. A copy that cannot be used is left alone; Settings offers to replace it.
-          return L.notes.sync(L.sync.notesTarget()).then(function (n) { c.setNotice('ok', head + ' ' + L.notes.syncLine(n)); }, function (e) {
-            notesDiag(e);
-            c.setNotice('ok', head + ' Notes were not synced. Open Settings and press Sync now to see why.');
-          });
-        }, function (e) {
-          if (!e || e.code !== 'NEED_PASSPHRASE') throw e;
-          c.setNotice('ok', 'The Drive copy was made with another passphrase or by another vault. Open Settings and press Sync now to enter its passphrase, or to give this vault its own copy.');
-        });
-      }
-    });
+    L.store.getDriveAuto().then(function (on) { if (on) startAuto(c); else { stopAuto(); auto.ctx = c; autoRun(c, true); } }, function () {});
   }
 
-  L.syncUI = { section: section, afterUnlock: afterUnlock, _sumList: sumList, _notesStep: notesStep, _ownCopyButton: ownCopyButton };
+  L.syncUI = { section: section, afterUnlock: afterUnlock, onLock: onLock, resultLine: resultLine, askPrivate: askPrivate, savePremerge: savePremerge, _sumList: sumList, _notesStep: notesStep, _ownCopyButton: ownCopyButton, _auto: auto };
 })();
 
 ;
@@ -22392,7 +23000,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function section(c) {
     var h = c.h, s = L.store.getState(), nas = s.settings.nas || {};
     var card = h('div', { class: 'card', id: 'nas-card' }, h('h2', { text: 'NAS sync (main copy)' }));
-    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault and the encrypted notes are sent. The passphrase and recovery key never leave this device. Sync is manual: nothing runs in the background.' }));
+    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault and the encrypted notes are sent. The passphrase, recovery key and AI key never leave this device. NAS sync runs when you press Sync now; when this device and the NAS both changed, the changes are merged one item at a time.' }));
     if (!L.nas || !L.nas.isAvailable(window.location)) {
       card.appendChild(h('p', { class: 'mut', id: 'nas-na', text: 'NAS sync is offered only when this page is served over https from its own address. See docs/NAS-SETUP.md.' }));
       return card;
@@ -22428,9 +23036,10 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (r.kind === 'uploaded') say('Uploaded the encrypted vault to the NAS (revision ' + r.rev + ').');
       else if (r.kind === 'in-sync') say('The NAS copy is already in sync (revision ' + r.rev + ').');
       else if (r.kind === 'downloaded') { c.setNotice('ok', 'Downloaded the NAS copy (revision ' + r.rev + ').'); c.render(); }
+      else if (r.kind === 'merged') { c.setNotice('ok', L.syncUI.resultLine(r, 'the NAS')); c.render(); }
       else say('Nothing changed on the NAS.');
       paint();
-      return (r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded') && L.syncUI && L.syncUI._notesStep ? L.syncUI._notesStep(c, 'nas') : Promise.resolve();
+      return (r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded' || r.kind === 'merged') && L.syncUI && L.syncUI._notesStep ? L.syncUI._notesStep(c, 'nas') : Promise.resolve();
     }
     // After the NAS step (done, cancelled or failed) the Drive copy is written as well, when Drive is connected.
     function thenDrive() {
@@ -22453,7 +23062,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.openDialog({
         title: conflict ? 'Both copies changed' : 'A newer copy is on the NAS', yes: 'Continue',
         body: [
-          h('p', { class: 'mut', text: conflict ? 'Nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
+          h('p', { class: 'mut', id: 'nas-why-choose', text: conflict ? 'LifeOS merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of LifeOS, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
           d.passphraseDiffers ? h('p', { class: 'small', id: 'nas-passdiff', text: 'The NAS copy uses a different passphrase from this device. Using the NAS copy switches this device to that passphrase. Keeping this device uploads it under this device\'s passphrase.' }) : null,
           L.syncUI._sumList(c, 'This device', d.local), L.syncUI._sumList(c, 'NAS', d.remote), c.field('Choice', pick),
           ack ? h('p', { class: 'small', id: 'nas-olderformat', text: L.store.lossWhy(d.dropped, d.remote.schema < 14, 'The NAS copy') + 'Using it removes this device\'s ' + L.store.lossText(L.store.getState(), null, d.dropped || []) + '.' }) : null,
@@ -22481,8 +23090,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     // it runs once that dialog's choice is made, so a Drive dialog can never replace the NAS one.
     function start(pass) {
       say('Syncing with the NAS...');
-      return L.nas.run({ passphrase: pass }).then(function (r) {
+      return L.nas.run({ passphrase: pass, merge: true }).then(function (r) {
         if (r.kind === 'conflict' || r.kind === 'download-offer') { say('Choose how to continue.'); decide(r); return true; }
+        if (r.kind === 'needs-private') { say('The private vault needs to be open to merge it.'); L.syncUI.askPrivate(c, 'the NAS', function () { return start(pass); }); return true; }
         return finish(r).then(function () { driveLater(); return false; });
       }, function (e) {
         if (e && e.code === 'WRONG_PASSPHRASE') { diag(e); say(e.message + ' Check the passphrase and try again.'); paint(); throw e; }
@@ -22616,7 +23226,59 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       return { registered: true, reg: reg };
     }, function () { return { registered: false }; });
   }
-  L.pwa = { eligible: eligible, register: register, addLinks: addLinks };
+
+  // v2.6.1: install as a real app. Chrome on Android installs LifeOS as an app (it opens from the home screen with no address bar) when
+  // it offers its install prompt; the page keeps that offer and shows its own Install button instead of waiting for the browser's banner.
+  // Nothing is installed without the owner's tap and the browser's own dialog. state():
+  //    'app'       this page is running as the installed app (standalone or fullscreen)
+  //   'installed' installed from this tab just now; open it from the home screen
+  //   'ready'     the browser offers to install; install() shows its dialog
+  //   'menu'      no offer (not offered yet, dismissed, or not supported): install from the browser menu
+  var offer = null, justInstalled = false, subs = [], watched = [];
+  function changed() { subs.slice().forEach(function (f) { try { f(); } catch (e) { /* a listener never breaks another */ } }); }
+  function isApp(win) {
+    try {
+      var mm = function (q) { return !!(win.matchMedia && win.matchMedia(q).matches); };
+      return mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || !!(win.navigator && win.navigator.standalone === true);
+    } catch (e) { return false; }
+  }
+  // Attaches once per window. The offer can come before the app has drawn anything, so this runs as the script loads.
+  function watchInstall(win) {
+    if (!win || typeof win.addEventListener !== 'function' || watched.indexOf(win) >= 0) return false;
+    watched.push(win);
+    win.addEventListener('beforeinstallprompt', function (e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (!e || typeof e.prompt !== 'function') return;
+      offer = e; justInstalled = false; changed();
+    });
+    win.addEventListener('appinstalled', function () { offer = null; justInstalled = true; changed(); });
+    return true;
+  }
+  function state(win) { return isApp(win) ? 'app' : justInstalled ? 'installed' : offer ? 'ready' : 'menu'; }
+  // Shows the browser's own install dialog. Resolves 'accepted', 'dismissed' or 'menu' (no offer to show). An offer is used once.
+  function install() {
+    var o = offer;
+    if (!o) return Promise.resolve('menu');
+    offer = null;
+    return Promise.resolve().then(function () { return o.prompt(); }).then(function () { return o.userChoice; }).then(function (c) {
+      var ok = !!(c && c.outcome === 'accepted');
+      if (ok) justInstalled = true;
+      changed();
+      return ok ? 'accepted' : 'dismissed';
+    }, function () { changed(); return 'dismissed'; });
+  }
+  function onInstallChange(f) { if (typeof f === 'function') subs.push(f); }
+  function _reset() { offer = null; justInstalled = false; subs = []; watched = []; }
+
+  L.pwa = { eligible: eligible, register: register, addLinks: addLinks, watchInstall: watchInstall, state: state, install: install, onInstallChange: onInstallChange, isApp: isApp, _reset: _reset };
+  // On the https copy, link the manifest and listen for the install offer as soon as the script runs, so Chrome sees an installable app
+  // before the vault is even unlocked. The file:// copy and plain http get neither (SEC-98).
+  try {
+    if (typeof window !== 'undefined' && window.location && window.location.protocol === 'https:' && window.document && window.document.head) {
+      addLinks(window.document);
+      watchInstall(window);
+    }
+  } catch (e) { /* the page still works as a tab */ }
 })();
 
 ;
@@ -23158,7 +23820,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       { id: 'passphrase', title: 'Choose a passphrase', text: 'The passphrase locks the vault on this device. It is set when the vault is created and can be changed in Settings. It has 12 or more characters.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
       { id: 'recovery', title: 'Turn on the recovery key and fill in the recovery sheet', text: 'A recovery key opens the vault if the passphrase is forgotten. It is shown once. The recovery sheet prints without the key and has boxes to write it by hand.', doc: 'docs/RECOVERY.md', go: ['settings', 'Open Settings'], sheet: true },
       { id: 'backup', title: 'Turn on persistent storage and make the first backup', text: 'Persistent storage asks the browser to keep the vault. A backup is an encrypted file made from Settings, under its own passphrase.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
-      { id: 'install', title: 'Install on phone and PC', text: 'The app installs from the browser menu on each device. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
+      { id: 'install', title: 'Install on phone and PC', text: 'Tap Install app on the lock screen or in Settings, or install from the browser menu, on each device. The installed app opens full screen, with no address bar. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
       { id: 'sync', title: 'Set up Drive sync', text: 'Drive sync stores the sealed vault file in your Google Drive. It is set up in Settings with your own Google client ID.', doc: 'docs/SYNC-SETUP.md', go: ['settings', 'Open Settings'] },
       { id: 'private', title: 'Set up the private vault', text: 'The private vault is a second lock with its own passphrase and its own recovery key. While it is closed, its items are missing everywhere.', doc: 'docs/RECOVERY.md', go: ['private', 'Open the private vault'] },
       { id: 'ai', title: 'Set up your own AI, or use none', text: 'AI is optional. Settings holds the provider choice. With none chosen, nothing leaves the device for AI.', doc: 'docs/AI-SETUP.md', go: ['settings', 'Open Settings'] },

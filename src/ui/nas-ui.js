@@ -10,7 +10,7 @@
   function section(c) {
     var h = c.h, s = L.store.getState(), nas = s.settings.nas || {};
     var card = h('div', { class: 'card', id: 'nas-card' }, h('h2', { text: 'NAS sync (main copy)' }));
-    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault and the encrypted notes are sent. The passphrase and recovery key never leave this device. Sync is manual: nothing runs in the background.' }));
+    card.appendChild(h('p', { class: 'mut small', text: 'Your NAS keeps the main encrypted copy and Google Drive keeps a second one. Only the encrypted vault and the encrypted notes are sent. The passphrase, recovery key and AI key never leave this device. NAS sync runs when you press Sync now; when this device and the NAS both changed, the changes are merged one item at a time.' }));
     if (!L.nas || !L.nas.isAvailable(window.location)) {
       card.appendChild(h('p', { class: 'mut', id: 'nas-na', text: 'NAS sync is offered only when this page is served over https from its own address. See docs/NAS-SETUP.md.' }));
       return card;
@@ -46,9 +46,10 @@
       if (r.kind === 'uploaded') say('Uploaded the encrypted vault to the NAS (revision ' + r.rev + ').');
       else if (r.kind === 'in-sync') say('The NAS copy is already in sync (revision ' + r.rev + ').');
       else if (r.kind === 'downloaded') { c.setNotice('ok', 'Downloaded the NAS copy (revision ' + r.rev + ').'); c.render(); }
+      else if (r.kind === 'merged') { c.setNotice('ok', L.syncUI.resultLine(r, 'the NAS')); c.render(); }
       else say('Nothing changed on the NAS.');
       paint();
-      return (r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded') && L.syncUI && L.syncUI._notesStep ? L.syncUI._notesStep(c, 'nas') : Promise.resolve();
+      return (r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded' || r.kind === 'merged') && L.syncUI && L.syncUI._notesStep ? L.syncUI._notesStep(c, 'nas') : Promise.resolve();
     }
     // After the NAS step (done, cancelled or failed) the Drive copy is written as well, when Drive is connected.
     function thenDrive() {
@@ -71,7 +72,7 @@
       c.openDialog({
         title: conflict ? 'Both copies changed' : 'A newer copy is on the NAS', yes: 'Continue',
         body: [
-          h('p', { class: 'mut', text: conflict ? 'Nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
+          h('p', { class: 'mut', id: 'nas-why-choose', text: conflict ? 'LifeOS merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of LifeOS, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
           d.passphraseDiffers ? h('p', { class: 'small', id: 'nas-passdiff', text: 'The NAS copy uses a different passphrase from this device. Using the NAS copy switches this device to that passphrase. Keeping this device uploads it under this device\'s passphrase.' }) : null,
           L.syncUI._sumList(c, 'This device', d.local), L.syncUI._sumList(c, 'NAS', d.remote), c.field('Choice', pick),
           ack ? h('p', { class: 'small', id: 'nas-olderformat', text: L.store.lossWhy(d.dropped, d.remote.schema < 14, 'The NAS copy') + 'Using it removes this device\'s ' + L.store.lossText(L.store.getState(), null, d.dropped || []) + '.' }) : null,
@@ -99,8 +100,9 @@
     // it runs once that dialog's choice is made, so a Drive dialog can never replace the NAS one.
     function start(pass) {
       say('Syncing with the NAS...');
-      return L.nas.run({ passphrase: pass }).then(function (r) {
+      return L.nas.run({ passphrase: pass, merge: true }).then(function (r) {
         if (r.kind === 'conflict' || r.kind === 'download-offer') { say('Choose how to continue.'); decide(r); return true; }
+        if (r.kind === 'needs-private') { say('The private vault needs to be open to merge it.'); L.syncUI.askPrivate(c, 'the NAS', function () { return start(pass); }); return true; }
         return finish(r).then(function () { driveLater(); return false; });
       }, function (e) {
         if (e && e.code === 'WRONG_PASSPHRASE') { diag(e); say(e.message + ' Check the passphrase and try again.'); paint(); throw e; }

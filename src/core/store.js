@@ -1464,6 +1464,8 @@
       if (st.settings && st.settings.nas) next.settings.nas = JSON.parse(JSON.stringify(st.settings.nas));
       // v2.6.0: and so does which copy is this vault's own: a download never moves this device to another copy.
       if (st.settings) next.settings.syncSlot = st.settings.syncSlot || '';
+      // v2.6.3: and so does this device's AI provider and key (sync copies leave them out).
+      if (st.settings && st.settings.provider) next.settings.provider = JSON.parse(JSON.stringify(st.settings.provider));
       // v2.5.0: a downloaded copy keeps every notes key this device knew. When that adds a key the copy lacks, the merged state is sealed
       // (under the copy's key set, same revision) and stored in place of the copy, so a stop before the bookkeeping write never leaves a
       // stored vault that cannot open this device's notes. The fingerprint then differs, so the next sync uploads the key.
@@ -1477,6 +1479,97 @@
       replaceContents(st, next);
       if (L.search) L.search.invalidate();
     }).then(() => (L.notes ? L.notes.reloadKeys() : undefined));
+  }
+
+  // ---- v2.6.3: merge sync support ----
+  // What leaves this device for a sync copy (Drive or the NAS): the vault without this device's AI provider and key and without its NAS
+  // token. Both describe this device only; the other device keeps its own (adoptEnvelope and the merge keep them).
+  function syncCopy(clean) {
+    const out = JSON.parse(JSON.stringify(clean));
+    const d = defaultState().settings;
+    out.settings.provider = d.provider;
+    out.settings.nas = d.nas;
+    return out;
+  }
+  // Seal a state (already merged and validated by the caller) as a sync copy at revision rev, under the live key. Nothing is stored here.
+  async function sealForSync(next, rev) {
+    requireUnlocked();
+    const k = ks;
+    const clean = syncCopy(validateState(next));
+    if (!deviceId) deviceId = newId();
+    const m = { rev, updatedAt: new Date().toISOString(), deviceId };
+    const env = await V().sealEnvelope(k, Object.assign({}, clean, { _meta: m }), m);
+    if (ks !== k) throw new Error('LOCKED');
+    return { env, state: clean };
+  }
+  // Like exportEnvelope(minRev, { snapshot }), but the envelope returned is the sync copy (syncCopy above) at the stored revision, and
+  // its state comes back too (the base of the next merge). The stored vault itself is only re-sealed when it must reach minRev.
+  function exportForSync(minRev, snapshot) {
+    return serial(async () => {
+      requireUnlocked();
+      const a = getAdapter(), st = state, k = ks;
+      const env0 = await a.get(KEY);
+      if (!env0) throw new Error('NO_VAULT');
+      const want = Math.max(meta.rev, Number.isInteger(minRev) ? minRev : 0);
+      const clean = validateState(st);
+      if (env0.rev === undefined || env0.rev < want || env0.fmt !== 2) {
+        const sealed = await seal(k, clean, want);
+        if (state !== st || ks !== k) throw new Error('LOCKED');
+        await a.set(KEY, sealed.env);
+        meta = sealed.m;
+      }
+      const out = syncCopy(clean), m = Object.assign({}, meta);
+      const env = await V().sealEnvelope(k, Object.assign({}, out, { _meta: m }), m);
+      const snap = typeof snapshot === 'function' ? await snapshot(st) : undefined;
+      if (state !== st || ks !== k) throw new Error('LOCKED');
+      return { env, snap, saltId: saltOf(k), state: out };
+    });
+  }
+  // The base of the next merge with a target: the content as last synced with it, sealed under the data key in its own record. It only
+  // opens for this vault (same data key, same sync copy) at the revision the target was last synced at; anything else reads as no base.
+  const SYNC_TARGETS = ['drive', 'nas'], BASE_PREFIX = 'syncbase:', PREMERGE_KEY = 'premerge';
+  const baseKey = (t) => { if (!SYNC_TARGETS.includes(t)) throw new Error('Invalid data: sync target'); return BASE_PREFIX + t; };
+  async function saveSyncBase(target, rev, st) {
+    requireUnlocked();
+    const k = ks, slot = state.settings.syncSlot || '';
+    const box = await V().encrypt(k.key, { kind: 'lifeos-syncbase', target, slot, rev, state: syncCopy(validateState(st)) });
+    if (ks !== k) throw new Error('LOCKED');
+    await getAdapter().set(baseKey(target), box);
+  }
+  async function loadSyncBase(target, rev) {
+    requireUnlocked();
+    const box = await getAdapter().get(baseKey(target));
+    if (!box) return null;
+    try {
+      const o = await V().decrypt(ks.key, box);
+      if (!isObj(o) || o.kind !== 'lifeos-syncbase' || o.target !== target || o.slot !== (state.settings.syncSlot || '') || o.rev !== rev || !isObj(o.state)) return null;
+      return validateState(o.state);
+    } catch (e) { return null; }
+  }
+  // The two copies from before the last merge that settled a conflict (this device's vault envelope and the other copy as it came),
+  // kept on this device until the owner saves them to files or the next such merge replaces them. Both stay encrypted.
+  async function keepPremerge(target, localEnv, remoteText) {
+    requireUnlocked();
+    if (!SYNC_TARGETS.includes(target) || typeof remoteText !== 'string') throw new Error('Invalid data: premerge');
+    await getAdapter().set(PREMERGE_KEY, { at: new Date().toISOString(), target, local: JSON.stringify(localEnv), remote: remoteText });
+  }
+  async function getPremerge() {
+    requireUnlocked();
+    const p = await getAdapter().get(PREMERGE_KEY);
+    return isObj(p) && typeof p.local === 'string' && typeof p.remote === 'string' && SYNC_TARGETS.includes(p.target) ? { at: String(p.at || ''), target: p.target, local: p.local, remote: p.remote } : null;
+  }
+  async function dropPremerge() { await getAdapter().del(PREMERGE_KEY); }
+  async function dropSyncRecords(a) { for (const t of SYNC_TARGETS) await a.del(baseKey(t)); await a.del(PREMERGE_KEY); await a.del(DEVICE_KEY); }
+  // This device's own sync choice, kept beside the vault (not in it, so it can be read on the lock screen): the Google OAuth client ID to
+  // reconnect with by itself, or nothing. A client ID is not a secret (it is in every sign-in address). No token is ever kept.
+  const DEVICE_KEY = 'device', CID_RE = /^[A-Za-z0-9._-]{1,150}\.apps\.googleusercontent\.com$/;
+  async function getDriveAuto() {
+    try { const d = await getAdapter().get(DEVICE_KEY); return isObj(d) && typeof d.driveAuto === 'string' && CID_RE.test(d.driveAuto) ? d.driveAuto : ''; } catch (e) { return ''; }
+  }
+  async function setDriveAuto(clientId) {
+    if (!clientId) { await getAdapter().del(DEVICE_KEY); return; }
+    if (typeof clientId !== 'string' || !CID_RE.test(clientId)) throw new Error('Invalid data: clientId');
+    await getAdapter().set(DEVICE_KEY, { driveAuto: clientId });
   }
 
   // ---- v1.4.0: first-run paths on the lock screen (no vault exists yet) ----
@@ -1556,7 +1649,7 @@
     return slot;
   }
   async function wipe() {
-    await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); });
+    await serial(async () => { await getAdapter().del(KEY); await getAdapter().del(NOTES_KEY); await dropSyncRecords(getAdapter()); });
     lock();
   }
   // v2.6.0: Start over, for an owner who forgot the passphrase and has no recovery key. It needs no passphrase and reads or decrypts
@@ -1570,6 +1663,7 @@
       const a = getAdapter();
       await a.del(KEY);
       await a.del(NOTES_KEY);
+      await dropSyncRecords(a);
       if (typeof a.drop === 'function') dropped = (await a.drop()) === true;
     });
     lock();
@@ -1578,5 +1672,5 @@
 
   // Validation helpers shared with home.js and admin.js (same rules and messages as the rest of validateState).
   L.validate = { fail, isObj, str, num, date, oneOf, bool, arr, strip, ts, newId };
-  L.store = { SCHEMA, RECOVERY_HOLD_MS, SLOT_RE, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, newSyncSlot, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
+  L.store = { SCHEMA, RECOVERY_HOLD_MS, SLOT_RE, _rawEnvelope: () => getAdapter().get(KEY), _kv: () => getAdapter(), matchesMain, hasRecovery, recoveryMatches, beginRecovery, turnOffRecovery, openWithRecovery, _setAdapter, exists, init, unlock, lock, isUnlocked, getState, commit, changePassphrase, replaceState, wipe, eraseAll, newSyncSlot, validateState, newId, defaultState, getMeta, saltId, exportEnvelope, inspectEnvelope, adoptEnvelope, sealForSync, exportForSync, syncCopy, saveSyncBase, loadSyncBase, keepPremerge, getPremerge, dropPremerge, getDriveAuto, setDriveAuto, keepNotesKeysOf, createFromBackup, installEnvelope, dropsWork, droppedData, nameList, lossText, lossWhy, LOCATION_TYPES, LOST_REASONS, COMP_FIELDS, validateGoals: (list, privOk) => cleanGoals(list, privOk === true) };
 })();

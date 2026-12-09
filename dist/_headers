@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-t4RsyMNO+bV4NaHRw3K/TbzpRSzHX8rZBv0oWKKYVQo='; style-src 'sha256-IMyoK2JvPIOVA3QsBpXa+XSlnSSi3d74LD43lkuTi5s='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-hkbHZj8sfqCh2kwwPqkf2wgseR4MwbPXxU97JCmT5G4='; style-src 'sha256-OuBkXoOrGTINriF+Os+lFktjwqXwDlJQDdvdD5sMh7M='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=63072000
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

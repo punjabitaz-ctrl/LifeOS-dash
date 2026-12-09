@@ -49,6 +49,8 @@ input[type=file]{padding:8px}
 .notice.ok{border-color:var(--ok);color:var(--ok)}
 .warn{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;margin:0 0 12px}
 .lockwrap{max-width:420px;margin:8vh auto;padding:0 16px}
+/* v2.6.1: as an installed app, a pull down never reloads the page (a reload locks LifeOS) and a tap shows no grey flash. */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{overscroll-behavior-y:none}body{-webkit-tap-highlight-color:transparent}}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6}
 .nav button{flex:1;font:inherit;color:var(--mut);background:none;border:0;padding:12px 4px;min-height:52px;cursor:pointer}
 .nav button[aria-current=page]{color:var(--acc);font-weight:700}

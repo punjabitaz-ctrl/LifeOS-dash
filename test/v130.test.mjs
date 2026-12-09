@@ -78,7 +78,7 @@ test('B6 runbook: the backfill runs name the real commits of v1.0.0, v1.1.0 and 
 test('B6 docs: CHANGELOG runs newest first from 1.3.0 to 0.1.0; no em dashes and no advice wording in the new docs and the UI copy', () => {
   const c = src('docs/CHANGELOG.md');
   const heads = [...c.matchAll(/^## (\d+\.\d+\.\d+)/gm)].map((m) => m[1]);
-  assert.equal(heads[0], '2.7.0'); assert.equal(heads[heads.length - 1], '0.1.0'); assert.equal(heads.length, 28);
+  assert.equal(heads[0], '2.7.0'); assert.equal(heads[heads.length - 1], '0.1.0'); assert.equal(heads.length, 31);
   const num = (v) => v.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0);
   assert.deepEqual(heads.slice().sort((a, b) => num(b) - num(a)), heads);
   for (const f of ['docs/CHANGELOG.md', 'docs/RUNBOOK.md', 'docs/FIRST-RUN.md', 'docs/SYNC-SETUP.md', 'src/core/ops.js', 'src/ui/app.js', 'scripts/check-live.mjs']) assert.ok(!src(f).includes('—'), f + ' has an em dash');

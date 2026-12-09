@@ -242,8 +242,17 @@
   }
   const SH = () => L.sync._shared;
 
+  // v2.6.3: opts.merge as sync.run: a NAS copy that changed is taken or merged (L.merge.resolve); only what cannot be merged safely
+  // comes back as a decision. A NAS copy that changes while this runs is read again (up to three tries).
   async function run(opts) {
     opts = opts || {};
+    if (!opts.merge) return runOnce(opts);
+    for (let i = 0; ; i++) {
+      try { return await runOnce(opts); }
+      catch (e) { if (!e || e.code !== 'REMOTE_CHANGED' || i >= 2) throw e; }
+    }
+  }
+  async function runOnce(opts) {
     const S = L.store, sh = SH();
     const cur = S.getState();
     const sy = cur.settings.nas;
@@ -253,24 +262,39 @@
       const ex = await sh.exportSnap();
       const srev = await putVault(JSON.stringify(ex.env), 'none');
       await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
-      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
+      await S.saveSyncBase('nas', ex.env.rev, ex.state);
+      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas', outgoing: L.merge.changes(S.defaultState(), ex.state) };
     }
     const info = await inspect(g.text, opts.passphrase);
     const rr = info.meta.rev;
     if (rr < sy.remoteRev) throw err('ROLLBACK', 'The NAS copy is older than the last sync. It was rejected as a possible rollback and nothing changed.');
-    const base0 = sy.fp || (await sh.fingerprint(S.validateState(S.defaultState())));
     const keyDiffers = !info.sameKey, remoteChanged = rr > sy.remoteRev;
     const localKeyChanged = keyDiffers && (!remoteChanged || (!!sy.keySalt && sy.keySalt !== S.saltId()));
-    const localChanged = fp !== base0 || localKeyChanged;
+    const unchanged = sy.fp ? await sh.sameAsSynced(cur, sy.fp) : fp === (await sh.fingerprint(S.validateState(S.defaultState())));
+    const localChanged = !unchanged || localKeyChanged;
     if (!remoteChanged && !localChanged) {
-      await S.commit((x) => { if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev); }, { quiet: true });
+      await S.commit(async (x) => {
+        if (L.ops && x.ops) L.ops.markSync(x, L.metrics.todayISO(), S.getMeta().rev);
+        // v2.6.3: a fingerprint recorded before 2.6.3 is brought up to date, so the automatic sync does not keep finding a change.
+        if (x.settings.nas.fp !== fp && (await sh.fingerprint(x)) === fp) x.settings.nas.fp = fp;
+      }, { quiet: true });
+      if (opts.merge && !keyDiffers && !(await S.loadSyncBase('nas', rr))) await S.saveSyncBase('nas', rr, info.state);
       return { kind: 'in-sync', rev: rr, target: 'nas' };
     }
     if (!remoteChanged) {
       const ex = await sh.exportSnap(Math.max(rr, sy.remoteRev) + 1);
       const srev = await putVault(JSON.stringify(ex.env), g.rev);
       await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
-      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
+      await S.saveSyncBase('nas', ex.env.rev, ex.state);
+      return { kind: 'uploaded', rev: ex.env.rev, target: 'nas', outgoing: L.merge.changes(info.state, ex.state) };
+    }
+    if (opts.merge && L.merge) {
+      const m = await L.merge.resolve({
+        target: 'nas', where: 'NAS', info, remoteText: g.text, lastRev: sy.remoteRev, localChanged, keyDiffers, fp,
+        write: (text) => putVault(text, g.rev), remoteTag: g.rev,
+        book: (rev, srev, action, f, salt) => bookkeeping(rev, srev, action, f, salt),
+      });
+      if (m) return m;
     }
     const lm = S.getMeta();
     const dropped = S.droppedData(cur, Object.defineProperty(Object.assign({}, info.state), 'sourceSchema', { value: info.sourceSchema, enumerable: false })), dropsWork = dropped.length > 0;
@@ -306,12 +330,14 @@
       const afp = await sh.fingerprint(ctx.info.state);
       await S.adoptEnvelope(ctx.info);
       await bookkeeping(ctx.info.meta.rev, ctx.g.rev, 'sync: downloaded from NAS', afp, S.saltId());
+      await S.saveSyncBase('nas', ctx.info.meta.rev, ctx.info.state);
       return { kind: 'downloaded', rev: ctx.info.meta.rev, target: 'nas' };
     }
     await S.keepNotesKeysOf(ctx.info.state);
     const ex = await sh.exportSnap(ctx.info.meta.rev + 1);
     const srev = await putVault(JSON.stringify(ex.env), ctx.g.rev);
     await bookkeeping(ex.env.rev, srev, 'sync: uploaded to NAS', ex.snap, ex.saltId);
+    await S.saveSyncBase('nas', ex.env.rev, ex.state);
     return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
   }
 
@@ -331,6 +357,7 @@
     const ex = await sh.exportSnap(Math.max(rr, sy.remoteRev) + 1);
     const srev = await putVault(JSON.stringify(ex.env), g.rev);
     await bookkeeping(ex.env.rev, srev, 'sync: replaced an older NAS copy', ex.snap, ex.saltId);
+    await S.saveSyncBase('nas', ex.env.rev, ex.state);
     return { kind: 'uploaded', rev: ex.env.rev, target: 'nas' };
   }
 

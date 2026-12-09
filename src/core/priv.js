@@ -811,8 +811,51 @@
     try { return await V().decrypt(k, box); } catch (e) { throw new Error('BAD_PRIVATE_PASSPHRASE'); }
   }
 
+  // v2.6.3: merge sync. Both this device and the sync copy changed the private vault since the last sync. With the vault open (its key in
+  // memory), the two copies (and the copy as last synced, when it opens with the same key) are decrypted here, merged record by record
+  // (merge.mergeInner) and sealed again under the same key. Never stored here: the caller uploads and applies it.
+  // blobs: { base, local, remote } (outer blobs); pub: the merged main state. Returns { state (pub with the merged blob), conflicts },
+  // { closed: true } when the vault is not open, or null when the copies use different private passphrases (not merged).
+  async function mergeForSync(blobs, pub, prefer) {
+    return pserial(async () => {
+      if (!isOpen()) return { closed: true };
+      const k = key, wr = wraps;
+      const sameKey = (b) => !!b && b.v === 2 && JSON.stringify(b.wraps) === JSON.stringify(wr);
+      if (!sameKey(blobs.local) || !sameKey(blobs.remote)) return null;
+      const dec = async (b) => checkInner(await V().decrypt(k, b), b.rev);
+      let li = null, ri = null, bi = null, out = null, w = null;
+      try {
+        try { li = await dec(blobs.local); ri = await dec(blobs.remote); } catch (e) { return null; }
+        if (sameKey(blobs.base)) { try { bi = await dec(blobs.base); } catch (e) { bi = null; } }
+        const m = L.merge.mergeInner(bi, li, ri, { prefer });
+        out = m.inner;
+        out.schema = 1; out.rev = Math.max(li.rev, ri.rev) + 1;
+        if (!isObj(out.records)) out.records = {};
+        if (!Array.isArray(out.links)) out.links = [];
+        if (!isObj(out.wellbeing)) out.wellbeing = {};
+        try { checkInner(out, out.rev); } catch (e) { return null; }
+        // A record that is private on either side stays private: a public copy of it (kept because it was edited on the other device
+        // before it was moved in) is dropped from the main state.
+        const p2 = clone(pub);
+        delete p2.priv;
+        for (const c of COLLECTIONS) {
+          if (c === 'cycle') continue;
+          const recs = out.records[c] || [];
+          if (!recs.length || !Array.isArray(p2[c])) continue;
+          const ks = new Set(recs.map((r) => keyOf(c, r)));
+          p2[c] = p2[c].filter((r) => !ks.has(keyOf(c, r)));
+        }
+        const v = merge(p2, out); w = clone(v.out); overlay(w, out.links, false);
+        try { S().validateState(w, PRIVATE_OK); } catch (e) { return null; }
+        if (key !== k) return { closed: true };
+        p2.priv = await sealPlain(out, k, wr, p2);
+        return { state: p2, conflicts: m.conflicts.map((x) => Object.assign({}, x, { area: 'priv', label: 'private ' + x.label })) };
+      } finally { scrub(li); scrub(ri); scrub(bi); scrub(out); scrubState(w); }
+    });
+  }
+
   L.priv = {
-    COLLECTIONS, MARK_NAMES, isSetUp, setUp, open, close, isOpen, view, commit, write, moveIn, moveOut, childrenOf, changePassphrase, hasRecovery, beginRecovery, turnOffRecovery, openWithRecovery, destroy, marks,
+    mergeForSync, COLLECTIONS, MARK_NAMES, isSetUp, setUp, open, close, isOpen, view, commit, write, moveIn, moveOut, childrenOf, changePassphrase, hasRecovery, beginRecovery, turnOffRecovery, openWithRecovery, destroy, marks,
     touch, checkExpiry, onClose, sealBox, openBox, isView, mainOnly, isPrivateRecord, isPrivate, cleanBlob, matches, getWellbeing, getNotes, secsLeft: () => (isOpen() ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0),
   };
 })();

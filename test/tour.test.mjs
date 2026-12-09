@@ -190,7 +190,7 @@ test('the vault keeps the flag: true or false only, absent on new and older vaul
 test('wiring: every render ends with the tour, the lock screen ends it, and Settings and the Getting started page start it again', () => {
   const app = src('src/ui/app.js'), css = src('src/ui/styles.css'), g = src('src/ui/guide-ui.js'), dist = src('dist/lifeos.html');
   assert.match(app, /decorateRows\(\);\n.*\n\s+if \(L\.guideUI\) L\.guideUI\.afterRender\(tourCtx\(\)\);\n  \}/);
-  assert.match(app, /view\.name === 'lock'\) \{ if \(L\.guideUI\) L\.guideUI\.onLock\(\); root\.appendChild\(lockScreen\(\)\); return; \}/);
+  assert.match(app, /view\.name === 'lock'\) \{ if \(L\.guideUI\) L\.guideUI\.onLock\(\); root\.appendChild\(lockScreen\(\)\);( if \(L\.syncUI && L\.syncUI\.onLock && vaultExists\) L\.syncUI\.onLock\(\);)? return; \}/); // v2.6.3: the lock screen may also start the automatic Drive reconnect
   assert.match(app, /btn\('Rerun getting started guide', function \(\) \{ L\.guideUI\.start\(tourCtx\(\)\); \}, 'sm pri', \{ id: 'settings-tour' \}\)/);
   assert.match(app, /id: 'settings-guide'/, 'the setup steps page is still one tap from Settings');
   assert.match(g, /btn\('Take the tour', function \(\) \{ start\(lastCtx\); \}, 'sm pri', \{ id: 'guide-tour' \}\)/);
