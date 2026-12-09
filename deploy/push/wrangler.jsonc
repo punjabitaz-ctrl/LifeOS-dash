@@ -1,9 +1,10 @@
-// LifeOS phone alerts (v2.7.0). A second Worker that runs on dashboard.tazabbas.com/push/* only; the app itself stays the static Worker
-// in deploy/dashboard (no script). A Worker on a route runs before the Custom Domain Worker on the paths it matches, and the Cloudflare
-// Access application for dashboard.tazabbas.com covers these paths too. Deploy: npx wrangler deploy --config deploy/push/wrangler.jsonc
+// The push service for Taz's apps (v2.7.0, first used by LifeOS). One Worker on each app's own /push/* path; every app keeps the static
+// Worker or Pages site it already has. A Worker on a route runs before the site on the paths it matches, and each app's Cloudflare Access
+// application covers these paths too. Deploy: npx wrangler deploy --config deploy/push/wrangler.jsonc
 // Before the first deploy, set four secrets (deploy/push/README.md): ACCESS_TEAM, ACCESS_AUD, VAPID_PUBLIC, VAPID_PRIVATE_JWK.
+// To add another app later: add its route below, its host and id to APPS, and its own secret ACCESS_AUD_<APP> (README, "Another app").
 {
-  "name": "lifeos-push",
+  "name": "push-hub",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
@@ -17,6 +18,6 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["PushHub"] }
   ],
-  "vars": { "SITE": "https://dashboard.tazabbas.com" },
+  "vars": { "APPS": { "dashboard.tazabbas.com": "lifeos" } },
   "observability": { "enabled": false }
 }

@@ -1,12 +1,29 @@
-// LifeOS phone alerts (v2.7.0). A Worker on dashboard.tazabbas.com/push/* only, behind the same Cloudflare Access application as the
-// app. For each phone it keeps the push address the browser gave and up to 21 alert times in the next 8 days, and at each time it sends a
-// push with no payload. No text, name or step ever reaches this Worker or the push service: the phone's service worker shows the line
-// LifeOS saved on the phone. Every request must carry a valid Cloudflare Access token for this application (checked here as well as by
-// Access), and every change must come from the app's own page. Secrets: ACCESS_TEAM, ACCESS_AUD, VAPID_PUBLIC, VAPID_PRIVATE_JWK.
+// Phone alerts for Taz's apps (first used by LifeOS 2.7.0). One Worker, push-hub, on each app's own /push/* path (LifeOS:
+// dashboard.tazabbas.com/push/*), behind that app's Cloudflare Access application. Each app has its own store of phones and times (one
+// Durable Object per app), its own Access audience, and shares the one VAPID key pair. The APPS variable maps a host to an app id;
+// with no APPS it serves LifeOS only. For each phone it keeps the push address the browser gave and up to 21 alert times in the next
+// 8 days, and at each time it sends a push with no payload. No text, name or step ever reaches this Worker or the push service: the
+// phone's service worker shows the line its app saved on the phone. Every request must carry a valid Cloudflare Access token for this application (checked here as well as by
+// Access), and every change must come from the app's own page. Secrets: ACCESS_TEAM, VAPID_PUBLIC, VAPID_PRIVATE_JWK, and one Access
+// audience per app: ACCESS_AUD for LifeOS, ACCESS_AUD_<APP ID IN CAPITALS> for any other (ACCESS_AUD_PPL, ACCESS_AUD_WELLNESS ...).
 const MAX_DEVICES = 4, MAX_TIMES = 21, MAX_BODY = 4096, AHEAD_MS = 8 * 864e5, LATE_MS = 60e3, TTL = 3600, CERTS_MS = 3600e3;
 // Only the push services of Chrome and Android (Google), Firefox (Mozilla), Edge (Microsoft) and Safari (Apple).
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/, /^web\.push\.apple\.com$/];
-const ID_RE = /^[0-9a-f]{32}$/;
+const ID_RE = /^[0-9a-f]{32}$/, APP_RE = /^[a-z][a-z0-9]{1,19}$/, HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+const DEFAULT_APPS = { 'dashboard.tazabbas.com': 'lifeos' };
+
+// ---- which app a request is for: its host, looked up in APPS ----
+export function appsOf(env) {
+  let m = DEFAULT_APPS;
+  if (env && env.APPS !== undefined && env.APPS !== '') {
+    try { m = typeof env.APPS === 'string' ? JSON.parse(env.APPS) : env.APPS; } catch (e) { return {}; }
+  }
+  const out = {};
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return out;
+  for (const h of Object.keys(m)) if (HOST_RE.test(h) && typeof m[h] === 'string' && APP_RE.test(m[h])) out[h] = m[h];
+  return out;
+}
+export const audFor = (env, app) => String((app === 'lifeos' ? env.ACCESS_AUD : env['ACCESS_AUD_' + app.toUpperCase()]) || '');
 
 const enc = new TextEncoder();
 const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -31,9 +48,9 @@ async function accessKeys(team) {
   certs = { at: Date.now(), team, keys };
   return keys;
 }
-export async function verifyAccess(req, env, nowMs) {
+export async function verifyAccess(req, env, nowMs, audience) {
   try {
-    const team = String(env.ACCESS_TEAM || ''), aud = String(env.ACCESS_AUD || '');
+    const team = String(env.ACCESS_TEAM || ''), aud = String(audience === undefined ? env.ACCESS_AUD || '' : audience);
     if (!/^[a-z0-9-]{1,63}$/.test(team) || !/^[0-9a-f]{64}$/.test(aud)) return false;
     const tok = req.headers.get('Cf-Access-Jwt-Assertion') || '', p = tok.split('.');
     if (p.length !== 3 || tok.length > 8192) return false;
@@ -50,25 +67,31 @@ export async function verifyAccess(req, env, nowMs) {
 export function pushHostOk(endpoint) {
   try { const u = new URL(endpoint); return u.protocol === 'https:' && !u.port && !u.username && PUSH_HOSTS.some((re) => re.test(u.hostname)) && endpoint.length <= 1024; } catch (e) { return false; }
 }
-async function vapidJwt(endpoint, env, nowMs) {
+async function vapidJwt(endpoint, env, nowMs, site) {
   const key = await crypto.subtle.importKey('jwk', JSON.parse(env.VAPID_PRIVATE_JWK), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const exp = Math.floor((nowMs === undefined ? Date.now() : nowMs) / 1000) + 12 * 3600;
-  const head = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))), body = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp, sub: String(env.SITE || 'https://dashboard.tazabbas.com') })));
+  const head = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))), body = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp, sub: String(site || env.SITE || 'https://dashboard.tazabbas.com') })));
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(head + '.' + body));
   return head + '.' + body + '.' + b64u(sig);
 }
 // 'ok', 'gone' (the phone dropped this address: forget it) or 'error'.
-export async function sendPush(endpoint, env, nowMs) {
+export async function sendPush(endpoint, env, nowMs, site) {
   if (!pushHostOk(endpoint)) return 'gone';
   try {
-    const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: 'vapid t=' + (await vapidJwt(endpoint, env, nowMs)) + ', k=' + env.VAPID_PUBLIC, TTL: String(TTL), Urgency: 'normal', 'Content-Length': '0' } });
+    const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: 'vapid t=' + (await vapidJwt(endpoint, env, nowMs, site)) + ', k=' + env.VAPID_PUBLIC, TTL: String(TTL), Urgency: 'normal', 'Content-Length': '0' } });
     return r.status === 404 || r.status === 410 ? 'gone' : r.ok ? 'ok' : 'error';
   } catch (e) { return 'error'; }
 }
 
-// ---- the one Durable Object that holds the phones and their times ----
+// ---- one Durable Object per app holds that app's phones and their times ----
 export class PushHub {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  // The app's own address, sent with each request from the front Worker and kept for the alarm (the VAPID contact).
+  async site(req) {
+    const s = req && req.headers.get('X-Push-Site');
+    if (s && /^https:\/\/[a-z0-9.-]+$/.test(s)) { if ((await this.ctx.storage.get('site')) !== s) await this.ctx.storage.put('site', s); return s; }
+    return (await this.ctx.storage.get('site')) || '';
+  }
   async devices() { const d = await this.ctx.storage.get('devices'); return d && typeof d === 'object' ? d : {}; }
   async save(d) {
     await this.ctx.storage.put('devices', d);
@@ -77,14 +100,14 @@ export class PushHub {
     if (next === Infinity) await this.ctx.storage.deleteAlarm(); else await this.ctx.storage.setAlarm(Math.max(next, Date.now() + 1000));
   }
   async fetch(req) {
-    const u = new URL(req.url), body = req.method === 'GET' ? {} : await req.json().catch(() => null), now = Date.now();
+    const u = new URL(req.url), site = await this.site(req), body = req.method === 'GET' ? {} : await req.json().catch(() => null), now = Date.now();
     if (!body || typeof body !== 'object') return json(400, { error: 'Bad request.' });
     const d = await this.devices();
     if (u.pathname === '/push/subscribe') {
-      if (!pushHostOk(body.endpoint)) return json(400, { error: 'This browser gave a push address LifeOS does not accept.' });
+      if (!pushHostOk(body.endpoint)) return json(400, { error: 'This browser gave a push address the alert server does not accept.' });
       const had = Object.keys(d).find((id) => d[id].endpoint === body.endpoint);
       if (had) { d[had].seen = now; await this.save(d); return json(200, { id: had }); }
-      // A phone whose browser data was cleared never says goodbye: one with no times left that LifeOS has not updated for 8 days
+      // A phone whose browser data was cleared never says goodbye: one with no times left that its app has not updated for 8 days
       // makes room for a new one.
       for (const old of Object.keys(d)) if (!d[old].times.length && (d[old].seen || d[old].since) < now - AHEAD_MS) delete d[old];
       if (Object.keys(d).length >= MAX_DEVICES) return json(409, { error: 'Phone alerts are on for ' + MAX_DEVICES + ' devices already. Turn them off on one first.' });
@@ -104,7 +127,7 @@ export class PushHub {
       return json(200, { count: ts.length });
     }
     if (u.pathname === '/push/test') {
-      const r = await sendPush(d[id].endpoint, this.env);
+      const r = await sendPush(d[id].endpoint, this.env, undefined, site);
       if (r === 'gone') { delete d[id]; await this.save(d); return json(410, { error: 'This phone no longer takes alerts. Turn them on again.' }); }
       return r === 'ok' ? json(200, { sent: true }) : json(502, { error: 'The push service did not take the alert. Try again later.' });
     }
@@ -112,13 +135,13 @@ export class PushHub {
     return json(404, { error: 'Not found.' });
   }
   async alarm() {
-    const d = await this.devices(), now = Date.now();
+    const d = await this.devices(), now = Date.now(), site = await this.site(null);
     for (const id of Object.keys(d)) {
       const due = d[id].times.filter((t) => t <= now + 30e3);
       if (!due.length) continue;
       d[id].times = d[id].times.filter((t) => t > now + 30e3);
       // Several missed times (the Worker was asleep) make one alert, not a burst.
-      if (due[due.length - 1] >= now - 15 * 60e3 && (await sendPush(d[id].endpoint, this.env)) === 'gone') delete d[id];
+      if (due[due.length - 1] >= now - 15 * 60e3 && (await sendPush(d[id].endpoint, this.env, undefined, site)) === 'gone') delete d[id];
     }
     await this.save(d);
   }
@@ -130,15 +153,18 @@ export default {
     const u = new URL(req.url);
     if (!(u.pathname in ROUTES)) return json(404, { error: 'Not found.' });
     if (req.method !== ROUTES[u.pathname]) return json(405, { error: 'Method not allowed.' });
-    if (!env.ACCESS_TEAM || !env.ACCESS_AUD || !env.VAPID_PUBLIC || !env.VAPID_PRIVATE_JWK) return json(503, { error: 'Phone alerts are not set up on the server yet.' });
-    if (!(await verifyAccess(req, env))) return json(403, { error: 'Sign in to LifeOS again, then try once more.' });
-    if (req.method !== 'GET' && (req.headers.get('Origin') !== u.origin || (req.headers.get('Sec-Fetch-Site') || 'same-origin') !== 'same-origin')) return json(403, { error: 'Only the LifeOS page can change phone alerts.' });
+    const app = appsOf(env)[u.hostname];
+    if (!app) return json(404, { error: 'Not found.' });
+    const aud = audFor(env, app);
+    if (!env.ACCESS_TEAM || !aud || !env.VAPID_PUBLIC || !env.VAPID_PRIVATE_JWK) return json(503, { error: 'Phone alerts are not set up on the server yet.' });
+    if (!(await verifyAccess(req, env, undefined, aud))) return json(403, { error: 'Sign in again, then try once more.' });
+    if (req.method !== 'GET' && (req.headers.get('Origin') !== u.origin || (req.headers.get('Sec-Fetch-Site') || 'same-origin') !== 'same-origin')) return json(403, { error: 'Only the app\'s own page can change phone alerts.' });
     if (u.pathname === '/push/key') return json(200, { key: env.VAPID_PUBLIC });
     const len = Number(req.headers.get('Content-Length') || '0');
     if (len > MAX_BODY) return json(413, { error: 'Too large.' });
     const text = await req.text();
     if (text.length > MAX_BODY) return json(413, { error: 'Too large.' });
-    const hub = env.HUB.get(env.HUB.idFromName('owner'));
-    return hub.fetch(new Request('https://hub' + u.pathname, { method: 'POST', body: text, headers: { 'Content-Type': 'application/json' } }));
+    const hub = env.HUB.get(env.HUB.idFromName('app:' + app));
+    return hub.fetch(new Request('https://hub' + u.pathname, { method: 'POST', body: text, headers: { 'Content-Type': 'application/json', 'X-Push-Site': 'https://' + u.hostname } }));
   },
 };

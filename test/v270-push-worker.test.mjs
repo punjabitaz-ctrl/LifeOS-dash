@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import worker, { PushHub, verifyAccess, pushHostOk, sendPush } from '../deploy/push/worker.js';
+import worker, { PushHub, verifyAccess, pushHostOk, sendPush, appsOf, audFor } from '../deploy/push/worker.js';
 
 const enc = new TextEncoder();
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -41,9 +41,9 @@ globalThis.fetch = async (u, o) => {
 function hubEnv(extra) {
   const data = new Map(), alarms = { at: null };
   const ctx = { storage: { get: async (k) => structuredClone(data.get(k)), put: async (k, v) => { data.set(k, structuredClone(v)); }, setAlarm: async (t) => { alarms.at = t; }, deleteAlarm: async () => { alarms.at = null; } } };
-  const env = Object.assign({ ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, VAPID_PUBLIC, VAPID_PRIVATE_JWK, SITE }, extra);
+  const env = Object.assign({ ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, VAPID_PUBLIC, VAPID_PRIVATE_JWK }, extra);
   const hub = new PushHub(ctx, env);
-  env.HUB = { idFromName: (n) => n, get: (id) => { assert.equal(id, 'owner', 'one hub for the owner'); return hub; } };
+  env.HUB = { idFromName: (n) => n, get: (id) => { assert.equal(id, 'app:lifeos', 'one hub per app'); return hub; } };
   return { env, hub, data, alarms };
 }
 async function call(env, method, path, body, o = {}) {
@@ -191,6 +191,47 @@ test('the push Worker source: no payload, no logging, no text fields, no other s
   const c = readFileSync(new URL('../deploy/push/wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   const w = JSON.parse(c);
   assert.deepEqual(w.routes, [{ pattern: 'dashboard.tazabbas.com/push/*', zone_name: 'tazabbas.com' }]);
+  assert.equal(w.name, 'push-hub'); assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos' });
   assert.equal(w.workers_dev, false); assert.equal(w.preview_urls, false); assert.equal(w.observability.enabled, false);
   assert.ok(!('kv_namespaces' in w) && !('d1_databases' in w) && !('r2_buckets' in w));
+});
+
+test('one service for several apps: each host has its own Access audience and its own store, and an unknown host is refused', async () => {
+  const PPL = 'https://ppl.tazabbas.com', AUD2 = 'b'.repeat(64);
+  assert.deepEqual(appsOf({}), { 'dashboard.tazabbas.com': 'lifeos' }, 'no APPS: LifeOS only');
+  assert.deepEqual(appsOf({ APPS: '{"ppl.tazabbas.com":"ppl","bad host":"x","x.test":"Bad-Id"}' }), { 'ppl.tazabbas.com': 'ppl' });
+  assert.deepEqual(appsOf({ APPS: 'not json' }), {});
+  assert.equal(audFor({ ACCESS_AUD: AUD, ACCESS_AUD_PPL: AUD2 }, 'ppl'), AUD2); assert.equal(audFor({ ACCESS_AUD: AUD }, 'lifeos'), AUD);
+  const stores = {}, hubs = {};
+  const env = { ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, ACCESS_AUD_PPL: AUD2, VAPID_PUBLIC, VAPID_PRIVATE_JWK, APPS: { 'dashboard.tazabbas.com': 'lifeos', 'ppl.tazabbas.com': 'ppl' } };
+  env.HUB = { idFromName: (n) => n, get: (id) => {
+    if (!hubs[id]) { const data = new Map(); stores[id] = data; hubs[id] = new PushHub({ storage: { get: async (k) => structuredClone(data.get(k)), put: async (k, v) => { data.set(k, structuredClone(v)); }, setAlarm: async () => {}, deleteAlarm: async () => {} } }, env); }
+    return hubs[id];
+  } };
+  const at = async (site, method, path, body, aud) => {
+    const r = await worker.fetch(new Request(site + path, { method, headers: { Origin: site, 'Sec-Fetch-Site': 'same-origin', 'Cf-Access-Jwt-Assertion': await token({ aud: [aud] }), 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }), env);
+    return { status: r.status, j: await r.json() };
+  };
+  assert.equal((await at(PPL, 'GET', '/push/key', undefined, AUD)).status, 403, 'the LifeOS sign-in does not open another app');
+  assert.equal((await at(SITE, 'GET', '/push/key', undefined, AUD2)).status, 403, 'and the other way round');
+  assert.equal((await at(PPL, 'GET', '/push/key', undefined, AUD2)).status, 200);
+  assert.equal((await at('https://other.tazabbas.com', 'GET', '/push/key', undefined, AUD)).status, 404, 'a host not in APPS');
+  const a = await at(PPL, 'POST', '/push/subscribe', { endpoint: FCM + 'ppl' }, AUD2), b = await at(SITE, 'POST', '/push/subscribe', { endpoint: FCM + 'lifeos' }, AUD);
+  assert.equal(a.status, 200); assert.equal(b.status, 200);
+  assert.deepEqual(Object.keys(stores).sort(), ['app:lifeos', 'app:ppl'], 'one store per app');
+  assert.ok(a.j.id in stores['app:ppl'].get('devices') && !(a.j.id in stores['app:lifeos'].get('devices')));
+  assert.equal(stores['app:ppl'].get('site'), PPL, 'the app address is kept for its alarm');
+  // a LifeOS phone id means nothing to another app
+  assert.equal((await at(PPL, 'POST', '/push/schedule', { id: b.j.id, times: [] }, AUD2)).status, 404);
+  // the alarm signs with the app's own address
+  net.calls = []; net.pushStatus = 201;
+  stores['app:ppl'].get('devices')[a.j.id].times = [Date.now() - 1000];
+  stores['app:ppl'].set('devices', stores['app:ppl'].get('devices'));
+  await hubs['app:ppl'].alarm();
+  const auth = net.calls.at(-1).o.headers.Authorization, t = /vapid t=([^,]+)/.exec(auth)[1].split('.')[1];
+  assert.equal(JSON.parse(Buffer.from(t, 'base64url')).sub, PPL);
+  // missing the other app's audience: that app is not set up, LifeOS still is
+  delete env.ACCESS_AUD_PPL;
+  assert.equal((await at(PPL, 'GET', '/push/key', undefined, AUD2)).status, 503);
+  assert.equal((await at(SITE, 'GET', '/push/key', undefined, AUD)).status, 200);
 });
