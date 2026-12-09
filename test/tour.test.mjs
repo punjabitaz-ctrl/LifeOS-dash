@@ -75,7 +75,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
 
 test('the tour covers every area the owner named, in order, and each step opens a real screen', () => {
   const names = G.TOUR.map((x) => x.name);
-  assert.deepEqual(names, ['welcome', 'overview', 'nudges', 'capture', 'kpis', 'shortcuts', 'choose', 'nav', 'notes', 'money', 'assets', 'countries', 'health', 'learning', 'progress', 'admin', 'review', 'settings', 'sync', 'rerun']);
+  assert.deepEqual(names, ['welcome', 'overview', 'nudges', 'dates', 'capture', 'kpis', 'shortcuts', 'choose', 'nav', 'notes', 'money', 'assets', 'countries', 'health', 'learning', 'progress', 'admin', 'review', 'settings', 'sync', 'alerts', 'rerun']);
   for (const x of G.TOUR) {
     assert.ok(L.nav.KEYS.has(x.key), x.name + ' opens a known screen');
     assert.ok(Array.isArray(x.at) && x.title && x.text && x.text.length <= 220, x.name + ' is short');
@@ -86,10 +86,11 @@ test('the tour covers every area the owner named, in order, and each step opens 
   assert.equal(by.learning.key, 'v:learning'); assert.equal(by.admin.key, 'v:admin'); assert.ok(by.sync.at.includes('#sync-card'));
   assert.ok(by.rerun.at.includes('#guide-card') && /Rerun|Getting started/.test(by.rerun.text), 'ends where it can be rerun');
   assert.ok(/Rerun getting started guide/.test(by.welcome.text), 'the first step says how to see it again');
-  // the setup steps page keeps its nine steps (test/v180), and the tour does not add to them
-  assert.equal(G.steps().length, 9);
+  // the setup steps page keeps its ten steps (test/v180; v2.7.0 added phone alerts), and the tour does not add to them
+  assert.equal(G.steps().length, 10);
+  assert.ok(by.alerts.at.includes('#due-settings') && by.dates.at.includes('#alerts-card'), 'the alert steps point at the alert cards');
   const g = src('src/ui/guide-ui.js').replace(/\/\/.*$/gm, '');
-  assert.equal([...g.matchAll(/id: '([a-z]+)', title/g)].length, 9);
+  assert.equal([...g.matchAll(/id: '([a-z]+)', title/g)].length, 10);
   assert.ok(!/innerHTML|localStorage|sessionStorage|eval\(|fetch\(/.test(g), 'no markup strings, browser storage or network');
 });
 
@@ -99,7 +100,7 @@ test('first run: starts by itself once per vault on the Overview, remembers it i
   const a = app(); a.render();
   assert.ok(card(), 'the card shows on the first Overview');
   assert.equal(G.active(), 'welcome');
-  assert.match(doc.getElementById('tour-count').textContent, /1 of 20/);
+  assert.match(doc.getElementById('tour-count').textContent, /1 of 22/);
   assert.equal(card().attrs.role, 'dialog'); assert.equal(card().attrs['aria-modal'], 'false');
   assert.ok(doc.getElementById('tour-back').attrs.disabled, 'Back is off on the first step');
   assert.equal(doc.activeElement && doc.activeElement.id, 'tour-next', 'focus on Next');
@@ -123,7 +124,7 @@ test('first run: starts by itself once per vault on the Overview, remembers it i
   }
   assert.equal(doc.getElementById('tour-next').textContent, 'Finish');
   assert.equal(doc.getElementById('tour-skip'), null, 'no Skip on the last step');
-  press('tour-back'); assert.equal(G.active(), 'sync');
+  press('tour-back'); assert.equal(G.active(), 'alerts');
   press('tour-next'); press('tour-next');
   assert.equal(G.active(), null); assert.equal(card(), null);
   assert.equal(a.view.name, 'dashboard', 'Finish goes back to the Overview');
@@ -146,7 +147,7 @@ test('Skip and Escape end it where you are; locking ends it; a dialog on the fir
   a.view = { name: 'settings' }; a.render(); assert.equal(card(), null);
   assert.equal(G.start(a.ctx), true);
   assert.equal(G.active(), 'welcome'); assert.equal(a.view.name, 'dashboard', 'opens the Overview first');
-  for (let k = 0; k < 9; k++) press('tour-next');
+  for (let k = 0; k < 10; k++) press('tour-next');
   assert.equal(G.active(), 'money'); assert.deepEqual(a.view, { name: 'domain', domain: 'money' });
   card().fire('keydown', { key: 'Escape', preventDefault() {} });
   assert.equal(card(), null); assert.equal(a.view.domain, 'money', 'Escape leaves you on the screen you reached');
@@ -161,7 +162,7 @@ test('a missing target (a hidden card) only drops the outline; the step still sh
   const a = app();
   a.render(); await settle();
   // hide the Key numbers card: the step falls back to the next selector
-  press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next');
+  press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next');
   assert.equal(G.active(), 'kpis');
   delete doc.placed['.mod[data-mod="kpis"]'];
   G.afterRender(a.ctx);

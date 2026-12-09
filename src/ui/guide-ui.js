@@ -12,6 +12,7 @@
       { id: 'backup', title: 'Turn on persistent storage and make the first backup', text: 'Persistent storage asks the browser to keep the vault. A backup is an encrypted file made from Settings, under its own passphrase.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
       { id: 'install', title: 'Install on phone and PC', text: 'Tap Install app on the lock screen or in Settings, or install from the browser menu, on each device. The installed app opens full screen, with no address bar. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
       { id: 'sync', title: 'Set up Drive sync', text: 'Drive sync stores the sealed vault file in your Google Drive. It is set up in Settings with your own Google client ID.', doc: 'docs/SYNC-SETUP.md', go: ['settings', 'Open Settings'] },
+      { id: 'alerts', title: 'Turn on alerts on your phone', text: 'LifeOS can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
       { id: 'private', title: 'Set up the private vault', text: 'The private vault is a second lock with its own passphrase and its own recovery key. While it is closed, its items are missing everywhere.', doc: 'docs/RECOVERY.md', go: ['private', 'Open the private vault'] },
       { id: 'ai', title: 'Set up your own AI, or use none', text: 'AI is optional. Settings holds the provider choice. With none chosen, nothing leaves the device for AI.', doc: 'docs/AI-SETUP.md', go: ['settings', 'Open Settings'] },
       { id: 'records', title: 'Enter the first records in each area', text: 'Enter records by hand first. Where an area has a CSV import, it is on that area\'s screen.', go: ['v:money', 'Open Money'] },
@@ -51,6 +52,8 @@
       text: 'Your home screen. It opens each time you unlock and puts your numbers, cards and shortcuts in one place.' },
     { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '.ov-head'], title: 'Next step',
       text: 'One small next step at a time sits at the top. Start a short timer, make it smaller, pick a date or park it. Unanswered nudges get firmer every two days. Settings has quiet hours and windows.' },
+    { name: 'dates', key: 'dashboard', at: ['#alerts-card', '.ov-head'], title: 'Dates',
+      text: 'Bills, renewals, tax dates, invoices, exams and every other date LifeOS keeps show here from their heads-up day. See all opens Alerts, where Got it, Tomorrow and Next week quiet one.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
       text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
     { name: 'kpis', key: 'dashboard', at: ['.mod[data-mod="kpis"]', '#ov-pick'], title: 'Key numbers',
@@ -83,6 +86,8 @@
       text: 'Passphrase, recovery key, backups, currency and targets. The Private button at the top opens your private vault.' },
     { name: 'sync', key: 'settings', at: ['#sync-card', '#drive-card'], title: 'Drive sync',
       text: 'Keeps a sealed copy of the vault in your own Google Drive so your phone and computer stay in step. Set it up on this card.' },
+    { name: 'alerts', key: 'settings', at: ['#due-settings', '#nudge-settings'], title: 'Alerts on your phone',
+      text: 'Pick which dates alert and how many days ahead. Under Nudges, Phone alerts turns on alerts for this phone, so they come even while LifeOS is closed. Quiet hours hold every alert.' },
     { name: 'rerun', key: 'settings', at: ['#guide-card'], title: 'That is the tour',
       text: 'Rerun it any time from Getting started here in Settings. Open setup steps lists the first-time setup in order.' }
   ]);
