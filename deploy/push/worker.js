@@ -6,7 +6,7 @@
 // phone's service worker shows the line its app saved on the phone. Every request must carry a valid Cloudflare Access token for this application (checked here as well as by
 // Access), and every change must come from the app's own page. Secrets: ACCESS_TEAM, VAPID_PUBLIC, VAPID_PRIVATE_JWK, and one Access
 // audience per app: ACCESS_AUD for LifeOS, ACCESS_AUD_<APP ID IN CAPITALS> for any other (ACCESS_AUD_PPL, ACCESS_AUD_WELLNESS ...).
-const MAX_DEVICES = 4, MAX_TIMES = 21, MAX_BODY = 4096, AHEAD_MS = 8 * 864e5, LATE_MS = 60e3, TTL = 3600, CERTS_MS = 3600e3;
+const MAX_DEVICES = 4, DEVICES_CAP = 25, MAX_TIMES = 21, MAX_BODY = 4096, AHEAD_MS = 8 * 864e5, LATE_MS = 60e3, TTL = 3600, CERTS_MS = 3600e3;
 // Only the push services of Chrome and Android (Google), Firefox (Mozilla), Edge (Microsoft) and Safari (Apple).
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/, /^web\.push\.apple\.com$/];
 const ID_RE = /^[0-9a-f]{32}$/, APP_RE = /^[a-z][a-z0-9]{1,19}$/, HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
@@ -22,6 +22,13 @@ export function appsOf(env) {
   if (!m || typeof m !== 'object' || Array.isArray(m)) return out;
   for (const h of Object.keys(m)) if (HOST_RE.test(h) && typeof m[h] === 'string' && APP_RE.test(m[h])) out[h] = m[h];
   return out;
+}
+// How many phones an app may have: 4 unless the DEVICES variable sets that app's own number (1 to 25), for an app with testers.
+export function devicesFor(env, app) {
+  let m = env && env.DEVICES;
+  if (typeof m === 'string') { try { m = JSON.parse(m); } catch (e) { m = null; } }
+  const n = m && typeof m === 'object' && !Array.isArray(m) ? m[app] : undefined;
+  return Number.isInteger(n) && n >= 1 && n <= DEVICES_CAP ? n : MAX_DEVICES;
 }
 export const audFor = (env, app) => String((app === 'lifeos' ? env.ACCESS_AUD : env['ACCESS_AUD_' + app.toUpperCase()]) || '');
 
@@ -100,6 +107,7 @@ export class PushHub {
     if (next === Infinity) await this.ctx.storage.deleteAlarm(); else await this.ctx.storage.setAlarm(Math.max(next, Date.now() + 1000));
   }
   async fetch(req) {
+    const max = Number(req.headers.get('X-Push-Max')), limit = Number.isInteger(max) && max >= 1 && max <= DEVICES_CAP ? max : MAX_DEVICES;
     const u = new URL(req.url), site = await this.site(req), body = req.method === 'GET' ? {} : await req.json().catch(() => null), now = Date.now();
     if (!body || typeof body !== 'object') return json(400, { error: 'Bad request.' });
     const d = await this.devices();
@@ -110,7 +118,7 @@ export class PushHub {
       // A phone whose browser data was cleared never says goodbye: one with no times left that its app has not updated for 8 days
       // makes room for a new one.
       for (const old of Object.keys(d)) if (!d[old].times.length && (d[old].seen || d[old].since) < now - AHEAD_MS) delete d[old];
-      if (Object.keys(d).length >= MAX_DEVICES) return json(409, { error: 'Phone alerts are on for ' + MAX_DEVICES + ' devices already. Turn them off on one first.' });
+      if (Object.keys(d).length >= limit) return json(409, { error: 'Phone alerts are on for ' + limit + ' devices already. Turn them off on one first.' });
       const id = hexId();
       d[id] = { endpoint: body.endpoint, times: [], since: now, seen: now };
       await this.save(d);
@@ -165,6 +173,6 @@ export default {
     const text = await req.text();
     if (text.length > MAX_BODY) return json(413, { error: 'Too large.' });
     const hub = env.HUB.get(env.HUB.idFromName('app:' + app));
-    return hub.fetch(new Request('https://hub' + u.pathname, { method: 'POST', body: text, headers: { 'Content-Type': 'application/json', 'X-Push-Site': 'https://' + u.hostname } }));
+    return hub.fetch(new Request('https://hub' + u.pathname, { method: 'POST', body: text, headers: { 'Content-Type': 'application/json', 'X-Push-Site': 'https://' + u.hostname, 'X-Push-Max': String(devicesFor(env, app)) } }));
   },
 };

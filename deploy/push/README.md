@@ -7,7 +7,7 @@ same Worker later ("Another app" below). Today it serves LifeOS only, on `dashbo
 application as LifeOS at that address.
 
 What it keeps, and nothing else:
-- For each app, its own list of phones (at most four per app): the push address the browser gave, up to 21 alert times in the next 8 days, and when the app last updated it. A phone left with no times for 8 days makes room for a new one.
+- For each app, its own list of phones (four per app, or the number set for that app in `DEVICES`, up to 25; Resume Engine is set to 12 for its testers): the push address the browser gave, up to 21 alert times in the next 8 days, and when the app last updated it. A phone left with no times for 8 days makes room for a new one.
 - At each time it sends a push with no text. The phone shows the line the app saved on the phone.
 - No name, date, amount or note ever reaches the Worker, Cloudflare's logs (observability is off) or the push service.
 
@@ -83,7 +83,7 @@ app's own client code.
 
 Already listed (9 Dec 2026): Ppl (`ppl.tazabbas.com`, id `ppl`) and Wellness (`wellness.tazabbas.com`, id `wellness`) have their routes and
 `APPS` entries in `wrangler.jsonc`. Each still needs its own secret, `ACCESS_AUD_PPL` or `ACCESS_AUD_WELLNESS` (step 2 below), then a deploy.
-Resume Engine (id `resume`) waits for its address. Each app can have at most 4 phones (`MAX_DEVICES` in worker.js).
+Resume Engine (id `resume`) waits for its address. Each app can have 4 phones unless `vars.DEVICES` in `wrangler.jsonc` gives it its own number (1 to 25); Resume Engine is set to 12, for Taz and the testers. A phone that has had no alerts scheduled for 8 days still makes room for a new one.
 
 In this folder (example for Ppl at `ppl.tazabbas.com`; use the app's real address and a short lower-case id):
 1. In `wrangler.jsonc`, add a route `{ "pattern": "ppl.tazabbas.com/push/*", "zone_name": "tazabbas.com" }` and add `"ppl.tazabbas.com": "ppl"` to `vars.APPS`.

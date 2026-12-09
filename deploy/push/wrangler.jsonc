@@ -21,6 +21,8 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["PushHub"] }
   ],
-  "vars": { "APPS": { "dashboard.tazabbas.com": "lifeos", "ppl.tazabbas.com": "ppl", "wellness.tazabbas.com": "wellness" } },
+  "vars": { "APPS": { "dashboard.tazabbas.com": "lifeos", "ppl.tazabbas.com": "ppl", "wellness.tazabbas.com": "wellness" },
+    // Phones per app: 4 unless set here (1 to 25). Resume Engine is shared with testers.
+    "DEVICES": { "resume": 12 } },
   "observability": { "enabled": false }
 }

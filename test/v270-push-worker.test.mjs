@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import worker, { PushHub, verifyAccess, pushHostOk, sendPush, appsOf, audFor } from '../deploy/push/worker.js';
+import worker, { PushHub, verifyAccess, pushHostOk, sendPush, appsOf, audFor, devicesFor } from '../deploy/push/worker.js';
 
 const enc = new TextEncoder();
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -192,6 +192,7 @@ test('the push Worker source: no payload, no logging, no text fields, no other s
   const w = JSON.parse(c);
   assert.deepEqual(w.routes, ['dashboard', 'ppl', 'wellness'].map((h) => ({ pattern: h + '.tazabbas.com/push/*', zone_name: 'tazabbas.com' })));
   assert.equal(w.name, 'push-hub'); assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'ppl.tazabbas.com': 'ppl', 'wellness.tazabbas.com': 'wellness' });
+  assert.deepEqual(w.vars.DEVICES, { resume: 12 }, 'Resume Engine is shared with testers');
   assert.equal(w.workers_dev, false); assert.equal(w.preview_urls, false); assert.equal(w.observability.enabled, false);
   assert.ok(!('kv_namespaces' in w) && !('d1_databases' in w) && !('r2_buckets' in w));
 });
@@ -234,4 +235,23 @@ test('one service for several apps: each host has its own Access audience and it
   delete env.ACCESS_AUD_PPL;
   assert.equal((await at(PPL, 'GET', '/push/key', undefined, AUD2)).status, 503);
   assert.equal((await at(SITE, 'GET', '/push/key', undefined, AUD)).status, 200);
+});
+
+test("phones per app: 4 unless DEVICES sets the app's own number (1 to 25); the hub keeps to the number the front Worker sends", async () => {
+  assert.equal(devicesFor({}, 'lifeos'), 4);
+  assert.equal(devicesFor({ DEVICES: { resume: 12 } }, 'resume'), 12);
+  assert.equal(devicesFor({ DEVICES: '{"resume":12}' }, 'resume'), 12, 'as text too');
+  assert.equal(devicesFor({ DEVICES: { resume: 12 } }, 'lifeos'), 4, 'only that app');
+  for (const bad of [0, 26, 2.5, '12', -1]) assert.equal(devicesFor({ DEVICES: { resume: bad } }, 'resume'), 4, String(bad));
+  assert.equal(devicesFor({ DEVICES: 'not json' }, 'resume'), 4);
+  // The front Worker passes LifeOS's number (4 with no DEVICES); with DEVICES for lifeos it passes that number.
+  const { env, data } = hubEnv({ DEVICES: { lifeos: 6 } });
+  for (let i = 0; i < 6; i++) assert.equal((await call(env, 'POST', '/push/subscribe', { endpoint: FCM + 'p' + i })).status, 200, 'phone ' + i);
+  assert.equal((await call(env, 'POST', '/push/subscribe', { endpoint: FCM + 'p6' })).status, 409);
+  assert.equal(Object.keys(data.get('devices')).length, 6);
+  // A forged or out-of-range header at the hub falls back to 4.
+  const h2 = hubEnv();
+  const sub = (i, max) => h2.hub.fetch(new Request('https://hub/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Push-Site': SITE, 'X-Push-Max': max }, body: JSON.stringify({ endpoint: FCM + 'q' + i }) }));
+  for (let i = 0; i < 4; i++) assert.equal((await sub(i, '999')).status, 200);
+  assert.equal((await sub(4, '999')).status, 409, 'above 25 is ignored');
 });
