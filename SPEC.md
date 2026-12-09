@@ -954,7 +954,7 @@ The owner asked for reminders, nudges and helpful mechanisms for starting, follo
 - Calendar export: nudge reminders with an alarm at the first window of the day, generic titles unless real titles are ticked.
 
 ### On the phone (Release B)
-- A browser cannot schedule a notification by itself, so a small server sends a push at each time. Server: `deploy/push`, Worker `lifeos-push` on the route `dashboard.tazabbas.com/push/*` (a route Worker runs before the Custom Domain Worker), with one Durable Object (SQLite backend).
+- A browser cannot schedule a notification by itself, so a small server sends a push at each time. Server: `deploy/push`, Worker `push-hub` on the route `dashboard.tazabbas.com/push/*` (a route Worker runs before the Custom Domain Worker), with a Durable Object class (SQLite backend), one object per app. Built so Taz's other apps can share it: `APPS` maps an app's address to its id, and each app has its own Access audience and its own object.
 - The server keeps, per phone (4 at most): the push address and up to 21 times in the next 8 days. Pushes carry no payload. It never gets a name, step, note or level.
 - While unlocked, LifeOS works out the next week's alerts (at most 20, at most 3 a day as set, 1 per item a day, never in quiet hours), writes their lines to IndexedDB `lifeos-nudge` on the phone and sends only the times. It does this again after each saved change (3 seconds later) and at each unlock.
 - What the phone shows follows the setting: a general line at levels 1 and 2, the kind or nickname at 3, the name at 4 only if "The name at the decision level" is chosen; "Never the name" keeps every alert general. The first step shows only if allowed, and never with "Never the name". Follow-ups (a line to copy) stay in the app and are not sent to the phone.
@@ -966,6 +966,14 @@ The owner asked for reminders, nudges and helpful mechanisms for starting, follo
 - `nudges`: `{ startedOn, settings, items: { ref: dates and level marks }, sessions: [{ ref, on, min }] (500), log: [{ at, ref, level, ch, out }] (500), game: { points, weeks, tokens, covered } }`. Refs are `progress:`, `project:`, `job:` or `person:` and an id. Ids, dates and numbers only.
 - Settings: `on`, `game`, `badge`, `quietFrom` and `quietTo` (HH:MM), `windows` per day, `phone: { on, perDay (1 to 3), text (generic, kind, name), step }`.
 - On items: `firstStep`, `cue`, `planAt`, `leftOff`, `nickname`, `finish: { checks, close, later, closedOn }`.
+
+### Due-date alerts (owner request, 8 Dec 2026)
+The owner asked for "alerts for all the things it manages", on the phone even while LifeOS is closed ("Push when closed").
+- `src/core/reminders.js` (`L.reminders`) reads dates from 14 areas: money (recurring, 3 days heads-up), renewals and subscriptions (14), documents (60), tax (14: checklist, estimated payments, 1099-NEC, filing by country), certifications (60), home and vehicle maintenance (3), invoices sent and unpaid (0), exams and learning dates (7), planned activities (1), goals (7), client check-ins (0, after the client's contact interval), daily checks left today, the backup reminder and the weekly review. Heads-up days per area, 0 to 90.
+- Alert days: the heads-up day, the day before, the day, then 1, 3 and 7 days late, then weekly. Done in its own screen clears it. Tomorrow, Next week (snooze up to 365 days, alerts again the day it ends) and Got it (quiet until the item's date changes). Main state only: a private-vault record never alerts.
+- In the app: the Alerts screen (`#alerts`; Past their date, Today, Coming up), a Dates card on the Overview (three most urgent), urgent count on the badge, Settings, Due-date alerts.
+- On the phone: one dates line a day at the first free window (counted in the alerts a day, never in quiet hours), and one evening line for checks left at the last window from 5 pm no nudge took. Its text follows the phone text setting: names (3 at most), kinds, or counts. It runs with nudges off. A tap opens Alerts after unlock.
+- Data: `nudges.due: { key: { snooze, ack } }` (1000 at most), `nudges.settings.due: { on, areas: { id: { on, lead } } }`. Keys are an area tag and an id; no text.
 
 ### Later (Release C, not in 2.7.0)
 Adaptive timing, wording chosen by what the owner responds to, and an optional focus room. Then the same patterns in Resume Engine, the people engine and ChannelVu, one at a time.

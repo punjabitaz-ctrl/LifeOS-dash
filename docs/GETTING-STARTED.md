@@ -9,7 +9,8 @@ The app also has a tour of the screens (the getting started guide). It starts by
 3. Turn on persistent storage and make the first backup, from Settings. See [FIRST-RUN.md](FIRST-RUN.md).
 4. Install on phone and PC from the browser menu. See [FIRST-RUN.md](FIRST-RUN.md).
 5. Set up Drive sync. See [SYNC-SETUP.md](SYNC-SETUP.md).
-6. Set up the private vault. When it is created, a prompt offers its own recovery key ("Turn on now" or "Later"). See [RECOVERY.md](RECOVERY.md).
-7. Set up your own AI, or use none. See [AI-SETUP.md](AI-SETUP.md).
-8. Enter the first records in each area. Enter them by hand first; where an area has a CSV import, it is on that area's screen.
-9. Do the weekly review from the Review screen.
+6. Turn on alerts on your phone. The alert server is set up once (see [deploy/push/README.md](../deploy/push/README.md)); then, on the phone, Settings, Nudges, Phone alerts. Settings, Due-date alerts picks which dates alert and how many days ahead.
+7. Set up the private vault. When it is created, a prompt offers its own recovery key ("Turn on now" or "Later"). See [RECOVERY.md](RECOVERY.md).
+8. Set up your own AI, or use none. See [AI-SETUP.md](AI-SETUP.md).
+9. Enter the first records in each area. Enter them by hand first; where an area has a CSV import, it is on that area's screen.
+10. Do the weekly review from the Review screen.

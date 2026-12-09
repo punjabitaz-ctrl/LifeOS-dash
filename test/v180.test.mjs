@@ -412,6 +412,6 @@ test('first run: the checklist prompts for the main key (Turn on now, Later), th
   assert.ok(!/\u2014/.test(src('src/ui/guide-ui.js')) && !/innerHTML|localStorage|eval\(/.test(g));
   const doc = src('docs/GETTING-STARTED.md'); assert.ok(!/\u2014/.test(doc));
   for (const d of ['FIRST-RUN.md', 'SYNC-SETUP.md', 'AI-SETUP.md', 'RECOVERY.md']) assert.ok(doc.includes(d), d);
-  assert.equal((doc.match(/^\d+\. /gm) || []).length, 9);
+  assert.equal((doc.match(/^\d+\. /gm) || []).length, 10);
   assert.ok(src('build.mjs').includes("'src/ui/guide-ui.js'"));
 });
