@@ -1,10 +1,10 @@
-# Phone alerts (v2.7.0): setting up the push service
+# Phone alerts: setting up the push service
 
 LifeOS can put alerts on your phone even while LifeOS is closed or locked: nudges at your nudge windows, one line a day for dates that
 need you (bills, renewals, tax dates, invoices and the rest), and an evening line for daily checks left. A browser cannot schedule an alert
 by itself, so that needs one small Worker of your own, `push-hub`. It is built so Ppl, Wellness, Resume Engine and Lead Engine can use the
-same Worker later ("Another app" below). Today it serves LifeOS only, on `dashboard.tazabbas.com/push/*`, behind the same Access
-application as LifeOS at that address.
+same Worker. It serves LifeOS, Wellness, Ppl and Resume Engine, each on its own address's `/push/*`, behind that app's own Access
+application. Lead Engine runs on your PC and uses Windows alerts instead.
 
 What it keeps, and nothing else:
 - For each app, its own list of phones (four per app, or the number set for that app in `DEVICES`, up to 25; Resume Engine is set to 12 for its testers): the push address the browser gave, up to 21 alert times in the next 8 days, and when the app last updated it. A phone left with no times for 8 days makes room for a new one.
@@ -19,47 +19,55 @@ Cost: Durable Objects on the SQLite backend are part of the Workers Free plan. L
 daily limits.
 
 ## Before you start
-- LifeOS 2.7.0 runs at `https://dashboard.tazabbas.com` behind its Access application (docs/RUNBOOK.md, "LifeOS at dashboard.tazabbas.com").
-- That Access application has the domain `dashboard.tazabbas.com` with no path, so it also covers `/push/*`.
-- Node 18 or later on your computer, and this repository checked out on the branch under test.
+- Node 18 or later on your PC (https://nodejs.org, the LTS), and this repository on your PC.
+- Each app you want alerts for is live at its address behind its own Access application, whose domain is the address with no path, so it also covers `/push/*`:
+  - LifeOS at `dashboard.tazabbas.com` (needed; the other apps share its Worker).
+  - Wellness at `wellness.tazabbas.com`, Ppl at `ppl.tazabbas.com` (Ppl 0.7.0 uploaded), Resume Engine at its address once it has one.
+- From Cloudflare Zero Trust (menu names may differ a little):
+  - The team name: Settings. Your team domain is `<team>.cloudflareaccess.com`; the team name is the part before the first dot.
+  - For each app, its Access application's audience (AUD) tag: Access, Applications, the app, Overview (or Configure). 64 letters and digits.
 
-## Steps (about 15 minutes, all yours)
-1. **Find two values in Cloudflare.** Menu names may differ a little in your dashboard.
-   - The team name: Zero Trust, Settings. Your team domain is `<team>.cloudflareaccess.com`; the team name is the part before the first dot.
-   - The application audience (AUD) tag: Zero Trust, Access, Applications, the LifeOS application, Configure (or Overview). It is 64 letters and digits.
-2. **Make the alert keys on your computer**, in the repository folder:
-   ```
-   node deploy/push/vapid-keys.mjs
-   ```
-   It prints two values, VAPID_PUBLIC and VAPID_PRIVATE_JWK. It sends nothing and saves nothing. Keep the private one out of chats, mail and the repository. Every app uses this one pair.
-3. **Sign in to Cloudflare from the terminal**, if you have not before. It opens your browser for you to sign in:
-   ```
-   npx wrangler login
-   ```
-4. **Deploy the Worker.** Until step 5 is done it answers every request with "not set up", so nothing is open in between.
-   ```
-   npx wrangler deploy --config deploy/push/wrangler.jsonc
-   ```
-5. **Store the four secrets.** Each command asks you to paste one value:
+## One command (about 5 minutes)
+On Windows, double-click **`deploy/push/Set up phone alerts.bat`**. Or, in a terminal in the repository folder:
+```
+node deploy/push/setup.mjs
+```
+It asks for the team name, then each app's AUD tag (and Resume Engine's address). Leave an app's tag empty to skip it; run the command
+again later to add it. Then, by itself:
+1. Signs you in to Cloudflare if this PC is not signed in yet (your browser opens; come back when it says you are signed in).
+2. Makes the alert keys on your PC, the first time only. A rerun keeps the stored keys, so phones stay signed up.
+3. Deploys `push-hub` with a route and an app entry for each app you gave a tag. Resume Engine gets 12 phones, the others 4.
+4. Stores the secrets: `ACCESS_TEAM`, one AUD per app (`ACCESS_AUD` for LifeOS, `ACCESS_AUD_WELLNESS`, `ACCESS_AUD_PPL`,
+   `ACCESS_AUD_RESUME`) and the two keys. They go straight to Cloudflare; none is shown or saved, except the public key on screen.
+5. Checks each app's `https://<address>/push/key` without signing in. Each must ask for the Access sign-in; it tells you if one does not.
+
+`node deploy/push/setup.mjs --dry-run` shows every step and changes nothing. `--new-keys` replaces the alert keys (every phone then turns
+alerts on again, in every app). The only file it writes is `deploy/push/wrangler.setup.jsonc` (routes and app names, no secrets), which
+git ignores.
+
+Then on the Android phone, for each app:
+1. Open the app's address in Chrome and sign in to Access. Install it if you have not (Chrome menu, Install app), then open it from the home screen.
+2. Turn on phone alerts. LifeOS: unlock, then Settings, Nudges, Phone alerts. The other apps: their alert settings (each app's getting started guide shows where).
+3. Tap Turn on, then Allow, then send a test alert. It should show within a few seconds.
+
+If no alert arrives:
+- Check that Android allows notifications for the installed app.
+- Check that battery saving does not restrict Chrome.
+- If the command said an address answered without a sign-in, fix that app's Access application (domain with no path) and run it again.
+
+## By hand (only if the command cannot run)
+The same steps, for LifeOS only. To add the other apps by hand, see "Another app" below.
+1. Make the alert keys: `node deploy/push/vapid-keys.mjs`. It prints VAPID_PUBLIC and VAPID_PRIVATE_JWK and saves nothing. Keep the private one out of chats, mail and the repository.
+2. Sign in: `npx wrangler login`.
+3. Deploy (until step 4 is done it answers every request with "not set up"): `npx wrangler deploy --config deploy/push/wrangler.jsonc`
+4. Store the four secrets; each command asks you to paste one value:
    ```
    npx wrangler secret put ACCESS_TEAM --config deploy/push/wrangler.jsonc
    npx wrangler secret put ACCESS_AUD --config deploy/push/wrangler.jsonc
    npx wrangler secret put VAPID_PUBLIC --config deploy/push/wrangler.jsonc
    npx wrangler secret put VAPID_PRIVATE_JWK --config deploy/push/wrangler.jsonc
    ```
-6. **Check it.**
-   - Open `https://dashboard.tazabbas.com/push/key` in a private window. The Access sign-in must show first.
-   - After you sign in, the page shows `{"key":"..."}` with the same value as VAPID_PUBLIC.
-   - If it shows the key without a sign-in, delete the Worker (`npx wrangler delete --config deploy/push/wrangler.jsonc`) and check the Access application's domain before trying again.
-7. **On the Android phone:**
-   1. Open `https://dashboard.tazabbas.com` in Chrome and sign in to Access.
-   2. Install the app if you have not (Chrome menu, Install app), then open it from the home screen.
-   3. Unlock LifeOS, then go to Settings, Nudges, Phone alerts. (The getting started guide has the same step.)
-   4. Tap "Turn on phone alerts on this device", then Allow.
-   5. Tap "Send a test alert". It should show within a few seconds.
-8. **If no alert arrives:**
-   - Check that Android allows notifications for the installed LifeOS app.
-   - Check that battery saving does not restrict Chrome.
+5. Open `https://dashboard.tazabbas.com/push/key` in a private window. The Access sign-in must show first. If it shows the key without a sign-in, delete the Worker (`npx wrangler delete --config deploy/push/wrangler.jsonc`) and check the Access application's domain.
 
 ## Good to know
 - What an alert shows follows Settings, Nudges, "How much the alert shows":
@@ -75,15 +83,15 @@ daily limits.
   - Or: Erase on this device.
   - The server forgets that phone either way.
 - To stop them everywhere, delete the Worker: `npx wrangler delete --config deploy/push/wrangler.jsonc`.
-- New keys (step 2 again) mean every phone has to turn alerts on again, in every app.
+- New keys (`--new-keys`, or `vapid-keys.mjs` by hand) mean every phone has to turn alerts on again, in every app.
 
 ## Another app (Ppl, Wellness, Resume Engine, Lead Engine)
 The Worker already keeps each app apart: its own phones, its own Access audience, its own alarm. Adding an app is a change here plus the
 app's own client code.
 
 Already listed (9 Dec 2026): Ppl (`ppl.tazabbas.com`, id `ppl`) and Wellness (`wellness.tazabbas.com`, id `wellness`) have their routes and
-`APPS` entries in `wrangler.jsonc`. Each still needs its own secret, `ACCESS_AUD_PPL` or `ACCESS_AUD_WELLNESS` (step 2 below), then a deploy.
-Resume Engine (id `resume`) waits for its address. Each app can have 4 phones unless `vars.DEVICES` in `wrangler.jsonc` gives it its own number (1 to 25); Resume Engine is set to 12, for Taz and the testers. A phone that has had no alerts scheduled for 8 days still makes room for a new one.
+`APPS` entries in `wrangler.jsonc`. Resume Engine (id `resume`) is in the setup command, which asks for its address. The command covers all
+four apps; the steps below are only for a new app or for doing it by hand. Each app can have 4 phones unless `vars.DEVICES` in `wrangler.jsonc` gives it its own number (1 to 25); Resume Engine is set to 12, for Taz and the testers. A phone that has had no alerts scheduled for 8 days still makes room for a new one.
 
 In this folder (example for Ppl at `ppl.tazabbas.com`; use the app's real address and a short lower-case id):
 1. In `wrangler.jsonc`, add a route `{ "pattern": "ppl.tazabbas.com/push/*", "zone_name": "tazabbas.com" }` and add `"ppl.tazabbas.com": "ppl"` to `vars.APPS`.
