@@ -164,7 +164,7 @@ test('"Never the name" keeps every name off the phone, and private items never b
   const box = kv().get('outbox');
   assert.ok(box.length > 0);
   for (const e of box) { assert.equal(e.title, 'LifeOS'); assert.ok(!/Channel tool|Lead tool/.test(e.body + e.step), e.body); assert.equal(e.step, '', 'and no first step, even with the step shown elsewhere'); }
-  assert.ok(box.every((e) => e.ref === 'progress:' + w.a.id || e.ref === 'progress:' + w.b.id));
+  assert.ok(box.every((e) => e.ref === 'progress:' + w.a.id || e.ref === 'progress:' + w.b.id || (e.ref === 'due:day' && e.due === true)));
   await P.setUp(PASS + '-private');
   await P.moveIn('progress', w.a.id);
   await L.pushUI.refresh(c);

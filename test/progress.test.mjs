@@ -307,7 +307,7 @@ test('adversarial text: every marker in a project is typed text that search find
 
 test('wiring: the build, the private vault list, the tour step and plain words without dashes in the new copy', () => {
   const ui = src('src/ui/app.js'), core = src('src/core/progress.js'), build = src('build.mjs'), tour = src('src/ui/guide-ui.js');
-  assert.match(build, /'overview', 'progress', 'nudges', 'goals'/);
+  assert.match(build, /'overview', 'progress', 'nudges', 'reminders', 'goals'/);
   assert.ok(P.COLLECTIONS.includes('progress'));
   assert.ok(/name: 'progress', key: 'progress'/.test(tour));
   // nothing is fetched: the update arrives only by paste or file

@@ -38,7 +38,7 @@
     payees: 'payees', invoices: 'invoices', trips: 'trips', taxPayments: 'tax payments', taxYears: 'tax years', clients: 'clients', shows: 'shows', episodes: 'episodes',
     platformStats: 'platform numbers', sites: 'sites', siteTraffic: 'site traffic', habits: 'daily checks', habitLog: 'daily check ticks', meals: 'saved meals', mealLog: 'logged meals',
     countryTax: 'country tax amounts', countryTaxYears: 'country tax years', progress: 'progress projects', memory: 'review memory', settings: 'settings', cycle: 'training cycle',
-    priv: 'private vault', records: 'private records', wellbeing: 'wellbeing check-ins', notes: 'private notes', links: 'private links',
+    priv: 'private vault', records: 'private records', wellbeing: 'wellbeing check-ins', notes: 'private notes', links: 'private links', nudges: 'nudges and alerts',
   };
   const label = (top) => LABELS[top] || top;
 

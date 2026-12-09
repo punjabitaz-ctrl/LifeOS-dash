@@ -4,7 +4,7 @@
   // The browser's back button then moves between views, closes the open dialog, and never reaches a view while the app is locked.
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DOMAINS = ['money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing'];
-  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries', 'progress'];
+  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries', 'progress', 'alerts'];
   // v2.6.0 (owner request, 5 Dec 2026): the areas sit in three groups, Live, Work and People. Overview and Notes come first, the tools last.
   // The owner placed personal Money, Learning and Goals under Live and the LLC's Business under Work; People covers relationships, podcast
   // guests and work contacts. Podcast guests and Work contacts are two views of the same people records ('v:guests', 'v:contacts').

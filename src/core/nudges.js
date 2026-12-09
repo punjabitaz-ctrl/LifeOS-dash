@@ -154,7 +154,9 @@
   const PLAN_FIELDS = Object.freeze(['firstStep', 'cue', 'planAt', 'leftOff', 'nickname', 'finish']);
   const hasPlan = (x) => !!x && PLAN_FIELDS.some((k) => x[k] !== undefined);
 
-  const defaultSettings = () => ({ on: true, game: true, badge: true, quietFrom: '23:00', quietTo: '06:00', windows: JSON.parse(JSON.stringify(DEFAULT_WINDOWS)), phone: { on: false, perDay: WINDOWS_PER_DAY, text: 'name', step: true } });
+  // due: the due-date alert settings (reminders.js), kept beside the nudge settings so the phone setup, quiet hours and windows serve both.
+  const dueDefaults = () => (L.reminders ? L.reminders.defaultSettings() : undefined);
+  const defaultSettings = () => Object.assign({ on: true, game: true, badge: true, quietFrom: '23:00', quietTo: '06:00', windows: JSON.parse(JSON.stringify(DEFAULT_WINDOWS)), phone: { on: false, perDay: WINDOWS_PER_DAY, text: 'name', step: true } }, L.reminders ? { due: dueDefaults() } : {});
   const defaultState = () => ({ startedOn: '', settings: defaultSettings(), items: {}, sessions: [], log: [], game: { points: 0, weeks: [], tokens: 0, covered: [] } });
   function cleanHm(v, name) { if (typeof v !== 'string' || !HM_RE.test(v)) V().fail(name); return v; }
   function cleanWindows(w) {
@@ -178,6 +180,7 @@
       windows: cleanWindows(x.windows),
       phone: { on: V().bool(p.on, 'phone alerts on', false), perDay: p.perDay === undefined ? WINDOWS_PER_DAY : V().num(p.perDay, 1, WINDOWS_PER_DAY, 'phone alerts a day', true),
         text: p.text === undefined ? 'name' : V().oneOf(p.text, TEXT_CAPS, 'phone text'), step: V().bool(p.step, 'first step on the phone', true) },
+      ...(L.reminders ? { due: L.reminders.cleanSettings(x.due) } : {}),
     };
   }
   function cleanRef(v, name) { if (typeof v !== 'string' || !REF_RE.test(v)) V().fail(name); return v; }
@@ -232,6 +235,8 @@
       startedOn: given(x.startedOn) ? V().date(x.startedOn, 'nudges start date') : '', settings: cleanSettings(x.settings), items: cleanItemRecs(x.items),
       sessions: cleanSessions(x.sessions), log: cleanLog(x.log), game: cleanGame(x.game),
     };
+    // v2.7.0 due-date alerts: per-item snoozes and "got it" marks (reminders.js).
+    if (L.reminders && x.due !== undefined) o.due = L.reminders.cleanRecs(x.due);
     if (x.timer !== undefined && x.timer !== null) o.timer = cleanTimer(x.timer);
     return o;
   }
@@ -737,9 +742,12 @@
   // quiet hours, plus an if-then plan time, at most perDay a day and one per item a day, up to 20 in all. Each entry holds the text the
   // phone shows (capped by the owner's setting), the first step when the owner allows it, and the item's id; never a private item.
   // A follow-up that only asks for a date stays in the app.
-  function outbox(state, now0) {
+  // v2.7.0 due-date alerts: on any day where a date alerts (reminders.js), the first free window carries one alert for all of them
+  // (ref 'due:day', due: true) and counts toward the day's cap. That works even with nudges off.
+  function outbox(state, now0, opts) {
     const now = nowOf(now0), st = settingsOf(state), out = [];
-    if (st.on === false) return out;
+    const dueOn = !!L.reminders && !(st.due && st.due.on === false);
+    if (st.on === false && !dueOn) return out;
     // "Never the name" keeps every alert to a general line, so it hides the owner's first step too.
     const per = st.phone && st.phone.perDay ? st.phone.perDay : WINDOWS_PER_DAY, step = !(st.phone && (st.phone.step === false || st.phone.text === 'generic'));
     for (let k = 0; k < OUTBOX_DAYS && out.length < OUTBOX_CAP; k++) {
@@ -751,15 +759,27 @@
       }
       slots.sort((a, b) => (b.cue - a.cue) || a.min - b.min);
       let sent = 0;
-      for (const sl of slots) {
+      if (dueOn) {
+        const sl = slots.filter((x) => !x.cue && !quiet(st, x.min) && !(k === 0 && x.min <= now.min)).sort((a, b) => a.min - b.min)[0];
+        const dg = sl && out.length < OUTBOX_CAP ? L.reminders.digest(state, date, st.phone && st.phone.text, opts) : null;
+        if (dg) { sl.used = true; sent++; out.push({ at: localMs(date, sl.min), ref: 'due:day', due: true, level: 0, title: dg.title, body: dg.body, step: '', min: DEFAULT_MIN, count: dg.count }); }
+      }
+      if (st.on !== false) for (const sl of slots) {
+        if (sl.used) continue;
         if (sent >= per || out.length >= OUTBOX_CAP) break;
         if (quiet(st, sl.min) || (k === 0 && sl.min <= now.min)) continue;
         const cs = candidates(state, { date, min: sl.min }).filter((c) => !c.ask && !used.has(c.ref) && (!sl.cue || c.ref === sl.ref));
         const c = cs[0];
         if (!c) continue;
-        used.add(c.ref); sent++;
+        used.add(c.ref); sent++; sl.used = true;
         const t = phoneText(c, st, date);
         out.push({ at: localMs(date, sl.min), ref: c.ref, level: c.level, title: t.title, body: t.body, step: step && c.step ? c.step : '', min: DEFAULT_MIN });
+      }
+      // Daily checks left: one line at the last window from 5 pm that no nudge took.
+      if (dueOn) {
+        const ev = slots.filter((x) => !x.cue && !x.used && x.min >= L.reminders.EVENING && !quiet(st, x.min) && !(k === 0 && x.min <= now.min)).sort((a, b) => b.min - a.min)[0];
+        const ck = ev && sent < per && out.length < OUTBOX_CAP ? L.reminders.checksLine(state, date, st.phone && st.phone.text) : null;
+        if (ck) { ev.used = true; sent++; out.push({ at: localMs(date, ev.min), ref: 'due:checks', due: true, level: 0, title: ck.title, body: ck.body, step: '', min: DEFAULT_MIN, count: ck.count }); }
       }
     }
     return out.sort((a, b) => a.at - b.at);

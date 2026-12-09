@@ -66,7 +66,7 @@ test('schema 27: default nudges, every older schema migrates to them, and plan f
   assert.equal(S.SCHEMA, 27);
   const d = S.defaultState().nudges;
   assert.deepEqual(d, N.defaultState());
-  assert.deepEqual(d.settings, { on: true, game: true, badge: true, quietFrom: '23:00', quietTo: '06:00', windows: N.DEFAULT_WINDOWS, phone: { on: false, perDay: 3, text: 'name', step: true } });
+  assert.deepEqual(d.settings, { on: true, game: true, badge: true, quietFrom: '23:00', quietTo: '06:00', windows: N.DEFAULT_WINDOWS, phone: { on: false, perDay: 3, text: 'name', step: true }, due: L.reminders.defaultSettings() });
   assert.deepEqual(d.settings.windows.mon, ['07:15', '12:55', '20:55']);
   assert.deepEqual(d.settings.windows.fri, ['12:55']);
   for (let n = 1; n <= 26; n++) {

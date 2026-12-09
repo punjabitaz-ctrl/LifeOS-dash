@@ -184,7 +184,7 @@
   function badge(c) {
     try {
       if (!navigator.setAppBadge) return;
-      var st = N().settingsOf(c.mainState()), n = st.on !== false && st.badge !== false ? list(c).length : 0;
+      var st = N().settingsOf(c.mainState()), n = st.badge !== false ? (st.on !== false ? list(c).length : 0) + (L.alertsUI ? L.alertsUI.urgent(c) : 0) : 0;
       if (n === lastBadge) return;
       lastBadge = n;
       (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {});

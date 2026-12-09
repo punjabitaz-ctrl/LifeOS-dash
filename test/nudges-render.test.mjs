@@ -151,7 +151,7 @@ test('the weekly review step lists today\'s decisions with their buttons and the
 test('wiring: the build carries the screens, the Overview shows the card first, the review numbers follow, and the calendar offers alarms', () => {
   const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
   assert.match(readFileSync(new URL('../build.mjs', import.meta.url), 'utf8'), /optional\('src\/ui\/nudges-ui\.js'\)/);
-  assert.match(app, /L\.nudgesUI \? L\.nudgesUI\.card\(nudgeCtx\(\)\) : null,\n\s+reviewDueCard\(mainState\(\), t\),/);
+  assert.match(app, /L\.nudgesUI \? L\.nudgesUI\.card\(nudgeCtx\(\)\) : null,\n\s+L\.alertsUI \? L\.alertsUI\.card\(nudgeCtx\(\)\) : null,\n\s+reviewDueCard\(mainState\(\), t\),/);
   assert.match(app, /L\.nudgesUI\.reviewStep\(nudgeCtx\(\), 9\)/);
   assert.match(app, /id: 'cal-nudges'/);
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|fetch\(/.test(readFileSync(new URL('../src/ui/nudges-ui.js', import.meta.url), 'utf8')), 'no HTML strings and no network in the nudge screens');

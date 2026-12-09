@@ -240,7 +240,7 @@
   function areaOf() {
     if (!L.store.isUnlocked() || view.name === 'lock') return 'lock';
     if (view.name === 'domain') return L.ops.AREAS.indexOf(view.domain) >= 0 ? view.domain : 'app';
-    var a = { dashboard: 'dashboard', notes: 'notes', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets', progress: 'work' }[view.name];
+    var a = { dashboard: 'dashboard', notes: 'notes', alerts: 'dashboard', review: 'review', memory: 'memory', settings: 'settings', private: 'private', archive: 'archive', business: 'business', print: 'business', clients: 'business', podcasts: 'business', websites: 'business', countries: 'assets', progress: 'work' }[view.name];
     return a || 'app';
   }
   function show(name, extra) {
@@ -385,7 +385,7 @@
     root.replaceChildren();
     noticeEl = h('div', { class: 'notice' + (notice ? ' ' + notice.kind : ''), role: 'status', 'aria-live': 'polite', text: notice ? notice.text : '' });
     // v2.7.0: an alert tapped while LifeOS is locked opens the lock-free Start screen (push-ui.js); it reads nothing from the vault.
-    if ((!L.store.isUnlocked() || view.name === 'lock') && nudgeOpen && L.pushUI) { if (L.guideUI) L.guideUI.onLock(); root.appendChild(h('div', null, noticeEl, L.pushUI.startScreen(nudgeCtx(), nudgeOpen, function () { nudgeOpen = null; notice = null; render(); }))); return; }
+    if ((!L.store.isUnlocked() || view.name === 'lock') && nudgeOpen && !nudgeOpen.alerts && L.pushUI) { if (L.guideUI) L.guideUI.onLock(); root.appendChild(h('div', null, noticeEl, L.pushUI.startScreen(nudgeCtx(), nudgeOpen, function () { nudgeOpen = null; notice = null; render(); }))); return; }
     if (!L.store.isUnlocked() || view.name === 'lock') { if (L.guideUI) L.guideUI.onLock(); root.appendChild(lockScreen()); if (L.syncUI && L.syncUI.onLock && vaultExists) L.syncUI.onLock(); return; }
     var s = st();
     var body;
@@ -403,6 +403,7 @@
         : view.name === 'websites' ? websitesScreen(s)
         : view.name === 'countries' ? countriesScreen(s)
         : view.name === 'progress' ? progressScreen(s)
+        : view.name === 'alerts' && L.alertsUI ? L.alertsUI.screen(nudgeCtx())
         : view.name === 'print' ? printScreen(s)
         : dashScreen(s);
     } catch (e) { L.ops.record('RENDER_ERROR'); body = h('p', { text: friendly(e) }); }
@@ -495,7 +496,7 @@
   function screenMark() {
     var colls = null;
     if (view.name === 'domain') { if (view.domain === 'wellbeing') return null; colls = view.jobs ? ['pipeline', 'people', 'contacts'] : DOMAIN_COLLS[view.domain]; }
-    else if (view.name === 'dashboard' || view.name === 'notes' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
+    else if (view.name === 'dashboard' || view.name === 'alerts' || view.name === 'notes' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
     else if (view.name === 'clients' || view.name === 'podcasts' || view.name === 'websites' || view.name === 'countries' || view.name === 'progress') return null; // these screens place their own lock markers
     var m = lockMark(colls === undefined ? null : colls);
     return m ? h('p', { class: 'small mut lockrow' }, m, ' Some private items are hidden.') : null;
@@ -752,10 +753,13 @@
     }, function () { go('dashboard'); });
   }
   function afterUnlock() {
+    // v2.7.0: a due-date alert tapped while locked opens Alerts once LifeOS is unlocked.
+    var toAlerts = !!(nudgeOpen && nudgeOpen.alerts && L.alertsUI);
     nudgeOpen = null;
+    if (toAlerts) { try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search); } catch (e) { /* the address stays */ } }
     notice = null; csvPending = null; ai = null; lockRecover = false;
     resetIdle(true);
-    view = { name: 'dashboard' };
+    view = { name: toAlerts ? 'alerts' : 'dashboard' };
     hist.start();
     render();
     if (L.syncUI) L.syncUI.afterUnlock(syncCtx());
@@ -967,6 +971,7 @@
     return h('div', null, h('div', { class: 'row sp pagehead ov-hero' }, h('div', { class: 'ov-head' }, h('h1', { text: 'Overview' }), h('p', { class: 'mut small', id: 'ov-date', text: longDate(t) })),
       h('div', { class: 'row' }, btn('Log study', function () { studyDialog(''); }, 'qa-btn', { id: 'quick-study' }), btn('Add activity', function () { go('domain', { domain: 'activities', open: 'act-add' }); }, 'qa-btn', { id: 'quick-activity' }), btn('Quick add', quickAdd, 'pri qa-btn', { id: 'quick-add' }), btn('Choose what shows', function () { overviewPicker(w); }, 'qa-btn', { id: 'ov-pick' }), btn(dashEdit ? 'Done' : 'Arrange', function () { dashEdit = !dashEdit; render(); }, 'qa-btn', { id: 'dash-customize' }))),
       L.nudgesUI ? L.nudgesUI.card(nudgeCtx()) : null,
+      L.alertsUI ? L.alertsUI.card(nudgeCtx()) : null,
       reviewDueCard(mainState(), t),
       setupCard(mainState()),
       L.archiveUI ? L.archiveUI.proposal(archCtx()) : null,
@@ -5110,6 +5115,7 @@
 
     // storage, reminders, verify and diagnostics (v1.3.0)
     out.push(safetySettings(mainState()));
+    if (L.alertsUI) out.push(L.alertsUI.settingsCard(nudgeCtx()));
     if (L.nudgesUI) out.push(L.nudgesUI.settingsCard(nudgeCtx()));
     out.push(calendarCard());
 
@@ -6480,7 +6486,7 @@
   function boot() {
     if (L.pushUI) {
       nudgeOpen = L.pushUI.fromHash(window.location.hash);
-      L.pushUI.listen(function (o) { if (L.store.isUnlocked()) nudgeFromAlert(o); else { nudgeOpen = o; if (!locking && !dlgEl) render(); } });
+      L.pushUI.listen(function (o) { if (L.store.isUnlocked()) { if (o.alerts) go('alerts'); else nudgeFromAlert(o); } else { nudgeOpen = o; if (!locking && !dlgEl) render(); } });
     }
     if (L.clients) L.clients.registerGlance();
     if (L.learning) L.learning.registerGlance();

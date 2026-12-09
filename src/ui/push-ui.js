@@ -189,7 +189,9 @@
   }
 
   // ---- the lock-free Start screen, opened from an alert (#nudge=<id>, with &go=1 for the Start button) ----
+  // #alerts (a due-date alert) asks for the Alerts screen after unlock; it carries nothing else.
   function fromHash(hash) {
+    if (String(hash || '') === '#alerts') return { alerts: true };
     var m = /^#nudge=([a-z0-9]{4,24})(&go=1)?$/.exec(String(hash || ''));
     return m ? { id: m[1], go: !!m[2] } : null;
   }
@@ -251,6 +253,7 @@
       if (!navigator.serviceWorker || !navigator.serviceWorker.addEventListener) return;
       navigator.serviceWorker.addEventListener('message', function (ev) {
         var m = ev && ev.data;
+        if (m && m.type === 'lifeos-alerts') { onOpen({ alerts: true }); return; }
         if (!m || m.type !== 'lifeos-nudge' || typeof m.id !== 'string' || !ID_RE.test(m.id)) return;
         onOpen({ id: m.id, go: m.go === true });
       });

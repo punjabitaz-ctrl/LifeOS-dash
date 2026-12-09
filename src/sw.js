@@ -111,8 +111,9 @@ self.addEventListener('push', function (ev) {
     var title = e && typeof e.title === 'string' ? e.title.slice(0, 80) : 'LifeOS';
     var body = e && typeof e.body === 'string' ? e.body.slice(0, 160) : 'A next step is waiting in LifeOS.';
     if (e && e.step) body += '\nFirst step: ' + String(e.step).slice(0, 120);
-    var real = !!(e && !e.test && e.ref);
-    var opts = { body: body, tag: 'lifeos-nudge', renotify: true, data: { id: e ? e.id : '', ref: real ? e.ref : '' }, actions: real ? [{ action: 'start', title: 'Start ' + (e.min || 10) + ' min' }, { action: 'snooze', title: 'Tomorrow' }] : [] };
+    // A due-date alert (due: true) bundles the day's dates: no Start or Tomorrow buttons, its own tag, and a tap opens the Alerts screen.
+    var dates = !!(e && e.due === true), real = !!(e && !e.test && e.ref && !dates);
+    var opts = { body: body, tag: dates ? 'lifeos-dates' : 'lifeos-nudge', renotify: true, data: dates ? { id: e.id, ref: '', due: true } : { id: e ? e.id : '', ref: real ? e.ref : '' }, actions: real ? [{ action: 'start', title: 'Start ' + (e.min || 10) + ' min' }, { action: 'snooze', title: 'Tomorrow' }] : [] };
     if (ICON) opts.icon = abs(ICON);
     return nset('shown', shown.concat(p.ids).slice(-100))
       .then(function () { return real ? ninbox({ type: 'shown', ref: e.ref, at: now, level: e.level }) : null; })
@@ -126,10 +127,10 @@ self.addEventListener('notificationclick', function (ev) {
     if (id && d.ref) ev.waitUntil(ninbox({ type: 'snooze', ref: d.ref, at: Date.now() }));
     return;
   }
-  var go = act === 'start';
+  var go = act === 'start', dates = d.due === true;
   ev.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     var mine = cs.filter(function (c) { try { return new URL(c.url).origin === ORIGIN; } catch (x) { return false; } })[0];
-    if (mine) { mine.postMessage({ type: 'lifeos-nudge', id: id, go: go }); return mine.focus(); }
-    return self.clients.openWindow(abs(PAGE) + (id ? '#nudge=' + id + (go ? '&go=1' : '') : ''));
+    if (mine) { mine.postMessage(dates ? { type: 'lifeos-alerts' } : { type: 'lifeos-nudge', id: id, go: go }); return mine.focus(); }
+    return self.clients.openWindow(abs(PAGE) + (dates ? '#alerts' : id ? '#nudge=' + id + (go ? '&go=1' : '') : ''));
   }));
 });
