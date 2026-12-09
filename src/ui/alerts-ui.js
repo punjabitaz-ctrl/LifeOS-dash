@@ -95,7 +95,7 @@
       });
     } },
       h('h2', { text: 'Due-date alerts' }),
-      h('p', { class: 'mut small', text: 'Bills, renewals, documents, tax dates, certifications, home and vehicle tasks, invoices, exams, plans, goals, client check-ins, daily checks, backups and the weekly review. A date shows in Alerts from its heads-up day and alerts that day, the day before, on the day, then 1, 3 and 7 days after and once a week until it is dealt with. On the phone, all of a day\'s dates come as one alert at your first nudge window, never in quiet hours. Private vault items never alert.' }),
+      h('p', { class: 'mut small', text: 'Bills, renewals, documents, tax dates, certifications, home and vehicle tasks, invoices, exams, plans, goals, client check-ins, daily checks, backups and the weekly review. A date shows in Alerts from its heads-up day and alerts that day, the day before, on the day, then 1, 3 and 7 days after and once a week until it is dealt with. On the phone, all of a day\'s dates come as one alert at your first nudge window, never in quiet hours. What that alert names follows Nudges, Phone alerts: with "The name at the decision level" it names up to three items, with the kind setting it says only what kinds they are, and with "Never the name" it gives counts only. Private vault items never alert.' }),
       h('label', { class: 'field check' }, on, ' Due-date alerts on'),
       h('div', { class: 'al-areas' }, rows),
       h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'dus-save', text: 'Save alert settings' }), c.btn('Open Alerts', function () { c.go('alerts'); }, '', { id: 'dus-open' })));

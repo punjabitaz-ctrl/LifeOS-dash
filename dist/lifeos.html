@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKECNSfy1svqz0Y3YQ7s0zzkkLGyVbHq1EavWWQKf8k='; style-src 'sha256-OuBkXoOrGTINriF+Os+lFktjwqXwDlJQDdvdD5sMh7M='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i9wIsQ6WFgMiGwDeVQHAmA51pl2smtAOGDbLX7TxUwI='; style-src 'sha256-OuBkXoOrGTINriF+Os+lFktjwqXwDlJQDdvdD5sMh7M='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25102,7 +25102,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       });
     } },
       h('h2', { text: 'Due-date alerts' }),
-      h('p', { class: 'mut small', text: 'Bills, renewals, documents, tax dates, certifications, home and vehicle tasks, invoices, exams, plans, goals, client check-ins, daily checks, backups and the weekly review. A date shows in Alerts from its heads-up day and alerts that day, the day before, on the day, then 1, 3 and 7 days after and once a week until it is dealt with. On the phone, all of a day\'s dates come as one alert at your first nudge window, never in quiet hours. Private vault items never alert.' }),
+      h('p', { class: 'mut small', text: 'Bills, renewals, documents, tax dates, certifications, home and vehicle tasks, invoices, exams, plans, goals, client check-ins, daily checks, backups and the weekly review. A date shows in Alerts from its heads-up day and alerts that day, the day before, on the day, then 1, 3 and 7 days after and once a week until it is dealt with. On the phone, all of a day\'s dates come as one alert at your first nudge window, never in quiet hours. What that alert names follows Nudges, Phone alerts: with "The name at the decision level" it names up to three items, with the kind setting it says only what kinds they are, and with "Never the name" it gives counts only. Private vault items never alert.' }),
       h('label', { class: 'field check' }, on, ' Due-date alerts on'),
       h('div', { class: 'al-areas' }, rows),
       h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'dus-save', text: 'Save alert settings' }), c.btn('Open Alerts', function () { c.go('alerts'); }, '', { id: 'dus-open' })));
