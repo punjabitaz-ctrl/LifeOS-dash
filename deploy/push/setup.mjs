@@ -25,7 +25,7 @@ export const APPS = Object.freeze([
   { id: 'lifeos', name: 'LifeOS', host: 'dashboard.tazabbas.com', secret: 'ACCESS_AUD', required: true },
   { id: 'wellness', name: 'Wellness', host: 'wellness.tazabbas.com', secret: 'ACCESS_AUD_WELLNESS' },
   { id: 'ppl', name: 'Ppl', host: 'ppl.tazabbas.com', secret: 'ACCESS_AUD_PPL' },
-  { id: 'resume', name: 'Resume Engine', host: '', secret: 'ACCESS_AUD_RESUME' },
+  { id: 'resume', name: 'Resume Engine', host: 'jobs.tazabbas.com', secret: 'ACCESS_AUD_RESUME' },
 ]);
 
 export const TEAM_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
@@ -138,13 +138,7 @@ async function main(argv) {
     for (const app of APPS) {
       say('');
       say(app.name + (app.required ? ' (needed)' : ' (optional)'));
-      let host = app.host;
-      if (!host) {
-        const a = await io.ask('  Its address, like resume.tazabbas.com (empty to skip): ');
-        if (a === null || !a.trim()) { say('  Skipped.'); continue; }
-        host = cleanHost(a);
-        if (!host) { say('  That is not an address. Skipped; run this again to add it.'); continue; }
-      }
+      const host = app.host;
       const prompt = '  AUD tag of the Access application for ' + host + (app.required ? ': ' : ' (empty to skip): ');
       if (app.required) { chosen.push({ id: app.id, host, aud: await need(prompt, cleanAud, '64 letters and digits, copied from the application.') }); continue; }
       let aud = '';

@@ -28,7 +28,7 @@ function run(answers, { args = [], env = {} } = {}) {
   return { code: r.status, out: r.stdout + r.stderr, calls };
 }
 const puts = (calls) => Object.fromEntries(calls.filter((c) => c.args[0] === 'secret' && c.args[1] === 'put').map((c) => [c.args[2], c.input]));
-const ALL = ['taz', A('a'), A('b'), A('c'), 'resume.tazabbas.com', A('d')];
+const ALL = ['taz', A('a'), A('b'), A('c'), A('d')];
 
 test('input checks: team, AUD and address', () => {
   assert.equal(S.cleanTeam(' Taz '), 'taz');
@@ -43,6 +43,7 @@ test('input checks: team, AUD and address', () => {
 
 test('the four apps, LifeOS first and needed', () => {
   assert.deepEqual(S.APPS.map((a) => a.id), ['lifeos', 'wellness', 'ppl', 'resume']);
+  assert.deepEqual(S.APPS.map((a) => a.host), ['dashboard.tazabbas.com', 'wellness.tazabbas.com', 'ppl.tazabbas.com', 'jobs.tazabbas.com']);
   assert.equal(S.APPS[0].required, true);
   assert.deepEqual(S.APPS.map((a) => a.secret), ['ACCESS_AUD', 'ACCESS_AUD_WELLNESS', 'ACCESS_AUD_PPL', 'ACCESS_AUD_RESUME']);
 });
@@ -98,7 +99,7 @@ test('first run: all four apps deployed, every secret stored, new keys, Resume E
   const dep = r.calls.find((c) => c.args[0] === 'deploy');
   assert.equal(dep.cwd, join(ROOT, 'deploy/push'));
   const w = JSON.parse(dep.config.replace(/^\s*\/\/.*$/gm, ''));
-  assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'wellness.tazabbas.com': 'wellness', 'ppl.tazabbas.com': 'ppl', 'resume.tazabbas.com': 'resume' });
+  assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'wellness.tazabbas.com': 'wellness', 'ppl.tazabbas.com': 'ppl', 'jobs.tazabbas.com': 'resume' });
   assert.equal(w.routes.length, 4);
   assert.equal(devicesFor({ DEVICES: w.vars.DEVICES }, 'resume'), 12);
   for (const app of ['lifeos', 'wellness', 'ppl']) assert.equal(devicesFor({ DEVICES: w.vars.DEVICES }, app), 4);
@@ -109,7 +110,7 @@ test('first run: all four apps deployed, every secret stored, new keys, Resume E
   // The private key never shows on screen; the public one does.
   assert.ok(!r.out.includes(JSON.parse(p.VAPID_PRIVATE_JWK).d));
   assert.ok(r.out.includes(p.VAPID_PUBLIC));
-  assert.match(r.out, /resume\.tazabbas\.com\/push\/key asks for the Access sign-in/);
+  assert.match(r.out, /jobs\.tazabbas\.com\/push\/key asks for the Access sign-in/);
   assert.ok(!existsSync(S.SETUP_CONFIG));
 });
 

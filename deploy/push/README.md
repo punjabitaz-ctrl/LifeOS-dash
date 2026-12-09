@@ -22,7 +22,7 @@ daily limits.
 - Node 18 or later on your PC (https://nodejs.org, the LTS), and this repository on your PC.
 - Each app you want alerts for is live at its address behind its own Access application, whose domain is the address with no path, so it also covers `/push/*`:
   - LifeOS at `dashboard.tazabbas.com` (needed; the other apps share its Worker).
-  - Wellness at `wellness.tazabbas.com`, Ppl at `ppl.tazabbas.com` (Ppl 0.7.0 uploaded), Resume Engine at its address once it has one.
+  - Wellness at `wellness.tazabbas.com`, Ppl at `ppl.tazabbas.com` (Ppl 0.7.0 uploaded), Resume Engine at `jobs.tazabbas.com`.
 - From Cloudflare Zero Trust (menu names may differ a little):
   - The team name: Settings. Your team domain is `<team>.cloudflareaccess.com`; the team name is the part before the first dot.
   - For each app, its Access application's audience (AUD) tag: Access, Applications, the app, Overview (or Configure). 64 letters and digits.
@@ -32,7 +32,7 @@ On Windows, double-click **`deploy/push/Set up phone alerts.bat`**. Or, in a ter
 ```
 node deploy/push/setup.mjs
 ```
-It asks for the team name, then each app's AUD tag (and Resume Engine's address). Leave an app's tag empty to skip it; run the command
+It asks for the team name, then each app's AUD tag. Leave an app's tag empty to skip it; run the command
 again later to add it. Then, by itself:
 1. Signs you in to Cloudflare if this PC is not signed in yet (your browser opens; come back when it says you are signed in).
 2. Makes the alert keys on your PC, the first time only. A rerun keeps the stored keys, so phones stay signed up.
@@ -90,7 +90,7 @@ The Worker already keeps each app apart: its own phones, its own Access audience
 app's own client code.
 
 Already listed (9 Dec 2026): Ppl (`ppl.tazabbas.com`, id `ppl`) and Wellness (`wellness.tazabbas.com`, id `wellness`) have their routes and
-`APPS` entries in `wrangler.jsonc`. Resume Engine (id `resume`) is in the setup command, which asks for its address. The command covers all
+`APPS` entries in `wrangler.jsonc`. Resume Engine (`jobs.tazabbas.com`, id `resume`) is in the setup command. The command covers all
 four apps; the steps below are only for a new app or for doing it by hand. Each app can have 4 phones unless `vars.DEVICES` in `wrangler.jsonc` gives it its own number (1 to 25); Resume Engine is set to 12, for Taz and the testers. A phone that has had no alerts scheduled for 8 days still makes room for a new one.
 
 In this folder (example for Ppl at `ppl.tazabbas.com`; use the app's real address and a short lower-case id):
