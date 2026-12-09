@@ -79,7 +79,11 @@ daily limits.
 
 ## Another app (Ppl, Wellness, Resume Engine, Lead Engine)
 The Worker already keeps each app apart: its own phones, its own Access audience, its own alarm. Adding an app is a change here plus the
-app's own client code. Nothing below is done yet; it is the plan for each app's own build.
+app's own client code.
+
+Already listed (9 Dec 2026): Ppl (`ppl.tazabbas.com`, id `ppl`) and Wellness (`wellness.tazabbas.com`, id `wellness`) have their routes and
+`APPS` entries in `wrangler.jsonc`. Each still needs its own secret, `ACCESS_AUD_PPL` or `ACCESS_AUD_WELLNESS` (step 2 below), then a deploy.
+Resume Engine (id `resume`) waits for its address. Each app can have at most 4 phones (`MAX_DEVICES` in worker.js).
 
 In this folder (example for Ppl at `ppl.tazabbas.com`; use the app's real address and a short lower-case id):
 1. In `wrangler.jsonc`, add a route `{ "pattern": "ppl.tazabbas.com/push/*", "zone_name": "tazabbas.com" }` and add `"ppl.tazabbas.com": "ppl"` to `vars.APPS`.

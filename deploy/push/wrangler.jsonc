@@ -1,7 +1,8 @@
 // The push service for Taz's apps (v2.7.0, first used by LifeOS). One Worker on each app's own /push/* path; every app keeps the static
 // Worker or Pages site it already has. A Worker on a route runs before the site on the paths it matches, and each app's Cloudflare Access
 // application covers these paths too. Deploy: npx wrangler deploy --config deploy/push/wrangler.jsonc
-// Before the first deploy, set four secrets (deploy/push/README.md): ACCESS_TEAM, ACCESS_AUD, VAPID_PUBLIC, VAPID_PRIVATE_JWK.
+// Before the first deploy, set four secrets (deploy/push/README.md): ACCESS_TEAM, ACCESS_AUD, VAPID_PUBLIC, VAPID_PRIVATE_JWK. Ppl and Wellness
+// (9 Dec 2026) also need ACCESS_AUD_PPL and ACCESS_AUD_WELLNESS; until each is set, that app's /push/* answers "not set up".
 // To add another app later: add its route below, its host and id to APPS, and its own secret ACCESS_AUD_<APP> (README, "Another app").
 {
   "name": "push-hub",
@@ -10,7 +11,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
-    { "pattern": "dashboard.tazabbas.com/push/*", "zone_name": "tazabbas.com" }
+    { "pattern": "dashboard.tazabbas.com/push/*", "zone_name": "tazabbas.com" },
+    { "pattern": "ppl.tazabbas.com/push/*", "zone_name": "tazabbas.com" },
+    { "pattern": "wellness.tazabbas.com/push/*", "zone_name": "tazabbas.com" }
   ],
   "durable_objects": {
     "bindings": [{ "name": "HUB", "class_name": "PushHub" }]
@@ -18,6 +21,6 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["PushHub"] }
   ],
-  "vars": { "APPS": { "dashboard.tazabbas.com": "lifeos" } },
+  "vars": { "APPS": { "dashboard.tazabbas.com": "lifeos", "ppl.tazabbas.com": "ppl", "wellness.tazabbas.com": "wellness" } },
   "observability": { "enabled": false }
 }
