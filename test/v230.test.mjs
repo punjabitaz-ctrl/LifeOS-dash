@@ -84,28 +84,28 @@ test('value: every key number works on an empty vault, opens its own area, and a
 });
 
 test('layout: Key numbers and Shortcuts lead the default order; an older saved layout gets them at the top once', () => {
-  assert.deepEqual(Lay.MODULES.slice(1, 3).map((m) => m.id), ['kpis', 'shortcuts'], 'right after quick capture (v2.5.0)');
+  assert.deepEqual(Lay.MODULES.slice(2, 4).map((m) => m.id), ['kpis', 'shortcuts'], 'right after quick capture (v2.5.0) and Client mode (v2.10.0)');
   const old = [{ id: 'priorities', size: 'wide', hidden: false }, { id: 'glance', size: 'wide', hidden: true }];
   const lifted = Lay.cleanLayouts({ narrow: old, wide: [] }, 22);
-  assert.deepEqual(lifted.narrow.map((x) => x.id), ['capture', 'kpis', 'shortcuts', 'priorities', 'glance']);
+  assert.deepEqual(lifted.narrow.map((x) => x.id), ['capture', 'follow', 'kpis', 'shortcuts', 'priorities', 'glance']);
   assert.deepEqual(lifted.wide, [], 'an unsaved width stays unsaved and follows the default');
-  assert.equal(lifted.narrow[4].hidden, true, 'hidden modules stay hidden');
+  assert.equal(lifted.narrow[5].hidden, true, 'hidden modules stay hidden');
   // In the current format nothing is moved: a module moved to the bottom stays there.
   const mine = [{ id: 'priorities', size: 'wide', hidden: false }, { id: 'kpis', size: 'wide', hidden: false }];
-  assert.deepEqual(Lay.cleanLayouts({ narrow: mine, wide: [] }, 25).narrow.map((x) => x.id), ['priorities', 'kpis']);
+  assert.deepEqual(Lay.cleanLayouts({ narrow: mine, wide: [] }, 28).narrow.map((x) => x.id), ['priorities', 'kpis']);
 });
 
 test('schema 23: older vaults migrate with the default Overview and lifted layouts; a newer one is refused', async () => {
-  assert.equal(S.SCHEMA, 27);
+  assert.equal(S.SCHEMA, 28);
   for (const n of [1, 11, 21, 22]) {
     const o = clone(S.defaultState()); o.schema = n; delete o.settings.overview;
     if (n === 1) { for (const k of ['accounts', 'recurring', 'budgets', 'categories']) delete o[k]; }
     if (n < 21) { delete o.meals; delete o.mealLog; delete o.settings.food; }
     if (n >= 11) o.settings.layouts = { narrow: [{ id: 'priorities', size: 'wide', hidden: false }], wide: [] };
     const v = S.validateState(o);
-    assert.equal(v.schema, 27, 'from ' + n);
+    assert.equal(v.schema, 28, 'from ' + n);
     assert.deepEqual(v.settings.overview, Ov.defaultSettings());
-    if (n >= 11) assert.deepEqual(v.settings.layouts.narrow.map((x) => x.id), ['capture', 'kpis', 'shortcuts', 'priorities']);
+    if (n >= 11) assert.deepEqual(v.settings.layouts.narrow.map((x) => x.id), ['capture', 'follow', 'kpis', 'shortcuts', 'priorities']);
   }
   // An older format cannot carry overview choices: they are dropped, not trusted.
   const o22 = clone(S.defaultState()); o22.schema = 22; o22.settings.overview = { custom: true, metrics: ['streak'], shortcuts: [] };
@@ -113,7 +113,7 @@ test('schema 23: older vaults migrate with the default Overview and lifted layou
   // Strict in the current format.
   const bad = clone(S.defaultState()); bad.settings.overview = { custom: 1, metrics: [], shortcuts: [] };
   assert.throws(() => S.validateState(bad), /Invalid data/);
-  const newer = clone(S.defaultState()); newer.schema = 28;
+  const newer = clone(S.defaultState()); newer.schema = 29;
   assert.throws(() => S.validateState(newer), /schema/);
 });
 
@@ -134,7 +134,7 @@ test('choices persist through a commit, a lock and an unlock, and a backup round
   const st = S.getState();
   assert.deepEqual(Ov.metrics(st.settings), ['jobs-week', 'money']);
   assert.deepEqual(Ov.shortcuts(st.settings), ['v:jobs', 'settings']);
-  assert.equal(Lay.get(st.settings, 'wide')[4].id, 'kpis', 'the moved strip stays where it was put (after quick capture, v2.5.0)');
+  assert.equal(Lay.get(st.settings, 'wide')[5].id, 'kpis', 'the moved strip stays where it was put (after quick capture, v2.5.0, and Client mode, v2.10.0)');
   realKeys();
   const back = await L.vault.importBackup(PASS, await L.vault.exportBackup(PASS, st));
   assert.deepEqual(back.settings.overview, st.settings.overview);

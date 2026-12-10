@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bo6bZiH32f6WgBwHOGCOTaxW5TWLpqk/sdCJBosN0ok='; style-src 'sha256-C504/CrIts/B5GGG34JufFkb9GUq05yP6oflk/Z7OtY='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nsWKMA2rN64/rbD+36NioPeWZmW8Hpme/7QJOZXDYD4='; style-src 'sha256-C504/CrIts/B5GGG34JufFkb9GUq05yP6oflk/Z7OtY='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="lifeos-shell" content="2.9.0">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi45LjDz8B2pAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
+<meta name="lifeos-shell" content="2.10.0">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAE3RFWHRsaWZlb3Mtc2hlbGwAMi4xMC4wXG+tOgAAAztJREFUeNrt3T1KA0EYgOFcwHPoLQRziO1ygkBqy1QeQLD1AIKtra2VlTcQBC+x8gkrQSH+ZHec/eYZeMFK4vq4jLOZyeLo+KyXsrRwEQS0BLQEtAS0gJaAloCWgJaAFtAS0BLQEtAS0AJaAloCWgJaAlpAS0BLQEtAS0ALaAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtAshoCWgJaAPb7XZ9rd39/3zy2t/6Ijvc35x1Z+cdgABXb4AOMWIP45lt4YI6Plj3kXtTg10keLuWWJcXt+ABPT0BbRSAySgZz/dABpooAU00AIaaKCBrh90LBEOD4keHp++PPCJf4RbXxsHegagA/JvVm1ifTyeZgINdHWgA6YHP0CnAD3WzxDTFKCB/lfQY7/+VlADXSHoQ6YZ+0YL0w+gKwMd6KYasTICNNBFQX9ejht7ZF/WA7oi0FPenVu5SwNdEeip5s4tzaWBrgh0qdececUD6IpAlxpxbYAGGmiggQYaaKCBBhpoG3uBtsoBNNDWoYEG2pNCoNt8L8fU54l4LwfQad5tl3l1A+iK3w8d/7SNPVrZjgV0IztWWtkNDnTFewrHmE/HndmeQqCrAD1MP/56UHusaNj1DXRVoHfv1j+FHZBbPXAG6JmA3r1jB+74+YaP2Ri+jgczTk4CelagBTTQQAMNNNBAC2igBTTQAhpooIEGGmigBTTQAhpoAQ000EADDTTQAhpoAQ20gAYaaKCBBhpoAQ20gAZaQAMNNNBAAw20gAZaQAMNNNBAAw000EADLaCBFtBAAw108hEHoccZ0kADnWpk/kQsoKEGGugcIz7aAmigU82pgQY61QAaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaANooIEGGmiggZ602F5k7B92rMyoZbcm9puR8UiDtKBNO/aP2PXtGAOo02B2LseMW22277DjF9nyiGvg5CQJaAloCWgJaAEtAS0BLQEtAS2gJaAloCWgBbSLIKAloCWgJaAFtAS0BLQEtAS0gJaAloCWgJaAFtAS0BLQEtAS0AJaAloCWgJaAlpAS0BLQEtASx+9ASSR7iBKlLepAAAAAElFTkSuQmCC">
 <title>Dashboard</title>
 <style>:root{color-scheme:light dark;--bg:#f8f7f3;--card:#fff;--fg:#061325;--mut:#5b6878;--line:#e6e2d7;--acc:#1f55d6;--acc-fg:#fff;--ok:#0e7a4f;--warn:#8a5a12;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(6,19,37,.05);--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071425;--card:#0d1e33;--fg:#f3efe6;--mut:#9aa6b4;--line:#1f3550;--acc:#7aa2ff;--acc-fg:#071425;--ok:#5fd39e;--warn:#f0c060;--bad:#ff9a91;--sh:0 1px 2px rgba(0,0,0,.35)}}
@@ -478,7 +478,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 <body>
 <div id="app"></div>
 <script>globalThis.LifeOS = globalThis.LifeOS || {};
-globalThis.LifeOS.VERSION = "2.9.0";
+globalThis.LifeOS.VERSION = "2.10.0";
 globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com","sync":"sync.lifeos.tazabbas.com","ai-nas":"ai-nas.lifeos.tazabbas.com","ai-pc":"ai-pc.lifeos.tazabbas.com"};
 Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });
 ;
@@ -1044,7 +1044,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // The browser's back button then moves between views, closes the open dialog, and never reaches a view while the app is locked.
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DOMAINS = ['money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing'];
-  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries', 'progress', 'alerts'];
+  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries', 'progress', 'alerts', 'follow'];
   // v2.6.0 (owner request, 5 Dec 2026): the areas sit in three groups, Live, Work and People. Overview and Notes come first, the tools last.
   // The owner placed personal Money, Learning and Goals under Live and the LLC's Business under Work; People covers relationships, podcast
   // guests and work contacts. Podcast guests and Work contacts are two views of the same people records ('v:guests', 'v:contacts').
@@ -1054,7 +1054,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     ['live', 'Live', [['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:health', 'Health'], ['v:wellbeing', 'Wellbeing'], ['v:home', 'Home and property'],
       ['v:admin', 'Admin'], ['v:learning', 'Learning'], ['v:goals', 'Goals'], ['v:activities', 'Activities']]],
     ['work', 'Work', [['v:work', 'Projects and pipeline'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'],
-      ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['progress', 'Progress']]],
+      ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['progress', 'Progress'], ['follow', 'Follow-through']]],
     ['people', 'People', [['v:social', 'All people'], ['v:guests', 'Podcast guests'], ['v:contacts', 'Work contacts']]],
   ].map(([key, label, items]) => Object.freeze({ key, label, items: Object.freeze(items.map(([k, l]) => E(k, l))) })));
   const TOOLS = Object.freeze([E('review', 'Review'), E('memory', 'Memory'), E('private', 'Private vault'), E('settings', 'Settings')]);
@@ -1179,7 +1179,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   'use strict';
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const KEY = 'envelope', NOTES_KEY = 'notes'; // v2.5.0: the notes store is a second record (notes.js)
-  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 27, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
+  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 28, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
   const HABIT_CAP = 8, HABIT_LOG_CAP = 100000, KIND_CAP = 30;
   const RENEWAL_TOTAL_CAP = 2000;
   const ENTRY_CAP = 50000, INSIGHT_CAP = 5000, REVIEW_CAP = 1000, LESSON_CAP = 30, AUDIT_CAP = 200;
@@ -1943,7 +1943,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function validateStateRaw(o, opts) {
     if (!isObj(o)) fail('state must be an object');
     scan(o, 0, { n: 4e6 });
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, SCHEMA].includes(o.schema)) fail('unsupported schema');
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, SCHEMA].includes(o.schema)) fail('unsupported schema');
     if (!L.metrics) fail('metrics module missing');
     const settings = cleanSettings(o.settings, o.schema), entries = cleanEntries(o.entries);
     const out = { schema: SCHEMA, settings, entries };
@@ -2075,6 +2075,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     // Schema 27 (v2.7.0) adds nudges: settings, per-item dates, work sessions, a capped log and points. Ids, dates and numbers only;
     // the text the owner types for a nudge sits on the item. Older formats start with the defaults (nudges on, phone alerts off).
     if (o.schema >= 27) out.nudges = L.nudges.clean(o.nudges); else if (L.nudges) out.nudges = L.nudges.defaultState();
+    // Schema 28 (v2.10.0) adds Follow-through: client briefs, if-then plans, witness sessions, the wins log and letters to future you,
+    // with their settings. Older formats start empty.
+    if (L.follow) out.follow = o.schema >= 28 ? L.follow.clean(o.follow) : L.follow.defaultState();
     // Schema 14 adds the archive index and the yearly summaries (numbers only). Older formats have neither.
     out.archives = o.schema >= 14 ? L.archive.cleanArchives(o.archives) : [];
     out.summaries = o.schema >= 14 ? L.archive.cleanSummaries(o.summaries, out.archives) : {};
@@ -2209,6 +2212,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (nd && ((nd.sessions || []).length || (nd.game && nd.game.points) || Object.keys(nd.items || {}).length)) out.push('nudge history and points');
       if (nd && nd.settings && !sameJson(nd.settings, L.nudges.defaultSettings())) out.push('nudge settings');
     }
+    if (src < 28 && L.follow) {
+      // v2.10.0: Follow-through (client briefs, if-then plans, witness sessions, wins and letters) and its settings.
+      if (L.follow.hasData(cur.follow)) out.push('client briefs, plans, sessions, wins and letters');
+      if (L.follow.settingsChanged(cur.follow)) out.push('follow-through settings');
+    }
     if (src < 4) {
       if (cur.cycle) out.push('training cycle');
       if ((cur.habits || []).length) out.push('daily checks');
@@ -2274,7 +2282,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       progress: [],
       memory: { insights: [], lessons: [], reviews: [], lastReviewAt: '', mutes: [], startedOn: localToday() },
       audit: [],
-    }, L.nudges ? { nudges: L.nudges.defaultState() } : {});
+    }, L.nudges ? { nudges: L.nudges.defaultState() } : {}, L.follow ? { follow: L.follow.defaultState() } : {});
   }
   function newId() {
     const c = L._webcrypto;
@@ -10174,6 +10182,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // v2.5.0: quick capture (notes) comes first of all.
   const MODULES = Object.freeze([
     mod('capture', 'Quick capture', ['wide', 'small'], 'wide'),
+    // v2.10.0: client mode, your own work as a client brief, right after Quick capture.
+    mod('follow', 'Client mode', ['wide', 'small'], 'wide'),
     mod('kpis', 'Key numbers', ['wide'], 'wide'),
     mod('shortcuts', 'Shortcuts', ['wide'], 'wide'),
     mod('glance', 'At a glance', ['wide'], 'wide'),
@@ -10215,13 +10225,23 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // v2.3.0: a layout saved before schema 23 gets the two new Overview modules at the top, where a new vault has them (resolve() alone
   // would add them at the end). v2.5.0: a layout saved before schema 25 gets Quick capture at the very top the same way. schema is the
   // saved data's schema; without it nothing is added. A module already in the saved list (moved or hidden) is never moved.
+  // v2.10.0: a layout saved before schema 28 gets the client mode card right after Quick capture (at the top when there is none).
   const NEW_23 = Object.freeze(['kpis', 'shortcuts']), NEW_25 = Object.freeze(['capture']);
   function lift(list, schema) {
     const n = Number(schema);
-    if (!(n < 25) || !list.length) return list;
-    const ids = NEW_25.concat(n < 23 ? NEW_23 : []);
-    const add = ids.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
-    return add.concat(list);
+    if (!(n < 28) || !list.length) return list;
+    let out = list;
+    if (n < 25) {
+      const ids = NEW_25.concat(n < 23 ? NEW_23 : []);
+      const add = ids.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
+      out = add.concat(list);
+    }
+    if (!out.some((x) => x.id === 'follow')) {
+      const i = out.findIndex((x) => x.id === 'capture');
+      out = out.slice();
+      out.splice(i + 1, 0, { id: 'follow', size: BY_ID.get('follow').size, hidden: false });
+    }
+    return out;
   }
   function cleanLayouts(x, schema) {
     if (x === undefined || x === null) return { narrow: [], wide: [] };
@@ -11680,6 +11700,538 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 ;
 (function () {
   'use strict';
+  // v2.10.0 (SPEC.md "v2.10.0 addendum: Follow-through"): five tools for following through on your own work the way you follow through
+  // for a client. Owner request (10 Dec 2026): "start with client mode and build each of the others as well".
+  //   - Client briefs ("Client: Taz"): your own work written as a client brief, with a deliverable, why it matters, a due date, a
+  //     two-minute first step and what done looks like, plus a line of third-person coaching ("Taz, what would you tell a partner?").
+  //   - If-then plans: "When X, then I will Y", with an optional obstacle and the plan for it. "Did it" counts the times it worked.
+  //   - Witness sessions: one task, done with someone (in person, on a call, online) or on your own, with a line to copy that tells them
+  //     what you will do and when you will check in. Nothing is ever sent from here.
+  //   - The wins log: small wins by day, with the number of days in a row that have one. Misses are never counted or shown.
+  //   - Letters to future you: one to read in 1, 5, 10 or 20 years, with an optional one-line promise pinned on the Overview.
+  // Everything lives in state.follow (main state, synced item by item like any other list). Records carry string ids and an updatedAt,
+  // so a Drive merge keeps both sides' records and takes the newer edit of a field.
+  // Wording rules (as for nudges): firm and kind, no banned word, no tally of misses, no dashes.
+  const L = (globalThis.LifeOS = globalThis.LifeOS || {});
+  const V = () => L.validate;
+
+  // ---- limits and fixed lists ----
+  const BRIEFS_CAP = 500, PLANS_CAP = 300, SESSIONS_CAP = 2000, WINS_CAP = 5000, LETTERS_CAP = 50;
+  const TITLE_MAX = 120, WHY_MAX = 300, STEP_MAX = 120, DONE_MAX = 160, WHEN_MAX = 120, THEN_MAX = 160, TASK_MAX = 120, WHO_MAX = 80;
+  const WIN_MAX = 200, LETTER_MAX = 4000, PIN_MAX = 140, NAME_MAX = 40, LINK_MAX = 300;
+  const STATUSES = Object.freeze(['open', 'done', 'parked']);
+  const HOWS = Object.freeze(['person', 'call', 'online', 'solo']);
+  const HOW_LABEL = Object.freeze({ person: 'In person', call: 'On a call', online: 'Online co-working', solo: 'On my own, with a check-in' });
+  const SESSION_STATES = Object.freeze(['planned', 'done']);
+  const WIN_KINDS = Object.freeze(['win', 'brief', 'plan', 'session']);
+  const YEARS = Object.freeze([1, 5, 10, 20]);
+  const MINUTES = Object.freeze([10, 15, 25, 45, 60, 90]), DEFAULT_MIN = 25, MIN_MAX = 240;
+  const HM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+  const BANNED = Object.freeze(['again', 'always', 'failed', 'lazy']);
+  const SECRET_MESSAGE = 'That looks like an ID number or a card number. Do not enter ID numbers, account numbers or passwords here.';
+
+  // ---- wording ----
+  // Third-person self-talk and the client frame: you would reply to a partner today, so the client named {name} gets the same service.
+  // Placeholders: {name}, {title}, {step}. A line whose placeholder has no value is skipped.
+  const COACH = Object.freeze([
+    '{name}, what would you tell a partner stuck on this? Say it to yourself, then do the first step.',
+    'If a partner sent you {title}, you would reply today. {name} gets the same service.',
+    '{name} is a client now. The first deliverable is {step}.',
+    'You show up for clients every week. Put {name} on the list for today.',
+    'What would you promise a client on {title}? Promise {name} the same, in writing.',
+    'Ask it in the third person: what does {name} need next on {title}? Then do the two-minute version.',
+    'Treat {name} like your best account. One step on {title} keeps the relationship warm.',
+    '{name} trusts you with {title}. Start with {step}.',
+  ]);
+  // A brief whose date has passed: kind, forward looking, no count of days missed.
+  const FRESH = Object.freeze([
+    'The date on {title} has passed. That happens. Pick a fresh date and a two-minute first step.',
+    'Dates move for everyone. Give {title} a new date, then start with {step}.',
+    'Forgive the old date on {title}. A fresh date and one small step is all it needs.',
+    'Clients reset timelines all the time. Reset {title} and start small.',
+  ]);
+  const WITNESS = Object.freeze([
+    'Tell someone the one task and when you will check in. Saying it out loud is half the work.',
+    'Pick your witness: a friend, a co-working room, or a quick message to someone you trust.',
+    'One task, a set time, and someone who knows. That is the whole session.',
+  ]);
+  const LETTER_PROMPTS = Object.freeze({
+    1: 'A year from now: what did you finish, what did you start, and what did you stop waiting for?',
+    5: 'Five years from now: where do you live, what do you lead, and who did you help along the way?',
+    10: 'Ten years from now: what are you known for, and what are you proud you did for yourself?',
+    20: 'Twenty years from now: what would you thank today’s you for starting?',
+  });
+
+  // ---- small pure helpers ----
+  const fail = (m) => { throw new Error(m); };
+  const given = (v) => v !== undefined && v !== null && v !== '';
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(Date.parse(s + 'T00:00:00Z')).toISOString().slice(0, 10) === s;
+  const ms = (s) => Date.parse(s + 'T00:00:00Z');
+  const addDays = (s, n) => new Date(ms(s) + n * 864e5).toISOString().slice(0, 10);
+  const daysBetween = (a, b) => Math.round((ms(a) - ms(b)) / 864e5);
+  const dow = (s) => (new Date(ms(s)).getUTCDay() + 6) % 7; // 0 = Monday
+  const weekStart = (s) => addDays(s, -dow(s));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  function localToday() { const t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()); }
+  const day = (today) => (isDate(today) ? today : localToday());
+  const stamp = () => new Date().toISOString();
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  const strip = (s) => (V() && V().strip ? V().strip(s) : String(s));
+  const CTRL = /[\u0000-\u001f\u007f]+/g;
+  const LINE_CTRL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g;
+  const trimEnd = (s) => String(s || '').replace(/[\s.!?;:,]+$/, '');
+  // Lower-cases the first letter so a phrase reads inside a sentence, but keeps "I", "I'm" and names or acronyms ("AYiN", "Q4") as typed.
+  const lcFirst = (s) => (!s || /^I\b/.test(s) || /^[A-Z][A-Z0-9]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+
+  // ---- stored records (store.validateState calls clean; messages read "Invalid data: ...") ----
+  const TXT = (v, max, name) => V().str(strip(v === undefined || v === null ? '' : String(v)).replace(CTRL, ' ').replace(/\s+/g, ' ').trim(), max, name, true);
+  const NOTE = (v, max, name) => V().str(strip(v === undefined || v === null ? '' : String(v)).replace(LINE_CTRL, ' ').trim(), max, name, true);
+  function idOf(v, name) { if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(v)) V().fail(name); return v; }
+  function stamps(x, o) { o.createdAt = V().ts(x.createdAt === undefined ? '' : x.createdAt, 'created time'); o.updatedAt = V().ts(x.updatedAt === undefined ? '' : x.updatedAt, 'updated time'); return o; }
+  function cleanLink(v) {
+    const s = TXT(v, LINK_MAX, 'co-working link');
+    if (!s) return '';
+    let u;
+    try { u = new URL(s); } catch (e) { V().fail('co-working link'); }
+    if (u.protocol !== 'https:' || u.username || u.password) V().fail('co-working link');
+    return u.href;
+  }
+  const defaultSettings = () => ({ name: 'Taz', coLink: '', showPin: true, minutes: DEFAULT_MIN });
+  const defaultState = () => ({ briefs: [], plans: [], sessions: [], wins: [], letters: [], settings: defaultSettings() });
+  function cleanSettings(x) {
+    const d = defaultSettings();
+    if (x === undefined) return d;
+    if (!V().isObj(x)) V().fail('follow-through settings');
+    const name = x.name === undefined ? d.name : TXT(x.name, NAME_MAX, 'name for client mode');
+    return {
+      name: name || d.name,
+      coLink: x.coLink === undefined ? '' : cleanLink(x.coLink),
+      showPin: x.showPin === undefined ? true : V().bool(x.showPin, 'show pinned line', true),
+      minutes: x.minutes === undefined ? d.minutes : V().num(x.minutes, 5, MIN_MAX, 'session minutes', true),
+    };
+  }
+  function cleanBrief(x) {
+    if (!V().isObj(x)) V().fail('client brief');
+    const o = { id: idOf(x.id, 'client brief id'), title: TXT(x.title, TITLE_MAX, 'client brief deliverable') };
+    if (!o.title) V().fail('client brief deliverable is empty');
+    if (given(x.why)) o.why = TXT(x.why, WHY_MAX, 'client brief why');
+    if (given(x.firstStep)) o.firstStep = TXT(x.firstStep, STEP_MAX, 'client brief first step');
+    if (given(x.doneLooks)) o.doneLooks = TXT(x.doneLooks, DONE_MAX, 'client brief done');
+    if (given(x.due)) o.due = V().date(x.due, 'client brief due date');
+    o.status = V().oneOf(x.status === undefined ? 'open' : x.status, STATUSES, 'client brief status');
+    if (o.status === 'done' && given(x.doneOn)) o.doneOn = V().date(x.doneOn, 'client brief done date');
+    return stamps(x, o);
+  }
+  function cleanPlan(x) {
+    if (!V().isObj(x)) V().fail('if-then plan');
+    const o = { id: idOf(x.id, 'if-then plan id'), when: TXT(x.when, WHEN_MAX, 'if-then plan when'), then: TXT(x.then, THEN_MAX, 'if-then plan then') };
+    if (!o.when || !o.then) V().fail('if-then plan is empty');
+    if (given(x.briefId)) o.briefId = idOf(x.briefId, 'if-then plan brief');
+    if (given(x.obstacle)) o.obstacle = TXT(x.obstacle, WHEN_MAX, 'if-then plan obstacle');
+    if (given(x.ifObstacle)) o.ifObstacle = TXT(x.ifObstacle, THEN_MAX, 'if-then plan obstacle plan');
+    o.on = x.on === undefined ? true : V().bool(x.on, 'if-then plan on', true);
+    o.uses = x.uses === undefined ? 0 : V().num(x.uses, 0, 1e6, 'if-then plan uses', true);
+    if (given(x.lastUsed)) o.lastUsed = V().date(x.lastUsed, 'if-then plan last used');
+    return stamps(x, o);
+  }
+  function cleanSession(x) {
+    if (!V().isObj(x)) V().fail('witness session');
+    const o = { id: idOf(x.id, 'witness session id'), task: TXT(x.task, TASK_MAX, 'witness session task') };
+    if (!o.task) V().fail('witness session task is empty');
+    if (given(x.withWhom)) o.withWhom = TXT(x.withWhom, WHO_MAX, 'witness session with');
+    o.how = V().oneOf(x.how === undefined ? 'solo' : x.how, HOWS, 'witness session how');
+    o.date = V().date(x.date, 'witness session date');
+    if (given(x.at)) { if (typeof x.at !== 'string' || !HM_RE.test(x.at)) V().fail('witness session time'); o.at = x.at; }
+    o.minutes = V().num(x.minutes === undefined ? DEFAULT_MIN : x.minutes, 5, MIN_MAX, 'witness session minutes', true);
+    o.state = V().oneOf(x.state === undefined ? 'planned' : x.state, SESSION_STATES, 'witness session state');
+    if (o.state === 'done') o.finished = V().bool(x.finished === undefined ? false : x.finished, 'witness session finished', false);
+    if (given(x.briefId)) o.briefId = idOf(x.briefId, 'witness session brief');
+    return stamps(x, o);
+  }
+  function cleanWin(x) {
+    if (!V().isObj(x)) V().fail('win');
+    const o = { id: idOf(x.id, 'win id'), date: V().date(x.date, 'win date'), text: TXT(x.text, WIN_MAX, 'win') };
+    if (!o.text) V().fail('win is empty');
+    o.kind = V().oneOf(x.kind === undefined ? 'win' : x.kind, WIN_KINDS, 'win kind');
+    return stamps(x, o);
+  }
+  function cleanLetter(x) {
+    if (!V().isObj(x)) V().fail('letter');
+    const o = { id: idOf(x.id, 'letter id'), years: V().oneOf(x.years, YEARS, 'letter years'), written: V().date(x.written, 'letter date'), text: NOTE(x.text, LETTER_MAX, 'letter') };
+    if (!o.text) V().fail('letter is empty');
+    if (given(x.pin)) o.pin = TXT(x.pin, PIN_MAX, 'pinned line');
+    o.pinned = x.pinned === undefined ? false : V().bool(x.pinned, 'letter pinned', false);
+    if (!o.pin) o.pinned = false;
+    if (given(x.rereadOn)) o.rereadOn = V().date(x.rereadOn, 'letter read again date');
+    return stamps(x, o);
+  }
+  // Repeated ids keep the first record (a crafted file could repeat one; the merge never makes repeats).
+  function uniq(list) { const seen = new Set(); return list.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true))); }
+  function clean(x) {
+    if (x === undefined || x === null) return defaultState();
+    if (!V().isObj(x)) V().fail('follow-through');
+    const list = (v, cap, name, f) => (v === undefined ? [] : uniq(V().arr(v, cap, name).map(f)));
+    const out = {
+      briefs: list(x.briefs, BRIEFS_CAP, 'client briefs', cleanBrief),
+      plans: list(x.plans, PLANS_CAP, 'if-then plans', cleanPlan),
+      sessions: list(x.sessions, SESSIONS_CAP, 'witness sessions', cleanSession),
+      wins: list(x.wins, WINS_CAP, 'wins', cleanWin),
+      letters: list(x.letters, LETTERS_CAP, 'letters', cleanLetter),
+      settings: cleanSettings(x.settings),
+    };
+    // A link to a brief that no longer exists is dropped; the plan or session is kept.
+    const ids = new Set(out.briefs.map((b) => b.id));
+    for (const r of out.plans.concat(out.sessions)) if (r.briefId !== undefined && !ids.has(r.briefId)) delete r.briefId;
+    return out;
+  }
+  const hasData = (f) => isObj(f) && ['briefs', 'plans', 'sessions', 'wins', 'letters'].some((k) => Array.isArray(f[k]) && f[k].length > 0);
+  const settingsChanged = (f) => isObj(f) && isObj(f.settings) && JSON.stringify(cleanSettingsLoose(f.settings)) !== JSON.stringify(defaultSettings());
+  function cleanSettingsLoose(s) { try { return cleanSettings(s); } catch (e) { return s; } }
+
+  // ---- reading ----
+  const stateOf = (state) => (state && isObj(state.follow) ? state.follow : defaultState());
+  const settingsOf = (state) => Object.assign(defaultSettings(), stateOf(state).settings || {});
+  const listOf = (state, k) => { const f = stateOf(state); return Array.isArray(f[k]) ? f[k] : []; };
+  const byNew = (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)) || String(b.id).localeCompare(String(a.id));
+  // Open briefs, the dated ones first (soonest date first), then the newest.
+  function openBriefs(state) {
+    return listOf(state, 'briefs').filter((b) => b.status === 'open').sort((a, b) => {
+      if (a.due && b.due) return a.due.localeCompare(b.due) || byNew(a, b);
+      if (a.due) return -1;
+      if (b.due) return 1;
+      return String(b.createdAt).localeCompare(String(a.createdAt)) || String(a.id).localeCompare(String(b.id));
+    });
+  }
+  const top = (state) => openBriefs(state)[0] || null;
+  const briefById = (state, id) => listOf(state, 'briefs').find((b) => b.id === id) || null;
+  const plansFor = (state, briefId) => listOf(state, 'plans').filter((p) => p.on && p.briefId === briefId);
+  // 'fresh' when the date has passed (the kind reset prompt), 'today', 'soon' (within 3 days), or ''.
+  function dueState(b, today) {
+    if (!b || b.status !== 'open' || !b.due) return '';
+    const d = daysBetween(b.due, day(today));
+    return d < 0 ? 'fresh' : d === 0 ? 'today' : d <= 3 ? 'soon' : '';
+  }
+  function fill(line, vals) {
+    let ok = true;
+    const out = line.replace(/\{(\w+)\}/g, (m, k) => { const v = vals[k]; if (!v) { ok = false; return ''; } return v; });
+    return ok ? out : null;
+  }
+  function pick(lines, vals, seed, date) {
+    const ok = lines.map((l) => fill(l, vals)).filter(Boolean);
+    if (!ok.length) return '';
+    return ok[hash(seed + '|' + date) % ok.length];
+  }
+  // The coaching line for a brief on a day: the same line all day, a different one most days.
+  function coachLine(state, b, today) {
+    if (!b) return '';
+    const name = settingsOf(state).name, t = day(today);
+    const vals = { name, title: b.title, step: b.firstStep ? lcFirst(trimEnd(b.firstStep)) : '' };
+    return pick(dueState(b, t) === 'fresh' ? FRESH : COACH, vals, b.id, t);
+  }
+  const witnessTip = (seed, today) => WITNESS[hash(String(seed || '') + '|' + day(today)) % WITNESS.length];
+  // The line to copy for a witness: what you will do and when you will check in. Offered to copy, never sent.
+  function witnessLine(state, s) {
+    if (!s) return '';
+    const mins = s.minutes || DEFAULT_MIN;
+    let when = '';
+    if (s.at && HM_RE.test(s.at)) {
+      const start = Number(s.at.slice(0, 2)) * 60 + Number(s.at.slice(3, 5)), end = (start + mins) % 1440;
+      when = ' I will check in at ' + pad2(Math.floor(end / 60)) + ':' + pad2(end % 60) + '.';
+    } else when = ' I will check in when the ' + mins + ' minutes are up.';
+    return 'I am working on ' + lcFirst(trimEnd(s.task)) + ' for ' + mins + ' minutes.' + when;
+  }
+  // Days in a row with at least one win, counted back from today (or from yesterday when today has none yet, so the run is not lost
+  // before the day is over). Never counts the days without one.
+  function streak(state, today) {
+    const t = day(today), days = new Set(listOf(state, 'wins').map((w) => w.date));
+    let d = days.has(t) ? t : addDays(t, -1), n = 0;
+    while (days.has(d) && n < 3660) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  function bestStreak(state) {
+    const ds = [...new Set(listOf(state, 'wins').map((w) => w.date))].sort();
+    let best = 0, run = 0, prev = '';
+    for (const d of ds) { run = prev && daysBetween(d, prev) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+    return best;
+  }
+  const winsOn = (state, d) => listOf(state, 'wins').filter((w) => w.date === d).sort(byNew);
+  function recentWins(state, n) { return listOf(state, 'wins').slice().sort((a, b) => b.date.localeCompare(a.date) || byNew(a, b)).slice(0, n || 20); }
+  function summary(state, today) {
+    const t = day(today), wk = weekStart(t), f = stateOf(state);
+    const briefs = f.briefs || [], sessions = f.sessions || [], wins = f.wins || [];
+    const doneSess = sessions.filter((s) => s.state === 'done' && s.date >= wk && s.date <= t);
+    return {
+      open: briefs.filter((b) => b.status === 'open').length,
+      delivered: briefs.filter((b) => b.status === 'done').length,
+      deliveredWeek: briefs.filter((b) => b.status === 'done' && b.doneOn && b.doneOn >= wk && b.doneOn <= t).length,
+      winsToday: wins.filter((w) => w.date === t).length,
+      winsWeek: wins.filter((w) => w.date >= wk && w.date <= t).length,
+      streak: streak(state, t),
+      best: bestStreak(state),
+      sessionsWeek: doneSess.length,
+      minutesWeek: doneSess.reduce((a, s) => a + (s.minutes || 0), 0),
+      plansOn: (f.plans || []).filter((p) => p.on).length,
+      planned: sessions.filter((s) => s.state === 'planned' && s.date >= t).length,
+      letters: (f.letters || []).length,
+    };
+  }
+  const plannedSessions = (state, today) => listOf(state, 'sessions').filter((s) => s.state === 'planned').sort((a, b) => a.date.localeCompare(b.date) || String(a.at || '').localeCompare(String(b.at || '')) || byNew(a, b));
+  const doneSessions = (state, n) => listOf(state, 'sessions').filter((s) => s.state === 'done').sort((a, b) => b.date.localeCompare(a.date) || byNew(a, b)).slice(0, n || 20);
+  // The pinned line from a letter (the newest pinned one), or null.
+  function pinned(state) {
+    const xs = listOf(state, 'letters').filter((l) => l.pinned && l.pin).sort(byNew);
+    return xs[0] || null;
+  }
+  // Letters whose read-again date has come (today or earlier), newest date first.
+  const rereadDue = (state, today) => listOf(state, 'letters').filter((l) => l.rereadOn && l.rereadOn <= day(today)).sort((a, b) => b.rereadOn.localeCompare(a.rereadOn));
+
+  // ---- writing (each takes the state inside a commit; text the owner types is checked here) ----
+  function text(v, max, name, keepLines) {
+    const s0 = strip(String(v == null ? '' : v));
+    const s = keepLines ? s0.replace(LINE_CTRL, ' ').trim() : s0.replace(CTRL, ' ').replace(/\s+/g, ' ').trim();
+    if (s.length > max) fail('The ' + name + ' can be up to ' + max + ' characters.');
+    if (L.admin && L.admin.looksSecret(s)) fail(SECRET_MESSAGE);
+    return s;
+  }
+  function own(state) {
+    if (!isObj(state.follow)) state.follow = defaultState();
+    const f = state.follow;
+    for (const k of ['briefs', 'plans', 'sessions', 'wins', 'letters']) if (!Array.isArray(f[k])) f[k] = [];
+    if (!isObj(f.settings)) f.settings = defaultSettings();
+    return f;
+  }
+  const newId = () => V().newId();
+  function need(f, k, id, what) { const r = f[k].find((x) => x.id === id); if (!r) fail('That ' + what + ' is no longer here.'); return r; }
+  function room(f, k, cap, what) { if (f[k].length >= cap) fail('You have reached the limit of ' + cap + ' ' + what + '. Remove some old ones first.'); }
+  function optDate(v, name) { if (!given(v)) return ''; if (!isDate(v)) fail('Pick a valid ' + name + '.'); return v; }
+  function setOpt(r, k, v) { if (v) r[k] = v; else delete r[k]; }
+  function linkBrief(f, v) { if (!given(v)) return ''; if (!f.briefs.some((b) => b.id === v)) fail('That client brief is no longer here.'); return v; }
+
+  // Client briefs
+  function briefInput(input) {
+    const i = input || {};
+    const title = text(i.title, TITLE_MAX, 'deliverable');
+    if (!title) fail('Name the deliverable.');
+    return { title, why: text(i.why, WHY_MAX, 'why'), firstStep: text(i.firstStep, STEP_MAX, 'first step'), doneLooks: text(i.doneLooks, DONE_MAX, 'what done looks like'), due: optDate(i.due, 'due date') };
+  }
+  function addBrief(state, input) {
+    const f = own(state), v = briefInput(input);
+    room(f, 'briefs', BRIEFS_CAP, 'client briefs');
+    const t = stamp(), b = { id: newId(), title: v.title, status: 'open', createdAt: t, updatedAt: t };
+    for (const k of ['why', 'firstStep', 'doneLooks', 'due']) setOpt(b, k, v[k]);
+    f.briefs.push(b);
+    return b;
+  }
+  function editBrief(state, id, input) {
+    const f = own(state), b = need(f, 'briefs', id, 'client brief'), v = briefInput(input);
+    b.title = v.title;
+    for (const k of ['why', 'firstStep', 'doneLooks', 'due']) setOpt(b, k, v[k]);
+    b.updatedAt = stamp();
+    return b;
+  }
+  // status 'done' marks it delivered (and, with opts.win, logs a win); 'parked' sets it aside; 'open' brings it back.
+  function setBriefStatus(state, id, status, today, opts) {
+    const f = own(state), b = need(f, 'briefs', id, 'client brief');
+    if (!STATUSES.includes(status)) fail('Unknown status.');
+    b.status = status;
+    if (status === 'done') b.doneOn = day(today); else delete b.doneOn;
+    b.updatedAt = stamp();
+    if (status === 'done' && opts && opts.win) autoWin(state, { date: day(today), text: 'Delivered: ' + b.title, kind: 'brief' });
+    return b;
+  }
+  // A fresh date (the kind reset): the old date is replaced, nothing records that it moved.
+  function redate(state, id, due) {
+    const f = own(state), b = need(f, 'briefs', id, 'client brief'), d = optDate(due, 'new date');
+    setOpt(b, 'due', d);
+    b.updatedAt = stamp();
+    return b;
+  }
+
+  // If-then plans
+  function planInput(f, input) {
+    const i = input || {};
+    const when = text(i.when, WHEN_MAX, 'when part'), then = text(i.then, THEN_MAX, 'then part');
+    if (!when) fail('Fill in the When part, for example: when I sit down with my first coffee.');
+    if (!then) fail('Fill in the Then part, for example: I will open the deck and write one slide title.');
+    const obstacle = text(i.obstacle, WHEN_MAX, 'obstacle'), ifObstacle = text(i.ifObstacle, THEN_MAX, 'plan for the obstacle');
+    if (ifObstacle && !obstacle) fail('Name the obstacle that plan is for.');
+    return { when, then, obstacle, ifObstacle, briefId: linkBrief(f, i.briefId) };
+  }
+  function addPlan(state, input) {
+    const f = own(state), v = planInput(f, input);
+    room(f, 'plans', PLANS_CAP, 'if-then plans');
+    const t = stamp(), p = { id: newId(), when: v.when, then: v.then, on: true, uses: 0, createdAt: t, updatedAt: t };
+    for (const k of ['obstacle', 'ifObstacle', 'briefId']) setOpt(p, k, v[k]);
+    f.plans.push(p);
+    return p;
+  }
+  function editPlan(state, id, input) {
+    const f = own(state), p = need(f, 'plans', id, 'if-then plan'), v = planInput(f, input);
+    p.when = v.when; p.then = v.then;
+    for (const k of ['obstacle', 'ifObstacle', 'briefId']) setOpt(p, k, v[k]);
+    p.updatedAt = stamp();
+    return p;
+  }
+  function setPlanOn(state, id, on) { const p = need(own(state), 'plans', id, 'if-then plan'); p.on = !!on; p.updatedAt = stamp(); return p; }
+  // "Did it": counts the plan's successes only (opts.win logs a win too).
+  function usedPlan(state, id, today, opts) {
+    const p = need(own(state), 'plans', id, 'if-then plan');
+    p.uses = (p.uses || 0) + 1; p.lastUsed = day(today); p.updatedAt = stamp();
+    if (opts && opts.win) autoWin(state, { date: day(today), text: 'Followed my plan: ' + lcFirst(trimEnd(p.then)), kind: 'plan' });
+    return p;
+  }
+  const planLine = (p) => (p ? 'When ' + lcFirst(trimEnd(p.when)) + ', then ' + lcFirst(trimEnd(p.then)) + '.' : '');
+  const obstacleLine = (p) => (p && p.obstacle && p.ifObstacle ? 'If ' + lcFirst(trimEnd(p.obstacle)) + ', then ' + lcFirst(trimEnd(p.ifObstacle)) + '.' : '');
+
+  // Witness sessions
+  function sessionInput(f, input, today) {
+    const i = input || {};
+    const task = text(i.task, TASK_MAX, 'task');
+    if (!task) fail('Name the one task for the session.');
+    const how = HOWS.includes(i.how) ? i.how : 'solo';
+    const date = given(i.date) ? optDate(i.date, 'date') : day(today);
+    let at = '';
+    if (given(i.at)) { if (typeof i.at !== 'string' || !HM_RE.test(i.at)) fail('Pick a valid start time.'); at = i.at; }
+    const m = Number(i.minutes === undefined || i.minutes === '' ? settingsOfF(f).minutes : i.minutes);
+    if (!Number.isInteger(m) || m < 5 || m > MIN_MAX) fail('A session runs 5 to ' + MIN_MAX + ' minutes.');
+    return { task, withWhom: text(i.withWhom, WHO_MAX, 'witness name'), how, date, at, minutes: m, briefId: linkBrief(f, i.briefId) };
+  }
+  const settingsOfF = (f) => Object.assign(defaultSettings(), f.settings || {});
+  function planSession(state, input, today) {
+    const f = own(state), v = sessionInput(f, input, today);
+    room(f, 'sessions', SESSIONS_CAP, 'sessions');
+    const t = stamp(), s = { id: newId(), task: v.task, how: v.how, date: v.date, minutes: v.minutes, state: 'planned', createdAt: t, updatedAt: t };
+    for (const k of ['withWhom', 'at', 'briefId']) setOpt(s, k, v[k]);
+    f.sessions.push(s);
+    return s;
+  }
+  // Marks a session done. finished says whether the one task got finished; either way the session counts (showing up is the win).
+  function doneSession(state, id, finished, today, opts) {
+    const s = need(own(state), 'sessions', id, 'session');
+    s.state = 'done'; s.finished = !!finished; s.updatedAt = stamp();
+    if (!isDate(s.date) || s.date > day(today)) s.date = day(today);
+    if (opts && opts.win) autoWin(state, { date: day(today), text: (finished ? 'Finished: ' : 'Showed up for: ') + lcFirst(trimEnd(s.task)), kind: 'session' });
+    return s;
+  }
+  // A session done just now, in one step (no plan first).
+  function logSession(state, input, finished, today, opts) {
+    const s = planSession(state, input, today);
+    return doneSession(state, s.id, finished, today, opts);
+  }
+
+  // Wins
+  function addWin(state, input) {
+    const f = own(state), i = input || {};
+    const t0 = text(i.text, WIN_MAX, 'win');
+    if (!t0) fail('Write the win in a few words. Small ones count.');
+    room(f, 'wins', WINS_CAP, 'wins');
+    const t = stamp(), w = { id: newId(), date: given(i.date) ? optDate(i.date, 'date') : localToday(), text: t0, kind: WIN_KINDS.includes(i.kind) ? i.kind : 'win', createdAt: t, updatedAt: t };
+    f.wins.push(w);
+    return w;
+  }
+  // The win that Delivered, Did it and a finished session add by themselves: when the log is full it is left out,
+  // so the action itself still goes through.
+  function autoWin(state, input) { return own(state).wins.length >= WINS_CAP ? null : addWin(state, input); }
+  function editWin(state, id, input) {
+    const f = own(state), w = need(f, 'wins', id, 'win'), i = input || {};
+    const t0 = text(i.text, WIN_MAX, 'win');
+    if (!t0) fail('Write the win in a few words. Small ones count.');
+    w.text = t0;
+    if (given(i.date)) w.date = optDate(i.date, 'date');
+    w.updatedAt = stamp();
+    return w;
+  }
+
+  // Letters
+  function letterInput(input) {
+    const i = input || {};
+    const years = Number(i.years);
+    if (!YEARS.includes(years)) fail('Pick 1, 5, 10 or 20 years.');
+    const body = text(i.text, LETTER_MAX, 'letter', true);
+    if (!body) fail('Write the letter first. A few lines is plenty.');
+    return { years, text: body, pin: text(i.pin, PIN_MAX, 'pinned line'), rereadOn: optDate(i.rereadOn, 'reread date') };
+  }
+  function addLetter(state, input, today) {
+    const f = own(state), v = letterInput(input), i = input || {};
+    room(f, 'letters', LETTERS_CAP, 'letters');
+    const t = stamp(), l = { id: newId(), years: v.years, written: day(today), text: v.text, pinned: false, createdAt: t, updatedAt: t };
+    setOpt(l, 'pin', v.pin); setOpt(l, 'rereadOn', v.rereadOn);
+    f.letters.push(l);
+    if (i.pinned && l.pin) pinLetter(state, l.id, true);
+    return l;
+  }
+  function editLetter(state, id, input) {
+    const f = own(state), l = need(f, 'letters', id, 'letter'), v = letterInput(input);
+    l.years = v.years; l.text = v.text;
+    setOpt(l, 'pin', v.pin); setOpt(l, 'rereadOn', v.rereadOn);
+    if (!l.pin) l.pinned = false;
+    l.updatedAt = stamp();
+    return l;
+  }
+  // Marks a letter read: its reread date is cleared, so it stops opening by itself.
+  function readLetter(state, id) {
+    const l = need(own(state), 'letters', id, 'letter');
+    if (l.rereadOn) { delete l.rereadOn; l.updatedAt = stamp(); }
+    return l;
+  }
+  // Pins one letter's line on the Overview (the others are unpinned), or unpins it.
+  function pinLetter(state, id, on) {
+    const f = own(state), l = need(f, 'letters', id, 'letter');
+    if (on && !l.pin) fail('Add a one-line promise to pin first.');
+    const t = stamp();
+    if (on) for (const x of f.letters) if (x.id !== id && x.pinned) { x.pinned = false; x.updatedAt = t; }
+    l.pinned = !!on; l.updatedAt = t;
+    return l;
+  }
+
+  // Any record, by list
+  const LISTS = Object.freeze({ briefs: 'client brief', plans: 'if-then plan', sessions: 'session', wins: 'win', letters: 'letter' });
+  function remove(state, list, id) {
+    if (!Object.prototype.hasOwnProperty.call(LISTS, list)) fail('Unknown list.');
+    const f = own(state);
+    need(f, list, id, LISTS[list]);
+    f[list] = f[list].filter((x) => x.id !== id);
+    if (list === 'briefs') { const t = stamp(); for (const r of f.plans.concat(f.sessions)) if (r.briefId === id) { delete r.briefId; r.updatedAt = t; } }
+  }
+  function setSettings(state, input) {
+    const f = own(state), i = input || {}, cur = settingsOfF(f), next = Object.assign({}, cur);
+    if (i.name !== undefined) { const n = text(i.name, NAME_MAX, 'name'); next.name = n || defaultSettings().name; }
+    if (i.coLink !== undefined) {
+      const s = text(i.coLink, LINK_MAX, 'co-working link');
+      if (s) { let u; try { u = new URL(s); } catch (e) { fail('Enter a full web address that starts with https://'); } if (u.protocol !== 'https:' || u.username || u.password) fail('Enter a full web address that starts with https://'); if (u.href.length > LINK_MAX) fail('That link is too long. Use one under ' + LINK_MAX + ' characters.'); next.coLink = u.href; } else next.coLink = '';
+    }
+    if (i.showPin !== undefined) next.showPin = !!i.showPin;
+    if (i.minutes !== undefined) { const m = Number(i.minutes); if (!Number.isInteger(m) || m < 5 || m > MIN_MAX) fail('A session runs 5 to ' + MIN_MAX + ' minutes.'); next.minutes = m; }
+    f.settings = next;
+    return next;
+  }
+
+  // ---- for due-date alerts (reminders.js), off unless the owner turns the area on ----
+  const dated = (state) => openBriefs(state).filter((b) => b.due).map((b) => ({ id: b.id, title: b.title, date: b.due }));
+  // ---- for search (search.js): titles only ----
+  function searchable(state) {
+    const out = [];
+    for (const b of listOf(state, 'briefs')) out.push({ kind: 'brief', id: b.id, title: b.title, text: [b.why, b.firstStep, b.doneLooks].filter(Boolean).join(' ') });
+    for (const p of listOf(state, 'plans')) out.push({ kind: 'plan', id: p.id, title: planLine(p), text: obstacleLine(p) });
+    for (const w of listOf(state, 'wins')) out.push({ kind: 'win', id: w.id, title: w.text, text: w.date });
+    return out;
+  }
+
+  L.follow = {
+    BRIEFS_CAP, PLANS_CAP, SESSIONS_CAP, WINS_CAP, LETTERS_CAP, TITLE_MAX, WHY_MAX, STEP_MAX, DONE_MAX, WHEN_MAX, THEN_MAX, TASK_MAX, WHO_MAX, WIN_MAX, LETTER_MAX, PIN_MAX, NAME_MAX, LINK_MAX,
+    STATUSES, HOWS, HOW_LABEL, SESSION_STATES, WIN_KINDS, YEARS, MINUTES, DEFAULT_MIN, BANNED, COACH, FRESH, WITNESS, LETTER_PROMPTS, LISTS,
+    defaultState, defaultSettings, clean, cleanSettings, hasData, settingsChanged, stateOf, settingsOf,
+    openBriefs, top, briefById, plansFor, dueState, coachLine, witnessTip, witnessLine, planLine, obstacleLine, streak, bestStreak, winsOn, recentWins, summary,
+    plannedSessions, doneSessions, pinned, rereadDue, weekStart,
+    addBrief, editBrief, setBriefStatus, redate, addPlan, editPlan, setPlanOn, usedPlan, planSession, doneSession, logSession, addWin, editWin,
+    addLetter, editLetter, pinLetter, readLetter, remove, setSettings, dated, searchable,
+  };
+})();
+
+;
+(function () {
+  'use strict';
   // v2.7.0 (SPEC.md "v2.7.0 addendum: due-date alerts"): alerts for everything with a date that LifeOS keeps, on top of the nudges in
   // nudges.js. Owner request (8 Dec 2026): "LifeOS has alerts for all the things it manages", delivered as phone pushes even while the
   // app is closed ("Push when closed").
@@ -11710,6 +12262,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     { id: 'activities', label: 'Planned activities', kind: 'a plan', lead: 1, screen: { name: 'domain', domain: 'activities' } },
     { id: 'goals', label: 'Goal due dates', kind: 'a goal', lead: 7, screen: { name: 'domain', domain: 'goals' } },
     { id: 'clients', label: 'Client check-ins', kind: 'a client check-in', lead: 0, screen: { name: 'clients' } },
+    // v2.10.0: client briefs in Follow-through. Off until the owner turns it on (alerts only where the owner asks for them).
+    { id: 'follow', label: 'Client briefs (Follow-through)', kind: 'a client brief', lead: 1, off: true, screen: { name: 'follow' } },
     { id: 'checks', label: 'Daily checks left today', kind: 'your daily checks', lead: 0, screen: { name: 'domain', domain: 'health' } },
     { id: 'backup', label: 'Backup reminder', kind: 'a backup', lead: 0, screen: { name: 'settings' } },
     { id: 'review', label: 'Weekly review', kind: 'your weekly review', lead: 0, screen: { name: 'review' } },
@@ -11731,7 +12285,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // ---- settings and records ----
   function defaultSettings() {
     const areas = {};
-    for (const a of AREAS) areas[a.id] = { on: true, lead: a.lead };
+    for (const a of AREAS) areas[a.id] = { on: !a.off, lead: a.lead };
     return { on: true, areas };
   }
   function cleanSettings(x) {
@@ -11804,6 +12358,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       const n = L.clients.contactDaysOf(state);
       if (isDate(ref)) add('clients', c.id, c.name, addDays(ref, n + 1), st && st.lastContact ? 'no contact since ' + ref : 'no contact yet');
     }
+    if (L.follow) for (const b of safe(() => L.follow.dated(state), [])) add('follow', b.id, b.title, b.date, 'brief due');
     const hs = listOf(state, 'habits');
     if (hs.length) {
       const done = new Set(listOf(state, 'habitLog').filter((x) => x.date === date).map((x) => x.habitId)), left = hs.filter((x) => !done.has(x.id)).length;
@@ -13408,7 +13963,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     notes: ['Notes', 'notes'], // v2.5.0
     money: ['Money', 'v:money'], assets: ['Assets', 'v:assets'], countries: ['By country', 'countries'], work: ['Work', 'v:work'], jobs: ['Job search', 'v:jobs'], health: ['Health', 'v:health'], goals: ['Goals', 'v:goals'],
     home: ['Home and property', 'v:home'], admin: ['Admin', 'v:admin'], learning: ['Learning', 'v:learning'], activities: ['Activities', 'v:activities'], social: ['People', 'v:social'],
-    business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], progress: ['Progress', 'progress'], wellbeing: ['Wellbeing', 'v:wellbeing'],
+    business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], progress: ['Progress', 'progress'], follow: ['Follow-through', 'follow'], wellbeing: ['Wellbeing', 'v:wellbeing'],
   });
   const ORDER = Object.keys(AREAS);
   const COLL_AREA = {
@@ -13487,6 +14042,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         const d = docOf(area, c, rec, isPriv(r));
         if (d) docs.push(d);
       }
+    }
+    // v2.10.0: Follow-through briefs, plans, sessions and wins (main state only; letters stay out of search).
+    if (L.follow && src && src.follow && typeof src.follow === 'object') {
+      const f = src.follow, P = L.follow;
+      const add = (coll, rec) => { const d = docOf('follow', coll, rec, false); if (d) docs.push(d); };
+      for (const b of Array.isArray(f.briefs) ? f.briefs : []) add('briefs', { id: b.id, title: b.title, why: b.why, firstStep: b.firstStep, doneLooks: b.doneLooks });
+      for (const x of Array.isArray(f.plans) ? f.plans : []) add('plans', { id: x.id, title: P.planLine(x), obstacle: P.obstacleLine(x) });
+      for (const x of Array.isArray(f.sessions) ? f.sessions : []) add('sessions', { id: x.id, title: x.task, withWhom: x.withWhom });
+      for (const x of Array.isArray(f.wins) ? f.wins : []) add('wins', { id: x.id, text: x.text });
     }
     if (open && L.priv.getWellbeing) {
       let wb = null;
@@ -15032,7 +15596,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     payees: 'payees', invoices: 'invoices', trips: 'trips', taxPayments: 'tax payments', taxYears: 'tax years', clients: 'clients', shows: 'shows', episodes: 'episodes',
     platformStats: 'platform numbers', sites: 'sites', siteTraffic: 'site traffic', habits: 'daily checks', habitLog: 'daily check ticks', meals: 'saved meals', mealLog: 'logged meals',
     countryTax: 'country tax amounts', countryTaxYears: 'country tax years', progress: 'progress projects', memory: 'review memory', settings: 'settings', cycle: 'training cycle',
-    priv: 'private vault', records: 'private records', wellbeing: 'wellbeing check-ins', notes: 'private notes', links: 'private links', nudges: 'nudges and alerts',
+    priv: 'private vault', records: 'private records', wellbeing: 'wellbeing check-ins', notes: 'private notes', links: 'private links', nudges: 'nudges and alerts', follow: 'follow-through',
   };
   const label = (top) => LABELS[top] || top;
 
@@ -17245,6 +17809,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       privNew = false; goalMemo = new Map(); searchQ = ''; eatDay = '';
       if (L.notesUI) L.notesUI.reset();
       if (L.nudgesUI) L.nudgesUI.onLock();
+      if (L.followUI) L.followUI.onLock();
       if (L.hubUI) L.hubUI.onLock();
       closeDialog();
       csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; pgUpd = null; pgFilter = 'all'; pgArchived = false; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
@@ -17307,6 +17872,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         : view.name === 'countries' ? countriesScreen(s)
         : view.name === 'progress' ? progressScreen(s)
         : view.name === 'alerts' && L.alertsUI ? L.alertsUI.screen(nudgeCtx())
+        : view.name === 'follow' && L.followUI ? L.followUI.screen(followCtx())
         : view.name === 'print' ? printScreen(s)
         : dashScreen(s);
     } catch (e) { L.ops.record('RENDER_ERROR'); body = h('p', { text: friendly(e) }); }
@@ -17404,6 +17970,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (view.name === 'domain') { if (view.domain === 'wellbeing') return null; colls = view.jobs ? ['pipeline', 'people', 'contacts'] : DOMAIN_COLLS[view.domain]; }
     else if (view.name === 'dashboard' || view.name === 'alerts' || view.name === 'notes' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
     else if (view.name === 'clients' || view.name === 'podcasts' || view.name === 'websites' || view.name === 'countries' || view.name === 'progress') return null; // these screens place their own lock markers
+    else if (view.name === 'follow') return null; // v2.10.0: Follow-through has no private records
     var m = lockMark(colls === undefined ? null : colls);
     return m ? h('p', { class: 'small mut lockrow' }, m, ' Some private items are hidden.') : null;
   }
@@ -17645,6 +18212,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return { h: h, field: field, btn: btn, sel: sel, details: details, openDialog: openDialog, closeDialog: closeDialog, setNotice: setNotice, render: render, go: go, act: act,
       commit: commit, mainState: mainState, st: st, today: today, addDays: addDays, friendly: friendly, newPriv: newPriv };
   }
+  // v2.10.0: what the Follow-through screen and the client mode card need (follow-ui.js).
+  function followCtx() { return Object.assign(nudgeCtx(), { view: function () { return view; } }); }
   function syncCtx() {
     return { h: h, field: field, btn: btn, openDialog: openDialog, commit: commit, download: download, setNotice: setNotice, render: render };
   }
@@ -17866,6 +18435,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     built['tax-setaside'] = taxSetAsideMod(s); built['tax-next'] = taxNextMod(s); built['inv-open'] = invOpenMod(s); built['budget-pinned'] = budgetPinnedMod(s); built['payees-near'] = payeesNearMod(s);
     built.capture = L.notesUI ? L.notesUI.captureCard(notesCtx()) : null;
     built.progress = progressMod(s);
+    built.follow = L.followUI ? L.followUI.overviewCard(followCtx(), s) : null;
     built.kpis = kpiStrip(s, t);
     built.shortcuts = shortcutStrip(s);
     var due = L.metrics.dueRecurring(s, t).length;
@@ -19566,6 +20136,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // A tap on a search result: a note opens in Notes (its id stays out of the history), anything else jumps to its screen
   function openHit(g, x) {
     if (g.area === 'notes') { go('notes', { open: x.id, openPriv: !!x.priv }); return; }
+    // Follow-through draws one tab at a time: open the tab that holds the record (its coll is the tab's key).
+    if (g.area === 'follow' && L.followUI && x.coll) L.followUI.tab(x.coll);
     goKey(g.key); focusRecord(x.label);
   }
 
@@ -24815,7 +25387,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '#alerts-card', '.ov-head'], title: 'Next step and dates',
       text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date Dashboard keeps show below it from their heads-up day.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
-      text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
+      text: 'Type a thought, a task or a link and tap Add to inbox. It waits in the Notes inbox until you file it. The Client card next to it treats your own work like a client brief; there is more in Follow-through under Work.' },
     { name: 'choose', key: 'dashboard', at: ['#ov-pick', '.mod[data-mod="kpis"]'], title: 'Choose what shows',
       text: 'Pick the key numbers near the top of the Overview, its cards and your shortcuts. Arrange, next to it, moves or hides cards.' },
     { name: 'nav', key: 'dashboard', at: ['#nav-live', 'nav.nav'], title: 'Getting around',
@@ -25635,6 +26207,314 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   L.nudgesUI = { card: card, timerBar: timerBar, afterRender: afterRender, afterUnlock: afterUnlock, onLock: onLock, clearBadge: clearBadge, planFields: planFields, savePlan: savePlan,
     pgExtras: pgExtras, trophies: trophies, settingsCard: settingsCard, reviewStep: reviewStep, actions: actions, headOf: headOf };
+})();
+
+;
+(function () {
+  'use strict';
+  // v2.10.0: the Follow-through screen and the client mode card on the Overview (SPEC.md "v2.10.0 addendum: Follow-through").
+  // Five tabs: client briefs, if-then plans, witness sessions, wins and letters to future you. Every write goes through the app's commit;
+  // nothing here sends anything to anyone (the witness line is offered to copy). No network in this file; the co-working link is a plain
+  // link the owner opens.
+  var L = (globalThis.LifeOS = globalThis.LifeOS || {});
+  var F = function () { return L.follow; };
+  var TABS = [['briefs', 'Client briefs'], ['plans', 'If-then plans'], ['sessions', 'Witness sessions'], ['wins', 'Wins'], ['letters', 'Future you']];
+  var tab = 'briefs', pre = null; // pre: a session form prefilled from a brief ({ task, briefId })
+
+  function onLock() { tab = 'briefs'; pre = null; }
+  function nameOf(c) { return F().settingsOf(c.st()).name; }
+  function run(c, fn, msg) {
+    return c.act(function () {
+      var out = null;
+      return c.commit(function (x) { out = fn(x); }, 'follow-through').then(function () { c.setNotice('ok', typeof msg === 'function' ? msg(out) : msg); c.render(); });
+    });
+  }
+  function save(c, fn, msg) { return c.commit(fn, 'follow-through').then(function () { c.setNotice('ok', msg); c.render(); }); }
+  function inp(c, id, value, max, ph, type) { return c.h('input', { type: type || 'text', id: id, value: value || '', maxlength: max || null, placeholder: ph || null }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  // keepId: a plan's own brief stays on the list even when it is parked or delivered, so editing the plan keeps the link.
+  function briefOptions(c, s, none, keepId) {
+    var open = F().openBriefs(s), keep = keepId && !open.some(function (b) { return b.id === keepId; }) ? F().briefById(s, keepId) : null;
+    return [{ v: '', t: none }].concat(open.concat(keep ? [keep] : []).map(function (b) { return { v: b.id, t: b.title + (b.status === 'open' ? '' : b.status === 'done' ? ' (delivered)' : ' (parked)') }; }));
+  }
+  function copy(c, line) {
+    var p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(line) : Promise.reject(new Error('no clipboard'));
+    p.then(function () { c.setNotice('ok', 'Copied. Paste it into your own message. Dashboard sends nothing.'); }, function () { c.setNotice('ok', 'Copy this line: ' + line); });
+  }
+  function dueChip(c, b) {
+    var h = c.h, st = F().dueState(b, c.today());
+    if (!b.due) return null;
+    return h('span', { class: 'chip' + (st === 'today' || st === 'soon' ? ' warnchip' : ''), text: st === 'fresh' ? 'Ready for a fresh date' : st === 'today' ? 'Due today' : 'Due ' + b.due });
+  }
+  function linkOut(c, href, text, id) {
+    return c.h('a', { class: 'btn sm', id: id, href: href, target: '_blank', rel: 'noopener noreferrer', text: text });
+  }
+
+  // ---- client briefs ----
+  function briefFields(c, b, p) {
+    var h = c.h, x = b || {};
+    var t = inp(c, p + 'title', x.title, F().TITLE_MAX, 'Ship the AYiN case study'), why = inp(c, p + 'why', x.why, F().WHY_MAX, 'Who it is for and what it gets future you');
+    var step = inp(c, p + 'step', x.firstStep, F().STEP_MAX, 'Open the draft and write the headline'), done = inp(c, p + 'done', x.doneLooks, F().DONE_MAX, 'Posted and shared with two partners');
+    var due = h('input', { type: 'date', id: p + 'due', value: x.due || '' });
+    return {
+      nodes: [c.field('Deliverable', t), c.field('Why it matters', why, 'Write it the way a client would brief you.'), c.field('First step (two minutes)', step, 'Small enough to start without thinking.'),
+        c.field('What done looks like', done), c.field('Due date', due, 'Optional.')],
+      read: function () { return { title: t.value, why: why.value, firstStep: step.value, doneLooks: done.value, due: due.value }; },
+    };
+  }
+  function editBriefDialog(c, b) {
+    var f = briefFields(c, b, 'fb-e-');
+    c.openDialog({ title: 'Edit client brief', yes: 'Save', body: f.nodes, onYes: function () { var v = f.read(); return save(c, function (x) { F().editBrief(x, b.id, v); }, 'Brief saved.'); } });
+  }
+  function deliveredDialog(c, b) {
+    var h = c.h, win = h('input', { type: 'checkbox', id: 'fb-win', checked: true });
+    c.openDialog({ title: 'Mark as delivered?', yes: 'Delivered', body: [h('p', { class: 'mut', text: b.title }), h('label', { class: 'row' }, win, h('span', { text: ' Add it to my wins' }))],
+      onYes: function () { var w = win.checked; return save(c, function (x) { F().setBriefStatus(x, b.id, 'done', c.today(), { win: w }); }, 'Delivered. Nice work for ' + nameOf(c) + '.'); } });
+  }
+  function redateDialog(c, b) {
+    var h = c.h, d = h('input', { type: 'date', id: 'fb-redate', min: c.today(), value: c.addDays(c.today(), 2) });
+    c.openDialog({ title: 'Pick a fresh date', yes: 'Save date', body: [h('p', { class: 'mut', text: b.title }), c.field('New date', d, 'The old date is simply replaced.')],
+      onYes: function () { if (!d.value) throw new Error('Pick a date.'); var v = d.value; return save(c, function (x) { F().redate(x, b.id, v); }, 'Fresh date set: ' + v + '.'); } });
+  }
+  function removeDialog(c, list, id, what, label) {
+    c.openDialog({ title: 'Remove this ' + what + '?', yes: 'Remove', danger: true, body: [c.h('p', { class: 'mut', text: label })],
+      onYes: function () { return save(c, function (x) { F().remove(x, list, id); }, 'Removed.'); } });
+  }
+  function startSession(c, b) { pre = { task: b.firstStep || b.title, briefId: b.id }; tab = 'sessions'; if (c.view && c.view().name !== 'follow') c.go('follow'); else c.render(); }
+  function briefActions(c, b, p) {
+    var btn = c.btn;
+    if (b.status === 'open') return [
+      btn('Start with a witness', function () { startSession(c, b); }, 'sm pri', { id: p + 'start' }),
+      btn('Delivered', function () { deliveredDialog(c, b); }, 'sm', { id: p + 'done' }),
+      btn(b.due ? 'Fresh date' : 'Set a date', function () { redateDialog(c, b); }, 'sm', { id: p + 'date' }),
+      btn('Edit', function () { editBriefDialog(c, b); }, 'sm', { id: p + 'edit' }),
+      btn('Park', function () { run(c, function (x) { F().setBriefStatus(x, b.id, 'parked', c.today()); }, 'Parked. It waits under Parked until you bring it back.'); }, 'sm', { id: p + 'park' })];
+    return [btn('Bring back', function () { run(c, function (x) { F().setBriefStatus(x, b.id, 'open', c.today()); }, 'Back on the list.'); }, 'sm', { id: p + 'open' }),
+      btn('Remove', function () { removeDialog(c, 'briefs', b.id, 'brief', b.title); }, 'sm', { id: p + 'rm' })];
+  }
+  function briefCard(c, s, b, lead) {
+    var h = c.h, p = 'fb-' + b.id.slice(0, 12) + '-', plans = F().plansFor(s, b.id);
+    return h('div', { class: 'card fl-brief' + (lead ? ' fl-lead' : ''), id: lead ? 'fl-top' : null },
+      lead ? h('p', { class: 'small mut', text: 'Today for ' + nameOf(c) }) : null,
+      h('div', { class: 'row sp' }, h('h3', { text: b.title }), dueChip(c, b)),
+      h('p', { class: 'fl-coach', text: F().coachLine(s, b, c.today()) }),
+      b.why ? h('p', { class: 'small', text: 'Why: ' + b.why }) : null,
+      b.firstStep ? h('p', { class: 'small', text: 'First step: ' + b.firstStep }) : null,
+      b.doneLooks ? h('p', { class: 'small mut', text: 'Done looks like: ' + b.doneLooks }) : null,
+      plans.length ? h('ul', { class: 'small fl-plans-mini' }, plans.map(function (x) { return h('li', { text: F().planLine(x) }); })) : null,
+      h('div', { class: 'row' }, briefActions(c, b, p)));
+  }
+  function briefsTab(c, s) {
+    var h = c.h, open = F().openBriefs(s), all = (F().stateOf(s).briefs || []);
+    var done = all.filter(function (b) { return b.status === 'done'; }).sort(function (a, b) { return String(b.doneOn || '').localeCompare(String(a.doneOn || '')); });
+    var parked = all.filter(function (b) { return b.status === 'parked'; });
+    var f = briefFields(c, null, 'fb-n-');
+    var form = h('form', { id: 'fb-form', onsubmit: function (e) { e.preventDefault(); var v = f.read(); run(c, function (x) { return F().addBrief(x, v); }, 'Brief added for ' + nameOf(c) + '.'); } },
+      f.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'fb-add', text: 'Save brief' }));
+    return h('div', { id: 'fl-briefs' },
+      h('p', { class: 'small mut', text: 'You follow through for partners and clients. Here ' + nameOf(c) + ' is the client: write the work as a brief, with a two-minute first step.' }),
+      open.length ? open.map(function (b, i) { return briefCard(c, s, b, i === 0); }) : h('p', { class: 'mut', id: 'fb-none', text: 'No open briefs. Write the first one below.' }),
+      details(c, 'fb-new', 'Write a client brief', form, !open.length),
+      done.length ? details(c, 'fb-delivered', 'Delivered (' + done.length + ')', h('ul', null, done.slice(0, 50).map(function (b) {
+        return h('li', { class: 'row sp' }, h('span', null, h('span', { text: b.title }), h('span', { class: 'small mut', text: b.doneOn ? ' on ' + b.doneOn : '' })), h('span', { class: 'row' }, briefActions(c, b, 'fbd-' + b.id.slice(0, 12) + '-')));
+      })), false) : null,
+      parked.length ? details(c, 'fb-parked', 'Parked (' + parked.length + ')', h('ul', null, parked.map(function (b) {
+        return h('li', { class: 'row sp' }, h('span', { text: b.title }), h('span', { class: 'row' }, briefActions(c, b, 'fbp-' + b.id.slice(0, 12) + '-')));
+      })), false) : null);
+  }
+  function details(c, id, title, kids, open) { return c.details(id, title, kids, open); }
+
+  // ---- if-then plans ----
+  function planFields(c, s, p0, p) {
+    var h = c.h, x = p0 || {};
+    var when = inp(c, p + 'when', x.when, F().WHEN_MAX, 'I sit down with my first coffee'), then = inp(c, p + 'then', x.then, F().THEN_MAX, 'I will open the deck and write one slide title');
+    var br = c.sel(p + 'brief', briefOptions(c, s, '(not tied to a brief)', x.briefId), x.briefId || '');
+    var ob = inp(c, p + 'ob', x.obstacle, F().WHEN_MAX, 'I start scrolling my phone'), obThen = inp(c, p + 'obthen', x.ifObstacle, F().THEN_MAX, 'I will put the phone in the other room');
+    return {
+      nodes: [c.field('When', when, 'A time, a place or something you already do.'), c.field('Then I will', then), c.field('For brief', br),
+        c.field('If this gets in the way', ob, 'Optional: the most likely obstacle.'), c.field('Then I will', obThen, 'Your plan for that obstacle.')],
+      read: function () { return { when: when.value, then: then.value, briefId: br.value, obstacle: ob.value, ifObstacle: obThen.value }; },
+    };
+  }
+  function plansTab(c, s) {
+    var h = c.h, plans = (F().stateOf(s).plans || []).slice().sort(function (a, b) { return (b.on - a.on) || String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+    var f = planFields(c, s, null, 'fp-n-');
+    var form = h('form', { id: 'fp-form', onsubmit: function (e) { e.preventDefault(); var v = f.read(); run(c, function (x) { return F().addPlan(x, v); }, 'Plan saved. When the moment comes, the decision is already made.'); } },
+      f.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'fp-add', text: 'Save plan' }));
+    return h('div', { id: 'fl-plans' },
+      h('p', { class: 'small mut', text: 'Decide ahead, so the moment does the deciding: When this happens, then I will do that. Name the obstacle most likely to get in the way, and your plan for it.' }),
+      plans.length ? h('div', { id: 'fp-list' }, plans.map(function (x) {
+        var p = 'fp-' + x.id.slice(0, 12) + '-', b = x.briefId ? F().briefById(s, x.briefId) : null;
+        return h('div', { class: 'card fl-plan' + (x.on ? '' : ' mut') },
+          h('p', null, h('strong', { text: F().planLine(x) })),
+          F().obstacleLine(x) ? h('p', { class: 'small', text: F().obstacleLine(x) }) : null,
+          h('p', { class: 'small mut', text: (b ? 'For ' + b.title + '. ' : '') + (x.uses ? 'Worked ' + plural(x.uses, 'time', 'times') + '.' : '') + (x.on ? '' : ' Paused.') }),
+          h('div', { class: 'row' },
+            x.on ? c.btn('Did it', function () { run(c, function (y) { F().usedPlan(y, x.id, c.today(), { win: true }); }, 'Counted, and added to your wins.'); }, 'sm pri', { id: p + 'did' }) : null,
+            c.btn('Edit', function () { var g = planFields(c, s, x, 'fp-e-'); c.openDialog({ title: 'Edit plan', yes: 'Save', body: g.nodes, onYes: function () { var v = g.read(); return save(c, function (y) { F().editPlan(y, x.id, v); }, 'Plan saved.'); } }); }, 'sm', { id: p + 'edit' }),
+            c.btn(x.on ? 'Pause' : 'Turn on', function () { run(c, function (y) { F().setPlanOn(y, x.id, !x.on); }, x.on ? 'Paused.' : 'Back on.'); }, 'sm', { id: p + 'on' }),
+            c.btn('Remove', function () { removeDialog(c, 'plans', x.id, 'plan', F().planLine(x)); }, 'sm', { id: p + 'rm' })));
+      })) : h('p', { class: 'mut', id: 'fp-none', text: 'No plans yet. One good plan beats five good intentions.' }),
+      details(c, 'fp-new', 'Add an if-then plan', form, !plans.length));
+  }
+
+  // ---- witness sessions ----
+  function sessionsTab(c, s) {
+    var h = c.h, set = F().settingsOf(s), planned = F().plannedSessions(s, c.today()), done = F().doneSessions(s, 15), sum = F().summary(s, c.today());
+    var p0 = pre || {};
+    var task = inp(c, 'fs-task', p0.task || '', F().TASK_MAX, 'Write the first slide'), who = inp(c, 'fs-who', '', F().WHO_MAX, 'A friend, a partner, the co-working room');
+    var how = c.sel('fs-how', F().HOWS.map(function (k) { return { v: k, t: F().HOW_LABEL[k] }; }), 'solo');
+    var date = h('input', { type: 'date', id: 'fs-date', value: c.today() }), at = h('input', { type: 'time', id: 'fs-at', value: '' });
+    var mins = c.sel('fs-min', F().MINUTES.map(function (m) { return { v: String(m), t: m + ' minutes' }; }), String(F().MINUTES.indexOf(set.minutes) >= 0 ? set.minutes : F().DEFAULT_MIN));
+    var br = c.sel('fs-brief', briefOptions(c, s, '(not tied to a brief)'), p0.briefId || '');
+    function read() { return { task: task.value, withWhom: who.value, how: how.value, date: date.value, at: at.value, minutes: Number(mins.value), briefId: br.value }; }
+    var form = h('form', { id: 'fs-form', onsubmit: function (e) { e.preventDefault(); var v = read(); pre = null; run(c, function (x) { return F().planSession(x, v, c.today()); }, function (x) { return 'Session planned. Copy the check-in line and send it to your witness.'; }); } },
+      c.field('The one task', task), c.field('With', who, 'Optional. Someone who knows you are doing it.'), c.field('How', how), c.field('Date', date), c.field('Start time', at, 'Optional.'), c.field('Length', mins), c.field('For brief', br),
+      h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'fs-plan', text: 'Plan it' }),
+        c.btn('Log it as done', function () { var v = read(); pre = null; run(c, function (x) { return F().logSession(x, v, true, c.today(), { win: true }); }, 'Logged, and added to your wins.'); }, '', { id: 'fs-log' })));
+    return h('div', { id: 'fl-sessions' },
+      h('p', { class: 'small mut', text: F().witnessTip('sessions', c.today()) }),
+      sum.sessionsWeek ? h('p', { class: 'small', id: 'fs-week', text: 'This week: ' + plural(sum.sessionsWeek, 'session', 'sessions') + ', ' + sum.minutesWeek + ' minutes.' }) : null,
+      set.coLink ? h('p', null, linkOut(c, set.coLink, 'Open my co-working room', 'fs-room')) : null,
+      planned.length ? h('div', { id: 'fs-planned' }, h('h3', { text: 'Planned' }), planned.map(function (x) {
+        var p = 'fs-' + x.id.slice(0, 12) + '-';
+        return h('div', { class: 'card fl-session' },
+          h('p', null, h('strong', { text: x.task }), h('span', { class: 'small mut', text: ' ' + x.date + (x.at ? ' at ' + x.at : '') + ', ' + x.minutes + ' minutes, ' + F().HOW_LABEL[x.how].toLowerCase() + (x.withWhom ? ' with ' + x.withWhom : '') })),
+          h('div', { class: 'row' },
+            c.btn('Copy check-in line', function () { copy(c, F().witnessLine(s, x)); }, 'sm', { id: p + 'copy' }),
+            c.btn('Done', function () { doneDialog(c, x); }, 'sm pri', { id: p + 'done' }),
+            c.btn('Remove', function () { removeDialog(c, 'sessions', x.id, 'session', x.task); }, 'sm', { id: p + 'rm' })));
+      })) : null,
+      details(c, 'fs-new', 'Plan a session', form, !!pre || !planned.length),
+      done.length ? details(c, 'fs-done', 'Recent sessions', h('ul', null, done.map(function (x) {
+        return h('li', null, h('span', { text: x.task }), h('span', { class: 'small mut', text: ' ' + x.date + ', ' + x.minutes + ' minutes, ' + (x.finished ? 'finished' : 'showed up') }));
+      })), false) : null);
+  }
+  function doneDialog(c, x) {
+    var h = c.h, fin = h('input', { type: 'radio', name: 'fs-fin', id: 'fs-fin-yes', checked: true }), part = h('input', { type: 'radio', name: 'fs-fin', id: 'fs-fin-part' });
+    var win = h('input', { type: 'checkbox', id: 'fs-win', checked: true });
+    c.openDialog({ title: 'How did it go?', yes: 'Save', body: [h('p', { class: 'mut', text: x.task }),
+      h('label', { class: 'row' }, fin, h('span', { text: ' Finished the task' })), h('label', { class: 'row' }, part, h('span', { text: ' Showed up and made progress' })),
+      h('label', { class: 'row' }, win, h('span', { text: ' Add it to my wins' })), h('p', { class: 'small mut', text: 'Showing up counts either way.' })],
+      onYes: function () { var f = fin.checked, w = win.checked; return save(c, function (y) { F().doneSession(y, x.id, f, c.today(), { win: w }); }, f ? 'Finished. Well done.' : 'Showed up. That counts.'); } });
+  }
+
+  // ---- wins ----
+  function winsTab(c, s) {
+    var h = c.h, sum = F().summary(s, c.today()), list = F().recentWins(s, 30);
+    var t = inp(c, 'fw-text', '', F().WIN_MAX, 'Sent the follow-up to the partner'), d = h('input', { type: 'date', id: 'fw-date', value: c.today(), max: c.today() });
+    var form = h('form', { id: 'fw-form', class: 'row', onsubmit: function (e) { e.preventDefault(); var v = { text: t.value, date: d.value || c.today() }; run(c, function (x) { return F().addWin(x, v); }, 'Win logged.'); } },
+      c.field('A win, any size', t), c.field('Day', d), h('button', { type: 'submit', class: 'btn pri', id: 'fw-add', text: 'Save win' }));
+    return h('div', { id: 'fl-wins' },
+      h('div', { class: 'chips', id: 'fw-sum' },
+        h('span', { class: 'chip ok', text: sum.streak ? plural(sum.streak, 'day', 'days') + ' in a row with a win' : 'Log a win to start a run' }),
+        h('span', { class: 'chip', text: plural(sum.winsWeek, 'win', 'wins') + ' this week' }),
+        sum.best > 1 ? h('span', { class: 'chip', text: 'Best run: ' + plural(sum.best, 'day', 'days') }) : null),
+      h('p', { class: 'small mut', text: 'Small wins count: a message sent, a page drafted, ten minutes done. Only wins are counted here.' }),
+      form,
+      list.length ? h('ul', { id: 'fw-list', class: 'fl-wins' }, list.map(function (w) {
+        return h('li', { class: 'row sp' }, h('span', null, h('span', { class: 'small mut', text: w.date + ' ' }), h('span', { text: w.text })),
+          c.btn('Remove', function () { removeDialog(c, 'wins', w.id, 'win', w.text); }, 'sm', { id: 'fw-' + w.id.slice(0, 12) + '-rm' }));
+      })) : h('p', { class: 'mut', id: 'fw-none', text: 'No wins logged yet. What went right today?' }));
+  }
+
+  // ---- letters to future you ----
+  function letterFields(c, l, p) {
+    var h = c.h, x = l || {};
+    var yrs = c.sel(p + 'years', F().YEARS.map(function (y) { return { v: String(y), t: y === 1 ? '1 year from now' : y + ' years from now' }; }), String(x.years || 5));
+    var prompt = h('p', { class: 'small mut', id: p + 'prompt', text: F().LETTER_PROMPTS[x.years || 5] });
+    yrs.addEventListener('change', function () { prompt.textContent = F().LETTER_PROMPTS[Number(yrs.value)] || ''; });
+    var body = h('textarea', { id: p + 'text', rows: 8, maxlength: F().LETTER_MAX, value: x.text || '' });
+    var pin = inp(c, p + 'pin', x.pin, F().PIN_MAX, 'I finish what I start for myself, like I do for partners.');
+    var reread = h('input', { type: 'date', id: p + 'reread', value: x.rereadOn || '' });
+    var pinOn = h('input', { type: 'checkbox', id: p + 'pinon', checked: !!x.pinned });
+    return {
+      nodes: [c.field('Read it in', yrs), prompt, c.field('Letter', body), c.field('One-line promise', pin, 'Optional. A short line you want to see each day.'),
+        h('label', { class: 'row' }, pinOn, h('span', { text: ' Pin the promise on the Overview' })), c.field('Reread it on', reread, 'Optional. It shows here on that day.')],
+      read: function () { return { years: Number(yrs.value), text: body.value, pin: pin.value, rereadOn: reread.value, pinned: pinOn.checked }; },
+    };
+  }
+  function lettersTab(c, s) {
+    var h = c.h, letters = (F().stateOf(s).letters || []).slice().sort(function (a, b) { return b.written.localeCompare(a.written) || String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+    var due = F().rereadDue(s, c.today());
+    var f = letterFields(c, null, 'fl-n-');
+    var form = h('form', { id: 'fl-form', onsubmit: function (e) { e.preventDefault(); var v = f.read(); run(c, function (x) { return F().addLetter(x, v, c.today()); }, 'Letter saved. Future you will be glad you wrote it.'); } },
+      f.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'fl-add', text: 'Save letter' }));
+    return h('div', { id: 'fl-letters' },
+      h('p', { class: 'small mut', text: 'Write to the ' + nameOf(c) + ' you are building. Picturing that person clearly makes today’s choices easier to make for them.' }),
+      due.length ? h('p', { class: 'chip ok', id: 'fl-due', text: due.length === 1 ? 'A letter is ready to reread.' : due.length + ' letters are ready to reread.' }) : null,
+      letters.length ? h('div', { id: 'fl-list' }, letters.map(function (l) {
+        var p = 'fl-' + l.id.slice(0, 12) + '-';
+        return h('details', { class: 'card fold fl-letter', id: p + 'card', open: due.indexOf(l) >= 0 || null },
+          h('summary', { text: 'To ' + nameOf(c) + ' in ' + (l.years === 1 ? '1 year' : l.years + ' years') + ', written ' + l.written }),
+          l.pin ? h('p', null, h('strong', { text: l.pin })) : null,
+          h('p', { class: 'fl-letter-text', text: l.text }),
+          h('div', { class: 'row' },
+            due.indexOf(l) >= 0 ? c.btn('Mark as read', function () { run(c, function (x) { F().readLetter(x, l.id); }, 'Marked as read.'); }, 'sm pri', { id: p + 'read' }) : null,
+            l.pin ? c.btn(l.pinned ? 'Unpin' : 'Pin on Overview', function () { run(c, function (x) { F().pinLetter(x, l.id, !l.pinned); }, l.pinned ? 'Unpinned.' : 'Pinned on the Overview.'); }, 'sm', { id: p + 'pin' }) : null,
+            c.btn('Edit', function () { var g = letterFields(c, l, 'fl-e-'); c.openDialog({ title: 'Edit letter', yes: 'Save', body: g.nodes, onYes: function () { var v = g.read(); return save(c, function (x) { F().editLetter(x, l.id, v); if (v.pinned !== !!l.pinned && v.pin) F().pinLetter(x, l.id, v.pinned); }, 'Letter saved.'); } }); }, 'sm', { id: p + 'edit' }),
+            c.btn('Remove', function () { removeDialog(c, 'letters', l.id, 'letter', 'Written ' + l.written); }, 'sm', { id: p + 'rm' })));
+      })) : h('p', { class: 'mut', id: 'fl-none', text: 'No letters yet.' }),
+      details(c, 'fl-new', 'Write a letter', form, !letters.length));
+  }
+
+  // ---- settings (on this screen) ----
+  function settingsFold(c, s) {
+    var h = c.h, set = F().settingsOf(s);
+    var name = inp(c, 'ft-name', set.name, F().NAME_MAX), link = inp(c, 'ft-link', set.coLink, F().LINK_MAX, 'https://', 'url');
+    var mins = c.sel('ft-min', F().MINUTES.map(function (m) { return { v: String(m), t: m + ' minutes' }; }), String(F().MINUTES.indexOf(set.minutes) >= 0 ? set.minutes : F().DEFAULT_MIN));
+    var pin = h('input', { type: 'checkbox', id: 'ft-pin', checked: set.showPin });
+    var form = h('form', { id: 'ft-form', onsubmit: function (e) { e.preventDefault(); var v = { name: name.value, coLink: link.value, minutes: Number(mins.value), showPin: pin.checked }; run(c, function (x) { F().setSettings(x, v); }, 'Saved.'); } },
+      c.field('Name the client', name, 'Client mode coaches you by this name.'), c.field('Usual session length', mins), c.field('Co-working room link', link, 'Optional. Opens in your browser; Dashboard sends nothing to it.'),
+      h('label', { class: 'row' }, pin, h('span', { text: ' Show my pinned promise on the Overview' })),
+      h('p', { class: 'small mut', text: 'Alerts for brief due dates are off. To get them, open Alerts and turn on Client briefs.' }),
+      h('button', { type: 'submit', class: 'btn', id: 'ft-save', text: 'Save' }));
+    return details(c, 'ft-set', 'Follow-through settings', form, false);
+  }
+
+  // ---- the screen ----
+  function screen(c) {
+    var h = c.h, s = c.st(), sum = F().summary(s, c.today()), pin = F().pinned(s), set = F().settingsOf(s);
+    if (!TABS.some(function (x) { return x[0] === tab; })) tab = 'briefs';
+    var body = tab === 'plans' ? plansTab(c, s) : tab === 'sessions' ? sessionsTab(c, s) : tab === 'wins' ? winsTab(c, s) : tab === 'letters' ? lettersTab(c, s) : briefsTab(c, s);
+    return h('div', { id: 'follow' }, c.btn('Back to overview', function () { c.go('dashboard'); }, 'sm back'),
+      h('h1', { text: 'Follow-through' }),
+      h('p', { class: 'mut small', text: 'Do for ' + set.name + ' what you do for clients: brief the work, plan the moment, bring a witness, count the wins and keep future you in view.' }),
+      pin && set.showPin ? h('p', { class: 'fl-pin', id: 'fl-pin', text: pin.pin }) : null,
+      h('div', { class: 'chips', id: 'fl-sum' },
+        h('span', { class: 'chip', text: plural(sum.open, 'open brief', 'open briefs') }),
+        sum.deliveredWeek ? h('span', { class: 'chip ok', text: sum.deliveredWeek + ' delivered this week' }) : null,
+        sum.streak ? h('span', { class: 'chip ok', text: plural(sum.streak, 'day', 'days') + ' with a win' }) : null,
+        sum.sessionsWeek ? h('span', { class: 'chip', text: plural(sum.sessionsWeek, 'session', 'sessions') + ' this week' }) : null),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Follow-through tools', id: 'fl-tabs' }, TABS.map(function (x) {
+        return h('button', { type: 'button', class: 'chipbtn', id: 'fl-tab-' + x[0], 'aria-pressed': tab === x[0] ? 'true' : 'false', onclick: function () { tab = x[0]; c.render(); }, text: x[1] });
+      })),
+      body,
+      settingsFold(c, s));
+  }
+
+  // ---- the Overview card (client mode) ----
+  function overviewCard(c, s) {
+    var h = c.h, b = F().top(s), pin = F().pinned(s), set = F().settingsOf(s), sum = F().summary(s, c.today());
+    var t = inp(c, 'ov-fw-text', '', F().WIN_MAX, 'Log a win, any size');
+    var quick = h('form', { class: 'row', id: 'ov-fw-form', onsubmit: function (e) { e.preventDefault(); var v = { text: t.value, date: c.today() }; run(c, function (x) { return F().addWin(x, v); }, 'Win logged.'); } },
+      t, h('button', { type: 'submit', class: 'btn sm', id: 'ov-fw-add', text: 'Save win' }));
+    return h('div', { class: 'card', id: 'ov-follow' },
+      h('div', { class: 'row sp' }, h('h2', { text: 'Client: ' + set.name }), sum.streak ? h('span', { class: 'chip ok', text: plural(sum.streak, 'day', 'days') + ' with a win' }) : null),
+      pin && set.showPin ? h('p', { class: 'fl-pin small', id: 'ov-fl-pin', text: pin.pin }) : null,
+      b ? h('div', { id: 'ov-fl-brief' },
+        h('div', { class: 'row sp' }, h('strong', { text: b.title }), dueChip(c, b)),
+        h('p', { class: 'small fl-coach', text: F().coachLine(s, b, c.today()) }),
+        b.firstStep ? h('p', { class: 'small', text: 'First step: ' + b.firstStep }) : null,
+        h('div', { class: 'row' }, c.btn('Start with a witness', function () { startSession(c, b); }, 'sm pri', { id: 'ov-fl-start' }),
+          c.btn('Delivered', function () { deliveredDialog(c, b); }, 'sm', { id: 'ov-fl-done' }),
+          c.btn(sum.open > 1 ? 'All ' + sum.open + ' briefs' : 'Open Follow-through', function () { tab = 'briefs'; c.go('follow'); }, 'sm', { id: 'ov-fl-open' })))
+        : h('div', { id: 'ov-fl-empty' }, h('p', { class: 'small mut', text: 'You follow through for clients. Make ' + set.name + ' one: write your own work as a brief with a two-minute first step.' }),
+          c.btn('Write a brief', function () { tab = 'briefs'; c.go('follow'); }, 'sm pri', { id: 'ov-fl-new' })),
+      quick);
+  }
+
+  L.followUI = { screen: screen, overviewCard: overviewCard, onLock: onLock, tab: function (k) { if (k !== undefined) tab = k; return tab; } };
 })();
 
 ;

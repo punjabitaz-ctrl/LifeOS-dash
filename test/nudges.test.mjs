@@ -63,7 +63,7 @@ test('wording: the same nudge reads differently on each of seven days, and a lin
 
 // ---------------------------------------------------------------- schema 27
 test('schema 27: default nudges, every older schema migrates to them, and plan fields on projects are kept and checked', () => {
-  assert.equal(S.SCHEMA, 27);
+  assert.equal(S.SCHEMA, 28);
   const d = S.defaultState().nudges;
   assert.deepEqual(d, N.defaultState());
   assert.deepEqual(d.settings, { on: true, game: true, badge: true, quietFrom: '23:00', quietTo: '06:00', windows: N.DEFAULT_WINDOWS, phone: { on: false, perDay: 3, text: 'name', step: true }, due: L.reminders.defaultSettings() });
@@ -72,7 +72,7 @@ test('schema 27: default nudges, every older schema migrates to them, and plan f
   for (let n = 1; n <= 26; n++) {
     const o = clone(S.defaultState()); o.schema = n; delete o.nudges;
     const v = S.validateState(o);
-    assert.equal(v.schema, 27, 'schema ' + n); assert.deepEqual(v.nudges, N.defaultState());
+    assert.equal(v.schema, 28, 'schema ' + n); assert.deepEqual(v.nudges, N.defaultState());
   }
   // a schema 26 copy that somehow holds a nudges key gets the defaults, not the stray value
   const s26 = Object.assign(clone(S.defaultState()), { schema: 26, nudges: { settings: { on: 'yes' } } });

@@ -17,7 +17,7 @@
     notes: ['Notes', 'notes'], // v2.5.0
     money: ['Money', 'v:money'], assets: ['Assets', 'v:assets'], countries: ['By country', 'countries'], work: ['Work', 'v:work'], jobs: ['Job search', 'v:jobs'], health: ['Health', 'v:health'], goals: ['Goals', 'v:goals'],
     home: ['Home and property', 'v:home'], admin: ['Admin', 'v:admin'], learning: ['Learning', 'v:learning'], activities: ['Activities', 'v:activities'], social: ['People', 'v:social'],
-    business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], progress: ['Progress', 'progress'], wellbeing: ['Wellbeing', 'v:wellbeing'],
+    business: ['Business', 'business'], clients: ['AYiN and clients', 'clients'], podcasts: ['Podcasts', 'podcasts'], websites: ['Websites', 'websites'], progress: ['Progress', 'progress'], follow: ['Follow-through', 'follow'], wellbeing: ['Wellbeing', 'v:wellbeing'],
   });
   const ORDER = Object.keys(AREAS);
   const COLL_AREA = {
@@ -96,6 +96,15 @@
         const d = docOf(area, c, rec, isPriv(r));
         if (d) docs.push(d);
       }
+    }
+    // v2.10.0: Follow-through briefs, plans, sessions and wins (main state only; letters stay out of search).
+    if (L.follow && src && src.follow && typeof src.follow === 'object') {
+      const f = src.follow, P = L.follow;
+      const add = (coll, rec) => { const d = docOf('follow', coll, rec, false); if (d) docs.push(d); };
+      for (const b of Array.isArray(f.briefs) ? f.briefs : []) add('briefs', { id: b.id, title: b.title, why: b.why, firstStep: b.firstStep, doneLooks: b.doneLooks });
+      for (const x of Array.isArray(f.plans) ? f.plans : []) add('plans', { id: x.id, title: P.planLine(x), obstacle: P.obstacleLine(x) });
+      for (const x of Array.isArray(f.sessions) ? f.sessions : []) add('sessions', { id: x.id, title: x.task, withWhom: x.withWhom });
+      for (const x of Array.isArray(f.wins) ? f.wins : []) add('wins', { id: x.id, text: x.text });
     }
     if (open && L.priv.getWellbeing) {
       let wb = null;

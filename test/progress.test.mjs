@@ -30,19 +30,19 @@ const upd = (projects, on) => ({ v: 1, on: on || DAY, projects });
 
 // ---------------------------------------------------------------- schema
 test('schema 26: the default state has no projects and empty update choices; every older schema migrates to that', () => {
-  assert.equal(S.SCHEMA, 27);
+  assert.equal(S.SCHEMA, 28);
   assert.deepEqual(S.defaultState().progress, []);
   assert.deepEqual(S.defaultState().settings.progress, { declined: [], updateOn: '', appliedOn: '' });
   for (let n = 1; n <= 25; n++) {
     const o = clone(S.defaultState()); o.schema = n; delete o.progress; delete o.settings.progress;
     const v = S.validateState(o);
-    assert.equal(v.schema, 27, 'schema ' + n); assert.deepEqual(v.progress, []); assert.deepEqual(v.settings.progress, G.defaultSettings());
+    assert.equal(v.schema, 28, 'schema ' + n); assert.deepEqual(v.progress, []); assert.deepEqual(v.settings.progress, G.defaultSettings());
   }
   // a copy that says it is schema 25 cannot carry projects in progress: they are dropped like any field a later schema added
   const o = clone(world()); o.schema = 25; o.settings.progress = { declined: ['x'], updateOn: DAY, appliedOn: DAY };
   const v = S.validateState(o);
   assert.deepEqual(v.progress, []); assert.deepEqual(v.settings.progress, G.defaultSettings());
-  const newer = clone(S.defaultState()); newer.schema = 28;
+  const newer = clone(S.defaultState()); newer.schema = 29;
   assert.throws(() => S.validateState(newer), /schema/);
 });
 
@@ -60,7 +60,7 @@ test('a vault at the current schema (26) is written back; projects persist throu
   const ad = await vault(null);
   await S.commit((x) => { G.add(x, { name: 'Persisted', kind: 'website', stage: 'spec' }, DAY); });
   S.lock(); const st = await S.unlock(PASS);
-  assert.equal(st.schema, 27); assert.equal(st.progress.length, 1); assert.equal(st.progress[0].stage, 'spec');
+  assert.equal(st.schema, 28); assert.equal(st.progress.length, 1); assert.equal(st.progress[0].stage, 'spec');
   assert.ok(ad);
 });
 
@@ -307,7 +307,7 @@ test('adversarial text: every marker in a project is typed text that search find
 
 test('wiring: the build, the private vault list, the tour step and plain words without dashes in the new copy', () => {
   const ui = src('src/ui/app.js'), core = src('src/core/progress.js'), build = src('build.mjs'), tour = src('src/ui/guide-ui.js');
-  assert.match(build, /'overview', 'progress', 'nudges', 'reminders', 'goals'/);
+  assert.match(build, /'overview', 'progress', 'nudges', 'follow', 'reminders', 'goals'/);
   assert.ok(P.COLLECTIONS.includes('progress'));
   assert.ok(/name: 'nav', key: 'dashboard'/.test(tour) && /Live, Work or People/.test(tour), 'the tour shows where Progress is (Work) without a step of its own');
   // nothing is fetched: the update arrives only by paste or file
@@ -431,5 +431,5 @@ test('with v2.5.0 notes: a note and a project live side by side in search, the p
   assert.equal(Y.MODULES[0].id, 'capture'); assert.equal(Y.MODULES[Y.MODULES.length - 1].id, 'progress');
   const g = src('src/ui/guide-ui.js');
   assert.ok(g.indexOf("name: 'notes'") >= 0 && g.indexOf("name: 'capture'") >= 0);
-  assert.equal(S.SCHEMA, 27); assert.equal(JSON.parse(src('package.json')).version, '2.9.0');
+  assert.equal(S.SCHEMA, 28); assert.equal(JSON.parse(src('package.json')).version, '2.10.0');
 });

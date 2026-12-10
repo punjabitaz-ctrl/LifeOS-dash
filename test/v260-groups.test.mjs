@@ -13,7 +13,7 @@ const labels = (list) => list.map((x) => x.label);
 test('groups: each area sits where the owner placed it, in this order', () => {
   assert.deepEqual(N.GROUPS.map((g) => [g.key, g.label]), [['live', 'Live'], ['work', 'Work'], ['people', 'People']]);
   assert.deepEqual(labels(N.group('live').items), ['Money', 'Assets', 'By country', 'Health', 'Wellbeing', 'Home and property', 'Admin', 'Learning', 'Goals', 'Activities']);
-  assert.deepEqual(labels(N.group('work').items), ['Projects and pipeline', 'Command center', 'Job search', 'Business', 'AYiN and clients', 'Podcasts', 'Websites', 'Progress']);
+  assert.deepEqual(labels(N.group('work').items), ['Projects and pipeline', 'Command center', 'Job search', 'Business', 'AYiN and clients', 'Podcasts', 'Websites', 'Progress', 'Follow-through']);
   assert.deepEqual(labels(N.group('people').items), ['All people', 'Podcast guests', 'Work contacts']);
   assert.equal(N.groupOf('v:money'), 'live', 'personal money is Live');
   assert.equal(N.groupOf('business'), 'work', 'the LLC business is Work');
@@ -27,7 +27,7 @@ test('groups: the bars and More reach every area exactly once, and every key is 
   assert.deepEqual(N.BAR.slice(1).map((x) => x.group), ['live', 'work', 'people']);
   // wide: one labelled groups bar (owner answer, 5 Dec 2026: "1 yes 2 five button bottom bar 3 keep")
   assert.deepEqual(labels(N.TABS), ['Overview', 'Notes', 'Money', 'Assets', 'By country', 'Health', 'Wellbeing', 'Home and property', 'Admin', 'Learning', 'Goals', 'Activities',
-    'Projects and pipeline', 'Command center', 'Job search', 'Business', 'AYiN and clients', 'Podcasts', 'Websites', 'Progress', 'All people', 'Podcast guests', 'Work contacts', 'Review', 'Memory', 'Settings']);
+    'Projects and pipeline', 'Command center', 'Job search', 'Business', 'AYiN and clients', 'Podcasts', 'Websites', 'Progress', 'Follow-through', 'All people', 'Podcast guests', 'Work contacts', 'Review', 'Memory', 'Settings']);
   assert.deepEqual(labels(N.MORE), ['Notes', 'Review', 'Memory', 'Private vault', 'Settings']);
   const keys = N.ALL.map((x) => x.key);
   assert.equal(new Set(keys).size, keys.length, 'no area twice');

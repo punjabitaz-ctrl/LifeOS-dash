@@ -343,6 +343,7 @@
       privNew = false; goalMemo = new Map(); searchQ = ''; eatDay = '';
       if (L.notesUI) L.notesUI.reset();
       if (L.nudgesUI) L.nudgesUI.onLock();
+      if (L.followUI) L.followUI.onLock();
       if (L.hubUI) L.hubUI.onLock();
       closeDialog();
       csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; pgUpd = null; pgFilter = 'all'; pgArchived = false; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
@@ -405,6 +406,7 @@
         : view.name === 'countries' ? countriesScreen(s)
         : view.name === 'progress' ? progressScreen(s)
         : view.name === 'alerts' && L.alertsUI ? L.alertsUI.screen(nudgeCtx())
+        : view.name === 'follow' && L.followUI ? L.followUI.screen(followCtx())
         : view.name === 'print' ? printScreen(s)
         : dashScreen(s);
     } catch (e) { L.ops.record('RENDER_ERROR'); body = h('p', { text: friendly(e) }); }
@@ -502,6 +504,7 @@
     if (view.name === 'domain') { if (view.domain === 'wellbeing') return null; colls = view.jobs ? ['pipeline', 'people', 'contacts'] : DOMAIN_COLLS[view.domain]; }
     else if (view.name === 'dashboard' || view.name === 'alerts' || view.name === 'notes' || view.name === 'settings' || view.name === 'memory' || view.name === 'private' || view.name === 'business' || view.name === 'print') return null;
     else if (view.name === 'clients' || view.name === 'podcasts' || view.name === 'websites' || view.name === 'countries' || view.name === 'progress') return null; // these screens place their own lock markers
+    else if (view.name === 'follow') return null; // v2.10.0: Follow-through has no private records
     var m = lockMark(colls === undefined ? null : colls);
     return m ? h('p', { class: 'small mut lockrow' }, m, ' Some private items are hidden.') : null;
   }
@@ -743,6 +746,8 @@
     return { h: h, field: field, btn: btn, sel: sel, details: details, openDialog: openDialog, closeDialog: closeDialog, setNotice: setNotice, render: render, go: go, act: act,
       commit: commit, mainState: mainState, st: st, today: today, addDays: addDays, friendly: friendly, newPriv: newPriv };
   }
+  // v2.10.0: what the Follow-through screen and the client mode card need (follow-ui.js).
+  function followCtx() { return Object.assign(nudgeCtx(), { view: function () { return view; } }); }
   function syncCtx() {
     return { h: h, field: field, btn: btn, openDialog: openDialog, commit: commit, download: download, setNotice: setNotice, render: render };
   }
@@ -964,6 +969,7 @@
     built['tax-setaside'] = taxSetAsideMod(s); built['tax-next'] = taxNextMod(s); built['inv-open'] = invOpenMod(s); built['budget-pinned'] = budgetPinnedMod(s); built['payees-near'] = payeesNearMod(s);
     built.capture = L.notesUI ? L.notesUI.captureCard(notesCtx()) : null;
     built.progress = progressMod(s);
+    built.follow = L.followUI ? L.followUI.overviewCard(followCtx(), s) : null;
     built.kpis = kpiStrip(s, t);
     built.shortcuts = shortcutStrip(s);
     var due = L.metrics.dueRecurring(s, t).length;
@@ -2664,6 +2670,8 @@
   // A tap on a search result: a note opens in Notes (its id stays out of the history), anything else jumps to its screen
   function openHit(g, x) {
     if (g.area === 'notes') { go('notes', { open: x.id, openPriv: !!x.priv }); return; }
+    // Follow-through draws one tab at a time: open the tab that holds the record (its coll is the tab's key).
+    if (g.area === 'follow' && L.followUI && x.coll) L.followUI.tab(x.coll);
     goKey(g.key); focusRecord(x.label);
   }
 
