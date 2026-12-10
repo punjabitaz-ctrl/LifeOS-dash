@@ -98,7 +98,8 @@ const ago = (n) => { const p = TODAY.split('-').map(Number); return new Date(Dat
 const text = (n) => (n ? n.textContent : '');
 const byId = (n, id) => n.find((x) => x.id === id);
 const click = (n, id) => { const b = byId(n, id); assert.ok(b, 'button ' + id); return b.on.click(); };
-const settle = () => new Promise((r) => setTimeout(r, 30));
+// Long enough for the async turn-on to finish when the whole suite runs in parallel (30 ms was too short under load).
+const settle = () => new Promise((r) => setTimeout(r, 200));
 const kv = () => B.idb.kv();
 function world(o) {
   const s = S.validateState(S.defaultState());
