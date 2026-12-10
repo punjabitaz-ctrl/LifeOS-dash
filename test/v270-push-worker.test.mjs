@@ -190,8 +190,8 @@ test('the push Worker source: no payload, no logging, no text fields, no other s
   assert.ok(!/—|–/.test(s));
   const c = readFileSync(new URL('../deploy/push/wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   const w = JSON.parse(c);
-  assert.deepEqual(w.routes, ['dashboard', 'ppl', 'wellness'].map((h) => ({ pattern: h + '.tazabbas.com/push/*', zone_name: 'tazabbas.com' })));
-  assert.equal(w.name, 'push-hub'); assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'ppl.tazabbas.com': 'ppl', 'wellness.tazabbas.com': 'wellness' });
+  assert.deepEqual(w.routes, ['dashboard', 'ppl', 'wellness', 'live'].map((h) => ({ pattern: h + '.tazabbas.com/push/*', zone_name: 'tazabbas.com' })));
+  assert.equal(w.name, 'push-hub'); assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'ppl.tazabbas.com': 'ppl', 'wellness.tazabbas.com': 'wellness', 'live.tazabbas.com': 'wellness' });
   assert.deepEqual(w.vars.DEVICES, { resume: 12 }, 'Resume Engine is shared with testers');
   assert.equal(w.workers_dev, false); assert.equal(w.preview_urls, false); assert.equal(w.observability.enabled, false);
   assert.ok(!('kv_namespaces' in w) && !('d1_databases' in w) && !('r2_buckets' in w));
