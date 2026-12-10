@@ -292,7 +292,7 @@ test('wiring: the By country screen, nav, build order, search area; nothing is f
   assert.ok(/Not tax advice/.test(block));
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/.test(block + core));
   assert.ok(/lockMark\(\['accounts', 'entries', 'countryTax', 'countryTaxYears'/.test(block), 'the screen marks hidden private items');
-  assert.deepEqual(JSON.parse(src('package.json')).version, '2.7.2');
+  assert.deepEqual(JSON.parse(src('package.json')).version, '2.9.0');
   assert.ok(/SEC-144[^\n]*\n[^\n]*!L\.priv\.isOpen\(\) && lockMark\(\['accounts', 'countryTax', 'countryTaxYears', 'taxItems'\]\)\) throw new Error\('Open the private vault first/.test(ui), 'a country is not removed while a private item may use it');
   // the private vault screens name and key the new collections; diagnostics count them by number only
   assert.ok(/c === 'countryTaxYears' \? r\.country \+ '\|' \+ r\.year/.test(ui), 'the UI keys a profile by country and year, as priv.js does');

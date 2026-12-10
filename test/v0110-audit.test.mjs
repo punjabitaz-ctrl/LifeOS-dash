@@ -233,7 +233,7 @@ test('settings cannot carry private or wellbeing data: only whitelisted numbers,
   await assert.rejects(P.write((x) => { x.settings.syncSlot = ADV_MARK; }), /Invalid data/);
   await assert.rejects(P.write((x) => { x.settings.syncSlot = 'ABCDEFGHIJKL'; }), /Invalid data/);
   // the only free text left in settings is what the user types into the AI provider form (v2.4.0: and the country names on the country list, public by design like the business name)
-  assert.deepEqual(Object.keys(S.getState().settings).sort(), ['aiHosts', 'archiveSuggestMB', 'autoLockMin', 'backupReminderDays', 'business', 'clients', 'countries', 'currency', 'food', 'fx', 'health', 'home', 'layouts', 'learning', 'nas', 'overview', 'privAutoLockSec', 'progress', 'provider', 'setup', 'sync', 'syncReminder', 'syncSlot', 'targets']);
+  assert.deepEqual(Object.keys(S.getState().settings).sort(), ['aiHosts', 'archiveSuggestMB', 'autoLockMin', 'backupReminderDays', 'business', 'clients', 'countries', 'currency', 'food', 'fx', 'health', 'home', 'hub', 'layouts', 'learning', 'nas', 'overview', 'privAutoLockSec', 'progress', 'provider', 'setup', 'sync', 'syncReminder', 'syncSlot', 'targets']);
 });
 
 // ---------------------------------------------------------------- SEC-68

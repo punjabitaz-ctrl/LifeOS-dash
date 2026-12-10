@@ -159,7 +159,14 @@
       progress: schema >= 26 ? L.progress.cleanSettings(s.progress) : L.progress.defaultSettings(),
       // v2.6.0: which sync copy is this vault's own. Older schemas keep '' (the copies they already have).
       syncSlot: schema >= 26 ? cleanSlot(s.syncSlot) : '',
+      // v2.9.0: the hub code that opens the feeds Live, Work and Ppl write (src/core/hub.js). Optional: absent means not set up.
+      hub: cleanHub(s.hub),
     };
+  }
+  function cleanHub(x) {
+    if (x === undefined || x === null) return { code: '' };
+    if (!isObj(x)) fail('hub');
+    return { code: str(x.code, 200, 'hub code', true) || '' };
   }
   function cleanSetup(x, schema) {
     if (schema < 16 || x === undefined || x === null) return { dismissed: schema < 16, targetsSaved: false };
@@ -1072,6 +1079,7 @@
         countries: L.countries.defaultSettings(), fx: [],
         progress: { declined: [], updateOn: '', appliedOn: '' },
         syncSlot: '',
+        hub: { code: '' },
       },
       entries: [],
       accounts: [], recurring: [], budgets: [], categories: defaultCategories(),
@@ -1663,6 +1671,7 @@
       const a = getAdapter();
       await a.del(KEY);
       await a.del(NOTES_KEY);
+      for (const k of ['live', 'work', 'ppl']) await a.del('lifeos-hub-' + k);
       await dropSyncRecords(a);
       if (typeof a.drop === 'function') dropped = (await a.drop()) === true;
     });

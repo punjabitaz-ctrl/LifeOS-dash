@@ -31,6 +31,8 @@ import '../src/core/calendar.js';
 import '../src/core/jobs.js';
 import '../src/core/search.js';
 import '../src/core/notes.js';
+import '../src/core/hub-feed.js';
+import '../src/core/hub.js';
 import '../src/core/merge.js';
 import '../src/core/sync.js';
 import '../src/core/nas.js';

@@ -249,6 +249,14 @@
     return r.text;
   }
 
+  // ---- v2.9.0: the hub (src/core/hub.js) reads the feed files Live, Work and Ppl write to this same appDataFolder ----
+  // Reads only: a GET of the file list or of one file's content. Dashboard never writes or deletes another app's file.
+  const HUB_PATH_RE = /^\/drive\/v3\/files(\?spaces=appDataFolder&[A-Za-z0-9%=&._'()-]{1,400}|\/[A-Za-z0-9_-]{5,200}\?alt=media)$/;
+  function hubGet(path, o) {
+    if ((o && o.method && o.method !== 'GET') || typeof path !== 'string' || !HUB_PATH_RE.test(path)) return Promise.reject(err('BAD_NAME', 'Dashboard only reads the other apps\' feed files.'));
+    return api(API + path, { method: 'GET' });
+  }
+
   // ---- v2.5.0: the notes file, a second file next to the vault in the same appDataFolder ----
   // A notes sync target for L.notes.sync: get() reads the newest notes file with its version and etag; put() writes it only when the
   // file is still the one just read (the version is read again first, and the etag is sent as If-Match), and never makes a second file.
@@ -525,7 +533,7 @@
   L.sync = {
     fetchCopy, installCopy, takeClientId,
     SCOPE, FILE_NAME, MAX_REMOTE, isAvailable, validateClientId, buildAuthUrl, begin, parseFragment, consumeReturn, takeReturn,
-    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, notesTarget, NOTES_FILE, vaultName, notesName, _setFetch, _setToken,
+    isConnected, expiresAt, disconnect, run, apply, fingerprint, putNamed, getNamed, hubGet, notesTarget, NOTES_FILE, vaultName, notesName, _setFetch, _setToken,
     // shared with the NAS target (src/core/nas.js): the same summary, fingerprint and snapshot export
     _shared: { summary, hide, exportSnap, fingerprint, sameAsSynced, OWN, err },
   };

@@ -609,7 +609,7 @@ test('SPELL CHECK: every input and textarea (other than passphrase fields) gets 
 test('the new files are in the build after sync.js, and the version is 2.7.0', () => {
   const b = src('build.mjs');
   assert.ok(b.indexOf("'src/core/archive.js'") > b.indexOf("'src/core/sync.js'") && b.indexOf("'src/core/archive.js'") < b.indexOf("'src/ui/app.js'"));
-  assert.equal(JSON.parse(src('package.json')).version, '2.7.2');
+  assert.equal(JSON.parse(src('package.json')).version, '2.9.0');
   assert.ok(src('src/ui/app.js').includes("text: 'Dashboard v' + L.VERSION"));
   assert.ok(src('src/core/archive.js').startsWith('(function () {'));
 });
