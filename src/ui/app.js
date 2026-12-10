@@ -426,11 +426,17 @@
   // ---------- navigation (v1.4.0 B5) ----------
   function isNarrow() { try { return !!(narrowMQ ? narrowMQ.matches : window.innerWidth < 820); } catch (e) { return window.innerWidth < 820; } }
   // v2.6.0: the areas sit in three groups, Live, Work and People (L.nav.GROUPS). Under 820 px the bottom bar holds Overview, Live, Work,
-  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search. Wider, one labelled groups bar (owner
-  // decision, 5 Dec 2026): Overview and Notes, then every area under its group's name, then the tools on the right; all one click away.
+  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search.
+  // v2.7.1 (owner request, 10 Dec 2026: "the menus are overly cluttered"): a wide screen shows one short row, Overview, Notes, Live, Work,
+  // People and the tools, in place of every area at once. A group opens the area last used in it this session (else its first), and the
+  // areas of the open group show as a second row of tabs (on a phone too, above the page). lastInGroup holds view keys only, in memory.
+  var lastInGroup = {};
   function mainNav() {
     var key = L.nav.keyOf(view), cur = L.nav.groupOf(key);
+    if (cur) lastInGroup[cur] = key;
     var tab = function (n) { return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } }); };
+    var g = cur ? L.nav.group(cur) : null;
+    var sub = g ? h('div', { class: 'subnav', id: 'subnav', role: 'group', 'aria-label': g.label + ' areas' }, g.items.map(tab)) : null;
     if (isNarrow()) {
       var btns = L.nav.BAR.map(function (n) {
         if (!n.group) return tab(n);
@@ -438,18 +444,15 @@
       });
       var inMore = !cur && key !== 'dashboard';
       btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inMore ? 'page' : null, onclick: function () { moreSheet(L.nav.MORE); } }));
-      return h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns);
+      return [h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns), sub];
     }
-    var block = function (cls, extra, label, items) {
-      return h('div', Object.assign({ class: cls }, extra), label, h('div', { class: 'navitems' }, items.map(tab)));
+    var gbtn = function (x) {
+      return h('button', { type: 'button', class: 'navbtn navgroup', id: 'nav-' + x.key, text: x.label, 'data-group': x.key, 'aria-current': x.key === cur ? 'true' : null,
+        onclick: function () { goKey(lastInGroup[x.key] || x.items[0].key); } });
     };
-    return h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
-      block('navset', { id: 'navset-top' }, null, L.nav.TOP),
-      L.nav.GROUPS.map(function (g) {
-        return block('navgrp', { id: 'navgrp-' + g.key, 'data-group': g.key, role: 'group', 'aria-labelledby': 'navlabel-' + g.key, 'data-current': g.key === cur ? 'true' : null },
-          h('span', { class: 'navlabel', id: 'navlabel-' + g.key, text: g.label }), g.items);
-      }),
-      block('navset navtools', { id: 'navset-tools' }, null, L.nav.WIDE_TOOLS));
+    return [h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
+      h('div', { class: 'navset', id: 'navset-top' }, L.nav.TOP.map(tab), L.nav.GROUPS.map(gbtn)),
+      h('div', { class: 'navset navtools', id: 'navset-tools' }, L.nav.WIDE_TOOLS.map(tab))), sub];
   }
   function sheetList(id, list) {
     var key = L.nav.keyOf(view);
@@ -5010,7 +5013,10 @@
   function settingsScreen(s) {
     var set = s.settings, pv = set.provider;
     var kind = view.kind || pv.kind;
-    var out = [h('h1', { text: 'Settings' })];
+    // v2.7.1 (owner request, 10 Dec 2026): the cards sit in six named sections, with a row at the top that jumps to each. Every card is
+    // still on the page, so nothing moved out of reach; only the order and the headings changed.
+    var sec = {};
+    var put = function (k, n) { if (n) (sec[k] = sec[k] || []).push(n); };
 
     // provider
     var base = h('input', { type: 'text', id: 'p-base', value: pv.baseUrl || 'http://localhost:11434/v1', autocomplete: 'off' });
@@ -5063,7 +5069,7 @@
           act(function () { return commit(function (x) { x.settings.provider.apiKey = ''; }, 'provider change').then(function () { setNotice('ok', 'Key removed.'); render(); }); });
         }) : null),
       testOut);
-    out.push(provCard);
+    put('ai', provCard);
 
     // targets
     var tg = set.targets;
@@ -5073,7 +5079,7 @@
     var cur = h('input', { type: 'text', id: 't-cur', maxlength: '3', value: set.currency });
     var study = h('input', { type: 'text', id: 't-study', inputmode: 'numeric', maxlength: '5', autocomplete: 'off', value: String((set.learning && set.learning.weeklyMinutes) || 0) });
     var al = sel('t-al', [1, 5, 15, 30, 60].map(function (n) { return { v: String(n), t: n + ' min' }; }), String(set.autoLockMin));
-    out.push(h('form', {
+    put('prefs', h('form', {
       class: 'card',
       onsubmit: function (e) {
         e.preventDefault();
@@ -5093,7 +5099,7 @@
     // passphrase
     var o = passOnly('pp-old', 'current-password'), n1 = passOnly('pp-new', 'new-password'), n2 = passOnly('pp-new2', 'new-password');
     var rcf = L.recoveryUI.changeFields(recCtx(), 'main', L.store.hasRecovery());
-    out.push(h('form', {
+    put('security', h('form', {
       class: 'card',
       onsubmit: function (e) {
         e.preventDefault();
@@ -5108,22 +5114,22 @@
       }
     }, h('h2', { text: 'Change passphrase' }), field('Current passphrase', o), field('New passphrase (12 characters or more)', n1), field('Confirm new passphrase', n2), rcf.nodes, passNote(),
       h('button', { type: 'submit', class: 'btn', text: 'Change passphrase' })));
-    out.push(L.recoveryUI.mainCard(recCtx()));
-    out.push(installCard('settings'));
-    if (L.guideUI) out.push(h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
+    put('security', L.recoveryUI.mainCard(recCtx()));
+    put('start', installCard('settings'));
+    if (L.guideUI) put('start', h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
       h('div', { class: 'row' }, btn('Rerun getting started guide', function () { L.guideUI.start(tourCtx()); }, 'sm pri', { id: 'settings-tour' }), btn('Open setup steps', function () { L.guideUI.open(recCtx()); }, 'sm', { id: 'settings-guide' }))));
 
     // storage, reminders, verify and diagnostics (v1.3.0)
-    out.push(safetySettings(mainState()));
-    if (L.alertsUI) out.push(L.alertsUI.settingsCard(nudgeCtx()));
-    if (L.nudgesUI) out.push(L.nudgesUI.settingsCard(nudgeCtx()));
-    out.push(calendarCard());
+    put('sync2', safetySettings(mainState()));
+    if (L.alertsUI) put('alerts', L.alertsUI.settingsCard(nudgeCtx()));
+    if (L.nudgesUI) put('alerts', L.nudgesUI.settingsCard(nudgeCtx()));
+    put('alerts', calendarCard());
 
     // backup
     var bp = passOnly('bk-pass', 'new-password'), bp2 = passOnly('bk-pass2', 'new-password'), bpk = L.store.hasRecovery() ? passOnly('bk-key', 'off') : null;
     var bf = h('input', { type: 'file', id: 'bk-file', accept: '.json,application/json' });
     var ip = passOnly('bk-ipass', 'current-password');
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Encrypted backup' }),
+    put('sync2', h('div', { class: 'card' }, h('h2', { text: 'Encrypted backup' }),
       h('form', {
         onsubmit: function (e) {
           e.preventDefault();
@@ -5185,17 +5191,17 @@
       }, field('Restore from a backup file (64 MB max)', bf), field('Backup passphrase', ip),
         h('button', { type: 'submit', class: 'btn', text: 'Import backup' }))));
 
-    out.push(h('p', { class: 'mut small', id: 'app-version', text: 'LifeOS v' + L.VERSION }));
+    var ver = (h('p', { class: 'mut small', id: 'app-version', text: 'LifeOS v' + L.VERSION }));
 
     // v2.0.0: the NAS is the main sync target (its card first); Drive is the second copy. The Drive card is drawn first so the NAS card can reach its Sync step.
     var driveCard = L.syncUI ? L.syncUI.section(syncCtx()) : null;
-    if (L.nasUI) out.push(L.nasUI.section(syncCtx()));
-    if (driveCard) out.push(driveCard);
-    if (L.archiveUI) out.push(L.archiveUI.section(archCtx()));
+    if (L.nasUI) put('sync', L.nasUI.section(syncCtx()));
+    if (driveCard) put('sync', driveCard);
+    if (L.archiveUI) put('sync', L.archiveUI.section(archCtx()));
 
     // session
     var typed = h('input', { type: 'text', id: 'wipe-confirm', autocomplete: 'off' });
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Session and data' }),
+    put('security', h('div', { class: 'card' }, h('h2', { text: 'Session and data' }),
       h('div', { class: 'row' },
         btn('Lock now', function () { lockNow(); }, 'lockbtn'),
         btn('Wipe all data', function () {
@@ -5211,10 +5217,19 @@
 
     // audit
     var au = (s.audit || []).slice(-10).reverse();
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Recent activity' }),
+    put('security', h('div', { class: 'card' }, h('h2', { text: 'Recent activity' }),
       au.length ? au.map(function (a) { return h('div', { class: 'small mut', text: a.ts.replace('T', ' ').slice(0, 19) + ' ' + a.action }); }) : h('p', { class: 'mut', text: 'Nothing yet.' })));
-    return h('div', null, out);
+    // the sync cards first, then the backup and storage cards, then the archive
+    if (sec.sync2) { var arch = (sec.sync || []).filter(function (n) { return n && n.id === 'archive-card'; }); sec.sync = (sec.sync || []).filter(function (n) { return arch.indexOf(n) < 0; }).concat(sec.sync2, arch); delete sec.sync2; }
+    var shown = SET_SECTIONS.filter(function (x) { return sec[x[0]]; });
+    var jump = h('nav', { class: 'setjump', id: 'set-jump', 'aria-label': 'Settings sections' }, shown.map(function (x) {
+      return btn(x[1], function () { var el = document.getElementById('set-' + x[0]); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); }, 'sm', { 'data-sec': x[0] });
+    }));
+    return h('div', { id: 'settings-view' }, h('h1', { text: 'Settings' }), jump, shown.map(function (x) {
+      return h('section', { class: 'setsec', id: 'set-' + x[0], 'aria-labelledby': 'set-' + x[0] + '-t' }, h('h2', { class: 'setsec-t', id: 'set-' + x[0] + '-t', text: x[1] }), sec[x[0]]);
+    }), ver);
   }
+  var SET_SECTIONS = [['start', 'Getting started'], ['prefs', 'Preferences'], ['alerts', 'Alerts and calendar'], ['sync', 'Sync and backup'], ['security', 'Passphrase and security'], ['ai', 'AI']];
 
   // ---------- lines of work and revenue (v0.12.0) ----------
   function liveLines(s) { return (s.projects || []).filter(function (p) { return !p.archived; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }

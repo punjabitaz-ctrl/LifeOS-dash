@@ -73,24 +73,25 @@ const press = (id) => { const b = doc.getElementById(id); assert.ok(b, 'button '
 async function freshVault() { S._setAdapter(memAdapter()); S.lock(); await S.init(PASS); G.onLock(); doc.body.children = []; }
 const settle = () => new Promise((r) => setTimeout(r, 5));
 
-test('the tour covers every area the owner named, in order, and each step opens a real screen', () => {
+test('the tour is eight steps at most (owner request, 10 Dec 2026), in order, and each step opens a real screen', () => {
   const names = G.TOUR.map((x) => x.name);
-  assert.deepEqual(names, ['welcome', 'overview', 'nudges', 'dates', 'capture', 'kpis', 'shortcuts', 'choose', 'nav', 'notes', 'money', 'assets', 'countries', 'health', 'learning', 'progress', 'admin', 'review', 'settings', 'sync', 'alerts', 'rerun']);
+  assert.deepEqual(names, ['welcome', 'nudges', 'capture', 'choose', 'nav', 'notes', 'settings', 'rerun']);
+  assert.ok(G.TOUR.length <= 8);
   for (const x of G.TOUR) {
     assert.ok(L.nav.KEYS.has(x.key), x.name + ' opens a known screen');
     assert.ok(Array.isArray(x.at) && x.title && x.text && x.text.length <= 220, x.name + ' is short');
     assert.ok(!/—|–/.test(x.title + x.text), 'no dashes in ' + x.name);
   }
   const by = Object.fromEntries(G.TOUR.map((x) => [x.name, x]));
-  assert.equal(by.countries.key, 'countries'); assert.equal(by.health.key, 'v:health'); assert.ok(by.health.at.includes('#hl-eat'), 'points at the eating log');
-  assert.equal(by.learning.key, 'v:learning'); assert.equal(by.admin.key, 'v:admin'); assert.ok(by.sync.at.includes('#sync-card'));
+  assert.equal(by.notes.key, 'notes'); assert.equal(by.settings.key, 'settings'); assert.ok(by.settings.at.includes('#set-jump'), 'points at the Settings sections');
+  assert.ok(by.nav.at.includes('#nav-live'), 'points at Live on a phone and on a wide screen');
   assert.ok(by.rerun.at.includes('#guide-card') && /Rerun|Getting started/.test(by.rerun.text), 'ends where it can be rerun');
   assert.ok(/Rerun getting started guide/.test(by.welcome.text), 'the first step says how to see it again');
-  // the setup steps page keeps its ten steps (test/v180; v2.7.0 added phone alerts), and the tour does not add to them
-  assert.equal(G.steps().length, 10);
-  assert.ok(by.alerts.at.includes('#due-settings') && by.dates.at.includes('#alerts-card'), 'the alert steps point at the alert cards');
+  // the setup steps page is eight steps too (v2.7.1: passphrase and recovery key together, first records and the weekly review together)
+  assert.equal(G.steps().length, 8);
+  assert.ok(by.nudges.at.includes('#nudge-card') && by.nudges.at.includes('#alerts-card'), 'the dates step points at the alert card');
   const g = src('src/ui/guide-ui.js').replace(/\/\/.*$/gm, '');
-  assert.equal([...g.matchAll(/id: '([a-z]+)', title/g)].length, 10);
+  assert.equal([...g.matchAll(/id: '([a-z]+)', title/g)].length, 8);
   assert.ok(!/innerHTML|localStorage|sessionStorage|eval\(|fetch\(/.test(g), 'no markup strings, browser storage or network');
 });
 
@@ -100,7 +101,7 @@ test('first run: starts by itself once per vault on the Overview, remembers it i
   const a = app(); a.render();
   assert.ok(card(), 'the card shows on the first Overview');
   assert.equal(G.active(), 'welcome');
-  assert.match(doc.getElementById('tour-count').textContent, /1 of 22/);
+  assert.match(doc.getElementById('tour-count').textContent, /1 of 8/);
   assert.equal(card().attrs.role, 'dialog'); assert.equal(card().attrs['aria-modal'], 'false');
   assert.ok(doc.getElementById('tour-back').attrs.disabled, 'Back is off on the first step');
   assert.equal(doc.activeElement && doc.activeElement.id, 'tour-next', 'focus on Next');
@@ -119,12 +120,11 @@ test('first run: starts by itself once per vault on the Overview, remembers it i
     assert.equal(doc.body.children.filter((c) => c.id === 'tour').length, 1, 'one card at a time');
     const marked = [...new Set(doc.body.all().concat(Object.values(doc.placed)))].filter((n) => n.cls.has('tour-on'));
     assert.ok(marked.length <= 1, 'at most one outline at ' + st.name + ': ' + marked.length);
-    if (st.name === 'kpis') assert.ok(doc.placed['.mod[data-mod="kpis"]'].cls.has('tour-on'));
-    if (st.name === 'sync') assert.ok(doc.getElementById('sync-card').cls.has('tour-on'));
+    if (st.name === 'choose') assert.ok(doc.getElementById('ov-pick').cls.has('tour-on'));
   }
   assert.equal(doc.getElementById('tour-next').textContent, 'Finish');
   assert.equal(doc.getElementById('tour-skip'), null, 'no Skip on the last step');
-  press('tour-back'); assert.equal(G.active(), 'alerts');
+  press('tour-back'); assert.equal(G.active(), 'settings');
   press('tour-next'); press('tour-next');
   assert.equal(G.active(), null); assert.equal(card(), null);
   assert.equal(a.view.name, 'dashboard', 'Finish goes back to the Overview');
@@ -147,10 +147,10 @@ test('Skip and Escape end it where you are; locking ends it; a dialog on the fir
   a.view = { name: 'settings' }; a.render(); assert.equal(card(), null);
   assert.equal(G.start(a.ctx), true);
   assert.equal(G.active(), 'welcome'); assert.equal(a.view.name, 'dashboard', 'opens the Overview first');
-  for (let k = 0; k < 10; k++) press('tour-next');
-  assert.equal(G.active(), 'money'); assert.deepEqual(a.view, { name: 'domain', domain: 'money' });
+  for (let k = 0; k < 5; k++) press('tour-next');
+  assert.equal(G.active(), 'notes'); assert.equal(a.view.name, 'notes');
   card().fire('keydown', { key: 'Escape', preventDefault() {} });
-  assert.equal(card(), null); assert.equal(a.view.domain, 'money', 'Escape leaves you on the screen you reached');
+  assert.equal(card(), null); assert.equal(a.view.name, 'notes', 'Escape leaves you on the screen you reached');
   // lock mid-tour
   G.start(a.ctx); assert.ok(card());
   G.onLock(); assert.equal(card(), null); assert.equal(G.active(), null);
@@ -161,13 +161,12 @@ test('a missing target (a hidden card) only drops the outline; the step still sh
   await freshVault();
   const a = app();
   a.render(); await settle();
-  // hide the Key numbers card: the step falls back to the next selector
-  press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next'); press('tour-next');
-  assert.equal(G.active(), 'kpis');
-  delete doc.placed['.mod[data-mod="kpis"]'];
+  // hide the welcome band: the first step falls back to the page title
+  assert.equal(G.active(), 'welcome');
+  delete doc.placed['.ov-head'];
   G.afterRender(a.ctx);
-  assert.ok(card()); assert.equal(G.active(), 'kpis');
-  assert.ok(doc.getElementById('ov-pick').cls.has('tour-on'), 'falls back to Choose what shows');
+  assert.ok(card()); assert.equal(G.active(), 'welcome');
+  assert.ok(doc.placed['main h1'].cls.has('tour-on'), 'falls back to the page title');
   press('tour-skip');
 });
 

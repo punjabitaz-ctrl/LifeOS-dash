@@ -93,6 +93,6 @@ test('wiring: the People screen draws the two lists, Details keeps the list, and
   assert.ok(/m\('social', 'People', 'v:social'\)/.test(src('src/core/overview.js')));
   assert.ok(/social: \['People', 'v:social'\]/.test(src('src/core/search.js')));
   const g = src('src/ui/guide-ui.js');
-  assert.ok(g.includes("at: ['#nav-live', '#navgrp-live', 'nav.nav']"), 'the tour points at Live on a phone and on a wide screen');
-  assert.ok(g.includes('Open it from Assets or from Live.'));
+  assert.ok(g.includes("at: ['#nav-live', 'nav.nav']"), 'the tour points at Live on a phone and on a wide screen');
+  assert.ok(g.includes('Every area sits in Live, Work or People.'));
 });

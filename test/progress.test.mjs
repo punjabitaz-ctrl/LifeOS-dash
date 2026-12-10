@@ -309,7 +309,7 @@ test('wiring: the build, the private vault list, the tour step and plain words w
   const ui = src('src/ui/app.js'), core = src('src/core/progress.js'), build = src('build.mjs'), tour = src('src/ui/guide-ui.js');
   assert.match(build, /'overview', 'progress', 'nudges', 'reminders', 'goals'/);
   assert.ok(P.COLLECTIONS.includes('progress'));
-  assert.ok(/name: 'progress', key: 'progress'/.test(tour));
+  assert.ok(/name: 'nav', key: 'dashboard'/.test(tour) && /Live, Work or People/.test(tour), 'the tour shows where Progress is (Work) without a step of its own');
   // nothing is fetched: the update arrives only by paste or file
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|EventSource/.test(core));
   const block = ui.slice(ui.indexOf('// ---------- v2.6.0 Progress'), ui.indexOf('function boot()'));
@@ -427,9 +427,9 @@ test('with v2.5.0 notes: a note and a project live side by side in search, the p
   assert.deepEqual(Q.query('launch').groups.map((g) => g.area), ['notes'], 'the private project is hidden, the note is not');
   await P.open(PRIV); await P.moveOut('progress', pid);
   assert.ok(byName(S.getState(), 'Launch site'));
-  // Quick capture leads the Overview, Project progress closes it; the tour has both
+  // Quick capture leads the Overview, Project progress closes it; the tour has Quick capture and Notes (v2.7.1: eight steps, no area steps)
   assert.equal(Y.MODULES[0].id, 'capture'); assert.equal(Y.MODULES[Y.MODULES.length - 1].id, 'progress');
   const g = src('src/ui/guide-ui.js');
-  assert.ok(g.indexOf("'notes'") >= 0 && g.indexOf("'progress'") > g.indexOf("'learning'"));
-  assert.equal(S.SCHEMA, 27); assert.equal(JSON.parse(src('package.json')).version, '2.7.0');
+  assert.ok(g.indexOf("name: 'notes'") >= 0 && g.indexOf("name: 'capture'") >= 0);
+  assert.equal(S.SCHEMA, 27); assert.equal(JSON.parse(src('package.json')).version, '2.7.1');
 });

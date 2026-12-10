@@ -143,7 +143,7 @@ test('Settings card: says where things stand in each state; a state change redra
 test('wiring: boot listens before it registers; Settings and the lock screen carry the card; manifest and display unchanged', () => {
   const app = src('src/ui/app.js');
   assert.ok(app.indexOf('L.pwa.onInstallChange(repaintInstall)') > 0 && app.indexOf('L.pwa.onInstallChange(repaintInstall)') < app.indexOf('L.pwa.register({'));
-  assert.match(app, /out\.push\(installCard\('settings'\)\);/); assert.match(app, /updateBanner\(\), installCard\('lock'\)/);
+  assert.match(app, /put\('start', installCard\('settings'\)\);/); assert.match(app, /updateBanner\(\), installCard\('lock'\)/);
   const m = JSON.parse(all.manifest);
   assert.equal(m.display, 'standalone'); assert.equal(m.start_url, './lifeos'); assert.equal(m.scope, './');
   for (const f of ['src/ui/pwa.js', 'src/ui/app.js', 'docs/CHANGELOG.md']) assert.ok(!/—/.test(src(f)), f);
