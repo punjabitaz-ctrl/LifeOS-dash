@@ -17,7 +17,7 @@ if (!browser) { console.log('SKIPPED: chromium unavailable'); process.exit(0); }
 
 const PASS = 'correct horse battery staple';
 const T = { timeout: 30000 };
-const STEPS = 19;
+const STEPS = 8; // v2.7.1: eight steps at most (owner request, 10 Dec 2026)
 const problems = [];
 
 async function run(label, viewport) {

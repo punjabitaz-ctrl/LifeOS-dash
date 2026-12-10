@@ -395,23 +395,23 @@ test('source rules: no innerHTML, outerHTML, insertAdjacentHTML, document.write,
   assert.ok(/passField\('rk-key-retype'\)/.test(ui) && /passField\('rk-enter-key'\)/.test(ui) && /passField\('rk-keep-key'\)/.test(ui), 'key fields are password fields (spell check off like a passphrase)');
   assert.ok(existsSync(new URL('../docs/RECOVERY.md', import.meta.url))); assert.ok(!/—/.test(src('docs/RECOVERY.md')));
   const b = src('build.mjs'); assert.ok(b.indexOf("'src/ui/recovery-ui.js'") > b.indexOf("'src/ui/archive-ui.js'") && b.indexOf("'src/ui/recovery-ui.js'") > 0);
-  assert.equal(JSON.parse(src('package.json')).version, '2.7.0');
+  assert.equal(JSON.parse(src('package.json')).version, '2.7.1');
   // the key is only shown in the key dialog and, by the owner's choice, on the sheet; nothing else renders it
   assert.ok(/sheetKeys\[scope\] = inc\.checked \? key : ''/.test(ui) && /sheetKeys = \{ main: '', priv: '' \}/.test(ui));
   const app = src('src/ui/app.js'); assert.ok(/L\.recoveryUI\.clear\(\); lockRecover = false;/.test(app), 'cleared on lock');
 });
 
-test('first run: the checklist prompts for the main key (Turn on now, Later), the private vault creation prompts for its key, and the getting started guide covers the ten steps in order', async () => {
+test('first run: the checklist prompts for the main key (Turn on now, Later), the private vault creation prompts for its key, and the getting started guide covers the eight steps in order', async () => {
   const ui = src('src/ui/recovery-ui.js').replace(/\/\/.*$/gm, ''), app = src('src/ui/app.js'), g = src('src/ui/guide-ui.js').replace(/\/\/.*$/gm, '');
   assert.ok(/id: 'setup-rk-now'/.test(ui) && /id: 'setup-rk-later'/.test(ui) && /'Turn on now'/.test(ui) && /'Later'/.test(ui));
   assert.ok(/L\.recoveryUI\.setupPrompt\(recCtx\(\)\)/.test(app) && /L\.recoveryUI\.privSetupPrompt\(recCtx\(\), a\)/.test(app), 'wired to the checklist and to private creation');
   assert.ok(/id: 'setup-guide'/.test(app) && /id: 'settings-guide'/.test(app) && /kind === 'guide'/.test(app), 'reachable from the checklist and from Settings');
   const ids = [...g.matchAll(/id: '([a-z]+)', title/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['passphrase', 'recovery', 'backup', 'install', 'sync', 'alerts', 'private', 'ai', 'records', 'review']);
+  assert.deepEqual(ids, ['passphrase', 'backup', 'install', 'sync', 'alerts', 'private', 'ai', 'records']);
   for (const d of ['FIRST-RUN.md', 'SYNC-SETUP.md', 'AI-SETUP.md', 'RECOVERY.md']) assert.ok(g.includes(d), d);
   assert.ok(!/\u2014/.test(src('src/ui/guide-ui.js')) && !/innerHTML|localStorage|eval\(/.test(g));
   const doc = src('docs/GETTING-STARTED.md'); assert.ok(!/\u2014/.test(doc));
   for (const d of ['FIRST-RUN.md', 'SYNC-SETUP.md', 'AI-SETUP.md', 'RECOVERY.md']) assert.ok(doc.includes(d), d);
-  assert.equal((doc.match(/^\d+\. /gm) || []).length, 10);
+  assert.equal((doc.match(/^\d+\. /gm) || []).length, 8);
   assert.ok(src('build.mjs').includes("'src/ui/guide-ui.js'"));
 });

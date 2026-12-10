@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i9wIsQ6WFgMiGwDeVQHAmA51pl2smtAOGDbLX7TxUwI='; style-src 'sha256-OuBkXoOrGTINriF+Os+lFktjwqXwDlJQDdvdD5sMh7M='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cEemP1ML5vRSBLa3WfsaPr1zkKqQlbeGq4snfNBli68='; style-src 'sha256-gSs9o0PD9w2rSEpf8mZ9grYIoVU7WMSAoEM0szieYFQ='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="lifeos-shell" content="2.7.0">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi43LjD5bjCjAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
+<meta name="lifeos-shell" content="2.7.1">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi43LjGOaQA1AAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
 <title>LifeOS</title>
 <style>:root{color-scheme:light dark;--bg:#f8f7f3;--card:#fff;--fg:#061325;--mut:#5b6878;--line:#e6e2d7;--acc:#1f55d6;--acc-fg:#fff;--ok:#0e7a4f;--warn:#8a5a12;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(6,19,37,.05);--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071425;--card:#0d1e33;--fg:#f3efe6;--mut:#9aa6b4;--line:#1f3550;--acc:#7aa2ff;--acc-fg:#071425;--ok:#5fd39e;--warn:#f0c060;--bad:#ff9a91;--sh:0 1px 2px rgba(0,0,0,.35)}}
@@ -449,15 +449,24 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 .pg-mini-name{min-width:0;overflow-wrap:anywhere}
 .pg-pick{flex:none;width:100%}
 #pg-plan h3{margin:12px 0 4px;font-size:1rem}
-/* v2.6.0 Live, Work, People: on a wide screen one labelled groups bar, every area under its group's name, tools on the right */
+/* v2.7.1 simpler menus: on a wide screen one short row (Overview, Notes, Live, Work, People, then the tools on the right); the areas of the
+   open group show as a second row of tabs, on a phone too (above the page, scrolling sideways). */
 @media (min-width:820px){
-  .nav.groupsbar{align-items:stretch;gap:0;padding-top:4px}
-  .navset,.navgrp{display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px 0 0}
-  .navgrp{border-left:1px solid var(--line);padding-left:26px}
-  .navlabel{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding-top:8px;line-height:1.2}
-  .navgrp[data-current] .navlabel{color:var(--fg)}
-  .navitems{display:flex;flex-wrap:wrap;gap:0 22px}
-  .navtools{margin-left:auto;padding-right:0}
+  .nav.groupsbar{align-items:stretch;justify-content:space-between;flex-wrap:wrap;gap:0 22px}
+  .navset{display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch}
+  .navtools{margin-left:auto}
+  .nav button[aria-current=true]{color:var(--fg);font-weight:600;background:none;border:0;box-shadow:inset 0 -2px 0 var(--act)}
+}
+.subnav{display:flex;gap:8px;padding:10px max(20px,calc((100% - 1160px)/2));background:var(--surface2);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.subnav button{flex:none;font:inherit;font-size:.88rem;font-weight:500;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.subnav button:hover{border-color:var(--line-strong)}
+.subnav button[aria-current=page]{background:var(--act);border-color:var(--act);color:var(--act-fg);font-weight:600}
+@media (max-width:819px){.subnav{padding:8px 12px}}
+/* Settings: a row of section buttons, then six named sections */
+.setjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.setsec{margin-top:28px}
+.setsec-t{font-size:.78rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;scroll-margin-top:16px}
+.setsec{scroll-margin-top:16px}
 }
 
 
@@ -468,7 +477,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 <body>
 <div id="app"></div>
 <script>globalThis.LifeOS = globalThis.LifeOS || {};
-globalThis.LifeOS.VERSION = "2.7.0";
+globalThis.LifeOS.VERSION = "2.7.1";
 globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com","sync":"sync.lifeos.tazabbas.com","ai-nas":"ai-nas.lifeos.tazabbas.com","ai-pc":"ai-pc.lifeos.tazabbas.com"};
 Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });
 ;
@@ -16859,11 +16868,17 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // ---------- navigation (v1.4.0 B5) ----------
   function isNarrow() { try { return !!(narrowMQ ? narrowMQ.matches : window.innerWidth < 820); } catch (e) { return window.innerWidth < 820; } }
   // v2.6.0: the areas sit in three groups, Live, Work and People (L.nav.GROUPS). Under 820 px the bottom bar holds Overview, Live, Work,
-  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search. Wider, one labelled groups bar (owner
-  // decision, 5 Dec 2026): Overview and Notes, then every area under its group's name, then the tools on the right; all one click away.
+  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search.
+  // v2.7.1 (owner request, 10 Dec 2026: "the menus are overly cluttered"): a wide screen shows one short row, Overview, Notes, Live, Work,
+  // People and the tools, in place of every area at once. A group opens the area last used in it this session (else its first), and the
+  // areas of the open group show as a second row of tabs (on a phone too, above the page). lastInGroup holds view keys only, in memory.
+  var lastInGroup = {};
   function mainNav() {
     var key = L.nav.keyOf(view), cur = L.nav.groupOf(key);
+    if (cur) lastInGroup[cur] = key;
     var tab = function (n) { return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } }); };
+    var g = cur ? L.nav.group(cur) : null;
+    var sub = g ? h('div', { class: 'subnav', id: 'subnav', role: 'group', 'aria-label': g.label + ' areas' }, g.items.map(tab)) : null;
     if (isNarrow()) {
       var btns = L.nav.BAR.map(function (n) {
         if (!n.group) return tab(n);
@@ -16871,18 +16886,15 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       });
       var inMore = !cur && key !== 'dashboard';
       btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inMore ? 'page' : null, onclick: function () { moreSheet(L.nav.MORE); } }));
-      return h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns);
+      return [h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns), sub];
     }
-    var block = function (cls, extra, label, items) {
-      return h('div', Object.assign({ class: cls }, extra), label, h('div', { class: 'navitems' }, items.map(tab)));
+    var gbtn = function (x) {
+      return h('button', { type: 'button', class: 'navbtn navgroup', id: 'nav-' + x.key, text: x.label, 'data-group': x.key, 'aria-current': x.key === cur ? 'true' : null,
+        onclick: function () { goKey(lastInGroup[x.key] || x.items[0].key); } });
     };
-    return h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
-      block('navset', { id: 'navset-top' }, null, L.nav.TOP),
-      L.nav.GROUPS.map(function (g) {
-        return block('navgrp', { id: 'navgrp-' + g.key, 'data-group': g.key, role: 'group', 'aria-labelledby': 'navlabel-' + g.key, 'data-current': g.key === cur ? 'true' : null },
-          h('span', { class: 'navlabel', id: 'navlabel-' + g.key, text: g.label }), g.items);
-      }),
-      block('navset navtools', { id: 'navset-tools' }, null, L.nav.WIDE_TOOLS));
+    return [h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
+      h('div', { class: 'navset', id: 'navset-top' }, L.nav.TOP.map(tab), L.nav.GROUPS.map(gbtn)),
+      h('div', { class: 'navset navtools', id: 'navset-tools' }, L.nav.WIDE_TOOLS.map(tab))), sub];
   }
   function sheetList(id, list) {
     var key = L.nav.keyOf(view);
@@ -21443,7 +21455,10 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function settingsScreen(s) {
     var set = s.settings, pv = set.provider;
     var kind = view.kind || pv.kind;
-    var out = [h('h1', { text: 'Settings' })];
+    // v2.7.1 (owner request, 10 Dec 2026): the cards sit in six named sections, with a row at the top that jumps to each. Every card is
+    // still on the page, so nothing moved out of reach; only the order and the headings changed.
+    var sec = {};
+    var put = function (k, n) { if (n) (sec[k] = sec[k] || []).push(n); };
 
     // provider
     var base = h('input', { type: 'text', id: 'p-base', value: pv.baseUrl || 'http://localhost:11434/v1', autocomplete: 'off' });
@@ -21496,7 +21511,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
           act(function () { return commit(function (x) { x.settings.provider.apiKey = ''; }, 'provider change').then(function () { setNotice('ok', 'Key removed.'); render(); }); });
         }) : null),
       testOut);
-    out.push(provCard);
+    put('ai', provCard);
 
     // targets
     var tg = set.targets;
@@ -21506,7 +21521,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var cur = h('input', { type: 'text', id: 't-cur', maxlength: '3', value: set.currency });
     var study = h('input', { type: 'text', id: 't-study', inputmode: 'numeric', maxlength: '5', autocomplete: 'off', value: String((set.learning && set.learning.weeklyMinutes) || 0) });
     var al = sel('t-al', [1, 5, 15, 30, 60].map(function (n) { return { v: String(n), t: n + ' min' }; }), String(set.autoLockMin));
-    out.push(h('form', {
+    put('prefs', h('form', {
       class: 'card',
       onsubmit: function (e) {
         e.preventDefault();
@@ -21526,7 +21541,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     // passphrase
     var o = passOnly('pp-old', 'current-password'), n1 = passOnly('pp-new', 'new-password'), n2 = passOnly('pp-new2', 'new-password');
     var rcf = L.recoveryUI.changeFields(recCtx(), 'main', L.store.hasRecovery());
-    out.push(h('form', {
+    put('security', h('form', {
       class: 'card',
       onsubmit: function (e) {
         e.preventDefault();
@@ -21541,22 +21556,22 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       }
     }, h('h2', { text: 'Change passphrase' }), field('Current passphrase', o), field('New passphrase (12 characters or more)', n1), field('Confirm new passphrase', n2), rcf.nodes, passNote(),
       h('button', { type: 'submit', class: 'btn', text: 'Change passphrase' })));
-    out.push(L.recoveryUI.mainCard(recCtx()));
-    out.push(installCard('settings'));
-    if (L.guideUI) out.push(h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
+    put('security', L.recoveryUI.mainCard(recCtx()));
+    put('start', installCard('settings'));
+    if (L.guideUI) put('start', h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
       h('div', { class: 'row' }, btn('Rerun getting started guide', function () { L.guideUI.start(tourCtx()); }, 'sm pri', { id: 'settings-tour' }), btn('Open setup steps', function () { L.guideUI.open(recCtx()); }, 'sm', { id: 'settings-guide' }))));
 
     // storage, reminders, verify and diagnostics (v1.3.0)
-    out.push(safetySettings(mainState()));
-    if (L.alertsUI) out.push(L.alertsUI.settingsCard(nudgeCtx()));
-    if (L.nudgesUI) out.push(L.nudgesUI.settingsCard(nudgeCtx()));
-    out.push(calendarCard());
+    put('sync2', safetySettings(mainState()));
+    if (L.alertsUI) put('alerts', L.alertsUI.settingsCard(nudgeCtx()));
+    if (L.nudgesUI) put('alerts', L.nudgesUI.settingsCard(nudgeCtx()));
+    put('alerts', calendarCard());
 
     // backup
     var bp = passOnly('bk-pass', 'new-password'), bp2 = passOnly('bk-pass2', 'new-password'), bpk = L.store.hasRecovery() ? passOnly('bk-key', 'off') : null;
     var bf = h('input', { type: 'file', id: 'bk-file', accept: '.json,application/json' });
     var ip = passOnly('bk-ipass', 'current-password');
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Encrypted backup' }),
+    put('sync2', h('div', { class: 'card' }, h('h2', { text: 'Encrypted backup' }),
       h('form', {
         onsubmit: function (e) {
           e.preventDefault();
@@ -21618,17 +21633,17 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       }, field('Restore from a backup file (64 MB max)', bf), field('Backup passphrase', ip),
         h('button', { type: 'submit', class: 'btn', text: 'Import backup' }))));
 
-    out.push(h('p', { class: 'mut small', id: 'app-version', text: 'LifeOS v' + L.VERSION }));
+    var ver = (h('p', { class: 'mut small', id: 'app-version', text: 'LifeOS v' + L.VERSION }));
 
     // v2.0.0: the NAS is the main sync target (its card first); Drive is the second copy. The Drive card is drawn first so the NAS card can reach its Sync step.
     var driveCard = L.syncUI ? L.syncUI.section(syncCtx()) : null;
-    if (L.nasUI) out.push(L.nasUI.section(syncCtx()));
-    if (driveCard) out.push(driveCard);
-    if (L.archiveUI) out.push(L.archiveUI.section(archCtx()));
+    if (L.nasUI) put('sync', L.nasUI.section(syncCtx()));
+    if (driveCard) put('sync', driveCard);
+    if (L.archiveUI) put('sync', L.archiveUI.section(archCtx()));
 
     // session
     var typed = h('input', { type: 'text', id: 'wipe-confirm', autocomplete: 'off' });
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Session and data' }),
+    put('security', h('div', { class: 'card' }, h('h2', { text: 'Session and data' }),
       h('div', { class: 'row' },
         btn('Lock now', function () { lockNow(); }, 'lockbtn'),
         btn('Wipe all data', function () {
@@ -21644,10 +21659,19 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
     // audit
     var au = (s.audit || []).slice(-10).reverse();
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Recent activity' }),
+    put('security', h('div', { class: 'card' }, h('h2', { text: 'Recent activity' }),
       au.length ? au.map(function (a) { return h('div', { class: 'small mut', text: a.ts.replace('T', ' ').slice(0, 19) + ' ' + a.action }); }) : h('p', { class: 'mut', text: 'Nothing yet.' })));
-    return h('div', null, out);
+    // the sync cards first, then the backup and storage cards, then the archive
+    if (sec.sync2) { var arch = (sec.sync || []).filter(function (n) { return n && n.id === 'archive-card'; }); sec.sync = (sec.sync || []).filter(function (n) { return arch.indexOf(n) < 0; }).concat(sec.sync2, arch); delete sec.sync2; }
+    var shown = SET_SECTIONS.filter(function (x) { return sec[x[0]]; });
+    var jump = h('nav', { class: 'setjump', id: 'set-jump', 'aria-label': 'Settings sections' }, shown.map(function (x) {
+      return btn(x[1], function () { var el = document.getElementById('set-' + x[0]); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); }, 'sm', { 'data-sec': x[0] });
+    }));
+    return h('div', { id: 'settings-view' }, h('h1', { text: 'Settings' }), jump, shown.map(function (x) {
+      return h('section', { class: 'setsec', id: 'set-' + x[0], 'aria-labelledby': 'set-' + x[0] + '-t' }, h('h2', { class: 'setsec-t', id: 'set-' + x[0] + '-t', text: x[1] }), sec[x[0]]);
+    }), ver);
   }
+  var SET_SECTIONS = [['start', 'Getting started'], ['prefs', 'Preferences'], ['alerts', 'Alerts and calendar'], ['sync', 'Sync and backup'], ['security', 'Passphrase and security'], ['ai', 'AI']];
 
   // ---------- lines of work and revenue (v0.12.0) ----------
   function liveLines(s) { return (s.projects || []).filter(function (p) { return !p.archived; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
@@ -24110,16 +24134,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   function steps() {
     return [
-      { id: 'passphrase', title: 'Choose a passphrase', text: 'The passphrase locks the vault on this device. It is set when the vault is created and can be changed in Settings. It has 12 or more characters.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
-      { id: 'recovery', title: 'Turn on the recovery key and fill in the recovery sheet', text: 'A recovery key opens the vault if the passphrase is forgotten. It is shown once. The recovery sheet prints without the key and has boxes to write it by hand.', doc: 'docs/RECOVERY.md', go: ['settings', 'Open Settings'], sheet: true },
+      { id: 'passphrase', title: 'Choose a passphrase and turn on the recovery key', text: 'The passphrase locks the vault on this device; it has 12 or more characters and can be changed in Settings. A recovery key opens the vault if the passphrase is forgotten. It is shown once, and the recovery sheet prints without it, with boxes to write it by hand.', doc: 'docs/RECOVERY.md', go: ['settings', 'Open Settings'], sheet: true },
       { id: 'backup', title: 'Turn on persistent storage and make the first backup', text: 'Persistent storage asks the browser to keep the vault. A backup is an encrypted file made from Settings, under its own passphrase.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
       { id: 'install', title: 'Install on phone and PC', text: 'Tap Install app on the lock screen or in Settings, or install from the browser menu, on each device. The installed app opens full screen, with no address bar. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
       { id: 'sync', title: 'Set up Drive sync', text: 'Drive sync stores the sealed vault file in your Google Drive. It is set up in Settings with your own Google client ID.', doc: 'docs/SYNC-SETUP.md', go: ['settings', 'Open Settings'] },
       { id: 'alerts', title: 'Turn on alerts on your phone', text: 'LifeOS can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
       { id: 'private', title: 'Set up the private vault', text: 'The private vault is a second lock with its own passphrase and its own recovery key. While it is closed, its items are missing everywhere.', doc: 'docs/RECOVERY.md', go: ['private', 'Open the private vault'] },
       { id: 'ai', title: 'Set up your own AI, or use none', text: 'AI is optional. Settings holds the provider choice. With none chosen, nothing leaves the device for AI.', doc: 'docs/AI-SETUP.md', go: ['settings', 'Open Settings'] },
-      { id: 'records', title: 'Enter the first records in each area', text: 'Enter records by hand first. Where an area has a CSV import, it is on that area\'s screen.', go: ['v:money', 'Open Money'] },
-      { id: 'review', title: 'Do the weekly review', text: 'The weekly review walks through the week and saves a short note.', go: ['review', 'Open the weekly review'] }
+      { id: 'records', title: 'Enter your first records, then do the weekly review', text: 'Enter records by hand first; where an area has a CSV import, it is on that area\'s screen. Once a week the weekly review walks through the week and saves a short note.', go: ['v:money', 'Open Money'], review: true }
     ];
   }
 
@@ -24131,6 +24153,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       var btns = [];
       if (s.go) btns.push(c.btn(s.go[1], function () { open(s.go[0]); }, 'sm', { id: 'guide-open-' + s.id }));
       if (s.sheet) btns.push(c.btn('Recovery sheet', function () { c.go('print', { kind: 'recovery', from: 'guide' }); }, 'sm', { id: 'guide-sheet' }));
+      if (s.review) btns.push(c.btn('Open the weekly review', function () { open('review'); }, 'sm', { id: 'guide-open-review' }));
       if (btns.length) row.push(h('div', { class: 'row' }, btns));
       return h('li', { class: 'card', 'data-step': s.id }, row);
     }));
@@ -24148,51 +24171,24 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // the part it talks about. It starts by itself once per vault (settings.setup.tour, set when it starts), and Settings and the
   // Getting started page start it again. Skip, Escape and locking end it. It never reads or shows a record: copy only.
   // Each step: name, the view key it opens (nav.js), the CSS selectors it outlines (first match wins), title and text.
+  // v2.7.1 (owner request, 10 Dec 2026): eight steps at most. The areas are covered by Getting around; each area explains itself.
   var TOUR = Object.freeze([
-    { name: 'welcome', key: 'dashboard', at: [], title: 'Welcome to LifeOS',
-      text: 'A short tour of where things are. Next opens each screen in turn. Skip any time; to see it again, open Settings and tap Rerun getting started guide.' },
-    { name: 'overview', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Overview',
-      text: 'Your home screen. It opens each time you unlock and puts your numbers, cards and shortcuts in one place.' },
-    { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '.ov-head'], title: 'Next step',
-      text: 'One small next step at a time sits at the top. Start a short timer, make it smaller, pick a date or park it. Unanswered nudges get firmer every two days. Settings has quiet hours and windows.' },
-    { name: 'dates', key: 'dashboard', at: ['#alerts-card', '.ov-head'], title: 'Dates',
-      text: 'Bills, renewals, tax dates, invoices, exams and every other date LifeOS keeps show here from their heads-up day. See all opens Alerts, where Got it, Tomorrow and Next week quiet one.' },
+    { name: 'welcome', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Welcome to LifeOS',
+      text: 'The Overview is your home screen: your numbers, cards and shortcuts in one place. Skip any time; to see this again, open Settings and tap Rerun getting started guide.' },
+    { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '#alerts-card', '.ov-head'], title: 'Next step and dates',
+      text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date LifeOS keeps show below it from their heads-up day.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
       text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
-    { name: 'kpis', key: 'dashboard', at: ['.mod[data-mod="kpis"]', '#ov-pick'], title: 'Key numbers',
-      text: 'The strip of numbers near the top of the Overview. You pick which ones show.' },
-    { name: 'shortcuts', key: 'dashboard', at: ['.mod[data-mod="shortcuts"]', '#ov-pick'], title: 'Shortcuts',
-      text: 'One tap to the areas you use most. You pick these too.' },
-    { name: 'choose', key: 'dashboard', at: ['#ov-pick'], title: 'Choose what shows',
-      text: 'Picks the key numbers, cards and shortcuts on the Overview. Arrange, next to it, moves or hides cards. Quick add logs an entry from here.' },
-    { name: 'nav', key: 'dashboard', at: ['#nav-live', '#navgrp-live', 'nav.nav'], title: 'Getting around',
-      text: 'Every area sits in Live, Work or People. On a phone, the bottom bar opens Overview and the groups; More has Notes, tools and search. On a wide screen, every area shows at the top under its group name.' },
+    { name: 'choose', key: 'dashboard', at: ['#ov-pick', '.mod[data-mod="kpis"]'], title: 'Choose what shows',
+      text: 'Pick the key numbers near the top of the Overview, its cards and your shortcuts. Arrange, next to it, moves or hides cards.' },
+    { name: 'nav', key: 'dashboard', at: ['#nav-live', 'nav.nav'], title: 'Getting around',
+      text: 'Every area sits in Live, Work or People. Open a group and its areas show as a row of tabs. On a phone, the bottom bar holds the groups, and More has Notes, the tools and search.' },
     { name: 'notes', key: 'notes', at: ['#notes-new', 'main h1'], title: 'Notes',
-      text: 'Your second brain: notes in Markdown with folders, tags, pins and a history of earlier versions. Search covers them. Notes are encrypted in their own store and never go to AI.' },
-    { name: 'money', key: 'v:money', at: ['main h1'], title: 'Money',
-      text: 'Your entries, spending by category and cash flow. Quick add here logs income or spending.' },
-    { name: 'assets', key: 'v:assets', at: ['main h1'], title: 'Assets',
-      text: 'Your accounts and balances, net worth over 12 months and how it is split.' },
-    { name: 'countries', key: 'countries', at: ['#cn-assets', 'main h1'], title: 'By country',
-      text: 'Assets and taxes split by country, for example US and Spain, by tax year. Open it from Assets or from Live.' },
-    { name: 'health', key: 'v:health', at: ['#hl-eat', 'main h1'], title: 'Health and the eating log',
-      text: 'Body numbers, workouts, sleep and daily checks. The Eating card logs a saved meal with one tap and adds up protein for the day.' },
-    { name: 'learning', key: 'v:learning', at: ['#ln-active', 'main h1'], title: 'Learning',
-      text: 'Courses, certifications, degrees, skills and languages, each with a next step, plus what is due in the next 30 days.' },
-    { name: 'progress', key: 'progress', at: ['#pg-list', 'main h1'], title: 'Project progress',
-      text: 'Where each app, website and project stands, from Idea to Launched. Move one a stage with Back and Forward, or paste a progress update to see every change it suggests before anything is saved.' },
-    { name: 'admin', key: 'v:admin', at: ['#ad-tax', '#ad-timeline', 'main h1'], title: 'Admin and taxes',
-      text: 'Renewals, subscriptions, documents and the tax checklist. Tax estimates and the yearly tax profile are under Business, on the Tax tab.' },
-    { name: 'review', key: 'review', at: ['main h1'], title: 'Weekly review',
-      text: 'Once a week it walks through your numbers and saves a short note. The Overview tells you when one is due.' },
-    { name: 'settings', key: 'settings', at: ['main h1'], title: 'Settings',
-      text: 'Passphrase, recovery key, backups, currency and targets. The Private button at the top opens your private vault.' },
-    { name: 'sync', key: 'settings', at: ['#sync-card', '#drive-card'], title: 'Drive sync',
-      text: 'Keeps a sealed copy of the vault in your own Google Drive so your phone and computer stay in step. Set it up on this card.' },
-    { name: 'alerts', key: 'settings', at: ['#due-settings', '#nudge-settings'], title: 'Alerts on your phone',
-      text: 'Pick which dates alert and how many days ahead. Under Nudges, Phone alerts turns on alerts for this phone, so they come even while LifeOS is closed. Quiet hours hold every alert.' },
+      text: 'Your second brain: notes in Markdown with folders, tags, pins and earlier versions. Search covers them. Notes are encrypted in their own store and never go to AI.' },
+    { name: 'settings', key: 'settings', at: ['#set-jump', 'main h1'], title: 'Settings',
+      text: 'Six sections, with a row at the top to jump between them. Drive sync is under Sync and backup, phone alerts under Alerts. The Private button at the top opens your private vault.' },
     { name: 'rerun', key: 'settings', at: ['#guide-card'], title: 'That is the tour',
-      text: 'Rerun it any time from Getting started here in Settings. Open setup steps lists the first-time setup in order.' }
+      text: 'Show it again any time from Getting started here in Settings. Open setup steps lists the first-time setup in order.' }
   ]);
   var tour = { on: false, i: 0, tried: false, shown: -1 };
   var lastCtx = null;
