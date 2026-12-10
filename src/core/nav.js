@@ -4,7 +4,7 @@
   // The browser's back button then moves between views, closes the open dialog, and never reaches a view while the app is locked.
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DOMAINS = ['money', 'assets', 'work', 'health', 'goals', 'home', 'admin', 'learning', 'activities', 'social', 'wellbeing'];
-  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries', 'progress', 'alerts'];
+  const NAMES = ['dashboard', 'notes', 'review', 'memory', 'settings', 'private', 'archive', 'business', 'clients', 'podcasts', 'websites', 'countries', 'progress', 'alerts', 'follow'];
   // v2.6.0 (owner request, 5 Dec 2026): the areas sit in three groups, Live, Work and People. Overview and Notes come first, the tools last.
   // The owner placed personal Money, Learning and Goals under Live and the LLC's Business under Work; People covers relationships, podcast
   // guests and work contacts. Podcast guests and Work contacts are two views of the same people records ('v:guests', 'v:contacts').
@@ -14,7 +14,7 @@
     ['live', 'Live', [['v:money', 'Money'], ['v:assets', 'Assets'], ['countries', 'By country'], ['v:health', 'Health'], ['v:wellbeing', 'Wellbeing'], ['v:home', 'Home and property'],
       ['v:admin', 'Admin'], ['v:learning', 'Learning'], ['v:goals', 'Goals'], ['v:activities', 'Activities']]],
     ['work', 'Work', [['v:work', 'Projects and pipeline'], ['v:command', 'Command center'], ['v:jobs', 'Job search'], ['business', 'Business'], ['clients', 'AYiN and clients'],
-      ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['progress', 'Progress']]],
+      ['podcasts', 'Podcasts'], ['websites', 'Websites'], ['progress', 'Progress'], ['follow', 'Follow-through']]],
     ['people', 'People', [['v:social', 'All people'], ['v:guests', 'Podcast guests'], ['v:contacts', 'Work contacts']]],
   ].map(([key, label, items]) => Object.freeze({ key, label, items: Object.freeze(items.map(([k, l]) => E(k, l))) })));
   const TOOLS = Object.freeze([E('review', 'Review'), E('memory', 'Memory'), E('private', 'Private vault'), E('settings', 'Settings')]);

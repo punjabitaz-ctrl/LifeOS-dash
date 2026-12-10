@@ -51,7 +51,7 @@
     { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '#alerts-card', '.ov-head'], title: 'Next step and dates',
       text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date Dashboard keeps show below it from their heads-up day.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
-      text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
+      text: 'Type a thought, a task or a link and tap Add to inbox. It waits in the Notes inbox until you file it. The Client card next to it treats your own work like a client brief; there is more in Follow-through under Work.' },
     { name: 'choose', key: 'dashboard', at: ['#ov-pick', '.mod[data-mod="kpis"]'], title: 'Choose what shows',
       text: 'Pick the key numbers near the top of the Overview, its cards and your shortcuts. Arrange, next to it, moves or hides cards.' },
     { name: 'nav', key: 'dashboard', at: ['#nav-live', 'nav.nav'], title: 'Getting around',

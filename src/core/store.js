@@ -2,7 +2,7 @@
   'use strict';
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const KEY = 'envelope', NOTES_KEY = 'notes'; // v2.5.0: the notes store is a second record (notes.js)
-  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 27, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
+  const ACCOUNT_CAP = 200, RECURRING_CAP = 500, BUDGET_CAP = 100, CATEGORY_CAP = 50, SCHEMA = 28, GOAL_CAP = 300, PROJECT_CAP = 200, PROJECT_TOTAL_CAP = 2000, PIPELINE_CAP = 1000;
   const HABIT_CAP = 8, HABIT_LOG_CAP = 100000, KIND_CAP = 30;
   const RENEWAL_TOTAL_CAP = 2000;
   const ENTRY_CAP = 50000, INSIGHT_CAP = 5000, REVIEW_CAP = 1000, LESSON_CAP = 30, AUDIT_CAP = 200;
@@ -766,7 +766,7 @@
   function validateStateRaw(o, opts) {
     if (!isObj(o)) fail('state must be an object');
     scan(o, 0, { n: 4e6 });
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, SCHEMA].includes(o.schema)) fail('unsupported schema');
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, SCHEMA].includes(o.schema)) fail('unsupported schema');
     if (!L.metrics) fail('metrics module missing');
     const settings = cleanSettings(o.settings, o.schema), entries = cleanEntries(o.entries);
     const out = { schema: SCHEMA, settings, entries };
@@ -898,6 +898,9 @@
     // Schema 27 (v2.7.0) adds nudges: settings, per-item dates, work sessions, a capped log and points. Ids, dates and numbers only;
     // the text the owner types for a nudge sits on the item. Older formats start with the defaults (nudges on, phone alerts off).
     if (o.schema >= 27) out.nudges = L.nudges.clean(o.nudges); else if (L.nudges) out.nudges = L.nudges.defaultState();
+    // Schema 28 (v2.10.0) adds Follow-through: client briefs, if-then plans, witness sessions, the wins log and letters to future you,
+    // with their settings. Older formats start empty.
+    if (L.follow) out.follow = o.schema >= 28 ? L.follow.clean(o.follow) : L.follow.defaultState();
     // Schema 14 adds the archive index and the yearly summaries (numbers only). Older formats have neither.
     out.archives = o.schema >= 14 ? L.archive.cleanArchives(o.archives) : [];
     out.summaries = o.schema >= 14 ? L.archive.cleanSummaries(o.summaries, out.archives) : {};
@@ -1032,6 +1035,11 @@
       if (nd && ((nd.sessions || []).length || (nd.game && nd.game.points) || Object.keys(nd.items || {}).length)) out.push('nudge history and points');
       if (nd && nd.settings && !sameJson(nd.settings, L.nudges.defaultSettings())) out.push('nudge settings');
     }
+    if (src < 28 && L.follow) {
+      // v2.10.0: Follow-through (client briefs, if-then plans, witness sessions, wins and letters) and its settings.
+      if (L.follow.hasData(cur.follow)) out.push('client briefs, plans, sessions, wins and letters');
+      if (L.follow.settingsChanged(cur.follow)) out.push('follow-through settings');
+    }
     if (src < 4) {
       if (cur.cycle) out.push('training cycle');
       if ((cur.habits || []).length) out.push('daily checks');
@@ -1097,7 +1105,7 @@
       progress: [],
       memory: { insights: [], lessons: [], reviews: [], lastReviewAt: '', mutes: [], startedOn: localToday() },
       audit: [],
-    }, L.nudges ? { nudges: L.nudges.defaultState() } : {});
+    }, L.nudges ? { nudges: L.nudges.defaultState() } : {}, L.follow ? { follow: L.follow.defaultState() } : {});
   }
   function newId() {
     const c = L._webcrypto;

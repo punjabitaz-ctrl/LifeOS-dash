@@ -977,3 +977,21 @@ The owner asked for "alerts for all the things it manages", on the phone even wh
 
 ### Later (Release C, not in 2.7.0)
 Adaptive timing, wording chosen by what the owner responds to, and an optional focus room. Then the same patterns in Resume Engine, the people engine and ChannelVu, one at a time.
+
+## v2.10.0 addendum: Follow-through (owner request, 10 Dec 2026)
+The owner asked for ways to do for themselves what they reliably do for others, and then: "start with client mode and build each of the others as well". Five tools, client mode first. Default home is Dashboard (this app); nothing here goes to Live.
+
+### Data (schema 28)
+- `state.follow = { briefs, plans, sessions, wins, letters, settings }` in the main state. Every record has a string id, createdAt and updatedAt, so merge sync takes records item by item and the newer edit of a field. Caps: 500 briefs, 300 plans, 2,000 sessions, 5,000 wins, 50 letters.
+- Brief: title (deliverable), why, firstStep, doneLooks, due, status open, done or parked, doneOn. Plan: when, then, briefId, obstacle, ifObstacle, on, uses, lastUsed. Session: task, withWhom, how (person, call, online, solo), date, at, minutes (5 to 240), state planned or done, finished, briefId. Win: date, text, kind (win, brief, plan, session). Letter: years (1, 5, 10, 20), written, text (4,000), pin (140), pinned, rereadOn. Settings: name (default Taz), coLink (https only), showPin, minutes.
+- Typed text is checked for ID and card numbers like nudges. A link to a removed brief is dropped and the plan or session is kept.
+- Older formats start empty. droppedData names the Follow-through data for an older copy; a 2.9.0 app refuses schema 28.
+
+### Behaviour
+- Client mode: the next open brief (soonest date first) shows on the Overview card and at the top of the Briefs tab with a coaching line in the third person, picked per brief and day. A brief past its date gets a forgiving reset line and Fresh date; nothing counts missed days.
+- Wins: days in a row count back from today, or from yesterday while today has none yet. Only wins are counted; there is no tally of misses anywhere.
+- Witness: the check-in line is offered to copy, never sent. The co-working link is a plain link.
+- Alerts: the Due-date alerts area "Client briefs (Follow-through)" is off by default (alerts only where the owner turns them on).
+- Wording: firm and kind, no "again", "always", "failed" or "lazy", no dashes. Health is never mentioned.
+- Guide: still eight steps; the Quick capture step mentions the Client card and Follow-through.
+

@@ -629,7 +629,7 @@ test('schema 1 to 9 migrate into 10 with no loss: every text an old copy held is
   for (let n = 1; n <= 9; n++) {
     const old = asSchema(n, src), oldText = text(old);
     const got = S.validateState(clone(old));
-    assert.equal(got.schema, 27); assert.equal(got.sourceSchema, n); assert.ok(!got.priv); assert.equal(got.settings.privAutoLockSec, 60);
+    assert.equal(got.schema, 28); assert.equal(got.sourceSchema, n); assert.ok(!got.priv); assert.equal(got.settings.privAutoLockSec, 60);
     const gotText = text(got);
     for (const m of new Set(oldText.match(/LEAK mark \d+/g) || [])) assert.ok(gotText.includes(m), 'schema ' + n + ' lost ' + m);
     for (const c of P.COLLECTIONS) assert.ok(c === 'cycle' ? got.cycle === null || typeof got.cycle === 'object' : Array.isArray(got[c]), c);
@@ -646,15 +646,15 @@ test('a stored v0.10.0 vault unlocks, migrates and persists; a v0.10.0 backup im
   await ad.set('envelope', await V.makeEnvelope(key, salt, nine));
   S.lock();
   const st = await S.unlock(PASS);
-  assert.equal(st.schema, 27); assert.equal(st.people.length, 1);
+  assert.equal(st.schema, 28); assert.equal(st.people.length, 1);
   await S.commit(() => {});
-  assert.equal((await (await V.openEnvelope(await ad.get('envelope'), PASS)).raw).schema, 27);
+  assert.equal((await (await V.openEnvelope(await ad.get('envelope'), PASS)).raw).schema, 28);
   const backup = JSON.stringify(await V.makeEnvelope(await realDerive('backup passphrase 1', salt), salt, nine));
   const imp = await V.importBackup('backup passphrase 1', backup);
-  assert.equal(imp.schema, 27); assert.equal(imp.sourceSchema, 9);
+  assert.equal(imp.schema, 28); assert.equal(imp.sourceSchema, 9);
   assert.deepEqual(S.droppedData(S.getState(), imp), []);
   await S.replaceState(imp);
-  assert.equal(S.getState().schema, 27);
+  assert.equal(S.getState().schema, 28);
   // while a vault with a private vault would lose it
   await P.setUp(PRIV);
   assert.deepEqual(S.droppedData(S.getState(), imp), ['private vault']);

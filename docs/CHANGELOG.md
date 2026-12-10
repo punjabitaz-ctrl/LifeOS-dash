@@ -2,6 +2,16 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
+## 2.10.0 (schema 28): Follow-through
+- Owner request (10 Dec 2026): "start with client mode and build each of the others as well". Five tools on a new Follow-through screen (Work group) for following through on your own work the way you do for clients and partners.
+- Client mode: write your own work as a client brief (deliverable, why it matters, a two-minute first step, what done looks like, an optional due date). A Client: Taz card on the Overview shows the next brief with a coaching line in the third person ("Taz, what would you tell a partner stuck on this?"), Start with a witness, Delivered and a quick Save win box. A brief past its date asks for a fresh date, with no count of days missed. The name is set in Follow-through settings.
+- If-then plans: "When X, then I will Y", optionally tied to a brief, with the most likely obstacle and the plan for it. Did it counts the times a plan worked and adds a win. Plans can be paused.
+- Witness sessions: one task, with someone (in person, on a call, online co-working) or on your own with a check-in. Copy check-in line gives a line to send yourself (Dashboard sends nothing). Done asks whether you finished or showed up; both count. An optional co-working room link opens in the browser.
+- Wins log: small wins by day, with days in a row that have a win, the best run and wins this week. Only wins are counted. Delivered briefs, plans that worked and sessions can add a win.
+- Letters to future you: 1, 5, 10 or 20 years ahead, with a prompt for each, an optional one-line promise pinned on the Overview and an optional reread date (Mark as read clears it).
+- Alerts: a new Due-date alerts area, Client briefs (Follow-through), off until you turn it on.
+- Schema 28: `state.follow` (briefs, plans, sessions, wins, letters, settings), merged item by item by Drive and NAS sync. A 2.9.0 copy refuses a schema 28 vault, and the older-copy warnings name the Follow-through data. Older saved Overview layouts get the Client mode card right after Quick capture.
+
 ## 2.9.0 (schema 27): Connected apps feed Dashboard
 - Connected apps (owner request "anything I do in any of the other apps feeds data back to LifeOS as the central main database", then "build the Feed files"). Live, Work and Ppl each write a locked summary, `hub-feed-<app>.json`, into the same hidden Google Drive app folder Dashboard syncs through. Dashboard reads them and never writes them. Format: docs/HUB-FEED.md.
 - Settings has a Connected apps section: make or change the hub code (saved in the vault, so other Dashboard devices get it on sync), copy it, see when each app last sent, and read the feeds now. The feeds are read after each Google Drive sync, at most once a minute.

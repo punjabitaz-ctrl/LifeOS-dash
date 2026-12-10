@@ -30,6 +30,8 @@
     { id: 'activities', label: 'Planned activities', kind: 'a plan', lead: 1, screen: { name: 'domain', domain: 'activities' } },
     { id: 'goals', label: 'Goal due dates', kind: 'a goal', lead: 7, screen: { name: 'domain', domain: 'goals' } },
     { id: 'clients', label: 'Client check-ins', kind: 'a client check-in', lead: 0, screen: { name: 'clients' } },
+    // v2.10.0: client briefs in Follow-through. Off until the owner turns it on (alerts only where the owner asks for them).
+    { id: 'follow', label: 'Client briefs (Follow-through)', kind: 'a client brief', lead: 1, off: true, screen: { name: 'follow' } },
     { id: 'checks', label: 'Daily checks left today', kind: 'your daily checks', lead: 0, screen: { name: 'domain', domain: 'health' } },
     { id: 'backup', label: 'Backup reminder', kind: 'a backup', lead: 0, screen: { name: 'settings' } },
     { id: 'review', label: 'Weekly review', kind: 'your weekly review', lead: 0, screen: { name: 'review' } },
@@ -51,7 +53,7 @@
   // ---- settings and records ----
   function defaultSettings() {
     const areas = {};
-    for (const a of AREAS) areas[a.id] = { on: true, lead: a.lead };
+    for (const a of AREAS) areas[a.id] = { on: !a.off, lead: a.lead };
     return { on: true, areas };
   }
   function cleanSettings(x) {
@@ -124,6 +126,7 @@
       const n = L.clients.contactDaysOf(state);
       if (isDate(ref)) add('clients', c.id, c.name, addDays(ref, n + 1), st && st.lastContact ? 'no contact since ' + ref : 'no contact yet');
     }
+    if (L.follow) for (const b of safe(() => L.follow.dated(state), [])) add('follow', b.id, b.title, b.date, 'brief due');
     const hs = listOf(state, 'habits');
     if (hs.length) {
       const done = new Set(listOf(state, 'habitLog').filter((x) => x.date === date).map((x) => x.habitId)), left = hs.filter((x) => !done.has(x.id)).length;

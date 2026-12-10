@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { ICONS, drawIcon, manifestFor, appleIconDataUrl } from './src/icons.mjs';
 import { fileURLToPath } from 'node:url';
 
-const CORE = ['vault', 'ops', 'nav', 'setup', 'store', 'priv', 'wellbeing', 'csv', 'metrics', 'food', 'home', 'admin', 'learning', 'activities', 'social', 'revenue', 'tax', 'business', 'countries', 'clients', 'media', 'layout', 'overview', 'progress', 'nudges', 'reminders', 'goals', 'memory', 'ai', 'calendar', 'jobs', 'search', 'notes', 'hub-feed', 'hub'].map((n) => `src/core/${n}.js`);
+const CORE = ['vault', 'ops', 'nav', 'setup', 'store', 'priv', 'wellbeing', 'csv', 'metrics', 'food', 'home', 'admin', 'learning', 'activities', 'social', 'revenue', 'tax', 'business', 'countries', 'clients', 'media', 'layout', 'overview', 'progress', 'nudges', 'follow', 'reminders', 'goals', 'memory', 'ai', 'calendar', 'jobs', 'search', 'notes', 'hub-feed', 'hub'].map((n) => `src/core/${n}.js`);
 
 function read(root, rel) {
   try { return readFileSync(join(root, rel), 'utf8'); }
@@ -82,7 +82,7 @@ function assemble(root) {
   let css = read(root, 'src/ui/styles.css');
   css += fontFaces(root) + darkTheme(css);
   const optional = (f) => (existsSync(join(root, f)) ? [f] : []);
-  const files = [...CORE, ...optional('src/core/merge.js'), ...optional('src/core/sync.js'), ...optional('src/core/nas.js'), ...optional('src/core/archive.js'), ...optional('src/ui/theme.js'), 'src/ui/app.js', ...optional('src/ui/sync-ui.js'), ...optional('src/ui/hub-ui.js'), ...optional('src/ui/nas-ui.js'), ...optional('src/ui/pwa.js'), ...optional('src/ui/archive-ui.js'), ...optional('src/ui/recovery-ui.js'), ...optional('src/ui/guide-ui.js'), ...optional('src/ui/notes-ui.js'), ...optional('src/ui/nudges-ui.js'), ...optional('src/ui/alerts-ui.js'), ...optional('src/ui/push-ui.js')];
+  const files = [...CORE, ...optional('src/core/merge.js'), ...optional('src/core/sync.js'), ...optional('src/core/nas.js'), ...optional('src/core/archive.js'), ...optional('src/ui/theme.js'), 'src/ui/app.js', ...optional('src/ui/sync-ui.js'), ...optional('src/ui/hub-ui.js'), ...optional('src/ui/nas-ui.js'), ...optional('src/ui/pwa.js'), ...optional('src/ui/archive-ui.js'), ...optional('src/ui/recovery-ui.js'), ...optional('src/ui/guide-ui.js'), ...optional('src/ui/notes-ui.js'), ...optional('src/ui/nudges-ui.js'), ...optional('src/ui/follow-ui.js'), ...optional('src/ui/alerts-ui.js'), ...optional('src/ui/push-ui.js')];
   const hosts = hostsOf(root);
   const head = `globalThis.LifeOS = globalThis.LifeOS || {};\nglobalThis.LifeOS.VERSION = ${JSON.stringify(versionOf(root))};` + (hosts ? `\nglobalThis.LifeOS.HOSTS = ${JSON.stringify(hosts)};\nObject.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });` : '');
   const js = [head].concat(files.map((f) => read(root, f))).join('\n;\n').replace(/<\/script/gi, (m) => '<\\' + m.slice(1)).replace(/<!--/g, '<\\!--').replace(/<script/gi, (m) => '<\\' + m.slice(1));

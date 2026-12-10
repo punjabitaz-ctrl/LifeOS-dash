@@ -13,6 +13,8 @@
   // v2.5.0: quick capture (notes) comes first of all.
   const MODULES = Object.freeze([
     mod('capture', 'Quick capture', ['wide', 'small'], 'wide'),
+    // v2.10.0: client mode, your own work as a client brief, right after Quick capture.
+    mod('follow', 'Client mode', ['wide', 'small'], 'wide'),
     mod('kpis', 'Key numbers', ['wide'], 'wide'),
     mod('shortcuts', 'Shortcuts', ['wide'], 'wide'),
     mod('glance', 'At a glance', ['wide'], 'wide'),
@@ -54,13 +56,23 @@
   // v2.3.0: a layout saved before schema 23 gets the two new Overview modules at the top, where a new vault has them (resolve() alone
   // would add them at the end). v2.5.0: a layout saved before schema 25 gets Quick capture at the very top the same way. schema is the
   // saved data's schema; without it nothing is added. A module already in the saved list (moved or hidden) is never moved.
+  // v2.10.0: a layout saved before schema 28 gets the client mode card right after Quick capture (at the top when there is none).
   const NEW_23 = Object.freeze(['kpis', 'shortcuts']), NEW_25 = Object.freeze(['capture']);
   function lift(list, schema) {
     const n = Number(schema);
-    if (!(n < 25) || !list.length) return list;
-    const ids = NEW_25.concat(n < 23 ? NEW_23 : []);
-    const add = ids.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
-    return add.concat(list);
+    if (!(n < 28) || !list.length) return list;
+    let out = list;
+    if (n < 25) {
+      const ids = NEW_25.concat(n < 23 ? NEW_23 : []);
+      const add = ids.filter((id) => !list.some((x) => x.id === id)).map((id) => ({ id, size: BY_ID.get(id).size, hidden: false }));
+      out = add.concat(list);
+    }
+    if (!out.some((x) => x.id === 'follow')) {
+      const i = out.findIndex((x) => x.id === 'capture');
+      out = out.slice();
+      out.splice(i + 1, 0, { id: 'follow', size: BY_ID.get('follow').size, hidden: false });
+    }
+    return out;
   }
   function cleanLayouts(x, schema) {
     if (x === undefined || x === null) return { narrow: [], wide: [] };
