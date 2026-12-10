@@ -81,7 +81,7 @@ daily limits.
 The Worker already keeps each app apart: its own phones, its own Access audience, its own alarm. Adding an app is a change here plus the
 app's own client code.
 
-Already listed (9 Dec 2026): Ppl (`ppl.tazabbas.com`, id `ppl`) and Wellness (`wellness.tazabbas.com`, id `wellness`) have their routes and
+Already listed (9 Dec 2026): Ppl (`ppl.tazabbas.com`, id `ppl`) and Wellness, now called Live (`wellness.tazabbas.com` and its new address `live.tazabbas.com`, both id `wellness`, so phones and alert times carry over; remove the old route once the move is finished) have their routes and
 `APPS` entries in `wrangler.jsonc`. Each still needs its own secret, `ACCESS_AUD_PPL` or `ACCESS_AUD_WELLNESS` (step 2 below), then a deploy.
 Resume Engine (id `resume`) waits for its address. Each app can have 4 phones unless `vars.DEVICES` in `wrangler.jsonc` gives it its own number (1 to 25); Resume Engine is set to 12, for Taz and the testers. A phone that has had no alerts scheduled for 8 days still makes room for a new one.
 
