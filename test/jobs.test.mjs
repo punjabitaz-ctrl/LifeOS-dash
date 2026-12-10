@@ -30,7 +30,7 @@ const REAL_DERIVE = (p, salt) => { realKeys(); try { return V.deriveKey(p, salt)
 // ---------------------------------------------------------------- schema 18
 test('schema 18: the schema is 18 and package.json is the version source', () => {
   assert.equal(S.SCHEMA, 27); assert.equal(S.defaultState().schema, 27);
-  assert.equal(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version, '2.7.0');
+  assert.equal(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version, '2.7.2');
 });
 const OLDFIELDS = { role: 'Account Executive', locationType: 'remote', targetOteCents: 20000000, appliedOn: '2026-11-01', resume: 'v3', followUp: '2026-11-20' };
 test('migrations 1 to 17 into 18: the pipeline survives with every old text, and no job field is invented or trusted from an older format', () => {
@@ -341,11 +341,11 @@ test('follow-ups: the review lists those due by the end of the week, at a glance
   assert.ok(Ac.glanceProviders().some((p) => p.id === 'job-followups' && p.label === 'Job follow-ups'));
   // calendar: generic by default, real titles only on the tick; closed items of other kinds and finished applications are not in it
   const ics = Cal.build(st, { today: TODAY, stamp: new Date('2026-11-14T10:00:00Z') });
-  assert.equal((ics.text.match(/SUMMARY:LifeOS: follow-up due/g) || []).length, 4);
+  assert.equal((ics.text.match(/SUMMARY:Dashboard: follow-up due/g) || []).length, 4);
   for (const t of ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Deal']) assert.ok(!ics.text.includes(t), t + ' in the generic file');
   assert.ok(ics.text.includes('DTSTART;VALUE=DATE:20261115') && ics.text.includes('DTSTART;VALUE=DATE:20261230') && !ics.text.includes('DTSTART;VALUE=DATE:20261110'), 'overdue dates are not put in the past');
   const real = Cal.build(st, { today: TODAY, realTitles: true, stamp: new Date('2026-11-14T10:00:00Z') });
-  assert.ok(real.text.includes('SUMMARY:LifeOS: Beta role'));
+  assert.ok(real.text.includes('SUMMARY:Dashboard: Beta role'));
   assert.equal(Cal.build(st, { today: TODAY, stamp: new Date('2026-11-14T10:00:00Z') }).text, ics.text, 'stable: the same file again');
   assert.ok(Cal.KINDS.includes('followup'));
   // UIDs are stable and differ per application
@@ -520,7 +520,7 @@ test('private applications are excluded from every number, list and file while t
   await P.open(PRIV);
   assert.deepEqual(M.weeklyDigest(P.view(S.getState()), WK).jobs, { applied: 1, followUpsDue: 1, interviews: 0, offers: 0 });
   assert.ok(!Cal.build(P.view(S.getState()), { today: TODAY, realTitles: true }).text.includes('Private role'));
-  assert.ok(Cal.build(P.view(S.getState()), { today: TODAY, realTitles: true, includePrivate: true }).text.includes('LifeOS: Private role'));
+  assert.ok(Cal.build(P.view(S.getState()), { today: TODAY, realTitles: true, includePrivate: true }).text.includes('Dashboard: Private role'));
   // a private person linked to a public application keeps the link private (the link overlay), and the closed view shows no link
   P.close('test');
 });

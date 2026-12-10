@@ -1,8 +1,8 @@
-/* LifeOS service worker (v2.7.0). Built by build.mjs. It keeps only the app shell for offline use: the built page, the manifest and
+/* LifeOS service worker (v2.7.2). Built by build.mjs. It keeps only the app shell for offline use: the built page, the manifest and
    the icons. It never touches requests to other origins (the AI provider, Google), never caches a redirect, a non-200 answer or anything
    that does not carry this version's shell marker (so a Cloudflare Access sign-in page is never kept as the app), and it holds no user data. */
 'use strict';
-var VERSION = '2.7.0';
+var VERSION = '2.7.2';
 var PREFIX = 'lifeos-shell-';
 var CACHE = PREFIX + VERSION;
 var PAGE = 'lifeos';
@@ -79,7 +79,7 @@ self.addEventListener('fetch', function (e) {
 
 /* v2.7.0 phone alerts. A push carries no text. The worker shows the line LifeOS saved on this device for the alert that is due (in the
    small store "lifeos-nudge", outside the vault), or a general line if none is. A tap on Start or on the alert opens the lock-free Start
-   screen (or tells an open LifeOS window); Tomorrow only notes the tap. Taps wait in the store as ids, times and minutes until the next
+   screen (or tells an open Dashboard window); Tomorrow only notes the tap. Taps wait in the store as ids, times and minutes until the next
    unlock. Nothing here reads the vault or sends anything. */
 var NDB = 'lifeos-nudge', NST = 'kv', NID = /^[a-z0-9]{4,24}$/;
 var ICON = (FILES.filter(function (f) { return f.kind === 'icon' && /192/.test(f.path); })[0] || {}).path;
@@ -108,8 +108,8 @@ function pickDue(box, shown, now) {
 self.addEventListener('push', function (ev) {
   ev.waitUntil(Promise.all([nget('outbox'), nget('shown')]).then(function (r) {
     var shown = Array.isArray(r[1]) ? r[1] : [], now = Date.now(), p = pickDue(r[0], shown, now), e = p.e;
-    var title = e && typeof e.title === 'string' ? e.title.slice(0, 80) : 'LifeOS';
-    var body = e && typeof e.body === 'string' ? e.body.slice(0, 160) : 'A next step is waiting in LifeOS.';
+    var title = e && typeof e.title === 'string' ? e.title.slice(0, 80) : 'Dashboard';
+    var body = e && typeof e.body === 'string' ? e.body.slice(0, 160) : 'A next step is waiting in Dashboard.';
     if (e && e.step) body += '\nFirst step: ' + String(e.step).slice(0, 120);
     // A due-date alert (due: true) bundles the day's dates: no Start or Tomorrow buttons, its own tag, and a tap opens the Alerts screen.
     var dates = !!(e && e.due === true), real = !!(e && !e.test && e.ref && !dates);

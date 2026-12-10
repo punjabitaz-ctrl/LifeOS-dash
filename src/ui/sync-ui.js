@@ -43,7 +43,7 @@
     var h = c.h, label = NOTES_LABEL[which], broken = code === 'NOTES_TAMPER' || code === 'NOTES_INVALID';
     c.openDialog({
       title: 'Replace the notes copy on ' + label + '?', yes: 'Replace the notes copy', danger: true,
-      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. ' + (broken ? 'It could not be opened: it may be damaged or altered, or written by a newer LifeOS (update LifeOS on your other devices first if so).' : 'It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault.') + ' If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
+      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. ' + (broken ? 'It could not be opened: it may be damaged or altered, or written by a newer Dashboard (update Dashboard on your other devices first if so).' : 'It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault.') + ' If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
       onYes: function () {
         return L.notes.replaceRemote(notesTargetOf(which), { saveBackup: function (text, name) { c.download(name, text, 'application/json'); return Promise.resolve(); } })
           .then(function (r) { notesLine(c, which, L.notes.syncLine(r)); });
@@ -201,7 +201,7 @@
     function paint() {
       var on = L.sync.isConnected();
       connState.textContent = on ? 'Connected to Google until about ' + new Date(L.sync.expiresAt()).toLocaleTimeString() + '.' + (autoBox.checked ? ' Syncing by itself while connected.' : '')
-        : 'Not connected. Sign-in lasts about an hour.' + (autoBox.checked ? ' This device reconnects by itself the next time LifeOS opens or locks.' : ' Connect each session.');
+        : 'Not connected. Sign-in lasts about an hour.' + (autoBox.checked ? ' This device reconnects by itself the next time Dashboard opens or locks.' : ' Connect each session.');
       if (syncBtn) syncBtn.disabled = !on;
     }
     function say(t) { status.textContent = t; }
@@ -214,7 +214,7 @@
       else if (r.kind === 'merged') { c.setNotice('ok', resultLine(r, 'Google Drive')); c.render(); }
       else say('Nothing changed.');
       // CR-5: Drive holds more than one LifeOS copy (two devices made one each); this device keeps using the one it synced with.
-      if (r.copies > 1) say(status.textContent + ' Google Drive holds ' + r.copies + ' LifeOS copies. This device uses the one it synced with last.');
+      if (r.copies > 1) say(status.textContent + ' Google Drive holds ' + r.copies + ' Dashboard copies. This device uses the one it synced with last.');
       paint();
       // A manual sync that went through lets the automatic one run again.
       if (r.kind !== 'cancelled') auto.paused = false;
@@ -246,7 +246,7 @@
       c.openDialog({
         title: conflict ? 'Both copies changed' : 'A newer copy is on Drive', yes: 'Continue',
         body: [
-          h('p', { class: 'mut', id: 'sync-why-choose', text: conflict ? 'LifeOS merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of LifeOS, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
+          h('p', { class: 'mut', id: 'sync-why-choose', text: conflict ? 'Dashboard merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of Dashboard, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
           d.passphraseDiffers ? h('p', { class: 'small', id: 'sync-passdiff', text: 'The Drive copy uses a different passphrase from this device. Using the Drive copy switches this device to that passphrase. Keeping this device uploads it under this device\'s passphrase.' }) : null,
           sumList(c, 'This device', d.local), sumList(c, 'Google Drive', d.remote), c.field('Choice', pick),
           ack ? h('p', { class: 'small', id: 'sync-olderformat', text: L.store.lossWhy(d.dropped, d.remote.schema < 14, 'The Drive copy') + 'Using it removes this device\'s ' + L.store.lossText(L.store.getState(), null, d.dropped || []) + '.' }) : null,
@@ -296,7 +296,7 @@
         (autoBox.checked ? L.store.setDriveAuto(id) : Promise.resolve()).then(function () { window.location.assign(url); }, fail);
       }, '', { id: 'sync-connect' }),
       syncBtn,
-      c.btn('Disconnect', function () { L.sync.disconnect(); stopAuto(); say('Disconnected.' + (autoBox.checked ? ' This device still reconnects by itself the next time LifeOS opens or locks; untick the box below to stop that.' : '')); paint(); }, '', { id: 'sync-off' })));
+      c.btn('Disconnect', function () { L.sync.disconnect(); stopAuto(); say('Disconnected.' + (autoBox.checked ? ' This device still reconnects by itself the next time Dashboard opens or locks; untick the box below to stop that.' : '')); paint(); }, '', { id: 'sync-off' })));
     card.appendChild(h('label', { class: 'row small', id: 'sync-auto-row' }, autoBox, h('span', { text: 'Reconnect and sync by itself on this device' })));
     card.appendChild(status);
     card.appendChild(h('p', { class: 'small', id: 'sync-notes-status', role: 'status', text: '' }));

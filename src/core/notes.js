@@ -464,7 +464,7 @@
     const n = makeNote(input);
     if (opts && opts.priv) { await privCommit((list) => { list.push(n); }); if (L.search) L.search.invalidate(); return n.id; }
     await write((d) => {
-      if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
+      if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most Dashboard keeps. Delete old notes first.');
       d.notes.push(n);
     });
     return n.id;
@@ -562,7 +562,7 @@
       await writeIn((d) => {
         const i = d.notes.findIndex((x) => x.id === id);
         if (i >= 0 && contentKey(d.notes[i]) === was) return;
-        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most Dashboard keeps. Delete old notes first.');
         if (i >= 0) { newId = S().newId(); copy.id = newId; }
         d.notes.push(copy);
         if (i < 0) d.tomb = d.tomb.filter((t) => t.id !== id);
@@ -785,7 +785,7 @@
   const PRIV_FIRST = 'Open the private vault first, so a note you made private is not brought back as a public note. Nothing changed.';
   const sameText = (n) => n.title.replace(/ \((?:conflict copy|from file)\)$/, '') + '\u0000' + n.body;
   function mergeFile(text) {
-    if (typeof text !== 'string' || !text) return Promise.reject(err('NOTES_INVALID', 'This is not a LifeOS notes file. Nothing changed.'));
+    if (typeof text !== 'string' || !text) return Promise.reject(err('NOTES_INVALID', 'This is not a Dashboard notes file. Nothing changed.'));
     if (privHidden()) return Promise.reject(err('PRIV_CLOSED', PRIV_FIRST));
     return write(async (d) => {
       // SEC-148: the keys for this file are held here only, never kept in the module after a lock.
@@ -795,7 +795,7 @@
       catch (e) {
         if (e && e.code === 'NOTES_KEY') throw err('NOTES_KEY', 'This notes file was locked with a notes key this vault does not hold, so nothing changed. Restore the backup or vault copy from that time, then try again.');
         if (e && e.code === 'NOTES_TAMPER') throw e;
-        throw err('NOTES_INVALID', 'This is not a LifeOS notes file, or it is damaged. Nothing changed.');
+        throw err('NOTES_INVALID', 'This is not a Dashboard notes file, or it is damaged. Nothing changed.');
       }
       // SEC-146: which notes are private is read once, while the private vault is open (checked again here, as it may have closed).
       if (privHidden()) throw err('PRIV_CLOSED', PRIV_FIRST);
@@ -807,7 +807,7 @@
         const l = have.get(n.id);
         if (l && (await fpOf(l)) === (await fpOf(n))) { st.same++; continue; }
         if (seen.has(sameText(n))) { st.same++; continue; }
-        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'Bringing these notes back would pass ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Nothing changed.');
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'Bringing these notes back would pass ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most Dashboard keeps. Nothing changed.');
         if (l) {
           d.notes.push(cleanNote({ id: S().newId(), title: (n.title.slice(0, TITLE_MAX - FROM_FILE.length) + FROM_FILE), body: n.body, type: n.type, folder: n.folder, tags: n.tags, pinned: false, archived: n.archived, createdAt: t, updatedAt: t, versions: n.versions }));
           st.copies++;

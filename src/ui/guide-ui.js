@@ -7,16 +7,14 @@
 
   function steps() {
     return [
-      { id: 'passphrase', title: 'Choose a passphrase', text: 'The passphrase locks the vault on this device. It is set when the vault is created and can be changed in Settings. It has 12 or more characters.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
-      { id: 'recovery', title: 'Turn on the recovery key and fill in the recovery sheet', text: 'A recovery key opens the vault if the passphrase is forgotten. It is shown once. The recovery sheet prints without the key and has boxes to write it by hand.', doc: 'docs/RECOVERY.md', go: ['settings', 'Open Settings'], sheet: true },
+      { id: 'passphrase', title: 'Choose a passphrase and turn on the recovery key', text: 'The passphrase locks the vault on this device; it has 12 or more characters and can be changed in Settings. A recovery key opens the vault if the passphrase is forgotten. It is shown once, and the recovery sheet prints without it, with boxes to write it by hand.', doc: 'docs/RECOVERY.md', go: ['settings', 'Open Settings'], sheet: true },
       { id: 'backup', title: 'Turn on persistent storage and make the first backup', text: 'Persistent storage asks the browser to keep the vault. A backup is an encrypted file made from Settings, under its own passphrase.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
       { id: 'install', title: 'Install on phone and PC', text: 'Tap Install app on the lock screen or in Settings, or install from the browser menu, on each device. The installed app opens full screen, with no address bar. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
       { id: 'sync', title: 'Set up Drive sync', text: 'Drive sync stores the sealed vault file in your Google Drive. It is set up in Settings with your own Google client ID.', doc: 'docs/SYNC-SETUP.md', go: ['settings', 'Open Settings'] },
-      { id: 'alerts', title: 'Turn on alerts on your phone', text: 'LifeOS can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
+      { id: 'alerts', title: 'Turn on alerts on your phone', text: 'Dashboard can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
       { id: 'private', title: 'Set up the private vault', text: 'The private vault is a second lock with its own passphrase and its own recovery key. While it is closed, its items are missing everywhere.', doc: 'docs/RECOVERY.md', go: ['private', 'Open the private vault'] },
       { id: 'ai', title: 'Set up your own AI, or use none', text: 'AI is optional. Settings holds the provider choice. With none chosen, nothing leaves the device for AI.', doc: 'docs/AI-SETUP.md', go: ['settings', 'Open Settings'] },
-      { id: 'records', title: 'Enter the first records in each area', text: 'Enter records by hand first. Where an area has a CSV import, it is on that area\'s screen.', go: ['v:money', 'Open Money'] },
-      { id: 'review', title: 'Do the weekly review', text: 'The weekly review walks through the week and saves a short note.', go: ['review', 'Open the weekly review'] }
+      { id: 'records', title: 'Enter your first records, then do the weekly review', text: 'Enter records by hand first; where an area has a CSV import, it is on that area\'s screen. Once a week the weekly review walks through the week and saves a short note.', go: ['v:money', 'Open Money'], review: true }
     ];
   }
 
@@ -28,6 +26,7 @@
       var btns = [];
       if (s.go) btns.push(c.btn(s.go[1], function () { open(s.go[0]); }, 'sm', { id: 'guide-open-' + s.id }));
       if (s.sheet) btns.push(c.btn('Recovery sheet', function () { c.go('print', { kind: 'recovery', from: 'guide' }); }, 'sm', { id: 'guide-sheet' }));
+      if (s.review) btns.push(c.btn('Open the weekly review', function () { open('review'); }, 'sm', { id: 'guide-open-review' }));
       if (btns.length) row.push(h('div', { class: 'row' }, btns));
       return h('li', { class: 'card', 'data-step': s.id }, row);
     }));
@@ -45,51 +44,24 @@
   // the part it talks about. It starts by itself once per vault (settings.setup.tour, set when it starts), and Settings and the
   // Getting started page start it again. Skip, Escape and locking end it. It never reads or shows a record: copy only.
   // Each step: name, the view key it opens (nav.js), the CSS selectors it outlines (first match wins), title and text.
+  // v2.7.1 (owner request, 10 Dec 2026): eight steps at most. The areas are covered by Getting around; each area explains itself.
   var TOUR = Object.freeze([
-    { name: 'welcome', key: 'dashboard', at: [], title: 'Welcome to LifeOS',
-      text: 'A short tour of where things are. Next opens each screen in turn. Skip any time; to see it again, open Settings and tap Rerun getting started guide.' },
-    { name: 'overview', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Overview',
-      text: 'Your home screen. It opens each time you unlock and puts your numbers, cards and shortcuts in one place.' },
-    { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '.ov-head'], title: 'Next step',
-      text: 'One small next step at a time sits at the top. Start a short timer, make it smaller, pick a date or park it. Unanswered nudges get firmer every two days. Settings has quiet hours and windows.' },
-    { name: 'dates', key: 'dashboard', at: ['#alerts-card', '.ov-head'], title: 'Dates',
-      text: 'Bills, renewals, tax dates, invoices, exams and every other date LifeOS keeps show here from their heads-up day. See all opens Alerts, where Got it, Tomorrow and Next week quiet one.' },
+    { name: 'welcome', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Welcome to Dashboard',
+      text: 'The Overview is your home screen: your numbers, cards and shortcuts in one place. Skip any time; to see this again, open Settings and tap Rerun getting started guide.' },
+    { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '#alerts-card', '.ov-head'], title: 'Next step and dates',
+      text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date Dashboard keeps show below it from their heads-up day.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
       text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
-    { name: 'kpis', key: 'dashboard', at: ['.mod[data-mod="kpis"]', '#ov-pick'], title: 'Key numbers',
-      text: 'The strip of numbers near the top of the Overview. You pick which ones show.' },
-    { name: 'shortcuts', key: 'dashboard', at: ['.mod[data-mod="shortcuts"]', '#ov-pick'], title: 'Shortcuts',
-      text: 'One tap to the areas you use most. You pick these too.' },
-    { name: 'choose', key: 'dashboard', at: ['#ov-pick'], title: 'Choose what shows',
-      text: 'Picks the key numbers, cards and shortcuts on the Overview. Arrange, next to it, moves or hides cards. Quick add logs an entry from here.' },
-    { name: 'nav', key: 'dashboard', at: ['#nav-live', '#navgrp-live', 'nav.nav'], title: 'Getting around',
-      text: 'Every area sits in Live, Work or People. On a phone, the bottom bar opens Overview and the groups; More has Notes, tools and search. On a wide screen, every area shows at the top under its group name.' },
+    { name: 'choose', key: 'dashboard', at: ['#ov-pick', '.mod[data-mod="kpis"]'], title: 'Choose what shows',
+      text: 'Pick the key numbers near the top of the Overview, its cards and your shortcuts. Arrange, next to it, moves or hides cards.' },
+    { name: 'nav', key: 'dashboard', at: ['#nav-live', 'nav.nav'], title: 'Getting around',
+      text: 'Every area sits in Live, Work or People. Open a group and its areas show as a row of tabs. On a phone, the bottom bar holds the groups, and More has Notes, the tools and search.' },
     { name: 'notes', key: 'notes', at: ['#notes-new', 'main h1'], title: 'Notes',
-      text: 'Your second brain: notes in Markdown with folders, tags, pins and a history of earlier versions. Search covers them. Notes are encrypted in their own store and never go to AI.' },
-    { name: 'money', key: 'v:money', at: ['main h1'], title: 'Money',
-      text: 'Your entries, spending by category and cash flow. Quick add here logs income or spending.' },
-    { name: 'assets', key: 'v:assets', at: ['main h1'], title: 'Assets',
-      text: 'Your accounts and balances, net worth over 12 months and how it is split.' },
-    { name: 'countries', key: 'countries', at: ['#cn-assets', 'main h1'], title: 'By country',
-      text: 'Assets and taxes split by country, for example US and Spain, by tax year. Open it from Assets or from Live.' },
-    { name: 'health', key: 'v:health', at: ['#hl-eat', 'main h1'], title: 'Health and the eating log',
-      text: 'Body numbers, workouts, sleep and daily checks. The Eating card logs a saved meal with one tap and adds up protein for the day.' },
-    { name: 'learning', key: 'v:learning', at: ['#ln-active', 'main h1'], title: 'Learning',
-      text: 'Courses, certifications, degrees, skills and languages, each with a next step, plus what is due in the next 30 days.' },
-    { name: 'progress', key: 'progress', at: ['#pg-list', 'main h1'], title: 'Project progress',
-      text: 'Where each app, website and project stands, from Idea to Launched. Move one a stage with Back and Forward, or paste a progress update to see every change it suggests before anything is saved.' },
-    { name: 'admin', key: 'v:admin', at: ['#ad-tax', '#ad-timeline', 'main h1'], title: 'Admin and taxes',
-      text: 'Renewals, subscriptions, documents and the tax checklist. Tax estimates and the yearly tax profile are under Business, on the Tax tab.' },
-    { name: 'review', key: 'review', at: ['main h1'], title: 'Weekly review',
-      text: 'Once a week it walks through your numbers and saves a short note. The Overview tells you when one is due.' },
-    { name: 'settings', key: 'settings', at: ['main h1'], title: 'Settings',
-      text: 'Passphrase, recovery key, backups, currency and targets. The Private button at the top opens your private vault.' },
-    { name: 'sync', key: 'settings', at: ['#sync-card', '#drive-card'], title: 'Drive sync',
-      text: 'Keeps a sealed copy of the vault in your own Google Drive so your phone and computer stay in step. Set it up on this card.' },
-    { name: 'alerts', key: 'settings', at: ['#due-settings', '#nudge-settings'], title: 'Alerts on your phone',
-      text: 'Pick which dates alert and how many days ahead. Under Nudges, Phone alerts turns on alerts for this phone, so they come even while LifeOS is closed. Quiet hours hold every alert.' },
+      text: 'Your second brain: notes in Markdown with folders, tags, pins and earlier versions. Search covers them. Notes are encrypted in their own store and never go to AI.' },
+    { name: 'settings', key: 'settings', at: ['#set-jump', 'main h1'], title: 'Settings',
+      text: 'Six sections, with a row at the top to jump between them. Drive sync is under Sync and backup, phone alerts under Alerts. The Private button at the top opens your private vault.' },
     { name: 'rerun', key: 'settings', at: ['#guide-card'], title: 'That is the tour',
-      text: 'Rerun it any time from Getting started here in Settings. Open setup steps lists the first-time setup in order.' }
+      text: 'Show it again any time from Getting started here in Settings. Open setup steps lists the first-time setup in order.' }
   ]);
   var tour = { on: false, i: 0, tried: false, shown: -1 };
   var lastCtx = null;

@@ -30,7 +30,7 @@ const stripMedia = (o) => { for (const c of MEDIA_COLLECTIONS) delete o[c]; for 
 // ---------------------------------------------------------------- schema 19
 test('schema 19: the schema, the version and the build order', () => {
   assert.equal(S.SCHEMA, 27); assert.equal(S.defaultState().schema, 27);
-  assert.equal(JSON.parse(src('package.json')).version, '2.7.0');
+  assert.equal(JSON.parse(src('package.json')).version, '2.7.2');
   assert.match(src('build.mjs'), /'business', 'countries', 'clients', 'media', 'layout'/);
   assert.deepEqual(MEDIA_COLLECTIONS.filter((c) => !Array.isArray(S.defaultState()[c])), []);
   assert.deepEqual(S.defaultState().settings.clients, { contactDays: 30 });
@@ -395,7 +395,7 @@ test('no client, person, show, episode, platform, domain, host, note or per-clie
   Mem.propose(s, [{ domain: 'social', text: 'Contact more often', target: { key: 'contactDays', value: 10 } }], { level: 1, period: { from: WK, to: '2026-11-15' }, source: 'ai' });
   out.push(JSON.stringify(Mem.targetPreview(s, s.memory.insights[s.memory.insights.length - 1].id)));
   const cal = Cal.build(s, { today: TODAY, stamp: new Date('2026-11-10T00:00:00Z') }); out.push(cal.text);
-  assert.ok(cal.text.includes('LifeOS: renewal due'), 'the site renewal is in the file with the generic label');
+  assert.ok(cal.text.includes('Dashboard: renewal due'), 'the site renewal is in the file with the generic label');
   out.push(Cal.build(s, { today: TODAY, realTitles: true, stamp: new Date('2026-11-10T00:00:00Z') }).text);
   // errors raised with marked input, recorded in diagnostics
   const w = clone(state);

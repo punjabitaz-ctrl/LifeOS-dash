@@ -31,9 +31,9 @@
     c.openDialog({
       title: title, yes: 'I have written it down',
       body: [
-        h('p', { class: 'warn small', id: 'rk-once', text: 'This key is shown once. LifeOS does not store it, so it cannot be shown again. Write it down by hand and keep the paper offline.' }),
+        h('p', { class: 'warn small', id: 'rk-once', text: 'This key is shown once. Dashboard does not store it, so it cannot be shown again. Write it down by hand and keep the paper offline.' }),
         h('p', { class: 'recovery-key', id: 'rk-shown', text: handle.key }),
-        h('p', { class: 'mut small', text: 'It opens only the ' + (scope === 'priv' ? 'private' : 'main') + ' vault. The recovery key is not saved on this device, in Drive, in a backup or anywhere LifeOS can read it.' }),
+        h('p', { class: 'mut small', text: 'It opens only the ' + (scope === 'priv' ? 'private' : 'main') + ' vault. The recovery key is not saved on this device, in Drive, in a backup or anywhere Dashboard can read it.' }),
         c.field('Type the key again to confirm (all of it, or its last two groups)', typed),
         h('p', { class: 'mut small', text: KEEP })],
       onYes: function () {
@@ -227,12 +227,12 @@
     var pbtn = c.btn('Print', function () { window.print(); }, 'pri noprint', { id: 'pv-print' });
     var anyKey = !!(sheetKeys.main || sheetKeys.priv);
     return h('div', { class: 'printview', id: 'print-recovery' }, h('div', { class: 'row noprint' }, back, pbtn),
-      h('h1', { text: 'LifeOS recovery sheet' }),
+      h('h1', { text: 'Dashboard recovery sheet' }),
       anyKey ? h('p', { class: 'warn small', id: 'rk-sheet-warn', text: 'This sheet includes a recovery key. Printers and print queues may keep a copy. Store the paper offline.' }) : h('p', { class: 'small noprint', id: 'rk-sheet-nokey', text: 'This sheet has no key on it. Write the key in the boxes by hand.' }),
       part('main', 'Main vault', L.store.hasRecovery()),
       hasPriv ? part('priv', 'Private vault', L.priv.hasRecovery(s)) : null,
       h('h2', { text: 'What each key opens' }),
-      h('p', { text: 'The main recovery key opens the main vault only. The private recovery key opens the private vault only. Neither opens the other, and neither is stored by LifeOS.' }),
+      h('p', { text: 'The main recovery key opens the main vault only. The private recovery key opens the private vault only. Neither opens the other, and neither is stored by Dashboard.' }),
       h('h2', { text: 'How to keep a key' }),
       h('p', { text: 'On paper, offline. Not as a photo, a scan or a note in the cloud.' }),
       h('h2', { text: 'If a key or the passphrase is lost' }),

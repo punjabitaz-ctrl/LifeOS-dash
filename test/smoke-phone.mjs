@@ -257,7 +257,7 @@ async function pwa() {
       if ((await page.getAttribute('link[rel="manifest"]', 'crossorigin')) !== 'use-credentials') throw new Error('the manifest link does not ask for credentials');
       if (!/^data:image\/png;base64,/.test(await page.getAttribute('link[rel="apple-touch-icon"]', 'href'))) throw new Error('no data: apple-touch-icon link');
       if (keys.sort().join() !== want.sort().join()) throw new Error('cached: ' + keys.join());
-      const m = await page.evaluate(() => fetch('/dist/manifest.webmanifest').then((r) => r.json())); if (m.name !== 'LifeOS') throw new Error('manifest');
+      const m = await page.evaluate(() => fetch('/dist/manifest.webmanifest').then((r) => r.json())); if (m.name !== 'Dashboard') throw new Error('manifest');
       if (await page.evaluate(() => caches.keys().then((k) => k.length)) !== 1) throw new Error('more than one cache');
     });
     await s('after one visit the app loads offline and unlocks', async () => {

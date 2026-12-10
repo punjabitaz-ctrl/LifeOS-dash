@@ -20,12 +20,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const BASE_CONFIG = join(HERE, 'wrangler.jsonc');
 export const SETUP_CONFIG = join(HERE, 'wrangler.setup.jsonc');
 
-// The apps that can use the push service. LifeOS is required (it holds the shared ACCESS_AUD secret); the others are optional.
+// The apps that can use the push service. Dashboard is required (it holds the shared ACCESS_AUD secret); the others are optional.
+// Each keeps the id it had before the renames (LifeOS, Wellness, Resume Engine), so phones already signed up carry over.
 export const APPS = Object.freeze([
-  { id: 'lifeos', name: 'LifeOS', host: 'dashboard.tazabbas.com', secret: 'ACCESS_AUD', required: true },
-  { id: 'wellness', name: 'Wellness', host: 'wellness.tazabbas.com', secret: 'ACCESS_AUD_WELLNESS' },
+  { id: 'lifeos', name: 'Dashboard', host: 'dashboard.tazabbas.com', secret: 'ACCESS_AUD', required: true },
+  { id: 'wellness', name: 'Live', host: 'live.tazabbas.com', secret: 'ACCESS_AUD_WELLNESS' },
   { id: 'ppl', name: 'Ppl', host: 'ppl.tazabbas.com', secret: 'ACCESS_AUD_PPL' },
-  { id: 'resume', name: 'Resume Engine', host: 'jobs.tazabbas.com', secret: 'ACCESS_AUD_RESUME' },
+  { id: 'resume', name: 'Work', host: 'work.tazabbas.com', secret: 'ACCESS_AUD_RESUME' },
 ]);
 
 export const TEAM_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
@@ -48,7 +49,7 @@ export function readBase(text) { return JSON.parse(String(text).replace(/^\s*\/\
 // wrangler.jsonc.
 export function buildConfig(baseText, chosen) {
   const w = readBase(baseText);
-  if (!chosen.length || chosen[0].id !== 'lifeos') throw new Error('LifeOS comes first.');
+  if (!chosen.length || chosen[0].id !== 'lifeos') throw new Error('Dashboard comes first.');
   const seen = new Set();
   for (const c of chosen) {
     if (!HOST_RE.test(c.host)) throw new Error('Not an address: ' + c.host);
@@ -222,7 +223,7 @@ async function main(argv) {
 
     say('\nDone. On your phone, for each app:');
     say('  1. Open the app\'s address in Chrome and sign in to Access. Install it if you have not (Chrome menu, Install app).');
-    say('  2. Open it from the home screen, then turn on phone alerts (LifeOS: Settings, Nudges, Phone alerts; the other apps: their alert settings).');
+    say('  2. Open it from the home screen, then turn on phone alerts (Dashboard: Settings, Alerts and calendar, Nudges, Phone alerts; the other apps: their alert settings).');
     say('  3. Allow notifications, then send a test alert.');
     say('Run this again any time to add an app; it keeps the alert keys.');
     return bad ? 1 : 0;

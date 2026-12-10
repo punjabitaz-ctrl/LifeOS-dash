@@ -27,7 +27,7 @@ test('SEC-84 proof: a failure at write, verify, Drive upload, Drive re-download 
   // 2. verify: the file decrypts to something else (decrypt is swapped for one call after the write)
   const dc = V.decrypt; let n = 0;
   V.decrypt = async (k, b) => { const o = await dc(k, b); if (o && o.kind === 'lifeos-archive' && !n++) o.records.entries.pop(); return o; };
-  try { await assert.rejects(run({ year: 2021 }), /not a valid LifeOS archive|did not match|checksum/); } finally { V.decrypt = dc; }
+  try { await assert.rejects(run({ year: 2021 }), /not a valid Dashboard archive|did not match|checksum/); } finally { V.decrypt = dc; }
   await same('verify');
   // 3. Drive upload fails, no download asked
   await assert.rejects(run({ year: 2021, download: false, io: Object.assign(io({}), { put: async () => { throw new Error('UPLOAD_FAIL'); } }) }), /UPLOAD_FAIL/);

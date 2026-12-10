@@ -54,7 +54,7 @@ test('schema 25 adds the notes keys; older schemas migrate with none; bad keys a
 test('notes live in their own sealed record: nothing in plaintext, the key is in the vault, the main envelope does not change on a note save', async () => {
   const ad = await vault();
   assert.equal(N.status(), 'ready'); assert.equal(ad._m.get('notes'), undefined, 'nothing written before the first note');
-  const id = await N.create({ title: 'Plan ' + MARK, body: 'Body ' + MARK + '\n\nMore text', tags: ['Work', '#ideas'], folder: ' Projects / LifeOS ' });
+  const id = await N.create({ title: 'Plan ' + MARK, body: 'Body ' + MARK + '\n\nMore text', tags: ['Work', '#ideas'], folder: ' Projects / Dashboard ' });
   const rec = ad._m.get('notes');
   assert.ok(rec && rec.v === 1 && rec.kind === 'lifeos-notes' && /^[0-9a-f]{16}$/.test(rec.kid));
   assert.deepEqual(Object.keys(rec).sort(), ['ct', 'deviceId', 'iv', 'kid', 'kind', 'rev', 'updatedAt', 'v']);
@@ -65,7 +65,7 @@ test('notes live in their own sealed record: nothing in plaintext, the key is in
   await N.update(id, { body: 'Edited ' + MARK });
   assert.equal(JSON.stringify(ad._m.get('envelope')), env1, 'a note save leaves the main vault alone');
   const n = N.get(id);
-  assert.equal(n.folder, 'Projects/LifeOS'); assert.deepEqual(n.tags, ['work', 'ideas']); assert.equal(n.type, 'note'); assert.equal(n.priv, false);
+  assert.equal(n.folder, 'Projects/Dashboard'); assert.deepEqual(n.tags, ['work', 'ideas']); assert.equal(n.type, 'note'); assert.equal(n.priv, false);
   // Lock drops the notes; unlock opens them again.
   S.lock();
   assert.equal(N.status(), 'closed'); assert.deepEqual(N.list(), []);

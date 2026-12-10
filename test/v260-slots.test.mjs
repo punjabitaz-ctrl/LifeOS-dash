@@ -166,7 +166,7 @@ test('Drive on the lock screen: with two vaults\' copies, the passphrase picks t
   // A third device: no vault yet. The newer copy is the new vault's; the older vault's passphrase still finds the older copy.
   const install = async (pass) => { const ad = memAdapter(); S._setAdapter(ad); S.lock(); const c = await D.fetchCopy(); assert.equal(c.copies, 2); return [ad, await D.installCopy(c, pass, 'abc-123.apps.googleusercontent.com')]; };
   const e = await rej(install('not either passphrase at all'), 'WRONG_PASSPHRASE');
-  assert.match(e.message, /None of the newest 2 LifeOS copies on Drive opens with that passphrase/);
+  assert.match(e.message, /None of the newest 2 Dashboard copies on Drive opens with that passphrase/);
   assert.equal(S.isUnlocked(), false);
   const [, r1] = await install(PASS);
   assert.equal(r1.kind, 'downloaded');

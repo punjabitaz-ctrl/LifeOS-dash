@@ -190,8 +190,8 @@ test('the push Worker source: no payload, no logging, no text fields, no other s
   assert.ok(!/—|–/.test(s));
   const c = readFileSync(new URL('../deploy/push/wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   const w = JSON.parse(c);
-  assert.deepEqual(w.routes, ['dashboard', 'ppl', 'wellness'].map((h) => ({ pattern: h + '.tazabbas.com/push/*', zone_name: 'tazabbas.com' })));
-  assert.equal(w.name, 'push-hub'); assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'ppl.tazabbas.com': 'ppl', 'wellness.tazabbas.com': 'wellness' });
+  assert.deepEqual(w.routes, ['dashboard', 'ppl', 'live'].map((h) => ({ pattern: h + '.tazabbas.com/push/*', zone_name: 'tazabbas.com' })));
+  assert.equal(w.name, 'push-hub'); assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'ppl.tazabbas.com': 'ppl', 'live.tazabbas.com': 'wellness' });
   assert.deepEqual(w.vars.DEVICES, { resume: 12 }, 'Resume Engine is shared with testers');
   assert.equal(w.workers_dev, false); assert.equal(w.preview_urls, false); assert.equal(w.observability.enabled, false);
   assert.ok(!('kv_namespaces' in w) && !('d1_databases' in w) && !('r2_buckets' in w));
@@ -199,7 +199,7 @@ test('the push Worker source: no payload, no logging, no text fields, no other s
 
 test('one service for several apps: each host has its own Access audience and its own store, and an unknown host is refused', async () => {
   const PPL = 'https://ppl.tazabbas.com', AUD2 = 'b'.repeat(64);
-  assert.deepEqual(appsOf({}), { 'dashboard.tazabbas.com': 'lifeos' }, 'no APPS: LifeOS only');
+  assert.deepEqual(appsOf({}), { 'dashboard.tazabbas.com': 'lifeos' }, 'no APPS: Dashboard only');
   assert.deepEqual(appsOf({ APPS: '{"ppl.tazabbas.com":"ppl","bad host":"x","x.test":"Bad-Id"}' }), { 'ppl.tazabbas.com': 'ppl' });
   assert.deepEqual(appsOf({ APPS: 'not json' }), {});
   assert.equal(audFor({ ACCESS_AUD: AUD, ACCESS_AUD_PPL: AUD2 }, 'ppl'), AUD2); assert.equal(audFor({ ACCESS_AUD: AUD }, 'lifeos'), AUD);
@@ -213,7 +213,7 @@ test('one service for several apps: each host has its own Access audience and it
     const r = await worker.fetch(new Request(site + path, { method, headers: { Origin: site, 'Sec-Fetch-Site': 'same-origin', 'Cf-Access-Jwt-Assertion': await token({ aud: [aud] }), 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }), env);
     return { status: r.status, j: await r.json() };
   };
-  assert.equal((await at(PPL, 'GET', '/push/key', undefined, AUD)).status, 403, 'the LifeOS sign-in does not open another app');
+  assert.equal((await at(PPL, 'GET', '/push/key', undefined, AUD)).status, 403, 'the Dashboard sign-in does not open another app');
   assert.equal((await at(SITE, 'GET', '/push/key', undefined, AUD2)).status, 403, 'and the other way round');
   assert.equal((await at(PPL, 'GET', '/push/key', undefined, AUD2)).status, 200);
   assert.equal((await at('https://other.tazabbas.com', 'GET', '/push/key', undefined, AUD)).status, 404, 'a host not in APPS');

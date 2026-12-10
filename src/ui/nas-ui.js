@@ -72,7 +72,7 @@
       c.openDialog({
         title: conflict ? 'Both copies changed' : 'A newer copy is on the NAS', yes: 'Continue',
         body: [
-          h('p', { class: 'mut', id: 'nas-why-choose', text: conflict ? 'LifeOS merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of LifeOS, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
+          h('p', { class: 'mut', id: 'nas-why-choose', text: conflict ? 'Dashboard merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of Dashboard, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
           d.passphraseDiffers ? h('p', { class: 'small', id: 'nas-passdiff', text: 'The NAS copy uses a different passphrase from this device. Using the NAS copy switches this device to that passphrase. Keeping this device uploads it under this device\'s passphrase.' }) : null,
           L.syncUI._sumList(c, 'This device', d.local), L.syncUI._sumList(c, 'NAS', d.remote), c.field('Choice', pick),
           ack ? h('p', { class: 'small', id: 'nas-olderformat', text: L.store.lossWhy(d.dropped, d.remote.schema < 14, 'The NAS copy') + 'Using it removes this device\'s ' + L.store.lossText(L.store.getState(), null, d.dropped || []) + '.' }) : null,

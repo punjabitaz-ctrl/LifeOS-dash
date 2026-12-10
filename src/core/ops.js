@@ -128,7 +128,7 @@
   function format(state, info) {
     const i = info || {};
     const ring = (state && state.ops && Array.isArray(state.ops.diag) ? state.ops.diag : []).concat(pending).filter((d) => CODE_SET.has(d.code) && AREA_SET.has(d.area) && atOk(d.at));
-    const lines = ['LifeOS diagnostics', 'Version: ' + (/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(i.version)) ? String(i.version) : 'unknown'), 'Schema: ' + (Number.isInteger(state && state.schema) ? state.schema : 0), 'Browser: ' + browserFamily(i.userAgent), 'Codes: ' + ring.length];
+    const lines = ['Dashboard diagnostics', 'Version: ' + (/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(i.version)) ? String(i.version) : 'unknown'), 'Schema: ' + (Number.isInteger(state && state.schema) ? state.schema : 0), 'Browser: ' + browserFamily(i.userAgent), 'Codes: ' + ring.length];
     for (const d of ring.slice(-RING)) lines.push(d.at.slice(0, 10) + ' ' + d.code + ' ' + d.area);
     return lines.join('\n');
   }
@@ -208,9 +208,9 @@
   // Returns { ok:true, schema, sourceSchema, rev, madeOn, priv, rows } or { ok:false, reason, message, schema? }.
   async function verifyBackup(passphrase, text, live) {
     const bad = (reason, message, extra) => Object.assign({ ok: false, reason, message }, extra || {});
-    if (typeof text !== 'string' || !text || text.length > L.vault.MAX_BACKUP) return bad('NOT_BACKUP', 'That is not a LifeOS backup file.');
+    if (typeof text !== 'string' || !text || text.length > L.vault.MAX_BACKUP) return bad('NOT_BACKUP', 'That is not a Dashboard backup file.');
     let env;
-    try { env = JSON.parse(text); L.vault.parseEnvelope(env); } catch (e) { return bad('NOT_BACKUP', 'That is not a LifeOS backup file.'); }
+    try { env = JSON.parse(text); L.vault.parseEnvelope(env); } catch (e) { return bad('NOT_BACKUP', 'That is not a Dashboard backup file.'); }
     // SEC-128: the secret is the backup passphrase, or { recovery } for the main recovery key the file carries (v1.8.0).
     const rec = !!passphrase && typeof passphrase === 'object' && typeof passphrase.recovery === 'string';
     if (!rec && (typeof passphrase !== 'string' || !passphrase)) return bad('NO_PASSPHRASE', 'Enter the backup passphrase.');
@@ -222,7 +222,7 @@
       return bad('BAD_PASSPHRASE_OR_DATA', 'That passphrase did not work, or the file was changed or damaged.');
     }
     const sch = isObj(raw) ? raw.schema : undefined, mine = live && Number.isInteger(live.schema) ? live.schema : L.store.SCHEMA;
-    if (Number.isInteger(sch) && sch > mine) return bad('NEWER_SCHEMA', 'This backup was made by a newer version of LifeOS (schema ' + sch + '). This version reads up to schema ' + mine + '. Nothing was read further.', { schema: sch });
+    if (Number.isInteger(sch) && sch > mine) return bad('NEWER_SCHEMA', 'This backup was made by a newer version of Dashboard (schema ' + sch + '). This version reads up to schema ' + mine + '. Nothing was read further.', { schema: sch });
     let state;
     try { state = L.store.validateState(raw); } catch (e) { return bad('INVALID', 'The file decrypted but its contents did not pass the checks, so it is not a usable backup.'); }
     const rows = COUNT_KEYS.map(([k, label]) => ({ key: k, label, backup: n(state[k]), live: live ? n(live[k]) : null })).filter((r) => r.backup > 0 || r.live > 0);

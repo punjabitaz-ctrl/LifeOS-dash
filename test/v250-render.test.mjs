@@ -83,7 +83,7 @@ test('the list: pinned first, archived only when asked, a lock mark on a private
   const c = ctx();
   let root = draw(c);
   assert.match(root.textContent, /No notes yet\. Use New note, or capture a thought from the Overview\./);
-  const a = await N.create({ title: 'Older plan', tags: 'work', folder: 'Work/LifeOS' });
+  const a = await N.create({ title: 'Older plan', tags: 'work', folder: 'Work/Dashboard' });
   const b = await N.create({ title: 'Pinned idea', pinned: true });
   const d = await N.create({ title: 'Old archive' });
   await N.update(d, { archived: true });
@@ -109,7 +109,7 @@ test('the list: pinned first, archived only when asked, a lock mark on a private
   assert.deepEqual(root.all().filter((n) => n.attrs['data-note']).map((n) => n.textContent.split('Capture')[0].trim()), ['Buy filters']);
   // the folder picker lists the folder and its parent
   const opts = byId(root, 'notes-folder').children.map((o) => o.value);
-  assert.deepEqual(opts, ['', 'Work', 'Work/LifeOS']);
+  assert.deepEqual(opts, ['', 'Work', 'Work/Dashboard']);
   // closing the private vault hides the private note
   P.close(); U.reset();
   root = draw(c);

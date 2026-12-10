@@ -87,7 +87,7 @@
     if (m === 'BAD_PRIVATE_PASSPHRASE') return 'That private passphrase did not work.';
     if (m === 'BAD_RECOVERY_KEY') return 'That recovery key did not work.';
     if (m === 'RECOVERY_KEY_FORMAT') return 'That recovery key has a typo or is the wrong length. Check it and try again.';
-    if (m === 'LOCKED') return 'LifeOS locked before that finished. Nothing was saved. Unlock and try again.';
+    if (m === 'LOCKED') return 'Dashboard locked before that finished. Nothing was saved. Unlock and try again.';
     if (!m) return 'Something went wrong.';
     return m.slice(0, 300);
   }
@@ -409,7 +409,7 @@
     } catch (e) { L.ops.record('RENDER_ERROR'); body = h('p', { text: friendly(e) }); }
     var nav = mainNav();
     root.appendChild(h('div', { class: 'app' },
-      h('header', { class: 'top' }, h('span', { class: 'brand', text: 'LifeOS' }),
+      h('header', { class: 'top' }, h('span', { class: 'brand', text: 'Dashboard' }),
         h('span', { class: 'row' }, isNarrow() ? null : searchBox('hs'), L.theme ? L.theme.control(isNarrow()) : null, btn(L.priv.isOpen() ? 'Private (open)' : 'Private', function () { go('private'); }, 'sm', { id: 'nav-private', 'aria-current': view.name === 'private' ? 'page' : null }),
           btn('Lock', function () { lockNow(); }, 'sm lockbtn'))),
       nav,
@@ -426,11 +426,17 @@
   // ---------- navigation (v1.4.0 B5) ----------
   function isNarrow() { try { return !!(narrowMQ ? narrowMQ.matches : window.innerWidth < 820); } catch (e) { return window.innerWidth < 820; } }
   // v2.6.0: the areas sit in three groups, Live, Work and People (L.nav.GROUPS). Under 820 px the bottom bar holds Overview, Live, Work,
-  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search. Wider, one labelled groups bar (owner
-  // decision, 5 Dec 2026): Overview and Notes, then every area under its group's name, then the tools on the right; all one click away.
+  // People and More; a group opens a sheet of its areas, More holds Notes, the tools and search.
+  // v2.7.1 (owner request, 10 Dec 2026: "the menus are overly cluttered"): a wide screen shows one short row, Overview, Notes, Live, Work,
+  // People and the tools, in place of every area at once. A group opens the area last used in it this session (else its first), and the
+  // areas of the open group show as a second row of tabs (on a phone too, above the page). lastInGroup holds view keys only, in memory.
+  var lastInGroup = {};
   function mainNav() {
     var key = L.nav.keyOf(view), cur = L.nav.groupOf(key);
+    if (cur) lastInGroup[cur] = key;
     var tab = function (n) { return h('button', { type: 'button', class: 'navbtn', text: n.label, 'data-key': n.key, 'aria-current': n.key === key ? 'page' : null, onclick: function () { goKey(n.key); } }); };
+    var g = cur ? L.nav.group(cur) : null;
+    var sub = g ? h('div', { class: 'subnav', id: 'subnav', role: 'group', 'aria-label': g.label + ' areas' }, g.items.map(tab)) : null;
     if (isNarrow()) {
       var btns = L.nav.BAR.map(function (n) {
         if (!n.group) return tab(n);
@@ -438,18 +444,15 @@
       });
       var inMore = !cur && key !== 'dashboard';
       btns.push(h('button', { type: 'button', class: 'navbtn', id: 'nav-more', text: 'More', 'aria-haspopup': 'dialog', 'aria-current': inMore ? 'page' : null, onclick: function () { moreSheet(L.nav.MORE); } }));
-      return h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns);
+      return [h('nav', { class: 'nav bar', 'aria-label': 'Main' }, btns), sub];
     }
-    var block = function (cls, extra, label, items) {
-      return h('div', Object.assign({ class: cls }, extra), label, h('div', { class: 'navitems' }, items.map(tab)));
+    var gbtn = function (x) {
+      return h('button', { type: 'button', class: 'navbtn navgroup', id: 'nav-' + x.key, text: x.label, 'data-group': x.key, 'aria-current': x.key === cur ? 'true' : null,
+        onclick: function () { goKey(lastInGroup[x.key] || x.items[0].key); } });
     };
-    return h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
-      block('navset', { id: 'navset-top' }, null, L.nav.TOP),
-      L.nav.GROUPS.map(function (g) {
-        return block('navgrp', { id: 'navgrp-' + g.key, 'data-group': g.key, role: 'group', 'aria-labelledby': 'navlabel-' + g.key, 'data-current': g.key === cur ? 'true' : null },
-          h('span', { class: 'navlabel', id: 'navlabel-' + g.key, text: g.label }), g.items);
-      }),
-      block('navset navtools', { id: 'navset-tools' }, null, L.nav.WIDE_TOOLS));
+    return [h('nav', { class: 'nav groupsbar', 'aria-label': 'Main' },
+      h('div', { class: 'navset', id: 'navset-top' }, L.nav.TOP.map(tab), L.nav.GROUPS.map(gbtn)),
+      h('div', { class: 'navset navtools', id: 'navset-tools' }, L.nav.WIDE_TOOLS.map(tab))), sub];
   }
   function sheetList(id, list) {
     var key = L.nav.keyOf(view);
@@ -471,7 +474,7 @@
     return h('div', { class: 'warn', id: 'update-banner', role: 'status' }, h('span', { text: 'New version ready. ' }),
       btn('Reload', function () {
         if (!L.store.isUnlocked()) { pwaApply(); return; }
-        openDialog({ title: 'Reload for the new version?', yes: 'Reload', body: [h('p', { class: 'mut', text: 'Reloading locks LifeOS. Anything you are typing and have not saved is lost.' })], onYes: function () { closeDialog(); /* the dialog's history entry is removed first; a history change would cancel the reload */ setTimeout(function () { pwaApply(); }, 250); return false; } });
+        openDialog({ title: 'Reload for the new version?', yes: 'Reload', body: [h('p', { class: 'mut', text: 'Reloading locks Dashboard. Anything you are typing and have not saved is lost.' })], onYes: function () { closeDialog(); /* the dialog's history entry is removed first; a history change would cancel the reload */ setTimeout(function () { pwaApply(); }, 250); return false; } });
       }, 'sm', { id: 'update-reload' }));
   }
 
@@ -529,9 +532,9 @@
         btn('Restore from a backup file', function () { lockPath = 'restore'; restorePick = null; notice = null; render(); }, '', { id: 'path-restore' }),
         btn('Use my Google Drive copy', function () { lockPath = 'drive'; notice = null; render(); }, '', { id: 'path-drive' }))) : null;
     var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
-      h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
+      h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase Dashboard on this device and start again from zero.' }),
       h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'Dashboard' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
   }
   // v2.6.1: install LifeOS as an app. Chrome on Android then opens it from the home screen full screen, with no address bar. On the
   // lock screen the card shows only while the browser offers the install; in Settings it always says where things stand. https only.
@@ -539,9 +542,9 @@
     var id = 'install-' + where;
     var st = L.pwa && window.location.protocol === 'https:' ? L.pwa.state(window) : '';
     if (!st || (where === 'lock' && st !== 'ready')) return h('div', { id: id, hidden: true });
-    var text = st === 'app' ? 'LifeOS is open as an installed app on this device.'
-      : st === 'installed' ? 'Installed. Open LifeOS from your home screen or app list. It opens full screen, with no address bar.'
-      : st === 'ready' ? 'Install LifeOS on this device. It then opens from your home screen, full screen, with no address bar, like any other app.'
+    var text = st === 'app' ? 'Dashboard is open as an installed app on this device.'
+      : st === 'installed' ? 'Installed. Open Dashboard from your home screen or app list. It opens full screen, with no address bar.'
+      : st === 'ready' ? 'Install Dashboard on this device. It then opens from your home screen, full screen, with no address bar, like any other app.'
       : 'To install, open the browser menu and choose Install app (in Chrome on Android: the three-dot menu, then Add to home screen, then Install). If it only offers a shortcut, reload this page and look again.';
     return h('div', { class: 'card', id: id }, h('h2', { text: 'Install as an app' }), h('p', { class: 'mut small', id: id + '-text', text: text }),
       st === 'ready' ? h('div', { class: 'row' }, btn('Install app', function () { L.pwa.install(); }, where === 'lock' ? '' : 'pri', { id: id + '-btn' })) : null);
@@ -557,7 +560,7 @@
     var typed = h('input', { type: 'text', id: 'reset-confirm', autocomplete: 'off' });
     openDialog({
       title: 'Erase everything and start over?', yes: 'Erase everything', danger: true,
-      body: [h('p', { class: 'mut', id: 'reset-what', text: 'This permanently erases everything LifeOS keeps in this browser: your vault, the private vault, notes, projects, settings and history. It cannot be undone. Without a backup file, none of it can be brought back.' }),
+      body: [h('p', { class: 'mut', id: 'reset-what', text: 'This permanently erases everything Dashboard keeps in this browser: your vault, the private vault, notes, projects, settings and history. It cannot be undone. Without a backup file, none of it can be brought back.' }),
         h('p', { class: 'mut small', id: 'reset-keeps', text: 'Backup files you saved, and any copies on your NAS or Google Drive, are not touched. They stay locked with the old passphrase.' }),
         field('Type RESET to confirm', typed)],
       onYes: function () { return startOver(typed.value); }
@@ -565,7 +568,7 @@
   }
   function startOver(word) {
     if (word !== RESET_WORD) throw new Error('Type RESET exactly to continue.');
-    return eraseHere('LifeOS was erased on this device. Create a new vault to start from zero, or restore a backup file.');
+    return eraseHere('Dashboard was erased on this device. Create a new vault to start from zero, or restore a backup file.');
   }
   // Erases every LifeOS record in this browser (store.eraseAll), the small settings kept beside the vault (the theme, an unfinished
   // Google sign-in) and this page's wrong-attempt counters, then shows the first-run screen.
@@ -707,7 +710,7 @@
             return L.sync.installCopy(driveCopy, pv, driveCid).then(function () { return enterNew('restore from Drive'); });
           });
         }
-      }, h('p', { class: 'small', id: 'dv-found', text: 'Found your encrypted copy on Drive.' + (driveCopy.copies > 1 ? ' Drive holds ' + driveCopy.copies + ' LifeOS copies, one for each vault. The one your passphrase opens is used.' : '') }),
+      }, h('p', { class: 'small', id: 'dv-found', text: 'Found your encrypted copy on Drive.' + (driveCopy.copies > 1 ? ' Drive holds ' + driveCopy.copies + ' Dashboard copies, one for each vault. The one your passphrase opens is used.' : '') }),
         field('Passphrase of the Drive copy', pass), h('button', { type: 'submit', class: 'btn pri', id: 'dv-use', text: 'Open this copy' })));
     }
     card.appendChild(h('div', { class: 'row' }, backLink()));
@@ -787,7 +790,7 @@
     if (recOn && !rkText) throw new Error('Type your recovery key so the backup file carries it.');
     var pre = recOn ? L.recoveryUI.attempt(recCtx().main, function () { return L.store.recoveryMatches(rkText).then(function (ok) { if (!ok) throw new Error('BAD_RECOVERY_KEY'); }); }) : Promise.resolve();
     return pre.then(function () { return L.vault.exportBackup(p1, copy, recOn ? rkText : undefined); }).then(function (text) {
-      download('lifeos-backup-' + today() + '.json', text, 'application/json');
+      download('dashboard-backup-' + today() + '.json', text, 'application/json');
       return L.store.commit(function (x) { L.ops.markBackup(x, today(), L.store.getMeta().rev); addAudit(x, 'export'); });
     }, function (e) { L.ops.record('BACKUP_EXPORT_FAIL', 'backup'); throw e; });
   }
@@ -1811,7 +1814,7 @@
     var mk = lockMark(['accounts', 'entries', 'countryTax', 'countryTaxYears', 'taxItems', 'taxPayments', 'business-*']);
     var head = [btn('Back to Assets', function () { go('domain', { domain: 'assets' }); }, 'sm back'),
       h('div', { class: 'row sp' }, h('h1', { text: 'Taxes and assets by country' }), mk),
-      h('p', { class: 'mut small', text: 'Every amount shows in its own currency. Totals across currencies use only exchange rates you type. LifeOS has no tax rules for any country here: tax amounts are your own numbers. Not tax advice.' }),
+      h('p', { class: 'mut small', text: 'Every amount shows in its own currency. Totals across currencies use only exchange rates you type. Dashboard has no tax rules for any country here: tax amounts are your own numbers. Not tax advice.' }),
       chips, h('div', { class: 'row' }, field('Tax year', yearSel))];
     var body = pick ? oneCountry(pick) : allCountries();
     return h('div', { id: 'countries', 'data-view': pick || 'all' }, head, body, countrySettings());
@@ -1912,7 +1915,7 @@
       var due = h('input', { type: 'date', id: 'cn-p-due', value: p && p.filingDue ? p.filingDue : '' });
       var note = h('textarea', { id: 'cn-p-note', maxlength: '1000', value: p ? p.note : '' });
       openDialog({ title: C.nameOf(s.settings, code) + ' tax year ' + yr, yes: 'Save',
-        body: [h('p', { class: 'mut small', text: 'Your own entries. LifeOS does not decide residency or count days for you. Leave everything empty to remove these details.' }),
+        body: [h('p', { class: 'mut small', text: 'Your own entries. Dashboard does not decide residency or count days for you. Leave everything empty to remove these details.' }),
           field('Residency', res), field('Days in ' + C.nameOf(s.settings, code) + ' (optional)', days), field('Filing date (optional)', due), field('Note (optional)', note, 'Do not enter tax IDs or ID numbers.'), movePrivBtn('countryTaxYears', p)],
         onYes: function () {
           var input = { residency: res.value, days: days.value, filingDue: due.value, note: note.value };
@@ -1955,7 +1958,7 @@
           }, 'sm', { id: 'cn-fx-clear-' + c }) : null));
       });
       return details('cn-settings', 'Countries and exchange rates', [h('div', { id: 'cn-countries' }, rows), addForm,
-        h('h3', { text: 'Exchange rates' }), h('p', { class: 'mut small', text: 'Type each rate yourself, as the value of one unit in ' + cur + '. LifeOS never looks rates up. A total that mixes currencies is only shown once every currency in it has a rate.' }),
+        h('h3', { text: 'Exchange rates' }), h('p', { class: 'mut small', text: 'Type each rate yourself, as the value of one unit in ' + cur + '. Dashboard never looks rates up. A total that mixes currencies is only shown once every currency in it has a rate.' }),
         curs.length ? rates : h('p', { class: 'mut small', text: 'Every currency in use is ' + cur + '.' })], view.open === 'cn-settings');
     }
   }
@@ -2567,7 +2570,7 @@
   function jobImportCard(s) {
     var J = L.jobs;
     var card = h('div', { class: 'card', id: 'jobimp-card' }, h('h2', { text: 'Import a tracker CSV' }),
-      h('p', { class: 'mut small', text: 'Map the columns, preview, then confirm. Nothing is saved until you confirm, importing the same file again adds nothing, and values LifeOS does not know are listed for you to map, never created.' }));
+      h('p', { class: 'mut small', text: 'Map the columns, preview, then confirm. Nothing is saved until you confirm, importing the same file again adds nothing, and values Dashboard does not know are listed for you to map, never created.' }));
     if (jobImpDone) card.appendChild(h('p', { class: 'small', id: 'jobimp-done', text: jobImpDone }));
     var pm = L.priv.isOpen() ? [] : L.priv.marks(mainState());
     if (pm.indexOf('pipeline') >= 0) {
@@ -2598,7 +2601,7 @@
     var what = { stage: 'Stage', location: 'Location type', source: 'Source', lostReason: 'Outcome reason' };
     ['stage', 'location', 'source', 'lostReason'].forEach(function (k) {
       if (!pl.unknown[k].length) return;
-      body.appendChild(h('p', { class: 'small', id: 'jobimp-unknown-' + k, text: what[k] + ' values LifeOS does not know. ' + (k === 'stage' ? 'Rows with an unmapped stage are rejected.' : 'The field stays empty unless you map the value.') }));
+      body.appendChild(h('p', { class: 'small', id: 'jobimp-unknown-' + k, text: what[k] + ' values Dashboard does not know. ' + (k === 'stage' ? 'Rows with an unmapped stage are rejected.' : 'The field stays empty unless you map the value.') }));
       pl.unknown[k].forEach(function (v, i) {
         var key = String(v).replace(/\s+/g, ' ').trim().toLowerCase().replace(/[_-]/g, ' ');
         var pick = sel('jobimp-map-' + k + '-' + i, [{ v: '', t: '(leave unmapped)' }].concat(targets[k]), jobImp.values[k][key] || '', function (e) { if (e.target.value) jobImp.values[k][key] = e.target.value; else delete jobImp.values[k][key]; jobImpRun(); });
@@ -4767,7 +4770,7 @@
   }
   function privScreen(s) {
     var b = mainState(), out = [btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'Private vault' }),
-      h('p', { class: 'mut', text: 'A second lock inside LifeOS with its own passphrase. Unlocking the app does not open it. While it is closed, private items are missing from every screen, total, search, export and backup view. They never reach an AI prompt, the weekly digest or a CSV, even while it is open.' })];
+      h('p', { class: 'mut', text: 'A second lock inside Dashboard with its own passphrase. Unlocking the app does not open it. While it is closed, private items are missing from every screen, total, search, export and backup view. They never reach an AI prompt, the weekly digest or a CSV, even while it is open.' })];
     if (!L.priv.isSetUp(b)) { out.push(privSetupCard()); return h('div', null, out); }
     var secs = h('input', { type: 'number', id: 'priv-secs', min: '15', max: '1800', step: '1', value: String(b.settings.privAutoLockSec || 60) });
     out.push(h('div', { class: 'card', id: 'priv-status' }, h('h2', { text: L.priv.isOpen() ? 'Open' : 'Closed' }),
@@ -4995,7 +4998,7 @@
     real.addEventListener('change', function () { warnReal.classList.toggle('hidden', !real.checked); });
     priv.addEventListener('change', function () { warnPriv.classList.toggle('hidden', !priv.checked); });
     return h('div', { class: 'card', id: 'calendar-card' }, h('h2', { text: 'Calendar file' }),
-      h('p', { class: 'mut small', text: 'Dated items in the next 12 months as a file you add to your own calendar app: renewals, maintenance, estimated tax payments, invoice due dates, goal due dates, exams and certification expiries, planned activities and important dates. Built on this device and downloaded; nothing is sent anywhere. Titles are generic by default, for example "LifeOS: renewal due". Importing the file again updates the same events.' }),
+      h('p', { class: 'mut small', text: 'Dated items in the next 12 months as a file you add to your own calendar app: renewals, maintenance, estimated tax payments, invoice due dates, goal due dates, exams and certification expiries, planned activities and important dates. Built on this device and downloaded; nothing is sent anywhere. Titles are generic by default, for example "Dashboard: renewal due". Importing the file again updates the same events.' }),
       h('label', { class: 'field check' }, real, ' Include real titles'), warnReal,
       L.nudges ? h('label', { class: 'field check' }, nud, ' Include nudge reminders with an alarm (the next two weeks, at your nudge windows; never private items)') : null,
       open ? h('label', { class: 'field check' }, priv, ' Include private items') : h('p', { class: 'mut small', text: 'Private items are left out. Open the private vault to offer them.' }), open ? warnPriv : null,
@@ -5010,7 +5013,10 @@
   function settingsScreen(s) {
     var set = s.settings, pv = set.provider;
     var kind = view.kind || pv.kind;
-    var out = [h('h1', { text: 'Settings' })];
+    // v2.7.1 (owner request, 10 Dec 2026): the cards sit in six named sections, with a row at the top that jumps to each. Every card is
+    // still on the page, so nothing moved out of reach; only the order and the headings changed.
+    var sec = {};
+    var put = function (k, n) { if (n) (sec[k] = sec[k] || []).push(n); };
 
     // provider
     var base = h('input', { type: 'text', id: 'p-base', value: pv.baseUrl || 'http://localhost:11434/v1', autocomplete: 'off' });
@@ -5063,7 +5069,7 @@
           act(function () { return commit(function (x) { x.settings.provider.apiKey = ''; }, 'provider change').then(function () { setNotice('ok', 'Key removed.'); render(); }); });
         }) : null),
       testOut);
-    out.push(provCard);
+    put('ai', provCard);
 
     // targets
     var tg = set.targets;
@@ -5073,7 +5079,7 @@
     var cur = h('input', { type: 'text', id: 't-cur', maxlength: '3', value: set.currency });
     var study = h('input', { type: 'text', id: 't-study', inputmode: 'numeric', maxlength: '5', autocomplete: 'off', value: String((set.learning && set.learning.weeklyMinutes) || 0) });
     var al = sel('t-al', [1, 5, 15, 30, 60].map(function (n) { return { v: String(n), t: n + ' min' }; }), String(set.autoLockMin));
-    out.push(h('form', {
+    put('prefs', h('form', {
       class: 'card',
       onsubmit: function (e) {
         e.preventDefault();
@@ -5093,7 +5099,7 @@
     // passphrase
     var o = passOnly('pp-old', 'current-password'), n1 = passOnly('pp-new', 'new-password'), n2 = passOnly('pp-new2', 'new-password');
     var rcf = L.recoveryUI.changeFields(recCtx(), 'main', L.store.hasRecovery());
-    out.push(h('form', {
+    put('security', h('form', {
       class: 'card',
       onsubmit: function (e) {
         e.preventDefault();
@@ -5108,22 +5114,22 @@
       }
     }, h('h2', { text: 'Change passphrase' }), field('Current passphrase', o), field('New passphrase (12 characters or more)', n1), field('Confirm new passphrase', n2), rcf.nodes, passNote(),
       h('button', { type: 'submit', class: 'btn', text: 'Change passphrase' })));
-    out.push(L.recoveryUI.mainCard(recCtx()));
-    out.push(installCard('settings'));
-    if (L.guideUI) out.push(h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
+    put('security', L.recoveryUI.mainCard(recCtx()));
+    put('start', installCard('settings'));
+    if (L.guideUI) put('start', h('div', { class: 'card', id: 'guide-card' }, h('h2', { text: 'Getting started' }), h('p', { class: 'mut small', text: 'A short tour of where each area is, and the first-time setup steps in order.' }),
       h('div', { class: 'row' }, btn('Rerun getting started guide', function () { L.guideUI.start(tourCtx()); }, 'sm pri', { id: 'settings-tour' }), btn('Open setup steps', function () { L.guideUI.open(recCtx()); }, 'sm', { id: 'settings-guide' }))));
 
     // storage, reminders, verify and diagnostics (v1.3.0)
-    out.push(safetySettings(mainState()));
-    if (L.alertsUI) out.push(L.alertsUI.settingsCard(nudgeCtx()));
-    if (L.nudgesUI) out.push(L.nudgesUI.settingsCard(nudgeCtx()));
-    out.push(calendarCard());
+    put('sync2', safetySettings(mainState()));
+    if (L.alertsUI) put('alerts', L.alertsUI.settingsCard(nudgeCtx()));
+    if (L.nudgesUI) put('alerts', L.nudgesUI.settingsCard(nudgeCtx()));
+    put('alerts', calendarCard());
 
     // backup
     var bp = passOnly('bk-pass', 'new-password'), bp2 = passOnly('bk-pass2', 'new-password'), bpk = L.store.hasRecovery() ? passOnly('bk-key', 'off') : null;
     var bf = h('input', { type: 'file', id: 'bk-file', accept: '.json,application/json' });
     var ip = passOnly('bk-ipass', 'current-password');
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Encrypted backup' }),
+    put('sync2', h('div', { class: 'card' }, h('h2', { text: 'Encrypted backup' }),
       h('form', {
         onsubmit: function (e) {
           e.preventDefault();
@@ -5185,23 +5191,23 @@
       }, field('Restore from a backup file (64 MB max)', bf), field('Backup passphrase', ip),
         h('button', { type: 'submit', class: 'btn', text: 'Import backup' }))));
 
-    out.push(h('p', { class: 'mut small', id: 'app-version', text: 'LifeOS v' + L.VERSION }));
+    var ver = (h('p', { class: 'mut small', id: 'app-version', text: 'Dashboard v' + L.VERSION }));
 
     // v2.0.0: the NAS is the main sync target (its card first); Drive is the second copy. The Drive card is drawn first so the NAS card can reach its Sync step.
     var driveCard = L.syncUI ? L.syncUI.section(syncCtx()) : null;
-    if (L.nasUI) out.push(L.nasUI.section(syncCtx()));
-    if (driveCard) out.push(driveCard);
-    if (L.archiveUI) out.push(L.archiveUI.section(archCtx()));
+    if (L.nasUI) put('sync', L.nasUI.section(syncCtx()));
+    if (driveCard) put('sync', driveCard);
+    if (L.archiveUI) put('sync', L.archiveUI.section(archCtx()));
 
     // session
     var typed = h('input', { type: 'text', id: 'wipe-confirm', autocomplete: 'off' });
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Session and data' }),
+    put('security', h('div', { class: 'card' }, h('h2', { text: 'Session and data' }),
       h('div', { class: 'row' },
         btn('Lock now', function () { lockNow(); }, 'lockbtn'),
         btn('Wipe all data', function () {
           openDialog({
             title: 'Wipe all data?', yes: 'Wipe everything', danger: true,
-            body: [h('p', { class: 'mut', text: 'This permanently erases everything LifeOS keeps in this browser: the vault, the private vault, notes and settings. Backup files and copies on your NAS or Google Drive are not touched. Type WIPE to confirm.' }), field('Confirmation', typed)],
+            body: [h('p', { class: 'mut', text: 'This permanently erases everything Dashboard keeps in this browser: the vault, the private vault, notes and settings. Backup files and copies on your NAS or Google Drive are not touched. Type WIPE to confirm.' }), field('Confirmation', typed)],
             onYes: function () {
               if (typed.value !== 'WIPE') throw new Error('Type WIPE exactly to continue.');
               return eraseHere('All data wiped.');
@@ -5211,10 +5217,19 @@
 
     // audit
     var au = (s.audit || []).slice(-10).reverse();
-    out.push(h('div', { class: 'card' }, h('h2', { text: 'Recent activity' }),
+    put('security', h('div', { class: 'card' }, h('h2', { text: 'Recent activity' }),
       au.length ? au.map(function (a) { return h('div', { class: 'small mut', text: a.ts.replace('T', ' ').slice(0, 19) + ' ' + a.action }); }) : h('p', { class: 'mut', text: 'Nothing yet.' })));
-    return h('div', null, out);
+    // the sync cards first, then the backup and storage cards, then the archive
+    if (sec.sync2) { var arch = (sec.sync || []).filter(function (n) { return n && n.id === 'archive-card'; }); sec.sync = (sec.sync || []).filter(function (n) { return arch.indexOf(n) < 0; }).concat(sec.sync2, arch); delete sec.sync2; }
+    var shown = SET_SECTIONS.filter(function (x) { return sec[x[0]]; });
+    var jump = h('nav', { class: 'setjump', id: 'set-jump', 'aria-label': 'Settings sections' }, shown.map(function (x) {
+      return btn(x[1], function () { var el = document.getElementById('set-' + x[0]); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); }, 'sm', { 'data-sec': x[0] });
+    }));
+    return h('div', { id: 'settings-view' }, h('h1', { text: 'Settings' }), jump, shown.map(function (x) {
+      return h('section', { class: 'setsec', id: 'set-' + x[0], 'aria-labelledby': 'set-' + x[0] + '-t' }, h('h2', { class: 'setsec-t', id: 'set-' + x[0] + '-t', text: x[1] }), sec[x[0]]);
+    }), ver);
   }
+  var SET_SECTIONS = [['start', 'Getting started'], ['prefs', 'Preferences'], ['alerts', 'Alerts and calendar'], ['sync', 'Sync and backup'], ['security', 'Passphrase and security'], ['ai', 'AI']];
 
   // ---------- lines of work and revenue (v0.12.0) ----------
   function liveLines(s) { return (s.projects || []).filter(function (p) { return !p.archived; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
@@ -6493,7 +6508,7 @@
     // CR-9: frame-ancestors only exists in the HTTP header (Cloudflare); on any other host or file:// the page must refuse to run framed.
     var framed = true;
     try { framed = window.top !== window.self; } catch (e) { framed = true; }
-    if (framed) { var root = document.getElementById('app'); if (root) root.replaceChildren(h('p', { class: 'notice err', text: 'LifeOS cannot run inside a frame. Open it in its own tab.' })); return; }
+    if (framed) { var root = document.getElementById('app'); if (root) root.replaceChildren(h('p', { class: 'notice err', text: 'Dashboard cannot run inside a frame. Open it in its own tab.' })); return; }
     var p = Promise.resolve();
     if (!globalThis.crypto || !globalThis.crypto.subtle) notice = { kind: 'err', text: 'This browser does not support the required encryption features.' };
     else p = L.store.exists().then(function (x) { vaultExists = !!x; }, function () { notice = { kind: 'err', text: 'Storage is unavailable in this browser.' }; });

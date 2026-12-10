@@ -36,7 +36,7 @@ test('SEC-03 backups larger than the old 5 MB UI cap round trip; oversized text 
   const back = await L.vault.importBackup(PASS, text);
   assert.equal(back.entries.length, 4000);
   assert.equal(L.vault.MAX_BACKUP, 64 * 1024 * 1024);
-  await assert.rejects(L.vault.importBackup(PASS, ' '.repeat(L.vault.MAX_BACKUP + 1)), /Not a LifeOS backup/);
+  await assert.rejects(L.vault.importBackup(PASS, ' '.repeat(L.vault.MAX_BACKUP + 1)), /Not a Dashboard backup/);
 });
 
 test('SEC-04 lock empties the live state object so held references lose plaintext', async () => {

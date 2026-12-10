@@ -55,7 +55,7 @@ export const APPLE_ICON = Object.freeze({ size: 180, maskable: true });
 export const appleIconDataUrl = (version) => 'data:image/png;base64,' + drawIcon(APPLE_ICON.size, APPLE_ICON.maskable, version).toString('base64');
 export function manifestFor(version) {
   return {
-    name: 'LifeOS', short_name: 'LifeOS', description: 'A private, encrypted life dashboard.',
+    name: 'Dashboard', short_name: 'Dashboard', description: 'A private, encrypted life dashboard.',
     start_url: './lifeos', scope: './', display: 'standalone',
     background_color: BACKGROUND, theme_color: THEME,
     icons: ICONS.map((i) => ({ src: i.path, sizes: i.size + 'x' + i.size, type: 'image/png', purpose: i.purpose })),

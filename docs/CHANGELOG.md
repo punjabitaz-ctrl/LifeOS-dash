@@ -1,6 +1,19 @@
-# LifeOS changelog
+# Dashboard changelog (formerly LifeOS)
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
+
+## 2.7.2 (schema 27): LifeOS is now called Dashboard
+- Owner request (10 Dec 2026): "rename lifeOS to Dashboard since that's the URL anyway".
+- Every name you see says Dashboard: header, lock screen, tab title, home-screen name, guide, alerts, calendar file, messages, recovery sheet. The backup download is now dashboard-backup-<date>.json and the calendar file dashboard-calendar-<date>.ics.
+- Nothing stored changes: the browser database, Drive and NAS file names (lifeos-vault.json and the rest), backup format and the address dashboard.tazabbas.com stay the same, so every vault, backup and sync copy still opens.
+- Phone alert service settings: live.tazabbas.com only; the old wellness.tazabbas.com route is gone (owner removed the old address, 10 Dec 2026).
+
+## 2.7.1 (schema 27): Simpler menus, Settings in sections, an eight-step guide
+- Owner request (10 Dec 2026): "The menus are overly cluttered in LifeOS", "The getting started guide should not ideally be more than 8 steps".
+- Wide screens: the top row is now Overview, Notes, Live, Work and People, with Review, Memory and Settings on the right, in place of every area at once. A group opens the area last used in it this session (else its first), and its areas show as a row of tabs under the bar. Phones keep the bottom bar and its sheets, and also get the row of tabs while in a group.
+- Settings: the same cards, now in six named sections (Getting started, Preferences, Alerts and calendar, Sync and backup, Passphrase and security, AI) with a row at the top that jumps to each.
+- The tour is 8 steps (was 22) and the setup steps page 8 (was 10): passphrase and recovery key are one step, first records and the weekly review another.
+- No change to the vault, its schema, sync, alerts or anything stored.
 
 ## 2.7.0 (schema 27): Start, follow-up and finish nudges, and alerts for every date
 - Built on 2.6.3 (Drive merge sync). Owner request (8 Dec 2026): "LifeOS has alerts for all the things it manages", delivered to the phone even while LifeOS is closed ("Push when closed").

@@ -688,7 +688,7 @@ test('an older app (v0.10.0, schema 9) refuses a schema 10 vault in unlock, back
   const d = drive(); d.put(JSON.stringify(await realEnv(S.getState())));
   const ad2 = memAdapter(); O.store._setAdapter(ad2); O.store.lock(); await O.store.init(PASS);
   O.sync._setFetch(d.fetch); O.sync._setToken(TOKEN, 3600);
-  await assert.rejects(O.sync.run({ passphrase: PASS }), /not a valid LifeOS vault/);
+  await assert.rejects(O.sync.run({ passphrase: PASS }), /not a valid Dashboard vault/);
   await S.lock();
 });
 

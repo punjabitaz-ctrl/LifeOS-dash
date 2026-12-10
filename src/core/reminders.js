@@ -132,7 +132,7 @@
     if (L.ops && state.ops && state.settings) {
       const rev = o.rev !== undefined ? o.rev : safe(() => L.store.getMeta().rev, undefined);
       const r = safe(() => L.ops.reminder(state, date, rev), null);
-      if (r && r.due) add('backup', 'backup', 'Back up LifeOS', date, r.why === 'never' ? 'no backup yet' : r.why === 'saves' ? 'many changes since' : r.days + ' days since');
+      if (r && r.due) add('backup', 'backup', 'Back up Dashboard', date, r.why === 'never' ? 'no backup yet' : r.why === 'saves' ? 'many changes since' : r.days + ' days since');
     }
     if (L.memory && state.memory) {
       const r = safe(() => L.memory.reviewDue(state, date), null);
@@ -178,9 +178,9 @@
     if (late) parts.push(plural(late, 'past its date', 'past their dates'));
     if (today) parts.push(plural(today, 'due today', 'due today'));
     if (soon) parts.push(plural(soon, 'coming up', 'coming up'));
-    const title = cap === 'generic' ? 'LifeOS' : xs.length === 1 ? 'LifeOS: 1 date needs you' : 'LifeOS: ' + xs.length + ' dates need you';
+    const title = cap === 'generic' ? 'Dashboard' : xs.length === 1 ? 'Dashboard: 1 date needs you' : 'Dashboard: ' + xs.length + ' dates need you';
     let body;
-    if (cap === 'generic') body = joinList(parts) + '. Open LifeOS to see them.';
+    if (cap === 'generic') body = joinList(parts) + '. Open Dashboard to see them.';
     else if (cap === 'kind') {
       const kinds = [...new Set(xs.map((x) => x.kind))];
       body = joinList(kinds.slice(0, 4)).replace(/^./, (c) => c.toUpperCase()) + (kinds.length > 4 ? ' and more' : '') + ': ' + joinList(parts) + '.';
@@ -196,7 +196,7 @@
     const x = list(state, day).find((i) => i.area === 'checks');
     if (!x) return null;
     const n = Number(/^\d+/.exec(x.name) || 0) || 1;
-    return { count: n, title: cap === 'generic' ? 'LifeOS' : 'LifeOS: daily checks', body: cap === 'generic' ? 'Something is left for today. Open LifeOS to see it.' : x.name + '.' };
+    return { count: n, title: cap === 'generic' ? 'Dashboard' : 'Dashboard: daily checks', body: cap === 'generic' ? 'Something is left for today. Open Dashboard to see it.' : x.name + '.' };
   }
 
   // ---- writes by the owner (inside a commit) ----
@@ -206,9 +206,9 @@
     return state.nudges.due;
   }
   function need(state, key, day) {
-    if (typeof key !== 'string' || !KEY_RE.test(key)) throw new Error('That alert is not in LifeOS any more.');
+    if (typeof key !== 'string' || !KEY_RE.test(key)) throw new Error('That alert is not in Dashboard any more.');
     const x = list(state, day).find((i) => i.key === key) || sources(state, day).map((s) => Object.assign({ key: keyOf(s.area, s.id) }, s)).find((i) => i.key === key);
-    if (!x) throw new Error('That alert is not in LifeOS any more.');
+    if (!x) throw new Error('That alert is not in Dashboard any more.');
     return x;
   }
   // Snooze until a later day (default tomorrow).

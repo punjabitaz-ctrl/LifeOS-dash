@@ -232,14 +232,14 @@ test('registration: https only; the manifest link is added there; a new version 
 test('app: the update prompt never reloads by itself and asks first while unlocked', () => {
   const app = src('src/ui/app.js'), pwa = src('src/ui/pwa.js');
   assert.ok(!/location\.reload|\.reload\(/.test(app));
-  assert.ok(/Reloading locks LifeOS/.test(app) && /function updateBanner/.test(app));
+  assert.ok(/Reloading locks Dashboard/.test(app) && /function updateBanner/.test(app));
   assert.ok(/if \(asked\) env\.loc\.reload/.test(pwa));
 });
 
 // ---------- manifest, icons, CSP and headers ----------
 test('manifest: valid, under the live path, with PNG icons that are real files carrying the shell marker', () => {
   const m = JSON.parse(all.manifest);
-  assert.equal(m.name, 'LifeOS'); assert.equal(m.short_name, 'LifeOS'); assert.equal(m.display, 'standalone');
+  assert.equal(m.name, 'Dashboard'); assert.equal(m.short_name, 'Dashboard'); assert.equal(m.display, 'standalone');
   assert.ok(m.start_url.startsWith('./') && m.scope === './' && !/^[a-z]+:/i.test(m.start_url));
   assert.match(m.theme_color, /^#[0-9a-f]{6}$/i); assert.match(m.background_color, /^#[0-9a-f]{6}$/i);
   const sizes = m.icons.map((i) => i.sizes + ':' + i.purpose); assert.deepEqual(sizes, ['192x192:any', '512x512:any', '512x512:maskable']);

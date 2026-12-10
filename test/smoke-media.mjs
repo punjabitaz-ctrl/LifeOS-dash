@@ -171,8 +171,8 @@ async function run(label, viewport) {
     await step('the digest carries three numbers; the calendar file holds generic labels only; search finds the new records', async () => {
       const r = await page.evaluate(() => { const L = globalThis.LifeOS, s = L.store.getState(); return { media: L.metrics.weeklyDigest(s, '2026-11-09').media, ics: L.calendar.build(s, { today: '2026-11-12' }).text, icsReal: L.calendar.build(s, { today: '2026-11-12', realTitles: true }).text, digest: JSON.stringify(L.metrics.weeklyDigest(s, '2026-11-09')) }; });
       if (JSON.stringify(r.media) !== JSON.stringify({ clientsOverdue: 1, episodesThisMonth: 1, sitesRenewing: 1 })) throw new Error('media digest ' + JSON.stringify(r.media));
-      if ((r.ics.match(/LifeOS: renewal due/g) || []).length < 2) throw new Error('the two renewals are not in the calendar file generic: ' + r.ics.slice(0, 400));
-      if (!r.icsReal.includes('LifeOS: Domain renewal')) throw new Error('the real-title file lacks the generic site renewal title');
+      if ((r.ics.match(/Dashboard: renewal due/g) || []).length < 2) throw new Error('the two renewals are not in the calendar file generic: ' + r.ics.slice(0, 400));
+      if (!r.icsReal.includes('Dashboard: Domain renewal')) throw new Error('the real-title file lacks the generic site renewal title');
       for (const bad of ['night.example', 'Hostly', 'Acme', 'Night Show', 'Pilot talk', 'Spotify']) { if (r.ics.includes(bad) || r.icsReal.includes(bad) || r.digest.includes(bad)) throw new Error('a name reached the calendar file or digest: ' + bad); }
       const a = await search('acme'); if (a.join() !== 'clients:Acme Co') throw new Error('acme: ' + a);
       const n = await search('night'); if (n.sort().join() !== 'podcasts:Night Show,websites:night.example') throw new Error('night: ' + n);

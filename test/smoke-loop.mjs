@@ -217,8 +217,8 @@ async function run(label, viewport) {
       if (gev.length < 3) throw new Error('events in the generic file: ' + gev.length);
       if (generic.includes(MARK) || /renewal; plan|gutters|vendor|provider|12345|place/.test(generic)) throw new Error('the generic file holds item text');
       const gt = gev.map((e) => unesc(e.SUMMARY));
-      for (const want of ['LifeOS: renewal due', 'LifeOS: maintenance due', 'LifeOS: planned activity']) if (!gt.includes(want)) throw new Error('generic title missing: ' + want);
-      const trip = gev.find((e) => unesc(e.SUMMARY) === 'LifeOS: planned activity');
+      for (const want of ['Dashboard: renewal due', 'Dashboard: maintenance due', 'Dashboard: planned activity']) if (!gt.includes(want)) throw new Error('generic title missing: ' + want);
+      const trip = gev.find((e) => unesc(e.SUMMARY) === 'Dashboard: planned activity');
       if (trip.DTSTART !== '20261125' || trip.DTEND !== '20261128') throw new Error('all-day dates: ' + trip.DTSTART + ' ' + trip.DTEND);
       if (!gev.every((e) => /^lifeos-[0-9a-f]{28}@lifeos\.local$/.test(e.UID) && /^\d{8}T\d{6}Z$/.test(e.DTSTAMP))) throw new Error('UID or stamp format');
       await page.check('#cal-real');
@@ -230,10 +230,10 @@ async function run(label, viewport) {
       if (rev.length !== gev.length) throw new Error('event counts differ: ' + gev.length + ' and ' + rev.length);
       if (rev.map((e) => e.UID).sort().join() !== gev.map((e) => e.UID).sort().join()) throw new Error('UIDs are not stable between the two files');
       const rt = rev.map((e) => unesc(e.SUMMARY));
-      const want = 'LifeOS: ' + MARK + ' renewal; plan, A\\B END:VEVENT ' + 'é'.repeat(60);
+      const want = 'Dashboard: ' + MARK + ' renewal; plan, A\\B END:VEVENT ' + 'é'.repeat(60);
       if (!rt.includes(want)) throw new Error('the escaped title did not round trip: ' + rt.join(' | ').slice(0, 300));
-      if (!rt.includes('LifeOS: ' + MARK + ' gutters') || !rt.includes('LifeOS: ' + MARK + ' trip')) throw new Error('real titles missing');
-      if (!real.replace(/\r\n /g, '').includes('LifeOS: ' + MARK + ' renewal\\; plan\\, A\\\\B END:VEVENT ')) throw new Error('semicolon, comma and backslash are not escaped in the file');
+      if (!rt.includes('Dashboard: ' + MARK + ' gutters') || !rt.includes('Dashboard: ' + MARK + ' trip')) throw new Error('real titles missing');
+      if (!real.replace(/\r\n /g, '').includes('Dashboard: ' + MARK + ' renewal\\; plan\\, A\\\\B END:VEVENT ')) throw new Error('semicolon, comma and backslash are not escaped in the file');
       for (const never of [MARK + ' note', MARK + ' place', MARK + ' provider', MARK + ' vendor', '12345', '123.45']) if (real.replace(/\r\n /g, '').includes(never)) throw new Error('the real-title file holds ' + never);
       if (real.split('\r\nEND:VEVENT').length - 1 !== rev.length) throw new Error('END:VEVENT count');
       const audit = await state(() => globalThis.LifeOS.store.getState().audit.map((a) => a.action));

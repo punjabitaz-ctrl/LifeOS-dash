@@ -61,7 +61,7 @@
   function copyLine(c, cand) {
     var line = N().followUpLine(cand);
     var p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(line) : Promise.reject(new Error('no clipboard'));
-    p.then(function () { c.setNotice('ok', 'Copied. Paste it into your own message. LifeOS sends nothing.'); }, function () { c.setNotice('ok', 'Copy this line: ' + line); });
+    p.then(function () { c.setNotice('ok', 'Copied. Paste it into your own message. Dashboard sends nothing.'); }, function () { c.setNotice('ok', 'Copy this line: ' + line); });
   }
 
   // ---- the buttons for one nudge ----
@@ -331,7 +331,7 @@
       h('h3', { text: 'On the phone' }),
       c.field('Alerts a day', per), c.field('How much the alert shows', txt, 'Levels 1 and 2 are always a general line. Level 3 shows the kind of item or its nickname. Level 4 shows the name if you allow it.'), step,
       h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'nds-save', text: 'Save nudge settings' })),
-      L.pushUI ? L.pushUI.card(c) : h('p', { class: 'mut small', text: 'Phone alerts are not part of this copy of LifeOS. The calendar file can carry nudge reminders with an alarm instead.' }));
+      L.pushUI ? L.pushUI.card(c) : h('p', { class: 'mut small', text: 'Phone alerts are not part of this copy of Dashboard. The calendar file can carry nudge reminders with an alarm instead.' }));
   }
 
   // ---- the weekly review step: today's decisions and the Park list, until each is resolved ----

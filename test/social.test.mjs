@@ -613,8 +613,8 @@ test('sync round trip with schema 9 Social data: ciphertext only, restores on an
 // ---- version ----
 test('the version is 2.4.0 everywhere and the two-digit minor is shown whole', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.version, '2.7.0');
+  assert.equal(pkg.version, '2.7.2');
   const ui = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes("text: 'LifeOS v' + L.VERSION")); assert.ok(!/LifeOS v0\.(9|1[0-2])\b/.test(ui));
-  assert.ok(/v0\.10\.0/.test('LifeOS v0.10.0') && !/v0\.1\b/.test('LifeOS v0.10.0'));
+  assert.ok(ui.includes("text: 'Dashboard v' + L.VERSION")); assert.ok(!/Dashboard v0\.(9|1[0-2])\b/.test(ui));
+  assert.ok(/v0\.10\.0/.test('Dashboard v0.10.0') && !/v0\.1\b/.test('Dashboard v0.10.0'));
 });

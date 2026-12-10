@@ -41,10 +41,11 @@ test('input checks: team, AUD and address', () => {
   assert.equal(S.zoneOf('resume.tazabbas.com'), 'tazabbas.com');
 });
 
-test('the four apps, LifeOS first and needed', () => {
+test('the four apps, Dashboard first and needed, each with its old id', () => {
   assert.deepEqual(S.APPS.map((a) => a.id), ['lifeos', 'wellness', 'ppl', 'resume']);
-  assert.deepEqual(S.APPS.map((a) => a.host), ['dashboard.tazabbas.com', 'wellness.tazabbas.com', 'ppl.tazabbas.com', 'jobs.tazabbas.com']);
+  assert.deepEqual(S.APPS.map((a) => a.host), ['dashboard.tazabbas.com', 'live.tazabbas.com', 'ppl.tazabbas.com', 'work.tazabbas.com']);
   assert.equal(S.APPS[0].required, true);
+  assert.deepEqual(S.APPS.map((a) => a.name), ['Dashboard', 'Live', 'Ppl', 'Work']);
   assert.deepEqual(S.APPS.map((a) => a.secret), ['ACCESS_AUD', 'ACCESS_AUD_WELLNESS', 'ACCESS_AUD_PPL', 'ACCESS_AUD_RESUME']);
 });
 
@@ -58,12 +59,12 @@ test('settings for the chosen apps keep the Durable Object and the phone numbers
   assert.deepEqual(w.durable_objects, base.durable_objects);
   assert.deepEqual(w.migrations, base.migrations);
   assert.equal(w.name, 'push-hub'); assert.equal(w.workers_dev, false); assert.equal(w.preview_urls, false);
-  // What the Worker makes of those settings: Resume Engine 12 phones, LifeOS 4.
+  // What the Worker makes of those settings: Work 12 phones, Dashboard 4.
   const env = { APPS: w.vars.APPS, DEVICES: w.vars.DEVICES };
   assert.deepEqual(appsOf(env), w.vars.APPS);
   assert.equal(devicesFor(env, 'resume'), 12);
   assert.equal(devicesFor(env, 'lifeos'), 4);
-  assert.throws(() => S.buildConfig(BASE, [{ id: 'ppl', host: 'ppl.tazabbas.com' }]), /LifeOS/);
+  assert.throws(() => S.buildConfig(BASE, [{ id: 'ppl', host: 'ppl.tazabbas.com' }]), /Dashboard/);
   assert.throws(() => S.buildConfig(BASE, [{ id: 'lifeos', host: 'a.tazabbas.com' }, { id: 'ppl', host: 'a.tazabbas.com' }]), /Two apps/);
 });
 
@@ -99,7 +100,7 @@ test('first run: all four apps deployed, every secret stored, new keys, Resume E
   const dep = r.calls.find((c) => c.args[0] === 'deploy');
   assert.equal(dep.cwd, join(ROOT, 'deploy/push'));
   const w = JSON.parse(dep.config.replace(/^\s*\/\/.*$/gm, ''));
-  assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'wellness.tazabbas.com': 'wellness', 'ppl.tazabbas.com': 'ppl', 'jobs.tazabbas.com': 'resume' });
+  assert.deepEqual(w.vars.APPS, { 'dashboard.tazabbas.com': 'lifeos', 'live.tazabbas.com': 'wellness', 'ppl.tazabbas.com': 'ppl', 'work.tazabbas.com': 'resume' });
   assert.equal(w.routes.length, 4);
   assert.equal(devicesFor({ DEVICES: w.vars.DEVICES }, 'resume'), 12);
   for (const app of ['lifeos', 'wellness', 'ppl']) assert.equal(devicesFor({ DEVICES: w.vars.DEVICES }, app), 4);
@@ -110,7 +111,7 @@ test('first run: all four apps deployed, every secret stored, new keys, Resume E
   // The private key never shows on screen; the public one does.
   assert.ok(!r.out.includes(JSON.parse(p.VAPID_PRIVATE_JWK).d));
   assert.ok(r.out.includes(p.VAPID_PUBLIC));
-  assert.match(r.out, /jobs\.tazabbas\.com\/push\/key asks for the Access sign-in/);
+  assert.match(r.out, /work\.tazabbas\.com\/push\/key asks for the Access sign-in/);
   assert.ok(!existsSync(S.SETUP_CONFIG));
 });
 
@@ -172,9 +173,9 @@ test('a failed secret says which one and stops', () => {
 });
 
 test('an address open without a sign-in is flagged', () => {
-  const r = run(ALL, { env: { FAKE_OPEN_HOSTS: 'wellness.tazabbas.com' } });
+  const r = run(ALL, { env: { FAKE_OPEN_HOSTS: 'live.tazabbas.com' } });
   assert.equal(r.code, 1);
-  assert.match(r.out, /wellness\.tazabbas\.com\/push\/key answered WITHOUT a sign-in/);
+  assert.match(r.out, /live\.tazabbas\.com\/push\/key answered WITHOUT a sign-in/);
 });
 
 test('--dry-run changes nothing and calls no wrangler', () => {

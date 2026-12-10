@@ -395,25 +395,25 @@ test('B17 structure: valid iCalendar header and events, CRLF, only the expected 
   const r = CAL.build(calState(), { today: TODAY, stamp });
   const ev = readIcs(r.text);
   assert.equal(r.count, ev.length); assert.equal(r.realTitles, false); assert.equal(r.privateIncluded, false);
-  assert.match(r.text, /^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\nPRODID:-\/\/LifeOS\/\/Calendar file\/\/EN\r\n/);
+  assert.match(r.text, /^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\nPRODID:-\/\/Dashboard\/\/Calendar file\/\/EN\r\n/);
   for (const e of ev) assert.deepEqual(Object.keys(e).sort(), ['DTEND', 'DTSTAMP', 'DTSTART', 'SUMMARY', 'TRANSP', 'UID']);
   const titles = ev.map((e) => unesc(e.SUMMARY.value));
-  for (const want of ['LifeOS: renewal due', 'LifeOS: maintenance due', 'LifeOS: tax payment due', 'LifeOS: invoice due', 'LifeOS: goal due', 'LifeOS: exam', 'LifeOS: certification expires', 'LifeOS: planned activity', 'LifeOS: important date']) assert.ok(titles.includes(want), want);
-  assert.equal(titles.filter((t) => t === 'LifeOS: renewal due').length, 2, 'two open renewals inside the window (12-01 and 12-31)');
-  assert.equal(titles.filter((t) => t === 'LifeOS: invoice due').length, 1, 'the paid invoice is left out');
+  for (const want of ['Dashboard: renewal due', 'Dashboard: maintenance due', 'Dashboard: tax payment due', 'Dashboard: invoice due', 'Dashboard: goal due', 'Dashboard: exam', 'Dashboard: certification expires', 'Dashboard: planned activity', 'Dashboard: important date']) assert.ok(titles.includes(want), want);
+  assert.equal(titles.filter((t) => t === 'Dashboard: renewal due').length, 2, 'two open renewals inside the window (12-01 and 12-31)');
+  assert.equal(titles.filter((t) => t === 'Dashboard: invoice due').length, 1, 'the paid invoice is left out');
   const starts = ev.map((e) => e.DTSTART.value); assert.deepEqual(starts, starts.slice().sort(), 'sorted by date');
   assert.ok(starts.every((d) => d >= '20261114' && d <= '20271114'));
   assert.equal(r.text.split('\r\nBEGIN:VEVENT').length - 1, ev.length);
-  assert.equal(CAL.filename(TODAY), 'lifeos-calendar-2026-11-14.ics');
+  assert.equal(CAL.filename(TODAY), 'dashboard-calendar-2026-11-14.ics');
 });
 test('B17 dates: all-day DATE values in the local date, the end is the next day (exclusive), multi-day and year-end items are right', () => {
   const ev = readIcs(CAL.build(calState(), { today: TODAY, stamp }).text);
   const one = (t, d) => ev.filter((e) => unesc(e.SUMMARY.value) === t && e.DTSTART.value === d);
-  const yearEnd = one('LifeOS: renewal due', '20261231')[0];
+  const yearEnd = one('Dashboard: renewal due', '20261231')[0];
   assert.deepEqual([yearEnd.DTSTART.params, yearEnd.DTEND.params, yearEnd.DTEND.value], [';VALUE=DATE', ';VALUE=DATE', '20270101']);
-  const trip = one('LifeOS: planned activity', '20261125')[0]; assert.equal(trip.DTEND.value, '20261128');
-  assert.equal(one('LifeOS: maintenance due', '20261120')[0].DTEND.value, '20261121');
-  assert.equal(one('LifeOS: important date', '20261225')[0].DTEND.value, '20261226');
+  const trip = one('Dashboard: planned activity', '20261125')[0]; assert.equal(trip.DTEND.value, '20261128');
+  assert.equal(one('Dashboard: maintenance due', '20261120')[0].DTEND.value, '20261121');
+  assert.equal(one('Dashboard: important date', '20261225')[0].DTEND.value, '20261226');
   assert.equal(ev[0].DTSTAMP.value, '20261114T120000Z'); assert.ok(!/DTSTART[^:]*:\d{8}T/.test(CAL.build(calState(), { today: TODAY, stamp }).text), 'no time part in a start');
   // a date at the far end of the window, and the leap day
   const s = calState(); s.renewals.push(renew({ id: 'edge', title: 'Edge', dueDate: '2027-11-14' }), renew({ id: 'edge2', title: 'Beyond', dueDate: '2027-11-15' }), renew({ id: 'leap', title: 'Leap', dueDate: '2028-02-29' }));
@@ -447,8 +447,8 @@ test('B17 labels: generic by default (no title, name, amount, place or note anyw
   assert.equal(CAL.build(s, { today: TODAY, stamp, realTitles: false }).text, g);
   assert.equal(r.realTitles, true);
   const titles = readIcs(r.text).map((e) => unesc(e.SUMMARY.value));
-  for (const t of ['LifeOS: Car insurance', 'LifeOS: Gutters', 'LifeOS: Invoice INV-0001', 'LifeOS: Run a 10k', 'LifeOS: Beach trip', 'LifeOS: Birthday: Sam Example', 'LifeOS: AWS exam']) assert.ok(titles.includes(t), t);
-  assert.ok(titles.some((t) => /^LifeOS: Federal estimated tax, quarter 4 of 2026$/.test(t)));
+  for (const t of ['Dashboard: Car insurance', 'Dashboard: Gutters', 'Dashboard: Invoice INV-0001', 'Dashboard: Run a 10k', 'Dashboard: Beach trip', 'Dashboard: Birthday: Sam Example', 'Dashboard: AWS exam']) assert.ok(titles.includes(t), t);
+  assert.ok(titles.some((t) => /^Dashboard: Federal estimated tax, quarter 4 of 2026$/.test(t)));
   for (const never of ['Cape May', 'Vendor', '12345', '123.45', '50000']) assert.ok(!r.text.includes(never), 'real-title file still must not carry ' + never);
   assert.ok(!/DESCRIPTION|LOCATION|ATTENDEE|ORGANIZER|URL:/.test(r.text));
 });
@@ -456,8 +456,8 @@ test('B17 escaping: commas, semicolons and backslashes are escaped and round tri
   const s = fresh(); const title = 'A, B; C \\ D\\n E';
   s.renewals.push({ id: 'e1', title, kind: 'other', provider: '', dueDate: '2026-12-01', cadence: 'once', autoRenews: false, state: 'open', notes: '' });
   const out = CAL.build(s, { today: TODAY, stamp, realTitles: true }).text;
-  assert.ok(out.includes('SUMMARY:LifeOS: A\\, B\\; C \\\\ D\\\\n E\r\n'), out.split('\r\n').find((l) => l.startsWith('SUMMARY')));
-  assert.equal(unesc(readIcs(out)[0].SUMMARY.value), 'LifeOS: ' + title);
+  assert.ok(out.includes('SUMMARY:Dashboard: A\\, B\\; C \\\\ D\\\\n E\r\n'), out.split('\r\n').find((l) => l.startsWith('SUMMARY')));
+  assert.equal(unesc(readIcs(out)[0].SUMMARY.value), 'Dashboard: ' + title);
   assert.equal(CAL.escape('a\r\nb\rc\nd e'), 'a\\nb\\nc\\nd\\ne');
   assert.equal(CAL.escape('x\u0000y\u001fz\u007f'), 'x y z ');
 });
@@ -486,7 +486,7 @@ test('B17 folding: no physical line over 75 octets, continuations start with one
   const out = CAL.build(s, { today: TODAY, stamp, realTitles: true }).text;
   const phys = out.split('\r\n'); assert.ok(phys.some((l) => l.startsWith(' ')), 'something was folded');
   for (const l of phys) { assert.ok(Buffer.byteLength(l) <= 75, Buffer.byteLength(l) + ' octets'); assert.ok(!l.includes('�')); assert.ok(l === '' || l[0] !== '\t'); }
-  assert.equal(unesc(readIcs(out)[0].SUMMARY.value), 'LifeOS: ' + long);
+  assert.equal(unesc(readIcs(out)[0].SUMMARY.value), 'Dashboard: ' + long);
   assert.equal(Buffer.from(out, 'utf8').toString('utf8'), out);
   const exact = 'a'.repeat(75); assert.equal(CAL.fold(exact), exact); assert.equal(CAL.fold('a'.repeat(76)), 'a'.repeat(75) + '\r\n a');
   assert.equal(CAL.fold('a'.repeat(74) + 'é'), 'a'.repeat(74) + '\r\n é');
@@ -500,15 +500,15 @@ test('B17 private items: left out by default, by a closed vault and by an untouc
   await P.moveIn('renewals', 'rn1'); await P.moveIn('maintenance', 'mt1');
   const live = () => S.getState();
   const kinds = (o) => { const r = CAL.build(live(), Object.assign({ today: TODAY, stamp }, o)); return [r.privateIncluded, readIcs(r.text).map((e) => unesc(e.SUMMARY.value))]; };
-  const hasPriv = (t) => t.includes('LifeOS: maintenance due') && t.filter((x) => x === 'LifeOS: renewal due').length === 2;
+  const hasPriv = (t) => t.includes('Dashboard: maintenance due') && t.filter((x) => x === 'Dashboard: renewal due').length === 2;
   assert.equal(P.isOpen(), true);
-  let [inc, t] = kinds({}); assert.equal(inc, false); assert.ok(!t.includes('LifeOS: maintenance due') && t.filter((x) => x === 'LifeOS: renewal due').length === 1, 'vault open, tick off: private left out');
+  let [inc, t] = kinds({}); assert.equal(inc, false); assert.ok(!t.includes('Dashboard: maintenance due') && t.filter((x) => x === 'Dashboard: renewal due').length === 1, 'vault open, tick off: private left out');
   [inc, t] = kinds({ includePrivate: true }); assert.equal(inc, true); assert.ok(hasPriv(t), 'vault open, tick on: private included');
-  [inc, t] = kinds({ includePrivate: true, realTitles: true }); assert.ok(t.includes('LifeOS: Gutters') && t.includes('LifeOS: Car insurance'));
+  [inc, t] = kinds({ includePrivate: true, realTitles: true }); assert.ok(t.includes('Dashboard: Gutters') && t.includes('Dashboard: Car insurance'));
   [inc, t] = kinds({ includePrivate: 'yes' }); assert.equal(inc, false, 'only a real true counts');
   // the same calendar with the private tick on but the vault closed: nothing private, and no marker that anything is hidden
   P.close('system');
-  [inc, t] = kinds({ includePrivate: true, realTitles: true }); assert.equal(inc, false); assert.ok(!t.includes('LifeOS: Gutters') && !t.includes('LifeOS: Car insurance') && !t.includes('LifeOS: maintenance due'));
+  [inc, t] = kinds({ includePrivate: true, realTitles: true }); assert.equal(inc, false); assert.ok(!t.includes('Dashboard: Gutters') && !t.includes('Dashboard: Car insurance') && !t.includes('Dashboard: maintenance due'));
   assert.equal(CAL.build(live(), { today: TODAY, stamp, includePrivate: true }).text, CAL.build(live(), { today: TODAY, stamp }).text);
   assert.ok(!CAL.build(live(), { today: TODAY, stamp, realTitles: true, includePrivate: true }).text.includes('Gutters'));
 });
@@ -524,7 +524,7 @@ test('B17 the calendar file touches no network, builds from the state it is give
 
 // ---------------------------------------------------------------- wiring
 test('v1.5.0 wiring: version, schema, build order, new UI ids, and the insight card keeps its approve-only-on-tap rule', () => {
-  assert.equal(JSON.parse(src('package.json')).version, '2.7.0'); assert.equal(S.SCHEMA, 27); assert.equal(fresh().schema, 27);
+  assert.equal(JSON.parse(src('package.json')).version, '2.7.2'); assert.equal(S.SCHEMA, 27); assert.equal(fresh().schema, 27);
   assert.match(src('build.mjs'), /'memory', 'ai', 'calendar', 'jobs', 'search', 'notes'\]/);
   const app = src('src/ui/app.js');
   for (const id of ['review-due', 'review-due-start', 'rv-streak', 'dash-streak', 'offer-merge-', 'reject-category', 'approve-apply', 'apply-change', 'muted-none']) assert.ok(app.includes(id), id);
