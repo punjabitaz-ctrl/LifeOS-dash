@@ -154,6 +154,8 @@
         var came = r.kind === 'downloaded' || (r.kind === 'merged' && (r.incoming || 0) > 0);
         if (came || (r.conflicts && r.conflicts.length)) c.setNotice('ok', resultLine(r, 'Google Drive'));
         if (came && !editing()) c.render();
+        // v2.9.0: after a sync that went through, read the other apps' feeds too (at most once a minute; never stops the sync).
+        if (L.hubUI) L.hubUI.afterSync(c);
         if (L.notes && L.notes.status() === 'ready') return L.notes.sync(L.sync.notesTarget()).then(function () {}, function (e) { notesDiag(e); });
       });
     }).then(function () { auto.busy = false; }, function (e) {
@@ -218,6 +220,7 @@
       paint();
       // A manual sync that went through lets the automatic one run again.
       if (r.kind !== 'cancelled') auto.paused = false;
+      if (L.hubUI && r.kind !== 'cancelled') L.hubUI.afterSync(c);
       return r.kind === 'uploaded' || r.kind === 'in-sync' || r.kind === 'downloaded' || r.kind === 'merged' ? notesStep(c, 'drive') : Promise.resolve();
     }
     // SEC-95: a failed sync leaves a fixed code in diagnostics (only a known code key maps; never the message).

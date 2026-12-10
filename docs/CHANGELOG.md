@@ -2,6 +2,12 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
+## 2.9.0 (schema 27): Connected apps feed Dashboard
+- Connected apps (owner request "anything I do in any of the other apps feeds data back to LifeOS as the central main database", then "build the Feed files"). Live, Work and Ppl each write a locked summary, `hub-feed-<app>.json`, into the same hidden Google Drive app folder Dashboard syncs through. Dashboard reads them and never writes them. Format: docs/HUB-FEED.md.
+- Settings has a Connected apps section: make or change the hub code (saved in the vault, so other Dashboard devices get it on sync), copy it, see when each app last sent, and read the feeds now. The feeds are read after each Google Drive sync, at most once a minute.
+- Health shows From Live (7-day averages against your Live targets, workouts, weight, resting heart rate). Job search shows From Work (roles by status, applied in 30 days, newest roles). People shows From Ppl (decisions in 30 days, outcomes, follow-ups due). All read only, marked with the app name, and never copied into the vault.
+- New: src/core/hub-feed.js (the same file in every app), src/core/hub.js, src/ui/hub-ui.js; `L.sync.hubGet` reads only. No schema change: `settings.hub` is optional.
+
 ## 2.7.2 (schema 27): LifeOS is now called Dashboard
 - Owner request (10 Dec 2026): "rename lifeOS to Dashboard since that's the URL anyway".
 - Every name you see says Dashboard: header, lock screen, tab title, home-screen name, guide, alerts, calendar file, messages, recovery sheet. The backup download is now dashboard-backup-<date>.json and the calendar file dashboard-calendar-<date>.ics.

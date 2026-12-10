@@ -343,6 +343,7 @@
       privNew = false; goalMemo = new Map(); searchQ = ''; eatDay = '';
       if (L.notesUI) L.notesUI.reset();
       if (L.nudgesUI) L.nudgesUI.onLock();
+      if (L.hubUI) L.hubUI.onLock();
       closeDialog();
       csvPending = null; ledger = null; actImp = null; jobImp = null; jobImpDone = null; actImpDone = null; dashEdit = false; ai = null; pgUpd = null; pgFilter = 'all'; pgArchived = false; notice = r[1] ? { kind: 'ok', text: SYNC_NOTE } : null; lastActive = 0;
       view = { name: 'lock' };
@@ -745,6 +746,11 @@
   function syncCtx() {
     return { h: h, field: field, btn: btn, openDialog: openDialog, commit: commit, download: download, setNotice: setNotice, render: render };
   }
+  // v2.9.0: the hub views (src/ui/hub-ui.js) draw with the same helpers.
+  function hubCtx() {
+    return { h: h, field: field, btn: btn, openDialog: openDialog, commit: commit, setNotice: setNotice, render: render, stat: stat, chipEl: chipEl, act: act, today: today };
+  }
+  function hubCard(kind, s, t) { return L.hubUI ? L.hubUI[kind](hubCtx(), s, t) : null; }
   // v2.7.0: an alert tapped while LifeOS is open: start its timer (Start) or show the Overview with its nudge.
   var nudgeOpen = null;
   function nudgeFromAlert(o) {
@@ -766,6 +772,7 @@
     hist.start();
     render();
     if (L.syncUI) L.syncUI.afterUnlock(syncCtx());
+    if (L.hubUI) L.hubUI.afterUnlock(hubCtx());
     // v2.7.0: nudges start counting from the first unlock, records of gone or private items are dropped, and phone taps are taken in.
     if (L.nudgesUI) L.nudgesUI.afterUnlock(nudgeCtx());
     // v1.5.0 B11: one line after unlock when a weekly review is due. The dashboard card has the button; nothing starts by itself.
@@ -2547,7 +2554,7 @@
     }, f2.nodes, h('button', { type: 'submit', class: 'btn pri', id: 'ja-add', text: 'Add application' }));
     return h('div', null, btn('Back to Projects and pipeline', function () { go('domain', { domain: 'work' }); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Job search' }), btn('Open Revenue', function () { go('domain', { domain: 'work', revenue: true }); }, 'sm', { id: 'js-open-revenue' })),
       h('p', { class: 'mut small', text: 'Your applications are the job items in your Work pipeline. Numbers only; nothing here is sent anywhere.' }),
-      stats, weekCard, funnelCard,
+      stats, hubCard('workCard', s, t), weekCard, funnelCard,
       h('div', { class: 'card', id: 'js-apps' }, h('h2', null, 'Applications (' + jobs.length + ') ', lockMark(['pipeline', 'people', 'contacts'])), jobs.length ? board : h('p', { class: 'mut', id: 'js-none', text: 'No applications yet. Add one below or import a tracker CSV.' })),
       details('js-new', 'Add an application', form, !jobs.length),
       jobImportCard(s));
@@ -2947,7 +2954,7 @@
 
     return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'Health' }),
       h('p', { class: 'mut small', text: 'A tracker for your own numbers. It gives no medical advice.' }),
-      todayCard, eatingCards(s, t), wkCard, bodyCard, sleepCard, habitCard, setup,
+      todayCard, hubCard('liveCard', s, t), eatingCards(s, t), wkCard, bodyCard, sleepCard, habitCard, setup,
       h('h2', { text: 'All health entries' }),
       domainScreen(s, { embed: true }));
   }
@@ -4492,7 +4499,7 @@
         field('New group name', gn), field('Days between contacts', gc), h('button', { type: 'submit', class: 'btn', id: 'soc-g-add', text: 'Add group' }))], view.open === 'soc-groups');
     return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'People' }),
       h('p', { class: 'mut small', text: 'Dates and counts only. Nothing is logged, snoozed or archived unless you tap it.' }), stats,
-      A.ambiguousNames(s) ? h('p', { class: 'small', id: 'soc-ambiguous', text: 'Two or more people share a name, so activities naming it count for none of them. Rename one to fix this.' }) : null, odCard, soonCard, groupCard, gCard, peopleCard(s, t), unlinkedCard(s), olderCard(s));
+      A.ambiguousNames(s) ? h('p', { class: 'small', id: 'soc-ambiguous', text: 'Two or more people share a name, so activities naming it count for none of them. Rename one to fix this.' }) : null, odCard, soonCard, hubCard('pplCard', s, t), groupCard, gCard, peopleCard(s, t), unlinkedCard(s), olderCard(s));
   }
   // v2.6.0 (owner, 5 Dec 2026): People covers podcast guests and work contacts too. Both lists are views of the same people records:
   // a guest is a person on any episode, a work contact a person linked to a client, a pipeline item or a project. Nothing is copied.
@@ -4594,7 +4601,7 @@
     kids.push(details('soc-groups', 'Add a custom group', [h('form', { onsubmit: function (e) { e.preventDefault(); act(function () { return commit(function (x) { A.addGroup(x, gn.value, gc.value); }, 'social group add').then(function () { view.open = 'soc-groups'; setNotice('ok', 'Group added.'); render(); }); }); } },
       field('Group name', gn), field('Days between contacts', gc), h('button', { type: 'submit', class: 'btn', id: 'soc-g-add', text: 'Add group' }))], view.open === 'soc-groups'));
     kids.push(details('soc-add', 'Add a person', [addPersonForm(s, t)], true));
-    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'People' }), kids, socialFromActivities(s, t), olderCard(s));
+    return h('div', null, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'People' }), kids, hubCard('pplCard', s, t), socialFromActivities(s, t), olderCard(s));
   }
   // Weekly review step: who became overdue this week, who is due next week, contacts made. Offers only.
   function reviewSocialCard(s, wk, t) {
@@ -5198,6 +5205,7 @@
     if (L.nasUI) put('sync', L.nasUI.section(syncCtx()));
     if (driveCard) put('sync', driveCard);
     if (L.archiveUI) put('sync', L.archiveUI.section(archCtx()));
+    if (L.hubUI) put('hub', L.hubUI.section(hubCtx()));
 
     // session
     var typed = h('input', { type: 'text', id: 'wipe-confirm', autocomplete: 'off' });
@@ -5229,7 +5237,7 @@
       return h('section', { class: 'setsec', id: 'set-' + x[0], 'aria-labelledby': 'set-' + x[0] + '-t' }, h('h2', { class: 'setsec-t', id: 'set-' + x[0] + '-t', text: x[1] }), sec[x[0]]);
     }), ver);
   }
-  var SET_SECTIONS = [['start', 'Getting started'], ['prefs', 'Preferences'], ['alerts', 'Alerts and calendar'], ['sync', 'Sync and backup'], ['security', 'Passphrase and security'], ['ai', 'AI']];
+  var SET_SECTIONS = [['start', 'Getting started'], ['prefs', 'Preferences'], ['alerts', 'Alerts and calendar'], ['sync', 'Sync and backup'], ['hub', 'Connected apps'], ['security', 'Passphrase and security'], ['ai', 'AI']];
 
   // ---------- lines of work and revenue (v0.12.0) ----------
   function liveLines(s) { return (s.projects || []).filter(function (p) { return !p.archived; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
