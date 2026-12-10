@@ -24,7 +24,7 @@
   const TEXT = (v, max, name, empty) => V().str(V().strip(v === undefined ? '' : String(v)).trim(), max, name, empty);
   // A Spanish NIE (X1234567L) or DNI/NIF (12345678Z) is a government ID: refused like an SSN or EIN.
   const ES_ID = /(?<![A-Z0-9])[XYZ][- ]?\d{7}[- ]?[A-Z](?![A-Z0-9])|(?<![A-Z0-9])\d{8}[- ]?[A-Z](?![A-Z0-9])/i;
-  const ID_MESSAGE = 'That looks like a tax ID or an ID number. LifeOS never stores tax IDs or ID numbers.';
+  const ID_MESSAGE = 'That looks like a tax ID or an ID number. Dashboard never stores tax IDs or ID numbers.';
   function checkText(fields) {
     for (const f of fields) if (typeof f === 'string' && f && ((L.admin && L.admin.looksTaxId(f)) || ES_ID.test(f))) throw new Error(ID_MESSAGE);
   }

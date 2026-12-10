@@ -103,7 +103,7 @@ test('SEC-114: compensation, role, resume label, company, people, source and not
   out.push(JSON.stringify(Mem.targetPreview(s, s.memory.insights[s.memory.insights.length - 1].id)));
   // the calendar file, generic by default
   const cal = CAL.build(s, { today: '2026-11-10', stamp: new Date('2026-11-10T00:00:00Z') });
-  assert.ok(cal.text.includes('LifeOS: follow-up due'), 'the follow-ups are in the file');
+  assert.ok(cal.text.includes('Dashboard: follow-up due'), 'the follow-ups are in the file');
   out.push(cal.text);
   // diagnostics after job errors raised with marked input
   const w = clone(s);

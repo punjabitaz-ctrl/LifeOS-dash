@@ -30,7 +30,7 @@ async function seed(w, box, extra) {
   for (const [k, v] of Object.entries(extra || {})) kv.set(k, v);
   w.shown.length = 0;
 }
-const entry = (id, at, o) => Object.assign({ id, at, ref: 'progress:p1', level: 2, title: 'LifeOS', body: 'A small next step on your app is waiting.', step: '', min: 10 }, o);
+const entry = (id, at, o) => Object.assign({ id, at, ref: 'progress:p1', level: 2, title: 'Dashboard', body: 'A small next step on your app is waiting.', step: '', min: 10 }, o);
 
 test('push: shows the line saved for the alert that is due, with Start and Tomorrow, and notes that it was shown', async () => {
   const w = loadSW(), now = Date.now();
@@ -38,7 +38,7 @@ test('push: shows the line saved for the alert that is due, with Start and Tomor
   await w.fire('push', {});
   assert.equal(w.shown.length, 1);
   const n = w.shown[0];
-  assert.equal(n.t, 'LifeOS'); assert.equal(n.opts.body, 'A small next step on your app is waiting.');
+  assert.equal(n.t, 'Dashboard'); assert.equal(n.opts.body, 'A small next step on your app is waiting.');
   assert.equal(n.opts.tag, 'lifeos-nudge');
   assert.deepEqual(plain(n.opts.actions.map((a) => a.action)), ['start', 'snooze']);
   assert.equal(n.opts.actions[0].title, 'Start 10 min'); assert.equal(n.opts.actions[1].title, 'Tomorrow');
@@ -48,7 +48,7 @@ test('push: shows the line saved for the alert that is due, with Start and Tomor
   assert.deepEqual(kv.get('shown'), ['aaaa1']);
   assert.deepEqual(kv.get('inbox').map((e) => [e.type, e.ref, e.level]), [['shown', 'progress:p1', 2]]);
   await w.fire('push', {});
-  assert.equal(w.shown[1].opts.body, 'A next step is waiting in LifeOS.', 'the same alert is not shown twice; a stray push gets the general line');
+  assert.equal(w.shown[1].opts.body, 'A next step is waiting in Dashboard.', 'the same alert is not shown twice; a stray push gets the general line');
   assert.equal(w.shown[1].opts.actions.length, 0);
 });
 
@@ -64,14 +64,14 @@ test('push: a phone that was off shows only the latest due alert, never a burst,
 
 test('push: the test alert has no buttons and no project; a store that cannot open still shows the general line', async () => {
   const w = loadSW(), now = Date.now();
-  await seed(w, [{ id: 'test1a', test: true, at: now, ref: '', level: 0, title: 'LifeOS', body: 'Phone alerts work on this device.', step: '', min: 0 }]);
+  await seed(w, [{ id: 'test1a', test: true, at: now, ref: '', level: 0, title: 'Dashboard', body: 'Phone alerts work on this device.', step: '', min: 0 }]);
   await w.fire('push', {});
   assert.equal(w.shown[0].opts.body, 'Phone alerts work on this device.');
   assert.equal(w.shown[0].opts.actions.length, 0); assert.deepEqual(plain(w.shown[0].opts.data), { id: 'test1a', ref: '' });
   assert.equal(w.idb.kv().get('inbox'), undefined, 'a test alert is not a nudge');
   const broken = loadSW({ idb: { open() { const r = {}; setTimeout(() => r.onerror && r.onerror(), 0); return r; } } });
   await broken.fire('push', {});
-  assert.equal(broken.shown[0].opts.body, 'A next step is waiting in LifeOS.');
+  assert.equal(broken.shown[0].opts.body, 'A next step is waiting in Dashboard.');
 });
 
 test('a tap: Start opens the lock-free Start screen with the timer, a tap on the body opens it without, Tomorrow only notes the tap', async () => {
@@ -90,7 +90,7 @@ test('a tap: Start opens the lock-free Start screen with the timer, a tap on the
   assert.deepEqual(w.idb.kv().get('inbox').map((e) => [e.type, e.ref]), [['snooze', 'progress:p1']]);
 });
 
-test('a tap with LifeOS already open tells that window and focuses it, and never another site', async () => {
+test('a tap with Dashboard already open tells that window and focuses it, and never another site', async () => {
   const msgs = [], focused = [];
   const win = (url) => ({ url, postMessage: (m) => msgs.push([url, m]), focus: async () => { focused.push(url); } });
   const w = loadSW({ windows: [win('https://evil.test/x'), win('https://live.test/dist/lifeos')] });

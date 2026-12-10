@@ -361,16 +361,16 @@ test('settings: quiet hours, up to three windows a day outside them, and how muc
 
 test('phone text: generic at levels 1 and 2, the kind or a nickname at 3, the name at 4, capped by the setting', () => {
   const st = N.defaultSettings(), base = { ref: 'progress:a1', name: 'Secret name', kind: 'website', nick: '', days: 6 };
-  for (const lv of [1, 2]) { const t = N.phoneText(Object.assign({}, base, { level: lv }), st, D0); assert.equal(t.title, 'LifeOS'); assert.ok(N.PHONE.generic.includes(t.body)); }
+  for (const lv of [1, 2]) { const t = N.phoneText(Object.assign({}, base, { level: lv }), st, D0); assert.equal(t.title, 'Dashboard'); assert.ok(N.PHONE.generic.includes(t.body)); }
   const t3 = N.phoneText(Object.assign({}, base, { level: 3 }), st, D0);
-  assert.equal(t3.title, 'LifeOS'); assert.match(t3.body, /A website/); assert.ok(!t3.body.includes('Secret'));
+  assert.equal(t3.title, 'Dashboard'); assert.match(t3.body, /A website/); assert.ok(!t3.body.includes('Secret'));
   assert.match(N.phoneText(Object.assign({}, base, { level: 3, nick: 'Blue' }), st, D0).body, /Blue/);
   const t4 = N.phoneText(Object.assign({}, base, { level: 4 }), st, D0);
-  assert.equal(t4.title, 'LifeOS: Secret name');
+  assert.equal(t4.title, 'Dashboard: Secret name');
   const capped = Object.assign(N.defaultSettings(), { phone: { on: true, perDay: 3, text: 'generic', step: true } });
   assert.ok(N.PHONE.generic.includes(N.phoneText(Object.assign({}, base, { level: 4 }), capped, D0).body));
   const kind = Object.assign(N.defaultSettings(), { phone: { on: true, perDay: 3, text: 'kind', step: true } });
-  assert.equal(N.phoneText(Object.assign({}, base, { level: 4 }), kind, D0).title, 'LifeOS');
+  assert.equal(N.phoneText(Object.assign({}, base, { level: 4 }), kind, D0).title, 'Dashboard');
 });
 
 test('outbox: up to 20 sends over 7 days, inside the windows and out of quiet hours, at most the daily cap and one per item a day', () => {
@@ -390,7 +390,7 @@ test('outbox: up to 20 sends over 7 days, inside the windows and out of quiet ho
     assert.ok(N.DEFAULT_WINDOWS[dayKey].includes(hm), 'in a window: ' + date + ' ' + hm);
     assert.ok(!(date === D0 && hm <= '08:00'), 'nothing in the past');
     assert.notEqual(e.ref, 'progress:' + s.progress[6].id, 'a date ask stays in the app');
-    assert.ok(e.title === 'LifeOS' || e.title.startsWith('LifeOS: '));
+    assert.ok(e.title === 'Dashboard' || e.title.startsWith('Dashboard: '));
   }
   for (const n of byDay.values()) assert.ok(n <= 3);
   assert.equal(byDay.get(D0), 2, 'Monday: 12:55 and 20:55 left after 08:00');
@@ -500,10 +500,10 @@ test('calendar file: nudge reminders only when ticked, as 15 minute local events
   const r = C.build(s, { today: now.date, now, nudges: true, stamp: new Date('2026-12-09T13:00:00Z') });
   assert.equal(r.nudges, 1);
   assert.match(r.text, /DTSTART:20261209T125500\r\nDTEND:20261209T131000\r\n/, 'the first window left that day, 15 minutes, floating local time');
-  assert.match(r.text, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:LifeOS: next step\r\nTRIGGER:PT0M\r\nEND:VALARM/);
-  assert.match(r.text, /SUMMARY:LifeOS: next step/); assert.ok(!r.text.includes('Channel tool'), 'generic by default');
+  assert.match(r.text, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Dashboard: next step\r\nTRIGGER:PT0M\r\nEND:VALARM/);
+  assert.match(r.text, /SUMMARY:Dashboard: next step/); assert.ok(!r.text.includes('Channel tool'), 'generic by default');
   assert.ok(r.text.includes('UID:' + C.uidOf('nudge', 'progress:' + x.id)), 'one UID per item, so a new import moves it');
-  assert.match(C.build(s, { today: now.date, now, nudges: true, realTitles: true }).text, /SUMMARY:LifeOS: Channel tool/);
+  assert.match(C.build(s, { today: now.date, now, nudges: true, realTitles: true }).text, /SUMMARY:Dashboard: Channel tool/);
   // a private item is never in the file, even with the vault open and private items ticked
   await vault(S.validateState(s));
   await P.setUp(PRIV);

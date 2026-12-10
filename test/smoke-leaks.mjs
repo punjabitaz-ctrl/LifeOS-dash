@@ -427,7 +427,7 @@ async function run(label, viewport) {
       const copied = await page.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch (e) { return window.__copied || ''; } });
       const ring = await page.evaluate(() => JSON.stringify(globalThis.LifeOS.store.getState().ops));
       if (!/UNCAUGHT_MONEY/.test(copied) || !/REJECTION_SYNC/.test(copied) || !/SYNC_TAMPER/.test(copied) || !/UNKNOWN_ERROR/.test(copied)) throw new Error('the copied text holds no codes, so the check proves nothing: ' + copied.slice(0, 200));
-      if (!/^LifeOS diagnostics\nVersion: \d+\.\d+\.\d+\nSchema: \d+\nBrowser: [A-Za-z]+\nCodes: \d+\n/.test(copied)) throw new Error('copied header: ' + copied.slice(0, 120));
+      if (!/^Dashboard diagnostics\nVersion: \d+\.\d+\.\d+\nSchema: \d+\nBrowser: [A-Za-z]+\nCodes: \d+\n/.test(copied)) throw new Error('copied header: ' + copied.slice(0, 120));
       if (copied.split('\n').slice(5).some((l) => !/^\d{4}-\d{2}-\d{2} [A-Z0-9_]+ [a-z]+$/.test(l))) throw new Error('a copied line is not a code line');
       const settingsDom = await page.textContent('main');
       diagArtefacts = [copied, ring, settingsDom].join('\n');

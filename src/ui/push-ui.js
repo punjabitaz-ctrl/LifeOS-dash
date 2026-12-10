@@ -49,7 +49,7 @@
   function api(method, path, body) {
     return fetch(path, { method: method, credentials: 'same-origin', redirect: 'manual', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) {
-        if (r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)) throw new Error('Your sign-in to the site has expired. Reload LifeOS, then try again.');
+        if (r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)) throw new Error('Your sign-in to the site has expired. Reload Dashboard, then try again.');
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok) { var e = new Error(j && typeof j.error === 'string' ? j.error.slice(0, 200) : 'The phone alert server did not answer. Try again later.'); e.status = r.status; throw e; }
           return j;
@@ -88,7 +88,7 @@
   }
   function turnOn(c) {
     return c.act(function () {
-      if (!supported()) throw new Error('This browser cannot show phone alerts. On Android, open LifeOS from Chrome and add it to the home screen.');
+      if (!supported()) throw new Error('This browser cannot show phone alerts. On Android, open Dashboard from Chrome and add it to the home screen.');
       return Notification.requestPermission().then(function (p) {
         perm = p;
         if (p !== 'granted') throw new Error('Alerts stay off: notifications are not allowed for this site. You can allow them in the browser settings.');
@@ -128,7 +128,7 @@
       if (!dev) throw new Error('Turn phone alerts on first.');
       return kvGet('outbox').then(function (box) {
         box = (Array.isArray(box) ? box : []).filter(function (e) { return !e.test; });
-        box.unshift({ id: 'test' + Date.now().toString(36).slice(-6), test: true, at: Date.now(), ref: '', level: 0, title: 'LifeOS', body: 'Phone alerts work on this device.', step: '', min: 0 });
+        box.unshift({ id: 'test' + Date.now().toString(36).slice(-6), test: true, at: Date.now(), ref: '', level: 0, title: 'Dashboard', body: 'Phone alerts work on this device.', step: '', min: 0 });
         return kvSet('outbox', box);
       }).then(function () { return api('POST', '/push/test', { id: dev.id }); }).then(function () { c.setNotice('ok', 'Test alert sent. It should show on this device in a few seconds.'); });
     });
@@ -137,8 +137,8 @@
   // The part of the nudge settings about this device.
   function card(c) {
     var h = c.h, out = [h('h3', { text: 'Phone alerts' }),
-      h('p', { class: 'mut small', text: 'An alert at your nudge windows, even while LifeOS is locked, with Start and Tomorrow on it. The server gets only the times. The lines an alert shows are kept on this device, outside the encrypted vault, so the phone can show them; choose "Never the name" above to keep them general.' })];
-    if (!supported()) out.push(h('p', { class: 'small', id: 'push-unsupported', text: 'This browser cannot show alerts here. On Android, open LifeOS in Chrome and add it to the home screen, then turn alerts on from there. The calendar file below can carry nudge reminders with an alarm instead.' }));
+      h('p', { class: 'mut small', text: 'An alert at your nudge windows, even while Dashboard is locked, with Start and Tomorrow on it. The server gets only the times. The lines an alert shows are kept on this device, outside the encrypted vault, so the phone can show them; choose "Never the name" above to keep them general.' })];
+    if (!supported()) out.push(h('p', { class: 'small', id: 'push-unsupported', text: 'This browser cannot show alerts here. On Android, open Dashboard in Chrome and add it to the home screen, then turn alerts on from there. The calendar file below can carry nudge reminders with an alarm instead.' }));
     else if (dev) out.push(h('p', { class: 'small', id: 'push-on' }, h('span', { class: 'chip ok', text: 'On for this device' }), nextAt ? ' Next alert: ' + fmt(nextAt) + '.' : ' Nothing is due in the next week.'),
       h('div', { class: 'row' }, c.btn('Send a test alert', function () { test(c); }, 'sm', { id: 'push-test' }), c.btn('Turn off on this device', function () { turnOff(c); }, 'sm', { id: 'push-off' })));
     else if (perm === 'denied') out.push(h('p', { class: 'small', id: 'push-blocked', text: 'Notifications are blocked for this site. Allow them in the browser settings for this site, then come back here.' }));
@@ -210,7 +210,7 @@
     }
     var s = startState, e = s.entry, body;
     if (e === undefined) body = [h('p', { class: 'mut', text: 'Opening your next step.' })];
-    else if (!e) body = [h('p', { class: 'mut', id: 'ns-gone', text: 'This alert is no longer on this device. Unlock LifeOS to see your next step.' })];
+    else if (!e) body = [h('p', { class: 'mut', id: 'ns-gone', text: 'This alert is no longer on this device. Unlock Dashboard to see your next step.' })];
     else if (s.timer) {
       var left = Math.max(0, s.timer.at + s.timer.min * 60000 - Date.now());
       body = [h('p', { class: 'nd-line', text: e.body }), e.step ? h('p', null, h('strong', { text: 'First step: ' }), e.step) : null,
@@ -220,11 +220,11 @@
     } else {
       body = [h('p', { class: 'nd-line', text: e.body }), e.step ? h('p', null, h('strong', { text: 'First step: ' }), e.step) : null,
         h('div', { class: 'row' }, c.btn('Start ' + (e.min || 10) + ' minutes', function () { begin(c); }, 'pri', { id: 'ns-start' }),
-          c.btn('Tomorrow', function () { addInbox({ type: 'snooze', ref: e.ref, at: Date.now(), level: e.level }).then(function () { c.setNotice('ok', 'Snoozed until tomorrow. LifeOS records it when you next unlock.'); done(leave); }); }, '', { id: 'ns-snooze' }))];
+          c.btn('Tomorrow', function () { addInbox({ type: 'snooze', ref: e.ref, at: Date.now(), level: e.level }).then(function () { c.setNotice('ok', 'Snoozed until tomorrow. Dashboard records it when you next unlock.'); done(leave); }); }, '', { id: 'ns-snooze' }))];
     }
-    return h('div', { class: 'lockwrap', id: 'nudge-start' }, h('h1', { text: e && e.title ? e.title : 'LifeOS' }),
-      h('p', { class: 'mut small', text: 'LifeOS is still locked. This screen shows only what the alert showed.' }), body,
-      h('div', { class: 'row' }, c.btn('Open LifeOS', function () { done(leave); }, 'ghost', { id: 'ns-open' })));
+    return h('div', { class: 'lockwrap', id: 'nudge-start' }, h('h1', { text: e && e.title ? e.title : 'Dashboard' }),
+      h('p', { class: 'mut small', text: 'Dashboard is still locked. This screen shows only what the alert showed.' }), body,
+      h('div', { class: 'row' }, c.btn('Open Dashboard', function () { done(leave); }, 'ghost', { id: 'ns-open' })));
   }
   function clock(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60); return m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function begin(c) {
@@ -240,7 +240,7 @@
     var min = Math.max(1, Math.min(240, Math.round((Date.now() - t.at) / 60000)));
     s.timer = null;
     (log ? addInbox({ type: 'session', ref: t.ref, at: Date.now(), min: min }) : Promise.resolve()).then(function () { return kvDel('timer'); }).catch(function () {})
-      .then(function () { c.setNotice('ok', log ? min + (min === 1 ? ' minute' : ' minutes') + ' saved on this device. LifeOS adds them when you next unlock.' : 'Timer cancelled.'); c.render(); });
+      .then(function () { c.setNotice('ok', log ? min + (min === 1 ? ' minute' : ' minutes') + ' saved on this device. Dashboard adds them when you next unlock.' : 'Timer cancelled.'); c.render(); });
   }
   function done(leave) {
     stopTick(); startState = null;

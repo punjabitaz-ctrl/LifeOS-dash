@@ -191,7 +191,7 @@
   // as PREFIX followed by the JSON compressed (deflate-raw) and written in base64url, so it fits in one line of a message.
   function cleanUpdate(o) {
     if (!o || typeof o !== 'object' || Array.isArray(o)) fail('This is not a progress update.');
-    if (o.v !== 1) fail('This progress update is from a newer version of LifeOS.');
+    if (o.v !== 1) fail('This progress update is from a newer version of Dashboard.');
     if (!isDate(o.on)) fail('The progress update has no valid date.');
     if (!Array.isArray(o.projects)) fail('The progress update lists no projects.');
     if (o.projects.length > ITEM_CAP) fail('The progress update lists more than ' + ITEM_CAP + ' projects.');

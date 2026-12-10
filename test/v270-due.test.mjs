@@ -109,7 +109,7 @@ test('Tomorrow and Got it: a snooze hides it until that day and alerts then, Got
   const back = R.list(s, add(T, 1)).find((x) => x.key === key);
   assert.equal(back.alerts, true, 'alerts the day the snooze ends');
   assert.throws(() => R.snooze(s, key, { today: T, until: T }), /after today/);
-  assert.throws(() => R.snooze(s, 'home:nope', { today: T }), /not in LifeOS/);
+  assert.throws(() => R.snooze(s, 'home:nope', { today: T }), /not in Dashboard/);
   const rk = 'renewals:renewal-' + w.rn.id;
   R.ack(s, rk, { today: add(T, 14) });
   assert.ok(!keysOf(s, add(T, 15)).includes(rk), 'quiet after Got it');
@@ -137,14 +137,14 @@ test('the phone line: names only when allowed, kinds or counts otherwise, and da
   L.metrics.addHabit(s, 'Secret habit');
   const byName = R.digest(s, add(T, 1), 'name'), kinds = R.digest(s, add(T, 1), 'kind'), gen = R.digest(s, add(T, 1), 'generic');
   assert.ok(byName.count >= 2);
-  assert.match(byName.title, /^LifeOS: \d+ dates need you$/);
+  assert.match(byName.title, /^Dashboard: \d+ dates need you$/);
   assert.match(byName.body, /Hike \(today\)/);
   for (const x of [byName, kinds, gen]) assert.ok(!/Secret habit|daily check/.test(x.title + x.body), 'checks have their own line');
   assert.ok(!/Hike|Furnace|Acme/.test(kinds.body + gen.body), 'no names unless allowed');
   assert.match(kinds.body, /a plan/i);
-  assert.equal(gen.title, 'LifeOS'); assert.match(gen.body, /Open LifeOS to see them\.$/);
+  assert.equal(gen.title, 'Dashboard'); assert.match(gen.body, /Open Dashboard to see them\.$/);
   assert.ok(byName.body.length <= 160);
-  assert.deepEqual(R.checksLine(s, T, 'name'), { count: 1, title: 'LifeOS: daily checks', body: '1 daily check left today.' });
+  assert.deepEqual(R.checksLine(s, T, 'name'), { count: 1, title: 'Dashboard: daily checks', body: '1 daily check left today.' });
   assert.ok(!/Secret/.test(JSON.stringify(R.checksLine(s, T, 'name'))));
   s.habitLog.push({ habitId: s.habits[0].id, date: T });
   assert.equal(R.checksLine(s, T, 'name'), null);
@@ -157,7 +157,7 @@ test('the outbox: one dates line at the first free window, counted in the day, e
   const box = N.outbox(s, now);
   const first = box.filter((e) => new Date(e.at).toISOString().slice(0, 10) === T || true).filter((e) => e.ref === 'due:day')[0];
   assert.ok(first && first.due === true && first.step === '' && first.level === 0);
-  assert.ok(box.every((e) => e.ref !== 'due:day' || e.title.startsWith('LifeOS')));
+  assert.ok(box.every((e) => e.ref !== 'due:day' || e.title.startsWith('Dashboard')));
   const checks = box.filter((e) => e.ref === 'due:checks');
   assert.ok(checks.length >= 1, 'a daily checks line');
   assert.ok(box.length <= N.OUTBOX_CAP);
@@ -188,10 +188,10 @@ test('the service worker: a dates line has no buttons and its own tag, notes no 
   vm.runInContext(swFor(ROOT), ctx);
   const fire = async (type, ev) => { let p = Promise.resolve(); ev.waitUntil = (x) => { p = x; }; handlers[type](ev); await p; return ev; };
   await fire('push', {});
-  idb.kv().set('outbox', [{ id: 'dd01', at: Date.now() - 1000, ref: 'due:day', due: true, level: 0, title: 'LifeOS: 2 dates need you', body: 'Rent (11 Dec), Hike (today).', step: '', min: 10 }]);
+  idb.kv().set('outbox', [{ id: 'dd01', at: Date.now() - 1000, ref: 'due:day', due: true, level: 0, title: 'Dashboard: 2 dates need you', body: 'Rent (11 Dec), Hike (today).', step: '', min: 10 }]);
   idb.kv().delete('shown'); idb.kv().delete('inbox'); shown.length = 0;
   await fire('push', {});
-  assert.equal(shown[0].t, 'LifeOS: 2 dates need you');
+  assert.equal(shown[0].t, 'Dashboard: 2 dates need you');
   assert.equal(shown[0].opts.tag, 'lifeos-dates'); assert.equal(shown[0].opts.actions.length, 0);
   assert.deepEqual(plain(shown[0].opts.data), { id: 'dd01', ref: '', due: true });
   assert.equal(idb.kv().get('inbox'), undefined, 'nothing to note for the vault');

@@ -69,7 +69,7 @@
     return false;
   }
   // v1.1.0: payee fields refuse an SSN or an EIN (12-3456789 and its folded forms) as well as the secrets above; a tax ID is never stored.
-  const TAXID_MESSAGE = 'That looks like a tax ID (SSN or EIN). LifeOS never stores tax IDs. Only record whether a W-9 is on file.';
+  const TAXID_MESSAGE = 'That looks like a tax ID (SSN or EIN). Dashboard never stores tax IDs. Only record whether a W-9 is on file.';
   function looksTaxId(s0) {
     if (typeof s0 !== 'string' || !s0) return false;
     if (looksSecret(s0)) return true;

@@ -379,11 +379,11 @@
   // Phone text for one candidate, capped by the owner's setting: { title, body }.
   function phoneText(c, settings, date) {
     const cap = (settings && settings.phone && settings.phone.text) || 'name', seed = c.ref + '|phone|' + c.level;
-    const generic = { title: 'LifeOS', body: pickLine(PHONE.generic, {}, seed, date) };
+    const generic = { title: 'Dashboard', body: pickLine(PHONE.generic, {}, seed, date) };
     if (cap === 'generic' || c.level <= 2) return generic;
     const label = c.nick || KIND_LABEL[c.kind] || 'An item';
-    if (cap === 'kind' || c.level === 3) return { title: 'LifeOS', body: pickLine(PHONE.kind, { label, days: c.days > 0 ? c.days : '' }, seed, date) };
-    return { title: 'LifeOS: ' + c.name, body: pickLine(BANK.decide, { name: c.name, days: c.days > 0 ? c.days : '' }, seed, date) };
+    if (cap === 'kind' || c.level === 3) return { title: 'Dashboard', body: pickLine(PHONE.kind, { label, days: c.days > 0 ? c.days : '' }, seed, date) };
+    return { title: 'Dashboard: ' + c.name, body: pickLine(BANK.decide, { name: c.name, days: c.days > 0 ? c.days : '' }, seed, date) };
   }
   // The line offered to copy for a follow-up. LifeOS sends nothing: the owner copies it into their own message.
   function followUpLine(c) {

@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cEemP1ML5vRSBLa3WfsaPr1zkKqQlbeGq4snfNBli68='; style-src 'sha256-gSs9o0PD9w2rSEpf8mZ9grYIoVU7WMSAoEM0szieYFQ='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-suwcc8d0NKrm/iIyZUnbdbrTVFiaZx1fKypfnbKrblw='; style-src 'sha256-gSs9o0PD9w2rSEpf8mZ9grYIoVU7WMSAoEM0szieYFQ='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="lifeos-shell" content="2.7.1">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi43LjGOaQA1AAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
-<title>LifeOS</title>
+<meta name="lifeos-shell" content="2.7.2">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAEnRFWHRsaWZlb3Mtc2hlbGwAMi43LjIXYFGPAAADO0lEQVR42u3dPUoDQRiA4VzAc+gtBHOI7XKCQGrLVB5AsPUAgq2trZWVNxAEL7HyCStBIf5kd5z95hl4wUri+riMs5nJ4uj4rJeytHARBLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLQAtoCWgJaAloCWgBLQEtAS0BLQEtoCWgJaAloAW0CyGgJaAloA9vtdn2t3f3/fPLa3/oiO9zfnHVn5x2AAFdvgA4xYg/jmW3hgjo+WPeRe1ODXSR4u5ZYlxe34AE9PQFtFIDJKBnP90AGmigBTTQAhpooIGuH3QsEQ4PiR4en7488Il/hFtfGwd6BqAD8m9WbWJ9PJ5mAg10daADpgc/QKcAPdbPENMUoIH+V9Bjv/5WUANdIehDphn7RgvTD6ArAx3ophqxMgI00EVBf16OG3tkX9YDuiLQU96dW7lLA10R6Knmzi3NpYGuCHSp15x5xQPoikCXGnFtgAYaaKCBBhpooIEGGmgbe4G2ygE00NahgQbak0Kg23wvx9TniXgvB9Bp3m2XeXUD6IrfDx3/tI09WtmOBXQjO1Za2Q0OdMV7CseYT8ed2Z5CoKsAPUw//npQe6xo2PUNdFWgd+/WP4UdkFs9cAbomYDevWMH7vj5ho/ZGL6OBzNOTgJ6VqAFNNBAAw000EALaKAFNNACGmiggQYaaKAFNNACGmgBDTTQQAMNNNACGmgBDbSABhpooIEGGmgBDbSABlpAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDXTyEQehxxnSQAOdamT+RCygoQYa6BwjPtoCaKBTzamBBjrVABpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpoA2iggQYaaKCBnrTYXmTsH3aszKhltyb2m5HxSIO0oE079o/Y9e0YA6jTYHYux4xbbbbvsOMX2fKIa+DkJAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtIsgoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS0BLH70BJJHuIEqUt6kAAAAASUVORK5CYII=">
+<title>Dashboard</title>
 <style>:root{color-scheme:light dark;--bg:#f8f7f3;--card:#fff;--fg:#061325;--mut:#5b6878;--line:#e6e2d7;--acc:#1f55d6;--acc-fg:#fff;--ok:#0e7a4f;--warn:#8a5a12;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(6,19,37,.05);--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071425;--card:#0d1e33;--fg:#f3efe6;--mut:#9aa6b4;--line:#1f3550;--acc:#7aa2ff;--acc-fg:#071425;--ok:#5fd39e;--warn:#f0c060;--bad:#ff9a91;--sh:0 1px 2px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
@@ -477,7 +477,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 <body>
 <div id="app"></div>
 <script>globalThis.LifeOS = globalThis.LifeOS || {};
-globalThis.LifeOS.VERSION = "2.7.1";
+globalThis.LifeOS.VERSION = "2.7.2";
 globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com","sync":"sync.lifeos.tazabbas.com","ai-nas":"ai-nas.lifeos.tazabbas.com","ai-pc":"ai-pc.lifeos.tazabbas.com"};
 Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });
 ;
@@ -767,9 +767,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   // Decrypts a backup file and returns the raw plaintext object, unvalidated (importBackup validates it; verifying a file reads it only).
   async function readBackupRaw(secret, text) {
-    if (typeof text !== 'string' || text.length > MAX_BACKUP) throw new Error('Not a LifeOS backup');
+    if (typeof text !== 'string' || text.length > MAX_BACKUP) throw new Error('Not a Dashboard backup');
     let env;
-    try { env = JSON.parse(text); } catch (e) { throw new Error('Not a LifeOS backup'); }
+    try { env = JSON.parse(text); } catch (e) { throw new Error('Not a Dashboard backup'); }
     return (await openEnvelope(env, secret, true)).raw;
   }
   async function importBackup(secret, text) {
@@ -921,7 +921,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function format(state, info) {
     const i = info || {};
     const ring = (state && state.ops && Array.isArray(state.ops.diag) ? state.ops.diag : []).concat(pending).filter((d) => CODE_SET.has(d.code) && AREA_SET.has(d.area) && atOk(d.at));
-    const lines = ['LifeOS diagnostics', 'Version: ' + (/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(i.version)) ? String(i.version) : 'unknown'), 'Schema: ' + (Number.isInteger(state && state.schema) ? state.schema : 0), 'Browser: ' + browserFamily(i.userAgent), 'Codes: ' + ring.length];
+    const lines = ['Dashboard diagnostics', 'Version: ' + (/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(i.version)) ? String(i.version) : 'unknown'), 'Schema: ' + (Number.isInteger(state && state.schema) ? state.schema : 0), 'Browser: ' + browserFamily(i.userAgent), 'Codes: ' + ring.length];
     for (const d of ring.slice(-RING)) lines.push(d.at.slice(0, 10) + ' ' + d.code + ' ' + d.area);
     return lines.join('\n');
   }
@@ -1001,9 +1001,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // Returns { ok:true, schema, sourceSchema, rev, madeOn, priv, rows } or { ok:false, reason, message, schema? }.
   async function verifyBackup(passphrase, text, live) {
     const bad = (reason, message, extra) => Object.assign({ ok: false, reason, message }, extra || {});
-    if (typeof text !== 'string' || !text || text.length > L.vault.MAX_BACKUP) return bad('NOT_BACKUP', 'That is not a LifeOS backup file.');
+    if (typeof text !== 'string' || !text || text.length > L.vault.MAX_BACKUP) return bad('NOT_BACKUP', 'That is not a Dashboard backup file.');
     let env;
-    try { env = JSON.parse(text); L.vault.parseEnvelope(env); } catch (e) { return bad('NOT_BACKUP', 'That is not a LifeOS backup file.'); }
+    try { env = JSON.parse(text); L.vault.parseEnvelope(env); } catch (e) { return bad('NOT_BACKUP', 'That is not a Dashboard backup file.'); }
     // SEC-128: the secret is the backup passphrase, or { recovery } for the main recovery key the file carries (v1.8.0).
     const rec = !!passphrase && typeof passphrase === 'object' && typeof passphrase.recovery === 'string';
     if (!rec && (typeof passphrase !== 'string' || !passphrase)) return bad('NO_PASSPHRASE', 'Enter the backup passphrase.');
@@ -1015,7 +1015,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       return bad('BAD_PASSPHRASE_OR_DATA', 'That passphrase did not work, or the file was changed or damaged.');
     }
     const sch = isObj(raw) ? raw.schema : undefined, mine = live && Number.isInteger(live.schema) ? live.schema : L.store.SCHEMA;
-    if (Number.isInteger(sch) && sch > mine) return bad('NEWER_SCHEMA', 'This backup was made by a newer version of LifeOS (schema ' + sch + '). This version reads up to schema ' + mine + '. Nothing was read further.', { schema: sch });
+    if (Number.isInteger(sch) && sch > mine) return bad('NEWER_SCHEMA', 'This backup was made by a newer version of Dashboard (schema ' + sch + '). This version reads up to schema ' + mine + '. Nothing was read further.', { schema: sch });
     let state;
     try { state = L.store.validateState(raw); } catch (e) { return bad('INVALID', 'The file decrypted but its contents did not pass the checks, so it is not a usable backup.'); }
     const rows = COUNT_KEYS.map(([k, label]) => ({ key: k, label, backup: n(state[k]), live: live ? n(live[k]) : null })).filter((r) => r.backup > 0 || r.live > 0);
@@ -2219,7 +2219,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   function lossWhy(list, older, what) {
     const l = list || [], arch = l.some((n) => /^archived years /.test(n)), pv = l.includes('private vault');
-    return (older ? what + ' is from an older version of LifeOS. ' : '') + (pv ? what + ' has no private vault. ' : '') + (arch ? what + ' still holds years archived here (they would come back into the live vault). ' : '');
+    return (older ? what + ' is from an older version of Dashboard. ' : '') + (pv ? what + ' has no private vault. ' : '') + (arch ? what + ' still holds years archived here (they would come back into the live vault). ' : '');
   }
   const nameList = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1] : l.join(''));
 
@@ -5487,7 +5487,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return false;
   }
   // v1.1.0: payee fields refuse an SSN or an EIN (12-3456789 and its folded forms) as well as the secrets above; a tax ID is never stored.
-  const TAXID_MESSAGE = 'That looks like a tax ID (SSN or EIN). LifeOS never stores tax IDs. Only record whether a W-9 is on file.';
+  const TAXID_MESSAGE = 'That looks like a tax ID (SSN or EIN). Dashboard never stores tax IDs. Only record whether a W-9 is on file.';
   function looksTaxId(s0) {
     if (typeof s0 !== 'string' || !s0) return false;
     if (looksSecret(s0)) return true;
@@ -9200,7 +9200,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const TEXT = (v, max, name, empty) => V().str(V().strip(v === undefined ? '' : String(v)).trim(), max, name, empty);
   // A Spanish NIE (X1234567L) or DNI/NIF (12345678Z) is a government ID: refused like an SSN or EIN.
   const ES_ID = /(?<![A-Z0-9])[XYZ][- ]?\d{7}[- ]?[A-Z](?![A-Z0-9])|(?<![A-Z0-9])\d{8}[- ]?[A-Z](?![A-Z0-9])/i;
-  const ID_MESSAGE = 'That looks like a tax ID or an ID number. LifeOS never stores tax IDs or ID numbers.';
+  const ID_MESSAGE = 'That looks like a tax ID or an ID number. Dashboard never stores tax IDs or ID numbers.';
   function checkText(fields) {
     for (const f of fields) if (typeof f === 'string' && f && ((L.admin && L.admin.looksTaxId(f)) || ES_ID.test(f))) throw new Error(ID_MESSAGE);
   }
@@ -10606,7 +10606,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // as PREFIX followed by the JSON compressed (deflate-raw) and written in base64url, so it fits in one line of a message.
   function cleanUpdate(o) {
     if (!o || typeof o !== 'object' || Array.isArray(o)) fail('This is not a progress update.');
-    if (o.v !== 1) fail('This progress update is from a newer version of LifeOS.');
+    if (o.v !== 1) fail('This progress update is from a newer version of Dashboard.');
     if (!isDate(o.on)) fail('The progress update has no valid date.');
     if (!Array.isArray(o.projects)) fail('The progress update lists no projects.');
     if (o.projects.length > ITEM_CAP) fail('The progress update lists more than ' + ITEM_CAP + ' projects.');
@@ -11211,11 +11211,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // Phone text for one candidate, capped by the owner's setting: { title, body }.
   function phoneText(c, settings, date) {
     const cap = (settings && settings.phone && settings.phone.text) || 'name', seed = c.ref + '|phone|' + c.level;
-    const generic = { title: 'LifeOS', body: pickLine(PHONE.generic, {}, seed, date) };
+    const generic = { title: 'Dashboard', body: pickLine(PHONE.generic, {}, seed, date) };
     if (cap === 'generic' || c.level <= 2) return generic;
     const label = c.nick || KIND_LABEL[c.kind] || 'An item';
-    if (cap === 'kind' || c.level === 3) return { title: 'LifeOS', body: pickLine(PHONE.kind, { label, days: c.days > 0 ? c.days : '' }, seed, date) };
-    return { title: 'LifeOS: ' + c.name, body: pickLine(BANK.decide, { name: c.name, days: c.days > 0 ? c.days : '' }, seed, date) };
+    if (cap === 'kind' || c.level === 3) return { title: 'Dashboard', body: pickLine(PHONE.kind, { label, days: c.days > 0 ? c.days : '' }, seed, date) };
+    return { title: 'Dashboard: ' + c.name, body: pickLine(BANK.decide, { name: c.name, days: c.days > 0 ? c.days : '' }, seed, date) };
   }
   // The line offered to copy for a follow-up. LifeOS sends nothing: the owner copies it into their own message.
   function followUpLine(c) {
@@ -11802,7 +11802,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (L.ops && state.ops && state.settings) {
       const rev = o.rev !== undefined ? o.rev : safe(() => L.store.getMeta().rev, undefined);
       const r = safe(() => L.ops.reminder(state, date, rev), null);
-      if (r && r.due) add('backup', 'backup', 'Back up LifeOS', date, r.why === 'never' ? 'no backup yet' : r.why === 'saves' ? 'many changes since' : r.days + ' days since');
+      if (r && r.due) add('backup', 'backup', 'Back up Dashboard', date, r.why === 'never' ? 'no backup yet' : r.why === 'saves' ? 'many changes since' : r.days + ' days since');
     }
     if (L.memory && state.memory) {
       const r = safe(() => L.memory.reviewDue(state, date), null);
@@ -11848,9 +11848,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (late) parts.push(plural(late, 'past its date', 'past their dates'));
     if (today) parts.push(plural(today, 'due today', 'due today'));
     if (soon) parts.push(plural(soon, 'coming up', 'coming up'));
-    const title = cap === 'generic' ? 'LifeOS' : xs.length === 1 ? 'LifeOS: 1 date needs you' : 'LifeOS: ' + xs.length + ' dates need you';
+    const title = cap === 'generic' ? 'Dashboard' : xs.length === 1 ? 'Dashboard: 1 date needs you' : 'Dashboard: ' + xs.length + ' dates need you';
     let body;
-    if (cap === 'generic') body = joinList(parts) + '. Open LifeOS to see them.';
+    if (cap === 'generic') body = joinList(parts) + '. Open Dashboard to see them.';
     else if (cap === 'kind') {
       const kinds = [...new Set(xs.map((x) => x.kind))];
       body = joinList(kinds.slice(0, 4)).replace(/^./, (c) => c.toUpperCase()) + (kinds.length > 4 ? ' and more' : '') + ': ' + joinList(parts) + '.';
@@ -11866,7 +11866,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const x = list(state, day).find((i) => i.area === 'checks');
     if (!x) return null;
     const n = Number(/^\d+/.exec(x.name) || 0) || 1;
-    return { count: n, title: cap === 'generic' ? 'LifeOS' : 'LifeOS: daily checks', body: cap === 'generic' ? 'Something is left for today. Open LifeOS to see it.' : x.name + '.' };
+    return { count: n, title: cap === 'generic' ? 'Dashboard' : 'Dashboard: daily checks', body: cap === 'generic' ? 'Something is left for today. Open Dashboard to see it.' : x.name + '.' };
   }
 
   // ---- writes by the owner (inside a commit) ----
@@ -11876,9 +11876,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return state.nudges.due;
   }
   function need(state, key, day) {
-    if (typeof key !== 'string' || !KEY_RE.test(key)) throw new Error('That alert is not in LifeOS any more.');
+    if (typeof key !== 'string' || !KEY_RE.test(key)) throw new Error('That alert is not in Dashboard any more.');
     const x = list(state, day).find((i) => i.key === key) || sources(state, day).map((s) => Object.assign({ key: keyOf(s.area, s.id) }, s)).find((i) => i.key === key);
-    if (!x) throw new Error('That alert is not in LifeOS any more.');
+    if (!x) throw new Error('That alert is not in Dashboard any more.');
     return x;
   }
   // Snooze until a later day (default tomorrow).
@@ -12946,9 +12946,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DAYS = 365, FOLD = 75;
   const GENERIC = Object.freeze({
-    renewal: 'LifeOS: renewal due', maintenance: 'LifeOS: maintenance due', taxpay: 'LifeOS: tax payment due', filing: 'LifeOS: tax filing due', invoice: 'LifeOS: invoice due', goal: 'LifeOS: goal due',
-    exam: 'LifeOS: exam', followup: 'LifeOS: follow-up due', cert: 'LifeOS: certification expires', activity: 'LifeOS: planned activity', date: 'LifeOS: important date',
-    nudge: 'LifeOS: next step',
+    renewal: 'Dashboard: renewal due', maintenance: 'Dashboard: maintenance due', taxpay: 'Dashboard: tax payment due', filing: 'Dashboard: tax filing due', invoice: 'Dashboard: invoice due', goal: 'Dashboard: goal due',
+    exam: 'Dashboard: exam', followup: 'Dashboard: follow-up due', cert: 'Dashboard: certification expires', activity: 'Dashboard: planned activity', date: 'Dashboard: important date',
+    nudge: 'Dashboard: next step',
   });
   // v2.7.0: a nudge reminder is a 15 minute timed event at the first nudge window of its day, with an alarm at its start.
   const NUDGE_MIN = 15;
@@ -13034,14 +13034,14 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     // The same UID twice (two rows for one record) would make a calendar merge them: keep the first.
     const seen = new Set(), uniq = rows.filter((r) => (seen.has(r.uid) ? false : (seen.add(r.uid), true)));
     const nudges = o.nudges === true && L.nudges ? L.nudges.alarms(base, o.now || L.nudges.nowLocal()) : [];
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LifeOS//Calendar file//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:LifeOS'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dashboard//Calendar file//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Dashboard'];
     for (const r of uniq) {
-      const title = realTitles && r.real ? 'LifeOS: ' + r.real : GENERIC[r.kind];
+      const title = realTitles && r.real ? 'Dashboard: ' + r.real : GENERIC[r.kind];
       lines.push('BEGIN:VEVENT', 'UID:' + r.uid, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(r.date), 'DTEND;VALUE=DATE:' + ymd(addDays(r.endDate || r.date, 1)),
         'SUMMARY:' + escape(title), 'TRANSP:TRANSPARENT', 'END:VEVENT');
     }
     for (const a of nudges) {
-      const title = realTitles && a.name ? 'LifeOS: ' + a.name : GENERIC.nudge, t = a.time.replace(':', '') + '00';
+      const title = realTitles && a.name ? 'Dashboard: ' + a.name : GENERIC.nudge, t = a.time.replace(':', '') + '00';
       const hh = Number(a.time.slice(0, 2)), mm = Number(a.time.slice(3)) + NUDGE_MIN, end = String(hh + Math.floor(mm / 60)).padStart(2, '0') + String(mm % 60).padStart(2, '0') + '00';
       lines.push('BEGIN:VEVENT', 'UID:' + uidOf('nudge', a.ref), 'DTSTAMP:' + stamp, 'DTSTART:' + ymd(a.date) + 'T' + t, 'DTEND:' + ymd(a.date) + 'T' + (hh * 60 + mm >= 1440 ? '235900' : end),
         'SUMMARY:' + escape(title), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escape(GENERIC.nudge), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
@@ -13049,7 +13049,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     lines.push('END:VCALENDAR');
     return { text: lines.map(fold).join('\r\n') + '\r\n', count: uniq.length + nudges.length, nudges: nudges.length, realTitles, privateIncluded };
   }
-  const filename = (today) => 'lifeos-calendar-' + today + '.ics';
+  const filename = (today) => 'dashboard-calendar-' + today + '.ics';
 
   L.calendar = { DAYS, GENERIC, KINDS, build, filename, escape, fold, uidOf };
 })();
@@ -14013,7 +14013,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     const n = makeNote(input);
     if (opts && opts.priv) { await privCommit((list) => { list.push(n); }); if (L.search) L.search.invalidate(); return n.id; }
     await write((d) => {
-      if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
+      if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most Dashboard keeps. Delete old notes first.');
       d.notes.push(n);
     });
     return n.id;
@@ -14111,7 +14111,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       await writeIn((d) => {
         const i = d.notes.findIndex((x) => x.id === id);
         if (i >= 0 && contentKey(d.notes[i]) === was) return;
-        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Delete old notes first.');
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'You have ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most Dashboard keeps. Delete old notes first.');
         if (i >= 0) { newId = S().newId(); copy.id = newId; }
         d.notes.push(copy);
         if (i < 0) d.tomb = d.tomb.filter((t) => t.id !== id);
@@ -14334,7 +14334,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const PRIV_FIRST = 'Open the private vault first, so a note you made private is not brought back as a public note. Nothing changed.';
   const sameText = (n) => n.title.replace(/ \((?:conflict copy|from file)\)$/, '') + '\u0000' + n.body;
   function mergeFile(text) {
-    if (typeof text !== 'string' || !text) return Promise.reject(err('NOTES_INVALID', 'This is not a LifeOS notes file. Nothing changed.'));
+    if (typeof text !== 'string' || !text) return Promise.reject(err('NOTES_INVALID', 'This is not a Dashboard notes file. Nothing changed.'));
     if (privHidden()) return Promise.reject(err('PRIV_CLOSED', PRIV_FIRST));
     return write(async (d) => {
       // SEC-148: the keys for this file are held here only, never kept in the module after a lock.
@@ -14344,7 +14344,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       catch (e) {
         if (e && e.code === 'NOTES_KEY') throw err('NOTES_KEY', 'This notes file was locked with a notes key this vault does not hold, so nothing changed. Restore the backup or vault copy from that time, then try again.');
         if (e && e.code === 'NOTES_TAMPER') throw e;
-        throw err('NOTES_INVALID', 'This is not a LifeOS notes file, or it is damaged. Nothing changed.');
+        throw err('NOTES_INVALID', 'This is not a Dashboard notes file, or it is damaged. Nothing changed.');
       }
       // SEC-146: which notes are private is read once, while the private vault is open (checked again here, as it may have closed).
       if (privHidden()) throw err('PRIV_CLOSED', PRIV_FIRST);
@@ -14356,7 +14356,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         const l = have.get(n.id);
         if (l && (await fpOf(l)) === (await fpOf(n))) { st.same++; continue; }
         if (seen.has(sameText(n))) { st.same++; continue; }
-        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'Bringing these notes back would pass ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most LifeOS keeps. Nothing changed.');
+        if (d.notes.length >= NOTES_MAX) throw err('NOTES_FULL', 'Bringing these notes back would pass ' + NOTES_MAX.toLocaleString('en-US') + ' notes, the most Dashboard keeps. Nothing changed.');
         if (l) {
           d.notes.push(cleanNote({ id: S().newId(), title: (n.title.slice(0, TITLE_MAX - FROM_FILE.length) + FROM_FILE), body: n.body, type: n.type, folder: n.folder, tags: n.tags, pinned: false, archived: n.archived, createdAt: t, updatedAt: t, versions: n.versions }));
           st.copies++;
@@ -15138,13 +15138,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 
   async function inspect(text, passphrase) {
     let envObj;
-    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.'); }
+    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.'); }
     try { return await L.store.inspectEnvelope(envObj, passphrase); }
     catch (e) {
       if (e && (e.code === 'NEED_PASSPHRASE' || e.code === 'WRONG_PASSPHRASE')) throw e;
       const m = String((e && e.message) || '');
       if (m.indexOf('Vault revision check') === 0) throw err('TAMPER', 'The Drive copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
-      throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+      throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.');
     }
   }
 
@@ -15304,12 +15304,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (file.size > MAX_REMOTE) throw err('TOO_LARGE', 'The Drive copy is larger than 64 MB, so it was rejected.');
     const dl = await download(file);
     let env;
-    try { env = JSON.parse(dl.text); L.vault.parseEnvelope(env); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.'); }
+    try { env = JSON.parse(dl.text); L.vault.parseEnvelope(env); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.'); }
     return env;
   }
   async function fetchCopy() {
     const list = await listCopies();
-    if (!list.length) throw err('NOT_FOUND', 'No LifeOS copy was found in this Google Drive.');
+    if (!list.length) throw err('NOT_FOUND', 'No Dashboard copy was found in this Google Drive.');
     const files = list.slice(0, MAX_TRY);
     const env = await readCopy(files[0]);
     return hide({ copies: list.length }, { files, first: env });
@@ -15329,11 +15329,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         if (e && e.code === 'NEED_PASSPHRASE') throw e;
         if (e && e.message === 'VAULT_EXISTS') throw err('VAULT_EXISTS', 'This device already has a vault. Nothing was replaced.');
         if (String((e && e.message) || '').indexOf('Vault revision check') === 0) throw err('TAMPER', 'The Drive copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
-        throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+        throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.');
       }
     }
-    if (!info && wrong && ctx.files.length > 1) { const e = new Error('None of the newest ' + ctx.files.length + ' LifeOS copies on Drive opens with that passphrase.'); e.code = 'WRONG_PASSPHRASE'; throw e; }
-    if (!info) throw wrong || err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+    if (!info && wrong && ctx.files.length > 1) { const e = new Error('None of the newest ' + ctx.files.length + ' Dashboard copies on Drive opens with that passphrase.'); e.code = 'WRONG_PASSPHRASE'; throw e; }
+    if (!info) throw wrong || err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.');
     const id = typeof clientId === 'string' && clientId ? validateClientId(clientId) : '';
     if (id) { await bookkeeping(id, info.meta.rev, file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId()); await L.store.saveSyncBase('drive', info.meta.rev, info.state); }
     return { kind: 'downloaded', rev: info.meta.rev };
@@ -15412,7 +15412,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // A token made by the service's own `token add` can be pasted once; it goes straight into the encrypted vault.
   async function setToken(text) {
     const t = typeof text === 'string' ? text.trim() : '';
-    if (!TOKEN_RE.test(t)) throw err('BAD_TOKEN', 'That is not a LifeOS device token (it starts with lfs_).');
+    if (!TOKEN_RE.test(t)) throw err('BAD_TOKEN', 'That is not a Dashboard device token (it starts with lfs_).');
     await L.store.commit((x) => {
       x.settings.nas = Object.assign({}, x.settings.nas, { token: t, tokenAt: L.metrics.todayISO() });
       if (!Array.isArray(x.audit)) x.audit = [];
@@ -15571,13 +15571,13 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // ---- sync: the same comparison as Drive ----
   async function inspect(text, passphrase) {
     let envObj;
-    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The NAS file is not a valid LifeOS vault.'); }
+    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The NAS file is not a valid Dashboard vault.'); }
     try { return await L.store.inspectEnvelope(envObj, passphrase); }
     catch (e) {
       if (e && e.code === 'NEED_PASSPHRASE') throw err2('NEED_PASSPHRASE', 'Enter the passphrase of the NAS copy.');
       if (e && e.code === 'WRONG_PASSPHRASE') throw err2('WRONG_PASSPHRASE', 'The NAS copy uses a different passphrase.');
       if (String((e && e.message) || '').indexOf('Vault revision check') === 0) throw err('TAMPER', 'The NAS copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
-      throw err('REMOTE_INVALID', 'The NAS file is not a valid LifeOS vault.');
+      throw err('REMOTE_INVALID', 'The NAS file is not a valid Dashboard vault.');
     }
   }
   const err2 = (code, message) => { const e = new Error(message); e.code = code; return e; };
@@ -15732,7 +15732,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const yr = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? +d.slice(0, 4) : null);
   const bad = (m) => { const e = new Error(m); e.code = 'ARCHIVE'; return e; };
-  const NOT_FILE = (y) => bad('That is not a valid LifeOS archive file' + (y ? ' for ' + y : '') + '.');
+  const NOT_FILE = (y) => bad('That is not a valid Dashboard archive file' + (y ? ' for ' + y : '') + '.');
   const fileName = (y) => 'lifeos-archive-' + y + '.json';
   const M = () => L.metrics;
 
@@ -16529,7 +16529,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (m === 'BAD_PRIVATE_PASSPHRASE') return 'That private passphrase did not work.';
     if (m === 'BAD_RECOVERY_KEY') return 'That recovery key did not work.';
     if (m === 'RECOVERY_KEY_FORMAT') return 'That recovery key has a typo or is the wrong length. Check it and try again.';
-    if (m === 'LOCKED') return 'LifeOS locked before that finished. Nothing was saved. Unlock and try again.';
+    if (m === 'LOCKED') return 'Dashboard locked before that finished. Nothing was saved. Unlock and try again.';
     if (!m) return 'Something went wrong.';
     return m.slice(0, 300);
   }
@@ -16851,7 +16851,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     } catch (e) { L.ops.record('RENDER_ERROR'); body = h('p', { text: friendly(e) }); }
     var nav = mainNav();
     root.appendChild(h('div', { class: 'app' },
-      h('header', { class: 'top' }, h('span', { class: 'brand', text: 'LifeOS' }),
+      h('header', { class: 'top' }, h('span', { class: 'brand', text: 'Dashboard' }),
         h('span', { class: 'row' }, isNarrow() ? null : searchBox('hs'), L.theme ? L.theme.control(isNarrow()) : null, btn(L.priv.isOpen() ? 'Private (open)' : 'Private', function () { go('private'); }, 'sm', { id: 'nav-private', 'aria-current': view.name === 'private' ? 'page' : null }),
           btn('Lock', function () { lockNow(); }, 'sm lockbtn'))),
       nav,
@@ -16916,7 +16916,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     return h('div', { class: 'warn', id: 'update-banner', role: 'status' }, h('span', { text: 'New version ready. ' }),
       btn('Reload', function () {
         if (!L.store.isUnlocked()) { pwaApply(); return; }
-        openDialog({ title: 'Reload for the new version?', yes: 'Reload', body: [h('p', { class: 'mut', text: 'Reloading locks LifeOS. Anything you are typing and have not saved is lost.' })], onYes: function () { closeDialog(); /* the dialog's history entry is removed first; a history change would cancel the reload */ setTimeout(function () { pwaApply(); }, 250); return false; } });
+        openDialog({ title: 'Reload for the new version?', yes: 'Reload', body: [h('p', { class: 'mut', text: 'Reloading locks Dashboard. Anything you are typing and have not saved is lost.' })], onYes: function () { closeDialog(); /* the dialog's history entry is removed first; a history change would cancel the reload */ setTimeout(function () { pwaApply(); }, 250); return false; } });
       }, 'sm', { id: 'update-reload' }));
   }
 
@@ -16974,9 +16974,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         btn('Restore from a backup file', function () { lockPath = 'restore'; restorePick = null; notice = null; render(); }, '', { id: 'path-restore' }),
         btn('Use my Google Drive copy', function () { lockPath = 'drive'; notice = null; render(); }, '', { id: 'path-drive' }))) : null;
     var reset = !create && !lockRecover ? h('div', { class: 'card', id: 'lock-reset' }, h('h2', { text: 'Forgot your passphrase?' }),
-      h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase LifeOS on this device and start again from zero.' }),
+      h('p', { class: 'mut small', id: 'lock-reset-why', text: 'If you turned on a recovery key, use it above. If you have a backup file, you can restore it after starting over. With no way in, you can erase Dashboard on this device and start again from zero.' }),
       h('div', { class: 'row' }, btn('Erase everything and start over', function () { startOverDialog(); }, 'bad', { id: 'reset-btn' }))) : null;
-    return h('div', { class: 'lockwrap' }, h('h1', { text: 'LifeOS' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
+    return h('div', { class: 'lockwrap' }, h('h1', { text: 'Dashboard' }), intro, noticeEl, updateBanner(), installCard('lock'), inner, paths, reset);
   }
   // v2.6.1: install LifeOS as an app. Chrome on Android then opens it from the home screen full screen, with no address bar. On the
   // lock screen the card shows only while the browser offers the install; in Settings it always says where things stand. https only.
@@ -16984,9 +16984,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var id = 'install-' + where;
     var st = L.pwa && window.location.protocol === 'https:' ? L.pwa.state(window) : '';
     if (!st || (where === 'lock' && st !== 'ready')) return h('div', { id: id, hidden: true });
-    var text = st === 'app' ? 'LifeOS is open as an installed app on this device.'
-      : st === 'installed' ? 'Installed. Open LifeOS from your home screen or app list. It opens full screen, with no address bar.'
-      : st === 'ready' ? 'Install LifeOS on this device. It then opens from your home screen, full screen, with no address bar, like any other app.'
+    var text = st === 'app' ? 'Dashboard is open as an installed app on this device.'
+      : st === 'installed' ? 'Installed. Open Dashboard from your home screen or app list. It opens full screen, with no address bar.'
+      : st === 'ready' ? 'Install Dashboard on this device. It then opens from your home screen, full screen, with no address bar, like any other app.'
       : 'To install, open the browser menu and choose Install app (in Chrome on Android: the three-dot menu, then Add to home screen, then Install). If it only offers a shortcut, reload this page and look again.';
     return h('div', { class: 'card', id: id }, h('h2', { text: 'Install as an app' }), h('p', { class: 'mut small', id: id + '-text', text: text }),
       st === 'ready' ? h('div', { class: 'row' }, btn('Install app', function () { L.pwa.install(); }, where === 'lock' ? '' : 'pri', { id: id + '-btn' })) : null);
@@ -17002,7 +17002,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var typed = h('input', { type: 'text', id: 'reset-confirm', autocomplete: 'off' });
     openDialog({
       title: 'Erase everything and start over?', yes: 'Erase everything', danger: true,
-      body: [h('p', { class: 'mut', id: 'reset-what', text: 'This permanently erases everything LifeOS keeps in this browser: your vault, the private vault, notes, projects, settings and history. It cannot be undone. Without a backup file, none of it can be brought back.' }),
+      body: [h('p', { class: 'mut', id: 'reset-what', text: 'This permanently erases everything Dashboard keeps in this browser: your vault, the private vault, notes, projects, settings and history. It cannot be undone. Without a backup file, none of it can be brought back.' }),
         h('p', { class: 'mut small', id: 'reset-keeps', text: 'Backup files you saved, and any copies on your NAS or Google Drive, are not touched. They stay locked with the old passphrase.' }),
         field('Type RESET to confirm', typed)],
       onYes: function () { return startOver(typed.value); }
@@ -17010,7 +17010,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   function startOver(word) {
     if (word !== RESET_WORD) throw new Error('Type RESET exactly to continue.');
-    return eraseHere('LifeOS was erased on this device. Create a new vault to start from zero, or restore a backup file.');
+    return eraseHere('Dashboard was erased on this device. Create a new vault to start from zero, or restore a backup file.');
   }
   // Erases every LifeOS record in this browser (store.eraseAll), the small settings kept beside the vault (the theme, an unfinished
   // Google sign-in) and this page's wrong-attempt counters, then shows the first-run screen.
@@ -17152,7 +17152,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
             return L.sync.installCopy(driveCopy, pv, driveCid).then(function () { return enterNew('restore from Drive'); });
           });
         }
-      }, h('p', { class: 'small', id: 'dv-found', text: 'Found your encrypted copy on Drive.' + (driveCopy.copies > 1 ? ' Drive holds ' + driveCopy.copies + ' LifeOS copies, one for each vault. The one your passphrase opens is used.' : '') }),
+      }, h('p', { class: 'small', id: 'dv-found', text: 'Found your encrypted copy on Drive.' + (driveCopy.copies > 1 ? ' Drive holds ' + driveCopy.copies + ' Dashboard copies, one for each vault. The one your passphrase opens is used.' : '') }),
         field('Passphrase of the Drive copy', pass), h('button', { type: 'submit', class: 'btn pri', id: 'dv-use', text: 'Open this copy' })));
     }
     card.appendChild(h('div', { class: 'row' }, backLink()));
@@ -17232,7 +17232,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     if (recOn && !rkText) throw new Error('Type your recovery key so the backup file carries it.');
     var pre = recOn ? L.recoveryUI.attempt(recCtx().main, function () { return L.store.recoveryMatches(rkText).then(function (ok) { if (!ok) throw new Error('BAD_RECOVERY_KEY'); }); }) : Promise.resolve();
     return pre.then(function () { return L.vault.exportBackup(p1, copy, recOn ? rkText : undefined); }).then(function (text) {
-      download('lifeos-backup-' + today() + '.json', text, 'application/json');
+      download('dashboard-backup-' + today() + '.json', text, 'application/json');
       return L.store.commit(function (x) { L.ops.markBackup(x, today(), L.store.getMeta().rev); addAudit(x, 'export'); });
     }, function (e) { L.ops.record('BACKUP_EXPORT_FAIL', 'backup'); throw e; });
   }
@@ -18256,7 +18256,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var mk = lockMark(['accounts', 'entries', 'countryTax', 'countryTaxYears', 'taxItems', 'taxPayments', 'business-*']);
     var head = [btn('Back to Assets', function () { go('domain', { domain: 'assets' }); }, 'sm back'),
       h('div', { class: 'row sp' }, h('h1', { text: 'Taxes and assets by country' }), mk),
-      h('p', { class: 'mut small', text: 'Every amount shows in its own currency. Totals across currencies use only exchange rates you type. LifeOS has no tax rules for any country here: tax amounts are your own numbers. Not tax advice.' }),
+      h('p', { class: 'mut small', text: 'Every amount shows in its own currency. Totals across currencies use only exchange rates you type. Dashboard has no tax rules for any country here: tax amounts are your own numbers. Not tax advice.' }),
       chips, h('div', { class: 'row' }, field('Tax year', yearSel))];
     var body = pick ? oneCountry(pick) : allCountries();
     return h('div', { id: 'countries', 'data-view': pick || 'all' }, head, body, countrySettings());
@@ -18357,7 +18357,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       var due = h('input', { type: 'date', id: 'cn-p-due', value: p && p.filingDue ? p.filingDue : '' });
       var note = h('textarea', { id: 'cn-p-note', maxlength: '1000', value: p ? p.note : '' });
       openDialog({ title: C.nameOf(s.settings, code) + ' tax year ' + yr, yes: 'Save',
-        body: [h('p', { class: 'mut small', text: 'Your own entries. LifeOS does not decide residency or count days for you. Leave everything empty to remove these details.' }),
+        body: [h('p', { class: 'mut small', text: 'Your own entries. Dashboard does not decide residency or count days for you. Leave everything empty to remove these details.' }),
           field('Residency', res), field('Days in ' + C.nameOf(s.settings, code) + ' (optional)', days), field('Filing date (optional)', due), field('Note (optional)', note, 'Do not enter tax IDs or ID numbers.'), movePrivBtn('countryTaxYears', p)],
         onYes: function () {
           var input = { residency: res.value, days: days.value, filingDue: due.value, note: note.value };
@@ -18400,7 +18400,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
           }, 'sm', { id: 'cn-fx-clear-' + c }) : null));
       });
       return details('cn-settings', 'Countries and exchange rates', [h('div', { id: 'cn-countries' }, rows), addForm,
-        h('h3', { text: 'Exchange rates' }), h('p', { class: 'mut small', text: 'Type each rate yourself, as the value of one unit in ' + cur + '. LifeOS never looks rates up. A total that mixes currencies is only shown once every currency in it has a rate.' }),
+        h('h3', { text: 'Exchange rates' }), h('p', { class: 'mut small', text: 'Type each rate yourself, as the value of one unit in ' + cur + '. Dashboard never looks rates up. A total that mixes currencies is only shown once every currency in it has a rate.' }),
         curs.length ? rates : h('p', { class: 'mut small', text: 'Every currency in use is ' + cur + '.' })], view.open === 'cn-settings');
     }
   }
@@ -19012,7 +19012,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function jobImportCard(s) {
     var J = L.jobs;
     var card = h('div', { class: 'card', id: 'jobimp-card' }, h('h2', { text: 'Import a tracker CSV' }),
-      h('p', { class: 'mut small', text: 'Map the columns, preview, then confirm. Nothing is saved until you confirm, importing the same file again adds nothing, and values LifeOS does not know are listed for you to map, never created.' }));
+      h('p', { class: 'mut small', text: 'Map the columns, preview, then confirm. Nothing is saved until you confirm, importing the same file again adds nothing, and values Dashboard does not know are listed for you to map, never created.' }));
     if (jobImpDone) card.appendChild(h('p', { class: 'small', id: 'jobimp-done', text: jobImpDone }));
     var pm = L.priv.isOpen() ? [] : L.priv.marks(mainState());
     if (pm.indexOf('pipeline') >= 0) {
@@ -19043,7 +19043,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var what = { stage: 'Stage', location: 'Location type', source: 'Source', lostReason: 'Outcome reason' };
     ['stage', 'location', 'source', 'lostReason'].forEach(function (k) {
       if (!pl.unknown[k].length) return;
-      body.appendChild(h('p', { class: 'small', id: 'jobimp-unknown-' + k, text: what[k] + ' values LifeOS does not know. ' + (k === 'stage' ? 'Rows with an unmapped stage are rejected.' : 'The field stays empty unless you map the value.') }));
+      body.appendChild(h('p', { class: 'small', id: 'jobimp-unknown-' + k, text: what[k] + ' values Dashboard does not know. ' + (k === 'stage' ? 'Rows with an unmapped stage are rejected.' : 'The field stays empty unless you map the value.') }));
       pl.unknown[k].forEach(function (v, i) {
         var key = String(v).replace(/\s+/g, ' ').trim().toLowerCase().replace(/[_-]/g, ' ');
         var pick = sel('jobimp-map-' + k + '-' + i, [{ v: '', t: '(leave unmapped)' }].concat(targets[k]), jobImp.values[k][key] || '', function (e) { if (e.target.value) jobImp.values[k][key] = e.target.value; else delete jobImp.values[k][key]; jobImpRun(); });
@@ -21212,7 +21212,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   function privScreen(s) {
     var b = mainState(), out = [btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('h1', { text: 'Private vault' }),
-      h('p', { class: 'mut', text: 'A second lock inside LifeOS with its own passphrase. Unlocking the app does not open it. While it is closed, private items are missing from every screen, total, search, export and backup view. They never reach an AI prompt, the weekly digest or a CSV, even while it is open.' })];
+      h('p', { class: 'mut', text: 'A second lock inside Dashboard with its own passphrase. Unlocking the app does not open it. While it is closed, private items are missing from every screen, total, search, export and backup view. They never reach an AI prompt, the weekly digest or a CSV, even while it is open.' })];
     if (!L.priv.isSetUp(b)) { out.push(privSetupCard()); return h('div', null, out); }
     var secs = h('input', { type: 'number', id: 'priv-secs', min: '15', max: '1800', step: '1', value: String(b.settings.privAutoLockSec || 60) });
     out.push(h('div', { class: 'card', id: 'priv-status' }, h('h2', { text: L.priv.isOpen() ? 'Open' : 'Closed' }),
@@ -21440,7 +21440,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     real.addEventListener('change', function () { warnReal.classList.toggle('hidden', !real.checked); });
     priv.addEventListener('change', function () { warnPriv.classList.toggle('hidden', !priv.checked); });
     return h('div', { class: 'card', id: 'calendar-card' }, h('h2', { text: 'Calendar file' }),
-      h('p', { class: 'mut small', text: 'Dated items in the next 12 months as a file you add to your own calendar app: renewals, maintenance, estimated tax payments, invoice due dates, goal due dates, exams and certification expiries, planned activities and important dates. Built on this device and downloaded; nothing is sent anywhere. Titles are generic by default, for example "LifeOS: renewal due". Importing the file again updates the same events.' }),
+      h('p', { class: 'mut small', text: 'Dated items in the next 12 months as a file you add to your own calendar app: renewals, maintenance, estimated tax payments, invoice due dates, goal due dates, exams and certification expiries, planned activities and important dates. Built on this device and downloaded; nothing is sent anywhere. Titles are generic by default, for example "Dashboard: renewal due". Importing the file again updates the same events.' }),
       h('label', { class: 'field check' }, real, ' Include real titles'), warnReal,
       L.nudges ? h('label', { class: 'field check' }, nud, ' Include nudge reminders with an alarm (the next two weeks, at your nudge windows; never private items)') : null,
       open ? h('label', { class: 'field check' }, priv, ' Include private items') : h('p', { class: 'mut small', text: 'Private items are left out. Open the private vault to offer them.' }), open ? warnPriv : null,
@@ -21633,7 +21633,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       }, field('Restore from a backup file (64 MB max)', bf), field('Backup passphrase', ip),
         h('button', { type: 'submit', class: 'btn', text: 'Import backup' }))));
 
-    var ver = (h('p', { class: 'mut small', id: 'app-version', text: 'LifeOS v' + L.VERSION }));
+    var ver = (h('p', { class: 'mut small', id: 'app-version', text: 'Dashboard v' + L.VERSION }));
 
     // v2.0.0: the NAS is the main sync target (its card first); Drive is the second copy. The Drive card is drawn first so the NAS card can reach its Sync step.
     var driveCard = L.syncUI ? L.syncUI.section(syncCtx()) : null;
@@ -21649,7 +21649,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         btn('Wipe all data', function () {
           openDialog({
             title: 'Wipe all data?', yes: 'Wipe everything', danger: true,
-            body: [h('p', { class: 'mut', text: 'This permanently erases everything LifeOS keeps in this browser: the vault, the private vault, notes and settings. Backup files and copies on your NAS or Google Drive are not touched. Type WIPE to confirm.' }), field('Confirmation', typed)],
+            body: [h('p', { class: 'mut', text: 'This permanently erases everything Dashboard keeps in this browser: the vault, the private vault, notes and settings. Backup files and copies on your NAS or Google Drive are not touched. Type WIPE to confirm.' }), field('Confirmation', typed)],
             onYes: function () {
               if (typed.value !== 'WIPE') throw new Error('Type WIPE exactly to continue.');
               return eraseHere('All data wiped.');
@@ -22950,7 +22950,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     // CR-9: frame-ancestors only exists in the HTTP header (Cloudflare); on any other host or file:// the page must refuse to run framed.
     var framed = true;
     try { framed = window.top !== window.self; } catch (e) { framed = true; }
-    if (framed) { var root = document.getElementById('app'); if (root) root.replaceChildren(h('p', { class: 'notice err', text: 'LifeOS cannot run inside a frame. Open it in its own tab.' })); return; }
+    if (framed) { var root = document.getElementById('app'); if (root) root.replaceChildren(h('p', { class: 'notice err', text: 'Dashboard cannot run inside a frame. Open it in its own tab.' })); return; }
     var p = Promise.resolve();
     if (!globalThis.crypto || !globalThis.crypto.subtle) notice = { kind: 'err', text: 'This browser does not support the required encryption features.' };
     else p = L.store.exists().then(function (x) { vaultExists = !!x; }, function () { notice = { kind: 'err', text: 'Storage is unavailable in this browser.' }; });
@@ -23021,7 +23021,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var h = c.h, label = NOTES_LABEL[which], broken = code === 'NOTES_TAMPER' || code === 'NOTES_INVALID';
     c.openDialog({
       title: 'Replace the notes copy on ' + label + '?', yes: 'Replace the notes copy', danger: true,
-      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. ' + (broken ? 'It could not be opened: it may be damaged or altered, or written by a newer LifeOS (update LifeOS on your other devices first if so).' : 'It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault.') + ' If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
+      body: [h('p', { class: 'mut', id: 'notes-replace-why', text: 'The notes copy on ' + label + ' was not used and nothing on this device changed. ' + (broken ? 'It could not be opened: it may be damaged or altered, or written by a newer Dashboard (update Dashboard on your other devices first if so).' : 'It is older than the last sync or was saved under a notes key this vault does not hold, for example after a restore there or from a separate vault.') + ' If you did not expect this, check ' + label + ' first. Replacing puts this device\'s notes there. The copy there is saved to a file first.' })],
       onYes: function () {
         return L.notes.replaceRemote(notesTargetOf(which), { saveBackup: function (text, name) { c.download(name, text, 'application/json'); return Promise.resolve(); } })
           .then(function (r) { notesLine(c, which, L.notes.syncLine(r)); });
@@ -23179,7 +23179,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     function paint() {
       var on = L.sync.isConnected();
       connState.textContent = on ? 'Connected to Google until about ' + new Date(L.sync.expiresAt()).toLocaleTimeString() + '.' + (autoBox.checked ? ' Syncing by itself while connected.' : '')
-        : 'Not connected. Sign-in lasts about an hour.' + (autoBox.checked ? ' This device reconnects by itself the next time LifeOS opens or locks.' : ' Connect each session.');
+        : 'Not connected. Sign-in lasts about an hour.' + (autoBox.checked ? ' This device reconnects by itself the next time Dashboard opens or locks.' : ' Connect each session.');
       if (syncBtn) syncBtn.disabled = !on;
     }
     function say(t) { status.textContent = t; }
@@ -23192,7 +23192,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       else if (r.kind === 'merged') { c.setNotice('ok', resultLine(r, 'Google Drive')); c.render(); }
       else say('Nothing changed.');
       // CR-5: Drive holds more than one LifeOS copy (two devices made one each); this device keeps using the one it synced with.
-      if (r.copies > 1) say(status.textContent + ' Google Drive holds ' + r.copies + ' LifeOS copies. This device uses the one it synced with last.');
+      if (r.copies > 1) say(status.textContent + ' Google Drive holds ' + r.copies + ' Dashboard copies. This device uses the one it synced with last.');
       paint();
       // A manual sync that went through lets the automatic one run again.
       if (r.kind !== 'cancelled') auto.paused = false;
@@ -23224,7 +23224,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.openDialog({
         title: conflict ? 'Both copies changed' : 'A newer copy is on Drive', yes: 'Continue',
         body: [
-          h('p', { class: 'mut', id: 'sync-why-choose', text: conflict ? 'LifeOS merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of LifeOS, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
+          h('p', { class: 'mut', id: 'sync-why-choose', text: conflict ? 'Dashboard merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of Dashboard, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
           d.passphraseDiffers ? h('p', { class: 'small', id: 'sync-passdiff', text: 'The Drive copy uses a different passphrase from this device. Using the Drive copy switches this device to that passphrase. Keeping this device uploads it under this device\'s passphrase.' }) : null,
           sumList(c, 'This device', d.local), sumList(c, 'Google Drive', d.remote), c.field('Choice', pick),
           ack ? h('p', { class: 'small', id: 'sync-olderformat', text: L.store.lossWhy(d.dropped, d.remote.schema < 14, 'The Drive copy') + 'Using it removes this device\'s ' + L.store.lossText(L.store.getState(), null, d.dropped || []) + '.' }) : null,
@@ -23274,7 +23274,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         (autoBox.checked ? L.store.setDriveAuto(id) : Promise.resolve()).then(function () { window.location.assign(url); }, fail);
       }, '', { id: 'sync-connect' }),
       syncBtn,
-      c.btn('Disconnect', function () { L.sync.disconnect(); stopAuto(); say('Disconnected.' + (autoBox.checked ? ' This device still reconnects by itself the next time LifeOS opens or locks; untick the box below to stop that.' : '')); paint(); }, '', { id: 'sync-off' })));
+      c.btn('Disconnect', function () { L.sync.disconnect(); stopAuto(); say('Disconnected.' + (autoBox.checked ? ' This device still reconnects by itself the next time Dashboard opens or locks; untick the box below to stop that.' : '')); paint(); }, '', { id: 'sync-off' })));
     card.appendChild(h('label', { class: 'row small', id: 'sync-auto-row' }, autoBox, h('span', { text: 'Reconnect and sync by itself on this device' })));
     card.appendChild(status);
     card.appendChild(h('p', { class: 'small', id: 'sync-notes-status', role: 'status', text: '' }));
@@ -23379,7 +23379,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.openDialog({
         title: conflict ? 'Both copies changed' : 'A newer copy is on the NAS', yes: 'Continue',
         body: [
-          h('p', { class: 'mut', id: 'nas-why-choose', text: conflict ? 'LifeOS merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of LifeOS, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
+          h('p', { class: 'mut', id: 'nas-why-choose', text: conflict ? 'Dashboard merges the changes from both copies when it can. These two could not be merged safely (another passphrase, an older version of Dashboard, a year archived on one device only, or private vaults with different passphrases), so nothing is merged. Pick the copy to keep. The other copy is saved to a file first.' : 'This device has no changes since the last sync.' }),
           d.passphraseDiffers ? h('p', { class: 'small', id: 'nas-passdiff', text: 'The NAS copy uses a different passphrase from this device. Using the NAS copy switches this device to that passphrase. Keeping this device uploads it under this device\'s passphrase.' }) : null,
           L.syncUI._sumList(c, 'This device', d.local), L.syncUI._sumList(c, 'NAS', d.remote), c.field('Choice', pick),
           ack ? h('p', { class: 'small', id: 'nas-olderformat', text: L.store.lossWhy(d.dropped, d.remote.schema < 14, 'The NAS copy') + 'Using it removes this device\'s ' + L.store.lossText(L.store.getState(), null, d.dropped || []) + '.' }) : null,
@@ -23869,9 +23869,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     c.openDialog({
       title: title, yes: 'I have written it down',
       body: [
-        h('p', { class: 'warn small', id: 'rk-once', text: 'This key is shown once. LifeOS does not store it, so it cannot be shown again. Write it down by hand and keep the paper offline.' }),
+        h('p', { class: 'warn small', id: 'rk-once', text: 'This key is shown once. Dashboard does not store it, so it cannot be shown again. Write it down by hand and keep the paper offline.' }),
         h('p', { class: 'recovery-key', id: 'rk-shown', text: handle.key }),
-        h('p', { class: 'mut small', text: 'It opens only the ' + (scope === 'priv' ? 'private' : 'main') + ' vault. The recovery key is not saved on this device, in Drive, in a backup or anywhere LifeOS can read it.' }),
+        h('p', { class: 'mut small', text: 'It opens only the ' + (scope === 'priv' ? 'private' : 'main') + ' vault. The recovery key is not saved on this device, in Drive, in a backup or anywhere Dashboard can read it.' }),
         c.field('Type the key again to confirm (all of it, or its last two groups)', typed),
         h('p', { class: 'mut small', text: KEEP })],
       onYes: function () {
@@ -24065,12 +24065,12 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var pbtn = c.btn('Print', function () { window.print(); }, 'pri noprint', { id: 'pv-print' });
     var anyKey = !!(sheetKeys.main || sheetKeys.priv);
     return h('div', { class: 'printview', id: 'print-recovery' }, h('div', { class: 'row noprint' }, back, pbtn),
-      h('h1', { text: 'LifeOS recovery sheet' }),
+      h('h1', { text: 'Dashboard recovery sheet' }),
       anyKey ? h('p', { class: 'warn small', id: 'rk-sheet-warn', text: 'This sheet includes a recovery key. Printers and print queues may keep a copy. Store the paper offline.' }) : h('p', { class: 'small noprint', id: 'rk-sheet-nokey', text: 'This sheet has no key on it. Write the key in the boxes by hand.' }),
       part('main', 'Main vault', L.store.hasRecovery()),
       hasPriv ? part('priv', 'Private vault', L.priv.hasRecovery(s)) : null,
       h('h2', { text: 'What each key opens' }),
-      h('p', { text: 'The main recovery key opens the main vault only. The private recovery key opens the private vault only. Neither opens the other, and neither is stored by LifeOS.' }),
+      h('p', { text: 'The main recovery key opens the main vault only. The private recovery key opens the private vault only. Neither opens the other, and neither is stored by Dashboard.' }),
       h('h2', { text: 'How to keep a key' }),
       h('p', { text: 'On paper, offline. Not as a photo, a scan or a note in the cloud.' }),
       h('h2', { text: 'If a key or the passphrase is lost' }),
@@ -24138,7 +24138,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       { id: 'backup', title: 'Turn on persistent storage and make the first backup', text: 'Persistent storage asks the browser to keep the vault. A backup is an encrypted file made from Settings, under its own passphrase.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
       { id: 'install', title: 'Install on phone and PC', text: 'Tap Install app on the lock screen or in Settings, or install from the browser menu, on each device. The installed app opens full screen, with no address bar. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
       { id: 'sync', title: 'Set up Drive sync', text: 'Drive sync stores the sealed vault file in your Google Drive. It is set up in Settings with your own Google client ID.', doc: 'docs/SYNC-SETUP.md', go: ['settings', 'Open Settings'] },
-      { id: 'alerts', title: 'Turn on alerts on your phone', text: 'LifeOS can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
+      { id: 'alerts', title: 'Turn on alerts on your phone', text: 'Dashboard can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
       { id: 'private', title: 'Set up the private vault', text: 'The private vault is a second lock with its own passphrase and its own recovery key. While it is closed, its items are missing everywhere.', doc: 'docs/RECOVERY.md', go: ['private', 'Open the private vault'] },
       { id: 'ai', title: 'Set up your own AI, or use none', text: 'AI is optional. Settings holds the provider choice. With none chosen, nothing leaves the device for AI.', doc: 'docs/AI-SETUP.md', go: ['settings', 'Open Settings'] },
       { id: 'records', title: 'Enter your first records, then do the weekly review', text: 'Enter records by hand first; where an area has a CSV import, it is on that area\'s screen. Once a week the weekly review walks through the week and saves a short note.', go: ['v:money', 'Open Money'], review: true }
@@ -24173,10 +24173,10 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // Each step: name, the view key it opens (nav.js), the CSS selectors it outlines (first match wins), title and text.
   // v2.7.1 (owner request, 10 Dec 2026): eight steps at most. The areas are covered by Getting around; each area explains itself.
   var TOUR = Object.freeze([
-    { name: 'welcome', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Welcome to LifeOS',
+    { name: 'welcome', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Welcome to Dashboard',
       text: 'The Overview is your home screen: your numbers, cards and shortcuts in one place. Skip any time; to see this again, open Settings and tap Rerun getting started guide.' },
     { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '#alerts-card', '.ov-head'], title: 'Next step and dates',
-      text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date LifeOS keeps show below it from their heads-up day.' },
+      text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date Dashboard keeps show below it from their heads-up day.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
       text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
     { name: 'choose', key: 'dashboard', at: ['#ov-pick', '.mod[data-mod="kpis"]'], title: 'Choose what shows',
@@ -24362,8 +24362,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // ---------------------------------------------------------------- when the notes on this device did not open
   function errorCard(c) {
     var h = c.h, code = L.notes.errorCode();
-    var why = code === 'NOTES_KEY' ? 'They were saved under a notes key this vault does not hold yet. If you use LifeOS on another device, sync the vault from there first (Settings, then Sync): the key comes with it and your notes open again.'
-      : code === 'NOTES_TAMPER' ? 'They failed their revision check, so they may have been changed outside LifeOS.'
+    var why = code === 'NOTES_KEY' ? 'They were saved under a notes key this vault does not hold yet. If you use Dashboard on another device, sync the vault from there first (Settings, then Sync): the key comes with it and your notes open again.'
+      : code === 'NOTES_TAMPER' ? 'They failed their revision check, so they may have been changed outside Dashboard.'
         : 'They may be damaged.';
     return h('div', { class: 'card warn', id: 'notes-error', role: 'status' },
       h('h2', { text: 'Your notes on this device could not be opened' }),
@@ -24446,7 +24446,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var h = c.h, out = h('p', { class: 'small', id: 'notes-file-out', role: 'status' });
     var inp = h('input', { type: 'file', id: 'notes-file', accept: '.json,application/json', 'aria-label': 'Notes file' });
     return h('details', { class: 'fold card', id: 'notes-file-card' }, h('summary', { text: 'Bring back notes from a file' }),
-      h('p', { class: 'small mut', text: 'Use a notes file LifeOS saved, when it replaced a notes copy or when you started over. Notes not here are added, a note here with other text comes in as a copy, and nothing here is removed.' }),
+      h('p', { class: 'small mut', text: 'Use a notes file Dashboard saved, when it replaced a notes copy or when you started over. Notes not here are added, a note here with other text comes in as a copy, and nothing here is removed.' }),
       inp,
       h('div', { class: 'row' }, c.btn('Bring back', function () {
         var f = inp.files && inp.files[0];
@@ -24567,7 +24567,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var title = h('input', { type: 'text', id: 'nedit-title', maxlength: String(L.notes.TITLE_MAX), required: true, value: d.title, oninput: function (e) { d.title = e.target.value; } });
     var body = h('textarea', { id: 'nedit-body', rows: '14', class: 'notetext', maxlength: String(L.notes.BODY_MAX), value: d.body, oninput: function (e) { d.body = e.target.value; } });
     var type = h('select', { id: 'nedit-type', onchange: function (e) { d.type = e.target.value; } }, L.notes.TYPES.map(function (t) { return h('option', { value: t, text: t === 'capture' ? 'Capture (Inbox)' : typeLabel(t), selected: d.type === t }); }));
-    var folder = h('input', { type: 'text', id: 'nedit-folder', maxlength: '200', list: 'nedit-folders', placeholder: 'For example Work/LifeOS', value: d.folder, oninput: function (e) { d.folder = e.target.value; } });
+    var folder = h('input', { type: 'text', id: 'nedit-folder', maxlength: '200', list: 'nedit-folders', placeholder: 'For example Work/Dashboard', value: d.folder, oninput: function (e) { d.folder = e.target.value; } });
     var dl = h('datalist', { id: 'nedit-folders' }, fs.map(function (x) { return h('option', { value: x.path }); }));
     var tags = h('input', { type: 'text', id: 'nedit-tags', maxlength: '400', placeholder: 'ideas, reading', value: d.tags, oninput: function (e) { d.tags = e.target.value; } });
     var pin = h('input', { type: 'checkbox', id: 'nedit-pinned', checked: d.pinned, onchange: function (e) { d.pinned = !!e.target.checked; } });
@@ -24708,7 +24708,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function copyLine(c, cand) {
     var line = N().followUpLine(cand);
     var p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(line) : Promise.reject(new Error('no clipboard'));
-    p.then(function () { c.setNotice('ok', 'Copied. Paste it into your own message. LifeOS sends nothing.'); }, function () { c.setNotice('ok', 'Copy this line: ' + line); });
+    p.then(function () { c.setNotice('ok', 'Copied. Paste it into your own message. Dashboard sends nothing.'); }, function () { c.setNotice('ok', 'Copy this line: ' + line); });
   }
 
   // ---- the buttons for one nudge ----
@@ -24978,7 +24978,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       h('h3', { text: 'On the phone' }),
       c.field('Alerts a day', per), c.field('How much the alert shows', txt, 'Levels 1 and 2 are always a general line. Level 3 shows the kind of item or its nickname. Level 4 shows the name if you allow it.'), step,
       h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn pri', id: 'nds-save', text: 'Save nudge settings' })),
-      L.pushUI ? L.pushUI.card(c) : h('p', { class: 'mut small', text: 'Phone alerts are not part of this copy of LifeOS. The calendar file can carry nudge reminders with an alarm instead.' }));
+      L.pushUI ? L.pushUI.card(c) : h('p', { class: 'mut small', text: 'Phone alerts are not part of this copy of Dashboard. The calendar file can carry nudge reminders with an alarm instead.' }));
   }
 
   // ---- the weekly review step: today's decisions and the Park list, until each is resolved ----
@@ -25028,7 +25028,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     c.act(function () {
       return c.commit(function (st) { R().ack(st, x.key, { today: c.today() }); }, 'alert dismissed')
         .then(function () { return L.pushUI ? L.pushUI.refresh(c) : null; })
-        .then(function () { c.setNotice('ok', x.name + ': no more alerts for the ' + short(x.date) + ' date. If the date changes, LifeOS alerts again.'); c.render(); });
+        .then(function () { c.setNotice('ok', x.name + ': no more alerts for the ' + short(x.date) + ' date. If the date changes, Dashboard alerts again.'); c.render(); });
     });
   }
   function row(c, x, i) {
@@ -25159,7 +25159,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   function api(method, path, body) {
     return fetch(path, { method: method, credentials: 'same-origin', redirect: 'manual', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) {
-        if (r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)) throw new Error('Your sign-in to the site has expired. Reload LifeOS, then try again.');
+        if (r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)) throw new Error('Your sign-in to the site has expired. Reload Dashboard, then try again.');
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok) { var e = new Error(j && typeof j.error === 'string' ? j.error.slice(0, 200) : 'The phone alert server did not answer. Try again later.'); e.status = r.status; throw e; }
           return j;
@@ -25198,7 +25198,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
   function turnOn(c) {
     return c.act(function () {
-      if (!supported()) throw new Error('This browser cannot show phone alerts. On Android, open LifeOS from Chrome and add it to the home screen.');
+      if (!supported()) throw new Error('This browser cannot show phone alerts. On Android, open Dashboard from Chrome and add it to the home screen.');
       return Notification.requestPermission().then(function (p) {
         perm = p;
         if (p !== 'granted') throw new Error('Alerts stay off: notifications are not allowed for this site. You can allow them in the browser settings.');
@@ -25238,7 +25238,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       if (!dev) throw new Error('Turn phone alerts on first.');
       return kvGet('outbox').then(function (box) {
         box = (Array.isArray(box) ? box : []).filter(function (e) { return !e.test; });
-        box.unshift({ id: 'test' + Date.now().toString(36).slice(-6), test: true, at: Date.now(), ref: '', level: 0, title: 'LifeOS', body: 'Phone alerts work on this device.', step: '', min: 0 });
+        box.unshift({ id: 'test' + Date.now().toString(36).slice(-6), test: true, at: Date.now(), ref: '', level: 0, title: 'Dashboard', body: 'Phone alerts work on this device.', step: '', min: 0 });
         return kvSet('outbox', box);
       }).then(function () { return api('POST', '/push/test', { id: dev.id }); }).then(function () { c.setNotice('ok', 'Test alert sent. It should show on this device in a few seconds.'); });
     });
@@ -25247,8 +25247,8 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   // The part of the nudge settings about this device.
   function card(c) {
     var h = c.h, out = [h('h3', { text: 'Phone alerts' }),
-      h('p', { class: 'mut small', text: 'An alert at your nudge windows, even while LifeOS is locked, with Start and Tomorrow on it. The server gets only the times. The lines an alert shows are kept on this device, outside the encrypted vault, so the phone can show them; choose "Never the name" above to keep them general.' })];
-    if (!supported()) out.push(h('p', { class: 'small', id: 'push-unsupported', text: 'This browser cannot show alerts here. On Android, open LifeOS in Chrome and add it to the home screen, then turn alerts on from there. The calendar file below can carry nudge reminders with an alarm instead.' }));
+      h('p', { class: 'mut small', text: 'An alert at your nudge windows, even while Dashboard is locked, with Start and Tomorrow on it. The server gets only the times. The lines an alert shows are kept on this device, outside the encrypted vault, so the phone can show them; choose "Never the name" above to keep them general.' })];
+    if (!supported()) out.push(h('p', { class: 'small', id: 'push-unsupported', text: 'This browser cannot show alerts here. On Android, open Dashboard in Chrome and add it to the home screen, then turn alerts on from there. The calendar file below can carry nudge reminders with an alarm instead.' }));
     else if (dev) out.push(h('p', { class: 'small', id: 'push-on' }, h('span', { class: 'chip ok', text: 'On for this device' }), nextAt ? ' Next alert: ' + fmt(nextAt) + '.' : ' Nothing is due in the next week.'),
       h('div', { class: 'row' }, c.btn('Send a test alert', function () { test(c); }, 'sm', { id: 'push-test' }), c.btn('Turn off on this device', function () { turnOff(c); }, 'sm', { id: 'push-off' })));
     else if (perm === 'denied') out.push(h('p', { class: 'small', id: 'push-blocked', text: 'Notifications are blocked for this site. Allow them in the browser settings for this site, then come back here.' }));
@@ -25320,7 +25320,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     }
     var s = startState, e = s.entry, body;
     if (e === undefined) body = [h('p', { class: 'mut', text: 'Opening your next step.' })];
-    else if (!e) body = [h('p', { class: 'mut', id: 'ns-gone', text: 'This alert is no longer on this device. Unlock LifeOS to see your next step.' })];
+    else if (!e) body = [h('p', { class: 'mut', id: 'ns-gone', text: 'This alert is no longer on this device. Unlock Dashboard to see your next step.' })];
     else if (s.timer) {
       var left = Math.max(0, s.timer.at + s.timer.min * 60000 - Date.now());
       body = [h('p', { class: 'nd-line', text: e.body }), e.step ? h('p', null, h('strong', { text: 'First step: ' }), e.step) : null,
@@ -25330,11 +25330,11 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     } else {
       body = [h('p', { class: 'nd-line', text: e.body }), e.step ? h('p', null, h('strong', { text: 'First step: ' }), e.step) : null,
         h('div', { class: 'row' }, c.btn('Start ' + (e.min || 10) + ' minutes', function () { begin(c); }, 'pri', { id: 'ns-start' }),
-          c.btn('Tomorrow', function () { addInbox({ type: 'snooze', ref: e.ref, at: Date.now(), level: e.level }).then(function () { c.setNotice('ok', 'Snoozed until tomorrow. LifeOS records it when you next unlock.'); done(leave); }); }, '', { id: 'ns-snooze' }))];
+          c.btn('Tomorrow', function () { addInbox({ type: 'snooze', ref: e.ref, at: Date.now(), level: e.level }).then(function () { c.setNotice('ok', 'Snoozed until tomorrow. Dashboard records it when you next unlock.'); done(leave); }); }, '', { id: 'ns-snooze' }))];
     }
-    return h('div', { class: 'lockwrap', id: 'nudge-start' }, h('h1', { text: e && e.title ? e.title : 'LifeOS' }),
-      h('p', { class: 'mut small', text: 'LifeOS is still locked. This screen shows only what the alert showed.' }), body,
-      h('div', { class: 'row' }, c.btn('Open LifeOS', function () { done(leave); }, 'ghost', { id: 'ns-open' })));
+    return h('div', { class: 'lockwrap', id: 'nudge-start' }, h('h1', { text: e && e.title ? e.title : 'Dashboard' }),
+      h('p', { class: 'mut small', text: 'Dashboard is still locked. This screen shows only what the alert showed.' }), body,
+      h('div', { class: 'row' }, c.btn('Open Dashboard', function () { done(leave); }, 'ghost', { id: 'ns-open' })));
   }
   function clock(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60); return m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function begin(c) {
@@ -25350,7 +25350,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var min = Math.max(1, Math.min(240, Math.round((Date.now() - t.at) / 60000)));
     s.timer = null;
     (log ? addInbox({ type: 'session', ref: t.ref, at: Date.now(), min: min }) : Promise.resolve()).then(function () { return kvDel('timer'); }).catch(function () {})
-      .then(function () { c.setNotice('ok', log ? min + (min === 1 ? ' minute' : ' minutes') + ' saved on this device. LifeOS adds them when you next unlock.' : 'Timer cancelled.'); c.render(); });
+      .then(function () { c.setNotice('ok', log ? min + (min === 1 ? ' minute' : ' minutes') + ' saved on this device. Dashboard adds them when you next unlock.' : 'Timer cancelled.'); c.render(); });
   }
   function done(leave) {
     stopTick(); startState = null;

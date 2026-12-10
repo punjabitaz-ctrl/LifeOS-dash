@@ -131,7 +131,7 @@ test('Settings card: says where things stand in each state; a state change redra
   ROOTEL.replaceChildren(U.installCard('settings'));
   const pass = new FakeNode('input'); ROOTEL.appendChild(pass); pass.value = 'typed so far';
   WIN.fire('appinstalled', {}); U.repaint();
-  assert.match(byId(ROOTEL, 'install-settings').textContent, /Installed\. Open LifeOS from your home screen/);
+  assert.match(byId(ROOTEL, 'install-settings').textContent, /Installed\. Open Dashboard from your home screen/);
   assert.equal(ROOTEL.children[1], pass, 'the rest of the screen is untouched'); assert.equal(pass.value, 'typed so far');
   const app = Object.assign(fakeWin({ modes: ['standalone'] }), { location: WIN.location });
   const keep = globalThis.window; globalThis.window = app;
@@ -148,7 +148,7 @@ test('wiring: boot listens before it registers; Settings and the lock screen car
   assert.equal(m.display, 'standalone'); assert.equal(m.start_url, './lifeos'); assert.equal(m.scope, './');
   for (const f of ['src/ui/pwa.js', 'src/ui/app.js', 'docs/CHANGELOG.md']) assert.ok(!/—/.test(src(f)), f);
 });
-test('installed app: no pull-down reload (it would lock LifeOS) and no tap flash; a plain shortcut also opens without the address bar', () => {
+test('installed app: no pull-down reload (it would lock Dashboard) and no tap flash; a plain shortcut also opens without the address bar', () => {
   assert.ok(all.html.includes('@media (display-mode:standalone),(display-mode:fullscreen){html,body{overscroll-behavior-y:none}body{-webkit-tap-highlight-color:transparent}}'));
   const head = all.html.slice(0, all.html.indexOf('<style>'));
   assert.ok(head.includes('<meta name="mobile-web-app-capable" content="yes">'));

@@ -9,9 +9,9 @@
   const L = (globalThis.LifeOS = globalThis.LifeOS || {});
   const DAYS = 365, FOLD = 75;
   const GENERIC = Object.freeze({
-    renewal: 'LifeOS: renewal due', maintenance: 'LifeOS: maintenance due', taxpay: 'LifeOS: tax payment due', filing: 'LifeOS: tax filing due', invoice: 'LifeOS: invoice due', goal: 'LifeOS: goal due',
-    exam: 'LifeOS: exam', followup: 'LifeOS: follow-up due', cert: 'LifeOS: certification expires', activity: 'LifeOS: planned activity', date: 'LifeOS: important date',
-    nudge: 'LifeOS: next step',
+    renewal: 'Dashboard: renewal due', maintenance: 'Dashboard: maintenance due', taxpay: 'Dashboard: tax payment due', filing: 'Dashboard: tax filing due', invoice: 'Dashboard: invoice due', goal: 'Dashboard: goal due',
+    exam: 'Dashboard: exam', followup: 'Dashboard: follow-up due', cert: 'Dashboard: certification expires', activity: 'Dashboard: planned activity', date: 'Dashboard: important date',
+    nudge: 'Dashboard: next step',
   });
   // v2.7.0: a nudge reminder is a 15 minute timed event at the first nudge window of its day, with an alarm at its start.
   const NUDGE_MIN = 15;
@@ -97,14 +97,14 @@
     // The same UID twice (two rows for one record) would make a calendar merge them: keep the first.
     const seen = new Set(), uniq = rows.filter((r) => (seen.has(r.uid) ? false : (seen.add(r.uid), true)));
     const nudges = o.nudges === true && L.nudges ? L.nudges.alarms(base, o.now || L.nudges.nowLocal()) : [];
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LifeOS//Calendar file//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:LifeOS'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dashboard//Calendar file//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Dashboard'];
     for (const r of uniq) {
-      const title = realTitles && r.real ? 'LifeOS: ' + r.real : GENERIC[r.kind];
+      const title = realTitles && r.real ? 'Dashboard: ' + r.real : GENERIC[r.kind];
       lines.push('BEGIN:VEVENT', 'UID:' + r.uid, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(r.date), 'DTEND;VALUE=DATE:' + ymd(addDays(r.endDate || r.date, 1)),
         'SUMMARY:' + escape(title), 'TRANSP:TRANSPARENT', 'END:VEVENT');
     }
     for (const a of nudges) {
-      const title = realTitles && a.name ? 'LifeOS: ' + a.name : GENERIC.nudge, t = a.time.replace(':', '') + '00';
+      const title = realTitles && a.name ? 'Dashboard: ' + a.name : GENERIC.nudge, t = a.time.replace(':', '') + '00';
       const hh = Number(a.time.slice(0, 2)), mm = Number(a.time.slice(3)) + NUDGE_MIN, end = String(hh + Math.floor(mm / 60)).padStart(2, '0') + String(mm % 60).padStart(2, '0') + '00';
       lines.push('BEGIN:VEVENT', 'UID:' + uidOf('nudge', a.ref), 'DTSTAMP:' + stamp, 'DTSTART:' + ymd(a.date) + 'T' + t, 'DTEND:' + ymd(a.date) + 'T' + (hh * 60 + mm >= 1440 ? '235900' : end),
         'SUMMARY:' + escape(title), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escape(GENERIC.nudge), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
@@ -112,7 +112,7 @@
     lines.push('END:VCALENDAR');
     return { text: lines.map(fold).join('\r\n') + '\r\n', count: uniq.length + nudges.length, nudges: nudges.length, realTitles, privateIncluded };
   }
-  const filename = (today) => 'lifeos-calendar-' + today + '.ics';
+  const filename = (today) => 'dashboard-calendar-' + today + '.ics';
 
   L.calendar = { DAYS, GENERIC, KINDS, build, filename, escape, fold, uidOf };
 })();
