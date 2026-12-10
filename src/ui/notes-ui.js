@@ -84,8 +84,8 @@
   // ---------------------------------------------------------------- when the notes on this device did not open
   function errorCard(c) {
     var h = c.h, code = L.notes.errorCode();
-    var why = code === 'NOTES_KEY' ? 'They were saved under a notes key this vault does not hold yet. If you use LifeOS on another device, sync the vault from there first (Settings, then Sync): the key comes with it and your notes open again.'
-      : code === 'NOTES_TAMPER' ? 'They failed their revision check, so they may have been changed outside LifeOS.'
+    var why = code === 'NOTES_KEY' ? 'They were saved under a notes key this vault does not hold yet. If you use Dashboard on another device, sync the vault from there first (Settings, then Sync): the key comes with it and your notes open again.'
+      : code === 'NOTES_TAMPER' ? 'They failed their revision check, so they may have been changed outside Dashboard.'
         : 'They may be damaged.';
     return h('div', { class: 'card warn', id: 'notes-error', role: 'status' },
       h('h2', { text: 'Your notes on this device could not be opened' }),
@@ -168,7 +168,7 @@
     var h = c.h, out = h('p', { class: 'small', id: 'notes-file-out', role: 'status' });
     var inp = h('input', { type: 'file', id: 'notes-file', accept: '.json,application/json', 'aria-label': 'Notes file' });
     return h('details', { class: 'fold card', id: 'notes-file-card' }, h('summary', { text: 'Bring back notes from a file' }),
-      h('p', { class: 'small mut', text: 'Use a notes file LifeOS saved, when it replaced a notes copy or when you started over. Notes not here are added, a note here with other text comes in as a copy, and nothing here is removed.' }),
+      h('p', { class: 'small mut', text: 'Use a notes file Dashboard saved, when it replaced a notes copy or when you started over. Notes not here are added, a note here with other text comes in as a copy, and nothing here is removed.' }),
       inp,
       h('div', { class: 'row' }, c.btn('Bring back', function () {
         var f = inp.files && inp.files[0];
@@ -289,7 +289,7 @@
     var title = h('input', { type: 'text', id: 'nedit-title', maxlength: String(L.notes.TITLE_MAX), required: true, value: d.title, oninput: function (e) { d.title = e.target.value; } });
     var body = h('textarea', { id: 'nedit-body', rows: '14', class: 'notetext', maxlength: String(L.notes.BODY_MAX), value: d.body, oninput: function (e) { d.body = e.target.value; } });
     var type = h('select', { id: 'nedit-type', onchange: function (e) { d.type = e.target.value; } }, L.notes.TYPES.map(function (t) { return h('option', { value: t, text: t === 'capture' ? 'Capture (Inbox)' : typeLabel(t), selected: d.type === t }); }));
-    var folder = h('input', { type: 'text', id: 'nedit-folder', maxlength: '200', list: 'nedit-folders', placeholder: 'For example Work/LifeOS', value: d.folder, oninput: function (e) { d.folder = e.target.value; } });
+    var folder = h('input', { type: 'text', id: 'nedit-folder', maxlength: '200', list: 'nedit-folders', placeholder: 'For example Work/Dashboard', value: d.folder, oninput: function (e) { d.folder = e.target.value; } });
     var dl = h('datalist', { id: 'nedit-folders' }, fs.map(function (x) { return h('option', { value: x.path }); }));
     var tags = h('input', { type: 'text', id: 'nedit-tags', maxlength: '400', placeholder: 'ideas, reading', value: d.tags, oninput: function (e) { d.tags = e.target.value; } });
     var pin = h('input', { type: 'checkbox', id: 'nedit-pinned', checked: d.pinned, onchange: function (e) { d.pinned = !!e.target.checked; } });

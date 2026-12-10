@@ -149,7 +149,7 @@ test('an older app (v1.7.0) opens a v2 file with the passphrase, finds schema 20
     // v2.0.0: this build's own SCHEMA is 20 or later (21 from v2.1.0), so the v1.7.0 refusal is emulated by that version's accepted list (1 to 19); the stub still stops every app that knows schemas only up to 19, and this build never takes the stub for a vault either.
     assert.ok(![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(raw.schema), what + ': unlock, sync and restore stop here (unsupported schema)');
     assert.throws(() => S.validateState(raw), /./, what);
-    assert.ok(raw.schema > 19, what + ': verifyBackup says "made by a newer version of LifeOS"');
+    assert.ok(raw.schema > 19, what + ': verifyBackup says "made by a newer version of Dashboard"');
     await rej(oldRead(txt, 'the wrong passphrase 1'), /./);
   }
   // this version reads its own backup and the stored vault normally
@@ -395,7 +395,7 @@ test('source rules: no innerHTML, outerHTML, insertAdjacentHTML, document.write,
   assert.ok(/passField\('rk-key-retype'\)/.test(ui) && /passField\('rk-enter-key'\)/.test(ui) && /passField\('rk-keep-key'\)/.test(ui), 'key fields are password fields (spell check off like a passphrase)');
   assert.ok(existsSync(new URL('../docs/RECOVERY.md', import.meta.url))); assert.ok(!/—/.test(src('docs/RECOVERY.md')));
   const b = src('build.mjs'); assert.ok(b.indexOf("'src/ui/recovery-ui.js'") > b.indexOf("'src/ui/archive-ui.js'") && b.indexOf("'src/ui/recovery-ui.js'") > 0);
-  assert.equal(JSON.parse(src('package.json')).version, '2.7.1');
+  assert.equal(JSON.parse(src('package.json')).version, '2.7.2');
   // the key is only shown in the key dialog and, by the owner's choice, on the sheet; nothing else renders it
   assert.ok(/sheetKeys\[scope\] = inc\.checked \? key : ''/.test(ui) && /sheetKeys = \{ main: '', priv: '' \}/.test(ui));
   const app = src('src/ui/app.js'); assert.ok(/L\.recoveryUI\.clear\(\); lockRecover = false;/.test(app), 'cleared on lock');

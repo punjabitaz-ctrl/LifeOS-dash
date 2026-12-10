@@ -73,7 +73,7 @@ test('FAILURES leave the live vault untouched: wrong passphrase, Drive failure, 
   const same = () => { assert.equal(snap(), before); assert.equal(S.getMeta().rev, rev0); assert.equal(S.getState().archives.length, 0); };
   await assert.rejects(run({ year: 2021, passphrase: 'not the passphrase!!' }), /not your main passphrase/); same();
   await assert.rejects(run({ year: 2021, drive: true, download: false, io: Object.assign(io({}), { put: async () => { throw new Error('Google Drive did not answer in time.'); } }) }), /Drive did not answer/); same();
-  await assert.rejects(run({ year: 2021, drive: true, download: false, io: io({ corrupt: true }) }), /checksum|damaged|valid LifeOS archive|passphrase did not work/); same();
+  await assert.rejects(run({ year: 2021, drive: true, download: false, io: io({ corrupt: true }) }), /checksum|damaged|valid Dashboard archive|passphrase did not work/); same();
   // the vault changes while the archive is being written: the commit step notices and removes nothing
   const mid = io({});
   await assert.rejects(run({ year: 2021, io: Object.assign(mid, { put: async () => { await S.commit((x) => { x.entries.push(L.metrics.validateEntry({ id: 'late', domain: 'money', type: 'expense', date: '2021-02-02', title: 'late', value: 1, category: 'Other' })); }); } }) }), /changed while the archive/);
@@ -190,7 +190,7 @@ test('restore refuses a file of another year, a wrong passphrase and a stranger 
   await vault(build());
   const box = {}; await run({ year: 2021, io: io(box) });
   const f = box.files['lifeos-archive-2021.json'];
-  await assert.rejects(A.restoreYear(f, PASS, 2022), /not a valid LifeOS archive file for 2022/);
+  await assert.rejects(A.restoreYear(f, PASS, 2022), /not a valid Dashboard archive file for 2022/);
   await assert.rejects(A.restoreYear(f, 'wrong passphrase here', 2021), /not your main passphrase/);
   assert.equal(S.getState().archives.length, 1);
 });
@@ -330,7 +330,7 @@ test('ENVELOPE PARSING rejects crafted archive files', async () => {
   await vault(build());
   const box = {}; await run({ year: 2021, io: io(box) });
   const f = box.files['lifeos-archive-2021.json'], env = JSON.parse(f);
-  const bad = async (txt, re) => assert.rejects(A.parse(typeof txt === 'string' ? txt : JSON.stringify(txt), PASS, 2021), re || /not a valid LifeOS archive|did not work|checksum/);
+  const bad = async (txt, re) => assert.rejects(A.parse(typeof txt === 'string' ? txt : JSON.stringify(txt), PASS, 2021), re || /not a valid Dashboard archive|did not work|checksum/);
   await A.parse(f, PASS, 2021);
   await bad(Object.assign({}, env, { kdf: Object.assign({}, env.kdf, { iter: 1000 }) }));            // wrong iterations
   await bad(Object.assign({}, env, { kdf: Object.assign({}, env.kdf, { iter: 2000000 }) }));
@@ -339,7 +339,7 @@ test('ENVELOPE PARSING rejects crafted archive files', async () => {
   const ct = Buffer.from(env.ct, 'base64'); ct[10] ^= 1;
   await bad(Object.assign({}, env, { ct: ct.toString('base64') }), /did not work|damaged/);             // tampered ciphertext
   await bad(Object.assign({}, env, { iv: Buffer.alloc(12).toString('base64') }), /did not work|damaged/);
-  await assert.rejects(A.parse(f, PASS, 2022), /not a valid LifeOS archive file for 2022/);              // wrong year asked for
+  await assert.rejects(A.parse(f, PASS, 2022), /not a valid Dashboard archive file for 2022/);              // wrong year asked for
   await bad(Object.assign({}, env, { year: 2022 }));                                                     // outer year changed (inner says 2021)
   await bad(Object.assign({}, env, { year: 1800 }));
   await bad(Object.assign({}, env, { arch: 2 }));
@@ -609,7 +609,7 @@ test('SPELL CHECK: every input and textarea (other than passphrase fields) gets 
 test('the new files are in the build after sync.js, and the version is 2.7.0', () => {
   const b = src('build.mjs');
   assert.ok(b.indexOf("'src/core/archive.js'") > b.indexOf("'src/core/sync.js'") && b.indexOf("'src/core/archive.js'") < b.indexOf("'src/ui/app.js'"));
-  assert.equal(JSON.parse(src('package.json')).version, '2.7.1');
-  assert.ok(src('src/ui/app.js').includes("text: 'LifeOS v' + L.VERSION"));
+  assert.equal(JSON.parse(src('package.json')).version, '2.7.2');
+  assert.ok(src('src/ui/app.js').includes("text: 'Dashboard v' + L.VERSION"));
   assert.ok(src('src/core/archive.js').startsWith('(function () {'));
 });

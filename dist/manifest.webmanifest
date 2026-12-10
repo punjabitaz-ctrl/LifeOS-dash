@@ -1,6 +1,6 @@
 {
-  "name": "LifeOS",
-  "short_name": "LifeOS",
+  "name": "Dashboard",
+  "short_name": "Dashboard",
   "description": "A private, encrypted life dashboard.",
   "start_url": "./lifeos",
   "scope": "./",
@@ -27,5 +27,5 @@
       "purpose": "maskable"
     }
   ],
-  "lifeos_shell": "2.7.1"
+  "lifeos_shell": "2.7.2"
 }

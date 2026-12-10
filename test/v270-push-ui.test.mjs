@@ -163,7 +163,7 @@ test('"Never the name" keeps every name off the phone, and private items never b
   await click(L.pushUI.card(c), 'push-on-btn'); await settle();
   const box = kv().get('outbox');
   assert.ok(box.length > 0);
-  for (const e of box) { assert.equal(e.title, 'LifeOS'); assert.ok(!/Channel tool|Lead tool/.test(e.body + e.step), e.body); assert.equal(e.step, '', 'and no first step, even with the step shown elsewhere'); }
+  for (const e of box) { assert.equal(e.title, 'Dashboard'); assert.ok(!/Channel tool|Lead tool/.test(e.body + e.step), e.body); assert.equal(e.step, '', 'and no first step, even with the step shown elsewhere'); }
   assert.ok(box.every((e) => e.ref === 'progress:' + w.a.id || e.ref === 'progress:' + w.b.id || (e.ref === 'due:day' && e.due === true)));
   await P.setUp(PASS + '-private');
   await P.moveIn('progress', w.a.id);
@@ -205,7 +205,7 @@ test('an expired site sign-in shows a plain message, never a broken page', async
   await L.pushUI.afterUnlock(c);
   B.answer = () => ({ ok: false, status: 0, type: 'opaqueredirect', json: async () => ({}) });
   await click(L.pushUI.card(c), 'push-on-btn'); await settle();
-  assert.deepEqual(c.seen.notices.at(-1), ['err', 'Your sign-in to the site has expired. Reload LifeOS, then try again.']);
+  assert.deepEqual(c.seen.notices.at(-1), ['err', 'Your sign-in to the site has expired. Reload Dashboard, then try again.']);
   assert.equal(kv().get('device'), undefined);
   B.answer = null; B.grant = 'denied';
   await click(L.pushUI.card(c), 'push-on-btn'); await settle();
@@ -225,7 +225,7 @@ test('taps from a locked phone are applied at the next unlock: shown, Tomorrow, 
   const ns = N.stateOf(c.mainState());
   assert.equal(kv().get('inbox'), undefined); assert.equal(kv().get('timer'), undefined);
   const t = N.timerOf(c.mainState());
-  assert.ok(t && t.ref === ra && t.at === t0 && t.min === 10, 'the lock-free timer goes on in LifeOS');
+  assert.ok(t && t.ref === ra && t.at === t0 && t.min === 10, 'the lock-free timer goes on in Dashboard');
   assert.ok(ns.sessions.some((x) => x.ref === rb && x.min === 12));
   assert.ok(ns.items[rb].snooze > TODAY, 'Tomorrow on the alert snoozes it');
   assert.ok(ns.log.some((x) => x.ref === rb && x.out === 'sent' && x.ch === 'phone'));
@@ -240,14 +240,14 @@ test('the lock-free Start screen: shows only what the alert showed, runs a timer
   assert.deepEqual(L.pushUI.fromHash('#nudge=abcd1&go=1'), { id: 'abcd1', go: true });
   assert.deepEqual(L.pushUI.fromHash('#nudge=abcd1'), { id: 'abcd1', go: false });
   for (const bad of ['#nudge=AB', '#nudge=<x>', '#nudge=abcd1&go=2', '#other', '', null]) assert.equal(L.pushUI.fromHash(bad), null, String(bad));
-  kv().set('outbox', [{ id: 'abcd1', at: Date.now() - 60e3, ref: ra, level: 3, title: 'LifeOS', body: 'Your app has waited 20 days.', step: 'Open the repo', min: 15 }]);
+  kv().set('outbox', [{ id: 'abcd1', at: Date.now() - 60e3, ref: ra, level: 3, title: 'Dashboard', body: 'Your app has waited 20 days.', step: 'Open the repo', min: 15 }]);
   let left = 0;
   const leave = () => { left++; };
   let scr = L.pushUI.startScreen(c, { id: 'abcd1', go: false }, leave);
   assert.match(text(scr), /Opening your next step/);
   await settle();
   scr = L.pushUI.startScreen(c, { id: 'abcd1', go: false }, leave);
-  assert.match(text(scr), /LifeOS is still locked\. This screen shows only what the alert showed\./);
+  assert.match(text(scr), /Dashboard is still locked\. This screen shows only what the alert showed\./);
   assert.match(text(scr), /Your app has waited 20 days\.First step: Open the repo/);
   assert.ok(!/Channel tool/.test(text(scr)));
   await click(scr, 'ns-start'); await settle();
@@ -259,7 +259,7 @@ test('the lock-free Start screen: shows only what the alert showed, runs a timer
   scr = L.pushUI.startScreen(c, { id: 'abcd1', go: false }, leave); await settle();
   scr = L.pushUI.startScreen(c, { id: 'abcd1', go: false }, leave);
   await click(scr, 'ns-done'); await settle();
-  assert.match(c.seen.notices.at(-1)[1], /^7 minutes saved on this device\. LifeOS adds them when you next unlock\.$/);
+  assert.match(c.seen.notices.at(-1)[1], /^7 minutes saved on this device\. Dashboard adds them when you next unlock\.$/);
   const inbox = kv().get('inbox');
   assert.deepEqual(inbox.map((e) => e.type), ['start', 'session']); assert.equal(inbox[1].min, 7);
   assert.equal(kv().get('timer'), undefined);
@@ -276,7 +276,7 @@ test('Start on the alert starts the timer by itself; the test alert opens nothin
   await vault(w.s);
   const c = ctx(), ra = 'progress:' + w.a.id;
   S.lock();
-  kv().set('outbox', [{ id: 'abcd2', at: Date.now(), ref: ra, level: 2, title: 'LifeOS', body: 'A small next step.', step: '', min: 10 }, { id: 'test01', test: true, at: Date.now(), ref: '', level: 0, title: 'LifeOS', body: 'Phone alerts work on this device.', step: '', min: 0 }]);
+  kv().set('outbox', [{ id: 'abcd2', at: Date.now(), ref: ra, level: 2, title: 'Dashboard', body: 'A small next step.', step: '', min: 10 }, { id: 'test01', test: true, at: Date.now(), ref: '', level: 0, title: 'Dashboard', body: 'Phone alerts work on this device.', step: '', min: 0 }]);
   L.pushUI.startScreen(c, { id: 'abcd2', go: true }, () => {}); await settle();
   assert.equal(kv().get('timer').ref, ra);
   assert.deepEqual(kv().get('inbox').map((e) => e.type), ['start']);
@@ -312,7 +312,7 @@ test('Start over on the lock screen, where alerts were never loaded, still has t
   assert.equal(B.unsubscribed, true); assert.equal(B.idb.dbs.has('lifeos-nudge'), false);
 });
 
-test('an alert tapped while LifeOS is open reaches the page only with a well-formed id', async () => {
+test('an alert tapped while Dashboard is open reaches the page only with a well-formed id', async () => {
   const got = [];
   L.pushUI.listen((o) => got.push(o));
   const m = B.swListeners.message;

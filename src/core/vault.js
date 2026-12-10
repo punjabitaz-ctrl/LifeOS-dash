@@ -284,9 +284,9 @@
   }
   // Decrypts a backup file and returns the raw plaintext object, unvalidated (importBackup validates it; verifying a file reads it only).
   async function readBackupRaw(secret, text) {
-    if (typeof text !== 'string' || text.length > MAX_BACKUP) throw new Error('Not a LifeOS backup');
+    if (typeof text !== 'string' || text.length > MAX_BACKUP) throw new Error('Not a Dashboard backup');
     let env;
-    try { env = JSON.parse(text); } catch (e) { throw new Error('Not a LifeOS backup'); }
+    try { env = JSON.parse(text); } catch (e) { throw new Error('Not a Dashboard backup'); }
     return (await openEnvelope(env, secret, true)).raw;
   }
   async function importBackup(secret, text) {

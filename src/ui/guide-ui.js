@@ -11,7 +11,7 @@
       { id: 'backup', title: 'Turn on persistent storage and make the first backup', text: 'Persistent storage asks the browser to keep the vault. A backup is an encrypted file made from Settings, under its own passphrase.', doc: 'docs/FIRST-RUN.md', go: ['settings', 'Open Settings'] },
       { id: 'install', title: 'Install on phone and PC', text: 'Tap Install app on the lock screen or in Settings, or install from the browser menu, on each device. The installed app opens full screen, with no address bar. Each device keeps its own vault until Drive sync joins them.', doc: 'docs/FIRST-RUN.md' },
       { id: 'sync', title: 'Set up Drive sync', text: 'Drive sync stores the sealed vault file in your Google Drive. It is set up in Settings with your own Google client ID.', doc: 'docs/SYNC-SETUP.md', go: ['settings', 'Open Settings'] },
-      { id: 'alerts', title: 'Turn on alerts on your phone', text: 'LifeOS can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
+      { id: 'alerts', title: 'Turn on alerts on your phone', text: 'Dashboard can alert you on the phone, even while it is closed: nudges, and one line a day for bills, renewals, tax dates, invoices and the other dates it keeps. It needs the small alert server set up once (the setup page lists the steps). Then, on the phone, open Settings, Nudges, Phone alerts and turn them on. Settings, Due-date alerts picks which dates alert and how many days ahead.', doc: 'deploy/push/README.md', go: ['settings', 'Open Settings'] },
       { id: 'private', title: 'Set up the private vault', text: 'The private vault is a second lock with its own passphrase and its own recovery key. While it is closed, its items are missing everywhere.', doc: 'docs/RECOVERY.md', go: ['private', 'Open the private vault'] },
       { id: 'ai', title: 'Set up your own AI, or use none', text: 'AI is optional. Settings holds the provider choice. With none chosen, nothing leaves the device for AI.', doc: 'docs/AI-SETUP.md', go: ['settings', 'Open Settings'] },
       { id: 'records', title: 'Enter your first records, then do the weekly review', text: 'Enter records by hand first; where an area has a CSV import, it is on that area\'s screen. Once a week the weekly review walks through the week and saves a short note.', go: ['v:money', 'Open Money'], review: true }
@@ -46,10 +46,10 @@
   // Each step: name, the view key it opens (nav.js), the CSS selectors it outlines (first match wins), title and text.
   // v2.7.1 (owner request, 10 Dec 2026): eight steps at most. The areas are covered by Getting around; each area explains itself.
   var TOUR = Object.freeze([
-    { name: 'welcome', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Welcome to LifeOS',
+    { name: 'welcome', key: 'dashboard', at: ['.ov-head', 'main h1'], title: 'Welcome to Dashboard',
       text: 'The Overview is your home screen: your numbers, cards and shortcuts in one place. Skip any time; to see this again, open Settings and tap Rerun getting started guide.' },
     { name: 'nudges', key: 'dashboard', at: ['#nudge-card', '#alerts-card', '.ov-head'], title: 'Next step and dates',
-      text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date LifeOS keeps show below it from their heads-up day.' },
+      text: 'One small next step sits at the top: start a short timer, make it smaller, pick a date or park it. Bills, renewals, tax dates and every other date Dashboard keeps show below it from their heads-up day.' },
     { name: 'capture', key: 'dashboard', at: ['#capture-card', '.mod[data-mod="capture"]', '#ov-pick'], title: 'Quick capture',
       text: 'Type a thought, a task or a link and tap Add to inbox. The first line becomes the title. It waits in the Notes inbox until you file it.' },
     { name: 'choose', key: 'dashboard', at: ['#ov-pick', '.mod[data-mod="kpis"]'], title: 'Choose what shows',

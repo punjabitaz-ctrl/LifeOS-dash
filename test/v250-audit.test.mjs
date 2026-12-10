@@ -425,7 +425,7 @@ test('SEC-154: a notes copy there that is damaged or altered can be replaced, af
   // the Sync line offers the button for these codes, and the dialog says what kind of copy it is
   const ui = src('src/ui/sync-ui.js');
   assert.match(ui, /\['NOTES_ROLLBACK', 'NOTES_KEY', 'NOTES_TAMPER', 'NOTES_INVALID'\]\.indexOf\(e\.code\) >= 0/);
-  assert.match(ui, /It could not be opened: it may be damaged or altered, or written by a newer LifeOS/);
+  assert.match(ui, /It could not be opened: it may be damaged or altered, or written by a newer Dashboard/);
   assert.match(ui, /The copy there is saved to a file first\./);
 });
 

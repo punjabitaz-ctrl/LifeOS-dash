@@ -11,7 +11,7 @@
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const yr = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? +d.slice(0, 4) : null);
   const bad = (m) => { const e = new Error(m); e.code = 'ARCHIVE'; return e; };
-  const NOT_FILE = (y) => bad('That is not a valid LifeOS archive file' + (y ? ' for ' + y : '') + '.');
+  const NOT_FILE = (y) => bad('That is not a valid Dashboard archive file' + (y ? ' for ' + y : '') + '.');
   const fileName = (y) => 'lifeos-archive-' + y + '.json';
   const M = () => L.metrics;
 

@@ -284,7 +284,7 @@ test('wiring: the By country screen, nav, build order, search area; nothing is f
   for (const id of ['cn-chips', 'cn-year', 'cn-assets', 'cn-taxes', 'cn-accounts', 'cn-profile', 'cn-records', 'cn-r-form', 'cn-settings', 'cn-c-form', 'aw-by-country', 'aw-unconverted', 'ac-country', 'ac-currency', 'ac-edit-country', 'tx-country']) assert.ok(ui.includes("'" + id + "'"), id);
   assert.ok(/\['v:money','Money'\],\['v:assets','Assets'\],\['countries','By country'\]/.test(src('src/core/nav.js').replace(/,\s+/g, ',')), 'By country sits after Assets in Live (v2.6.0)');
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|import\(/.test(core), 'countries.js makes no request');
-  assert.ok(/LifeOS never looks rates up/.test(ui));
+  assert.ok(/Dashboard never looks rates up/.test(ui));
   const block = ui.slice(ui.indexOf('// ---------- v2.4.0 taxes and assets by country'), ui.indexOf('// ---------- insights and AI'));
   assert.ok(block.length > 5000);
   assert.ok(!block.includes('—') && !core.includes('—'), 'no em dashes');
@@ -292,7 +292,7 @@ test('wiring: the By country screen, nav, build order, search area; nothing is f
   assert.ok(/Not tax advice/.test(block));
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/.test(block + core));
   assert.ok(/lockMark\(\['accounts', 'entries', 'countryTax', 'countryTaxYears'/.test(block), 'the screen marks hidden private items');
-  assert.deepEqual(JSON.parse(src('package.json')).version, '2.7.1');
+  assert.deepEqual(JSON.parse(src('package.json')).version, '2.7.2');
   assert.ok(/SEC-144[^\n]*\n[^\n]*!L\.priv\.isOpen\(\) && lockMark\(\['accounts', 'countryTax', 'countryTaxYears', 'taxItems'\]\)\) throw new Error\('Open the private vault first/.test(ui), 'a country is not removed while a private item may use it');
   // the private vault screens name and key the new collections; diagnostics count them by number only
   assert.ok(/c === 'countryTaxYears' \? r\.country \+ '\|' \+ r\.year/.test(ui), 'the UI keys a profile by country and year, as priv.js does');

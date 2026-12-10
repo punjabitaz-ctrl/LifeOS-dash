@@ -321,13 +321,13 @@
 
   async function inspect(text, passphrase) {
     let envObj;
-    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.'); }
+    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.'); }
     try { return await L.store.inspectEnvelope(envObj, passphrase); }
     catch (e) {
       if (e && (e.code === 'NEED_PASSPHRASE' || e.code === 'WRONG_PASSPHRASE')) throw e;
       const m = String((e && e.message) || '');
       if (m.indexOf('Vault revision check') === 0) throw err('TAMPER', 'The Drive copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
-      throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+      throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.');
     }
   }
 
@@ -487,12 +487,12 @@
     if (file.size > MAX_REMOTE) throw err('TOO_LARGE', 'The Drive copy is larger than 64 MB, so it was rejected.');
     const dl = await download(file);
     let env;
-    try { env = JSON.parse(dl.text); L.vault.parseEnvelope(env); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.'); }
+    try { env = JSON.parse(dl.text); L.vault.parseEnvelope(env); } catch (e) { throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.'); }
     return env;
   }
   async function fetchCopy() {
     const list = await listCopies();
-    if (!list.length) throw err('NOT_FOUND', 'No LifeOS copy was found in this Google Drive.');
+    if (!list.length) throw err('NOT_FOUND', 'No Dashboard copy was found in this Google Drive.');
     const files = list.slice(0, MAX_TRY);
     const env = await readCopy(files[0]);
     return hide({ copies: list.length }, { files, first: env });
@@ -512,11 +512,11 @@
         if (e && e.code === 'NEED_PASSPHRASE') throw e;
         if (e && e.message === 'VAULT_EXISTS') throw err('VAULT_EXISTS', 'This device already has a vault. Nothing was replaced.');
         if (String((e && e.message) || '').indexOf('Vault revision check') === 0) throw err('TAMPER', 'The Drive copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
-        throw err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+        throw err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.');
       }
     }
-    if (!info && wrong && ctx.files.length > 1) { const e = new Error('None of the newest ' + ctx.files.length + ' LifeOS copies on Drive opens with that passphrase.'); e.code = 'WRONG_PASSPHRASE'; throw e; }
-    if (!info) throw wrong || err('REMOTE_INVALID', 'The Drive file is not a valid LifeOS vault.');
+    if (!info && wrong && ctx.files.length > 1) { const e = new Error('None of the newest ' + ctx.files.length + ' Dashboard copies on Drive opens with that passphrase.'); e.code = 'WRONG_PASSPHRASE'; throw e; }
+    if (!info) throw wrong || err('REMOTE_INVALID', 'The Drive file is not a valid Dashboard vault.');
     const id = typeof clientId === 'string' && clientId ? validateClientId(clientId) : '';
     if (id) { await bookkeeping(id, info.meta.rev, file.id, 'sync: downloaded from Drive', await fingerprint(info.state), L.store.saltId()); await L.store.saveSyncBase('drive', info.meta.rev, info.state); }
     return { kind: 'downloaded', rev: info.meta.rev };

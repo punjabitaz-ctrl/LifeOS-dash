@@ -1043,7 +1043,7 @@
   }
   function lossWhy(list, older, what) {
     const l = list || [], arch = l.some((n) => /^archived years /.test(n)), pv = l.includes('private vault');
-    return (older ? what + ' is from an older version of LifeOS. ' : '') + (pv ? what + ' has no private vault. ' : '') + (arch ? what + ' still holds years archived here (they would come back into the live vault). ' : '');
+    return (older ? what + ' is from an older version of Dashboard. ' : '') + (pv ? what + ' has no private vault. ' : '') + (arch ? what + ' still holds years archived here (they would come back into the live vault). ' : '');
   }
   const nameList = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1] : l.join(''));
 

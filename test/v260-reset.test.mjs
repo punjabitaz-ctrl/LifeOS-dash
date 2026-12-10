@@ -30,7 +30,7 @@ test('eraseAll: with no passphrase, removes the vault, the private vault and the
   S.lock(); // the owner is locked out: no passphrase is given to the erase
   const r = await S.eraseAll();
   assert.deepEqual(r, { dropped: false }, 'a store with no drop() reports the database as not dropped');
-  assert.equal(ad._m.size, 0, 'no LifeOS record is left');
+  assert.equal(ad._m.size, 0, 'no Dashboard record is left');
   assert.equal(await S.exists(), false, 'the lock screen now shows the first run');
   assert.equal(S.isUnlocked(), false);
   await assert.rejects(S.unlock(PASS), 'the old passphrase opens nothing');
@@ -125,7 +125,7 @@ test('lock screen: with a vault on this device it offers Start over below the un
   assert.equal(byId(U.lockScreen(), 'lock-reset'), null, 'the first-run screen has nothing to erase');
 });
 
-test('Start over: the wrong word erases nothing; RESET erases every record and LifeOS browser setting, keeps other sites\' settings, and shows the first run', async () => {
+test('Start over: the wrong word erases nothing; RESET erases every record and Dashboard browser setting, keeps other sites\' settings, and shows the first run', async () => {
   const U = loadUI();
   const ad = await fullVault();
   S.lock();

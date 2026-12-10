@@ -25,7 +25,7 @@
     c.act(function () {
       return c.commit(function (st) { R().ack(st, x.key, { today: c.today() }); }, 'alert dismissed')
         .then(function () { return L.pushUI ? L.pushUI.refresh(c) : null; })
-        .then(function () { c.setNotice('ok', x.name + ': no more alerts for the ' + short(x.date) + ' date. If the date changes, LifeOS alerts again.'); c.render(); });
+        .then(function () { c.setNotice('ok', x.name + ': no more alerts for the ' + short(x.date) + ' date. If the date changes, Dashboard alerts again.'); c.render(); });
     });
   }
   function row(c, x, i) {

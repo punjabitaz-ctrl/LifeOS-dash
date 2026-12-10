@@ -320,7 +320,7 @@ test('wiring: the build, the private vault list, the tour step and plain words w
   assert.ok(/Apply selected/.test(block) && /pg-plan/.test(block));
 });
 
-test('scripts/progress-code.mjs prints a code LifeOS reads, and refuses an invalid update with the reason', async () => {
+test('scripts/progress-code.mjs prints a code Dashboard reads, and refuses an invalid update with the reason', async () => {
   const { spawnSync } = await import('node:child_process');
   const script = new URL('../scripts/progress-code.mjs', import.meta.url).pathname;
   const u = upd([{ key: 'channel-tool', name: 'Channel tool', kind: 'app', stage: 'test', waitingOn: 'you', next: 'Run it on the PC' }]);
@@ -375,7 +375,7 @@ test('audit fixes: codes with padding, a prefix in words before the code, the si
   const u = upd([{ key: 'a', name: 'A', kind: 'app', stage: 'idea' }]), code = await G.encode(u), back = await G.decode(code);
   const body = code.slice(G.PREFIX.length), padded = G.PREFIX + body + '==='.slice(0, (4 - body.length % 4) % 4);
   assert.deepEqual(await G.decode(padded), back);
-  assert.deepEqual(await G.decode('Paste the line that starts with ' + G.PREFIX + ' into LifeOS:\n' + code), back);
+  assert.deepEqual(await G.decode('Paste the line that starts with ' + G.PREFIX + ' into Dashboard:\n' + code), back);
   assert.deepEqual(await G.decode('Paste the line that starts with ' + G.PREFIX + ', then press Read.\n\n' + code + '\n'), back);
   await assert.rejects(G.decode('the line ' + G.PREFIX + ' was cut'), /damaged|not complete/);
   // what encode prints is never longer than decode reads
@@ -431,5 +431,5 @@ test('with v2.5.0 notes: a note and a project live side by side in search, the p
   assert.equal(Y.MODULES[0].id, 'capture'); assert.equal(Y.MODULES[Y.MODULES.length - 1].id, 'progress');
   const g = src('src/ui/guide-ui.js');
   assert.ok(g.indexOf("name: 'notes'") >= 0 && g.indexOf("name: 'capture'") >= 0);
-  assert.equal(S.SCHEMA, 27); assert.equal(JSON.parse(src('package.json')).version, '2.7.1');
+  assert.equal(S.SCHEMA, 27); assert.equal(JSON.parse(src('package.json')).version, '2.7.2');
 });

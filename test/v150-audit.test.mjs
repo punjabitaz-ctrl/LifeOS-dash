@@ -257,7 +257,7 @@ test('SEC-103 docs/AI-SETUP.md matches the code: no lessons sent, codes, timeout
   assert.match(doc, /claude-haiku-4-5/); assert.match(ai, /DEFAULT_MODEL = 'claude-haiku-4-5'/);
   assert.ok(AI.isLocalUrl('http://localhost:11434/v1') && AI.isLocalUrl('http://127.0.0.1:11434/v1') && !AI.isLocalUrl('http://192.168.1.5:11434/v1'));
   assert.match(doc, /Reply with OK\./); assert.equal(AI.TEST_PROMPT.user, 'Reply with OK.');
-  assert.ok(!/open the local file copy of LifeOS \(file:\/\/\) instead/.test(doc), 'no untested workaround stated as working');
+  assert.ok(!/open the local file copy of Dashboard \(file:\/\/\) instead/.test(doc), 'no untested workaround stated as working');
   assert.ok(!/\u2014/.test(doc));
   // the in-app prompt notes name the targets that are now sent
   assert.match(src('src/ui/app.js'), /The prompt holds the numeric digest, your current targets,/);
@@ -289,7 +289,7 @@ test('calendar: 300 fuzzed titles in real-title mode never change the structure,
     let t = ''; const n = 1 + Math.floor(r() * 40); for (let j = 0; j < n; j++) t += ALPHA[Math.floor(r() * ALPHA.length)];
     t = t.slice(0, 200);
     st.renewals.push(renew({ id: 'f' + k, title: t, dueDate: M.addDays('2026-11-15', k % 300) }));
-    want.set(L.calendar.uidOf('renewal', 'f' + k), 'LifeOS: ' + t);
+    want.set(L.calendar.uidOf('renewal', 'f' + k), 'Dashboard: ' + t);
   }
   let v; try { v = S.validateState(clone(st)); } catch (e) { v = null; }
   const use = v || st; // titles the store would refuse are still fed straight to the builder
@@ -300,7 +300,7 @@ test('calendar: 300 fuzzed titles in real-title mode never change the structure,
   for (const e of ev) {
     assert.match(e.UID, /^lifeos-[0-9a-f]{28}@lifeos\.local$/);
     const src0 = use.renewals.find((x) => L.calendar.uidOf('renewal', x.id) === e.UID);
-    assert.equal(unesc(e.SUMMARY), norm('LifeOS: ' + src0.title));
+    assert.equal(unesc(e.SUMMARY), norm('Dashboard: ' + src0.title));
   }
 });
 test('calendar: UIDs carry no id or name; generic mode over the adversarial vault holds only fixed titles and dates', () => {

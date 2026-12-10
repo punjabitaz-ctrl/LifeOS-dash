@@ -23,10 +23,10 @@ const fresh = () => S.validateState(S.defaultState());
 // ---------- B6: one version source ----------
 test('B6 version: package.json is the only source; the app, README, HANDOFF and the built file all agree, and a mismatch is caught', () => {
   const v = JSON.parse(src('package.json')).version;
-  assert.equal(v, '2.7.1'); assert.equal(versionOf(ROOT), v);
+  assert.equal(v, '2.7.2'); assert.equal(versionOf(ROOT), v);
   const app = src('src/ui/app.js');
-  assert.ok(!/LifeOS v\d/.test(app), 'no literal version in app.js');
-  assert.ok(app.includes("text: 'LifeOS v' + L.VERSION"));
+  assert.ok(!/Dashboard v\d/.test(app), 'no literal version in app.js');
+  assert.ok(app.includes("text: 'Dashboard v' + L.VERSION"));
   const marks = (f) => [...src(f).matchAll(/<!--version-->([^<]*)<!--\/version-->/g)].map((m) => m[1]);
   assert.deepEqual(marks('README.md'), [v]); assert.deepEqual(marks('docs/HANDOFF.md'), [v]);
   assert.ok(build().includes('globalThis.LifeOS.VERSION = "' + v + '"'));
@@ -34,7 +34,7 @@ test('B6 version: package.json is the only source; the app, README, HANDOFF and 
   // any version-looking declaration in the shipped sources, scripts, workflows, README or the HANDOFF header must equal it
   const files = ['build.mjs', 'README.md', 'package.json', 'scripts/check-live.mjs', '.github/workflows/tag-release.yml'];
   for (const d of ['src/core', 'src/ui']) for (const f of readdirSync(join(ROOT, d))) files.push(d + '/' + f);
-  for (const f of files) for (const m of src(f).matchAll(/LifeOS v(\d+\.\d+\.\d+)|"version"\s*:\s*"([^"]+)"|<!--version-->([^<]*)<!--\/version-->/g)) assert.equal(m[1] || m[2] || m[3], v, f + ' disagrees');
+  for (const f of files) for (const m of src(f).matchAll(/Dashboard v(\d+\.\d+\.\d+)|"version"\s*:\s*"([^"]+)"|<!--version-->([^<]*)<!--\/version-->/g)) assert.equal(m[1] || m[2] || m[3], v, f + ' disagrees');
   assert.equal([...src('docs/HANDOFF.md').split('\n').slice(0, 3).join('\n').matchAll(/<!--version-->([^<]*)</g)][0][1], v);
   // build.mjs and the workflow read package.json instead of carrying a number
   assert.ok(/versionOf/.test(src('build.mjs')) && /package\.json/.test(src('.github/workflows/tag-release.yml')));
@@ -78,7 +78,7 @@ test('B6 runbook: the backfill runs name the real commits of v1.0.0, v1.1.0 and 
 test('B6 docs: CHANGELOG runs newest first from 1.3.0 to 0.1.0; no em dashes and no advice wording in the new docs and the UI copy', () => {
   const c = src('docs/CHANGELOG.md');
   const heads = [...c.matchAll(/^## (\d+\.\d+\.\d+)/gm)].map((m) => m[1]);
-  assert.equal(heads[0], '2.7.1'); assert.equal(heads[heads.length - 1], '0.1.0'); assert.equal(heads.length, 32);
+  assert.equal(heads[0], '2.7.2'); assert.equal(heads[heads.length - 1], '0.1.0'); assert.equal(heads.length, 33);
   const num = (v) => v.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0);
   assert.deepEqual(heads.slice().sort((a, b) => num(b) - num(a)), heads);
   for (const f of ['docs/CHANGELOG.md', 'docs/RUNBOOK.md', 'docs/FIRST-RUN.md', 'docs/SYNC-SETUP.md', 'src/core/ops.js', 'src/ui/app.js', 'scripts/check-live.mjs']) assert.ok(!src(f).includes('—'), f + ' has an em dash');
@@ -290,7 +290,7 @@ test('B2 verify: a wrong passphrase, a tampered file, a truncated file, a non-ba
   // a newer schema: the contents are not read further, the schema number is reported
   const salt = V.newSalt(), key = await V.deriveKey('backup passphrase 1', salt);
   const newer = await O.verifyBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, Object.assign(clone(live), { schema: 28, futureField: MARK }))), live);
-  assert.deepEqual([newer.ok, newer.reason, newer.schema], [false, 'NEWER_SCHEMA', 28]); assert.match(newer.message, /newer version of LifeOS \(schema 28\)/); assert.ok(!JSON.stringify(newer).includes(MARK));
+  assert.deepEqual([newer.ok, newer.reason, newer.schema], [false, 'NEWER_SCHEMA', 28]); assert.match(newer.message, /newer version of Dashboard \(schema 28\)/); assert.ok(!JSON.stringify(newer).includes(MARK));
   // decrypts but is not a vault
   const junk = await O.verifyBackup('backup passphrase 1', JSON.stringify(await V.makeEnvelope(key, salt, { schema: 15, entries: 'x' })), live);
   assert.deepEqual([junk.ok, junk.reason], [false, 'INVALID']);
@@ -368,7 +368,7 @@ test('B7: Copy diagnostics text holds codes, version, schema and browser family 
   const ua = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 ' + MARK;
   const text = O.format(S.getState(), { version: '1.3.0', userAgent: ua });
   const lines = text.split('\n');
-  assert.deepEqual(lines.slice(0, 5), ['LifeOS diagnostics', 'Version: 1.3.0', 'Schema: ' + S.SCHEMA, 'Browser: Chrome', 'Codes: 2']);
+  assert.deepEqual(lines.slice(0, 5), ['Dashboard diagnostics', 'Version: 1.3.0', 'Schema: ' + S.SCHEMA, 'Browser: Chrome', 'Codes: 2']);
   assert.ok(/^\d{4}-\d{2}-\d{2} SYNC_409 sync$/.test(lines[5]) && /^\d{4}-\d{2}-\d{2} DECRYPT_FAIL lock$/.test(lines[6])); assert.equal(lines.length, 7);
   assert.ok(!text.includes(MARK) && !/Mozilla|Linux|537|130\.0/.test(text));
   assert.deepEqual(['Mozilla/5.0 Edg/120.0', 'Mozilla/5.0 Firefox/120.0', 'Mozilla/5.0 (iPhone) AppleWebKit Version/17 Safari/605.1', 'Mozilla/5.0 CriOS/120 Safari/604', 'curl/8', undefined, 'Mozilla/5.0 HeadlessChrome/130.0 Safari/537'].map(O.browserFamily), ['Edge', 'Firefox', 'Safari', 'Chrome', 'Other', 'Other', 'Chrome']);

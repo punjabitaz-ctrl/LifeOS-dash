@@ -79,7 +79,7 @@ test('By country, all countries: each country in its own currency, and no combin
   assert.match(t, /United States/); assert.match(t, /Spain/);
   assert.ok(t.includes('$10,000.00'), t.slice(0, 400)); assert.ok(t.includes('€5,000.00'));
   assert.match(t, /No combined total in USD yet: enter an exchange rate for EUR below\./);
-  assert.match(t, /LifeOS never looks rates up/); assert.match(t, /Not tax advice/);
+  assert.match(t, /Dashboard never looks rates up/); assert.match(t, /Not tax advice/);
   assert.equal(out.getAttribute('data-view'), 'all');
   await S.commit((x) => { C.setRate(x, 'EUR', '1.08', '2026-11-20'); }, 'exchange rate');
   out = ui.countriesScreen(S.getState());

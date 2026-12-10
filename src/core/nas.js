@@ -61,7 +61,7 @@
   // A token made by the service's own `token add` can be pasted once; it goes straight into the encrypted vault.
   async function setToken(text) {
     const t = typeof text === 'string' ? text.trim() : '';
-    if (!TOKEN_RE.test(t)) throw err('BAD_TOKEN', 'That is not a LifeOS device token (it starts with lfs_).');
+    if (!TOKEN_RE.test(t)) throw err('BAD_TOKEN', 'That is not a Dashboard device token (it starts with lfs_).');
     await L.store.commit((x) => {
       x.settings.nas = Object.assign({}, x.settings.nas, { token: t, tokenAt: L.metrics.todayISO() });
       if (!Array.isArray(x.audit)) x.audit = [];
@@ -220,13 +220,13 @@
   // ---- sync: the same comparison as Drive ----
   async function inspect(text, passphrase) {
     let envObj;
-    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The NAS file is not a valid LifeOS vault.'); }
+    try { envObj = JSON.parse(text); } catch (e) { throw err('REMOTE_INVALID', 'The NAS file is not a valid Dashboard vault.'); }
     try { return await L.store.inspectEnvelope(envObj, passphrase); }
     catch (e) {
       if (e && e.code === 'NEED_PASSPHRASE') throw err2('NEED_PASSPHRASE', 'Enter the passphrase of the NAS copy.');
       if (e && e.code === 'WRONG_PASSPHRASE') throw err2('WRONG_PASSPHRASE', 'The NAS copy uses a different passphrase.');
       if (String((e && e.message) || '').indexOf('Vault revision check') === 0) throw err('TAMPER', 'The NAS copy failed its revision check (the outer and inner revision numbers disagree). It was rejected.');
-      throw err('REMOTE_INVALID', 'The NAS file is not a valid LifeOS vault.');
+      throw err('REMOTE_INVALID', 'The NAS file is not a valid Dashboard vault.');
     }
   }
   const err2 = (code, message) => { const e = new Error(message); e.code = code; return e; };
