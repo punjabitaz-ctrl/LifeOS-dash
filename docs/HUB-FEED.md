@@ -1,7 +1,8 @@
 # Hub feed: how the apps feed Dashboard
 
 Dashboard (dashboard.tazabbas.com) is the central view. Live, Work and Ppl each
-send it a summary of their data. Lead Engine and ChannelVu come later.
+send it a summary of their data, and so do the Pardesi Connections and Thinkers
+Dilemma command centers (2.11.0). Lead Engine and ChannelVu come later.
 
 ## How it works
 
@@ -9,7 +10,7 @@ send it a summary of their data. Lead Engine and ChannelVu come later.
   Drive, signed in with the same Google OAuth client. Files in that folder are
   shared by all apps on that client and invisible to everything else.
 - Each app writes one more file there: `hub-feed-<source>.json`, where source
-  is `live`, `work` or `ppl` (later `leads`, `channelvu`).
+  is `live`, `work`, `ppl`, `pardesi` or `thinkers` (later `leads`, `channelvu`).
 - Dashboard reads those files and never writes them. Each app writes only its
   own. No server, no cost.
 - The file is locked with the **hub code**, which Dashboard makes (Settings,
@@ -75,6 +76,22 @@ decisions: [ { id, d, person, principle, outcome, followUp, followUpDone, summar
 Last 365 days, newest 500, demo records left out. Written only while Ppl's
 history is unlocked. `summary` is at most 140 characters. `outcome` is the
 logged result or "Not logged". `followUp` is a date or null.
+
+### pardesi and thinkers
+
+Written by the command centers (github.com/punjabitaz-ctrl/command-centers), one file per board.
+
+```
+board: "Pardesi Connections" | "Thinkers Dilemma"
+areas: [ "Guests", ... ]                                   the board's areas, in order
+tasks: [ { id, title, type, status, due, area, updated } ]   at most 1000
+```
+
+status is `todo`, `doing`, `blocked` or `done`; type is `Task` or `Open item`.
+`due` and `updated` are dates. Open tasks, plus done tasks changed in the last
+90 days. `title` at most 160 characters. No notes, no names of who changed a task.
+The command center's page writes the feed (signed in to Google in the browser),
+so it updates when a browser with the feed turned on has the board open.
 
 ## Adding a field or an app
 

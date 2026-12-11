@@ -995,3 +995,10 @@ The owner asked for ways to do for themselves what they reliably do for others, 
 - Wording: firm and kind, no "again", "always", "failed" or "lazy", no dashes. Health is never mentioned.
 - Guide: still eight steps; the Quick capture step mentions the Client card and Follow-through.
 
+
+## v2.11.0 addendum: The command centers feed Dashboard (owner request, 11 Dec 2026)
+
+- Owner: "Add the hub feed", for the Pardesi Connections and Thinkers Dilemma command centers (github.com/punjabitaz-ctrl/command-centers).
+- Two more apps in the hub: `pardesi` and `thinkers`. Format in docs/HUB-FEED.md ("pardesi and thinkers"). Same lock, same hub code, same Drive app folder; Dashboard only reads.
+- Podcasts shows a read-only card per board: open, overdue, due in the next 7 days, blocked, done in the last 7 days, open by area, and up to five overdue, due-soon and blocked tasks. Settings, Connected apps lists both boards with how to turn their feed on.
+- Nothing from these feeds goes into the vault, a digest, a prompt or an error. No schema change.

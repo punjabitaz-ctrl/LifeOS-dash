@@ -431,5 +431,5 @@ test('with v2.5.0 notes: a note and a project live side by side in search, the p
   assert.equal(Y.MODULES[0].id, 'capture'); assert.equal(Y.MODULES[Y.MODULES.length - 1].id, 'progress');
   const g = src('src/ui/guide-ui.js');
   assert.ok(g.indexOf("name: 'notes'") >= 0 && g.indexOf("name: 'capture'") >= 0);
-  assert.equal(S.SCHEMA, 28); assert.equal(JSON.parse(src('package.json')).version, '2.10.0');
+  assert.equal(S.SCHEMA, 28); assert.equal(JSON.parse(src('package.json')).version, '2.11.0');
 });
