@@ -21,7 +21,7 @@
   'use strict';
 
   const V = 1;
-  const SOURCES = ['live', 'work', 'ppl', 'leads', 'channelvu'];
+  const SOURCES = ['live', 'work', 'ppl', 'leads', 'channelvu', 'pardesi', 'thinkers'];
   const KDF_ITERATIONS = 600000;
   const MAX_FILE = 4 * 1024 * 1024;
   const FILE_ID_RE = /^[A-Za-z0-9_-]{5,200}$/;

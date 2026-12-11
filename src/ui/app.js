@@ -6230,6 +6230,7 @@
       f.nodes, h('p', { class: 'mut small', text: 'A new show starts with these platforms, which you can rename, remove or add to: ' + M.DEFAULT_PLATFORMS.join(', ') + '.' }), h('button', { type: 'submit', class: 'btn pri', id: 'sa-add', text: 'Add show' }));
     return h('div', { id: 'podcasts' }, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Podcasts' }), lockMark(['shows', 'episodes', 'platformStats', 'people'])),
       mediaLinks(), h('p', { class: 'mut small', text: 'Shows, episodes and the numbers you type per platform. Titles, platform names and numbers stay in this vault.' }),
+      hubCard('pardesiCard', s, t), hubCard('thinkersCard', s, t),
       shows.length ? shows.map(function (sh) { return showCard(s, sh, t); }) : h('p', { class: 'mut', id: 'pc-none', text: 'No shows yet. Add one below.' }),
       details('pc-new', 'Add a show', form, !shows.length));
   }

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  // v2.9.0: the hub. Live, Work and Ppl each write a locked summary of their data (hub-feed-<app>.json) into the same hidden Google
+  // v2.9.0: the hub. Live, Work and Ppl (and from v2.11.0 the Pardesi and Thinkers command centers) each write a locked summary of their data (hub-feed-<app>.json) into the same hidden Google
   // Drive app folder this vault syncs through. Dashboard reads those files and never writes them. The format is docs/HUB-FEED.md;
   // src/core/hub-feed.js (the same file in every app) does the lock and the Drive calls.
   // - The hub code (settings.hub.code) opens the feeds. It lives in the vault, so it syncs between Dashboard devices like any setting.
@@ -13,6 +13,9 @@
     Object.freeze({ id: 'live', name: 'Live', what: 'food, drinks, sleep, workouts, steps, weight and vitals' }),
     Object.freeze({ id: 'work', name: 'Work', what: 'roles and where each application stands' }),
     Object.freeze({ id: 'ppl', name: 'Ppl', what: 'the decisions you logged and how they turned out' }),
+    // v2.11.0: the two command centers (github.com/punjabitaz-ctrl/command-centers), shown on the Podcasts screen.
+    Object.freeze({ id: 'pardesi', name: 'Pardesi Connections', what: 'the command center tasks: guests, episodes, editing, publishing and promotion' }),
+    Object.freeze({ id: 'thinkers', name: 'Thinkers Dilemma', what: 'the command center tasks: articles, podcasts and clips' }),
   ]);
   const IDS = APPS.map((a) => a.id);
   const KV = (id) => 'lifeos-hub-' + id;
@@ -95,7 +98,23 @@
     decisions.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
     return { decisions };
   }
-  const CLEAN = { live: cleanLive, work: cleanWork, ppl: cleanPpl };
+  // v2.11.0: a command center's tasks (pardesi, thinkers). No notes are ever in these feeds.
+  const CC_STATUSES = Object.freeze(['todo', 'doing', 'blocked', 'done']);
+  const CC_TYPES = Object.freeze(['Task', 'Open item']);
+  function cleanCC(d) {
+    const areas = list(d.areas, 30).map((a) => txt(a, 60)).filter(Boolean);
+    const tasks = [], seen = new Set();
+    for (const r of list(d.tasks, 1000)) {
+      if (!isObj(r) || !CC_STATUSES.includes(r.status)) continue;
+      const id = txt(r.id, 80);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const t = { id, title: txt(r.title, 160) || 'Untitled', type: CC_TYPES.includes(r.type) ? r.type : 'Task', status: r.status, due: day(r.due), area: txt(r.area, 60), updated: day(r.updated) };
+      tasks.push(t);
+    }
+    return { board: txt(d.board, 80), areas, tasks };
+  }
+  const CLEAN = { live: cleanLive, work: cleanWork, ppl: cleanPpl, pardesi: cleanCC, thinkers: cleanCC };
   function clean(id, data) { if (!CLEAN[id] || !isObj(data)) throw new Error('INVALID'); return CLEAN[id](data); }
 
   // ---- state: in memory only, from unlock to lock ----
@@ -223,6 +242,24 @@
       recent: data.decisions.slice(0, 5),
     };
   }
+  // A command center's open work as of today: counts, what is overdue or due in the next 7 days, and open tasks by area.
+  function ccCounts(data, today) {
+    const open = data.tasks.filter((x) => x.status !== 'done');
+    const week = addDays(today, 7), from = addDays(today, -6);
+    const byDue = (a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.title.localeCompare(b.title));
+    const overdue = open.filter((x) => x.due && x.due < today).sort(byDue);
+    const dueSoon = open.filter((x) => x.due && x.due >= today && x.due <= week).sort(byDue);
+    const areas = data.areas.slice();
+    for (const x of open) if (x.area && areas.indexOf(x.area) < 0) areas.push(x.area);
+    const byArea = areas.map((a) => ({ area: a, open: open.filter((x) => x.area === a).length })).filter((a) => a.open > 0);
+    const none = open.filter((x) => !x.area).length;
+    if (none) byArea.push({ area: 'No area', open: none });
+    return {
+      open: open.length, overdue, dueSoon, blocked: open.filter((x) => x.status === 'blocked'),
+      doneWeek: data.tasks.filter((x) => x.status === 'done' && x.updated && x.updated >= from && x.updated <= today).length,
+      byArea,
+    };
+  }
   function ago(ms, now) {
     if (!ms) return 'unknown';
     const m = Math.round(((now || Date.now()) - ms) / 60000);
@@ -234,7 +271,7 @@
   }
 
   L.hub = {
-    APPS, WORK_STATUSES, clean, cleanLive, cleanWork, cleanPpl, loadCached, refresh, clear, status, feed, liveWeek, workCounts, pplCounts, ago,
+    APPS, WORK_STATUSES, CC_STATUSES, clean, cleanLive, cleanWork, cleanPpl, cleanCC, ccCounts, loadCached, refresh, clear, status, feed, liveWeek, workCounts, pplCounts, ago,
     newCode: () => HF().newCode(), codeProblem: (c) => HF().codeProblem(c), _openInto: openInto, _gen: () => gen,
   };
 })();

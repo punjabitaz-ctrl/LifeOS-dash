@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nsWKMA2rN64/rbD+36NioPeWZmW8Hpme/7QJOZXDYD4='; style-src 'sha256-C504/CrIts/B5GGG34JufFkb9GUq05yP6oflk/Z7OtY='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C2C4lRU1XLlM/MncmlU+MQMPrKq3klw5E7A+hL8p1e0='; style-src 'sha256-C504/CrIts/B5GGG34JufFkb9GUq05yP6oflk/Z7OtY='; connect-src https://api.anthropic.com https://www.googleapis.com https://sync.lifeos.tazabbas.com https://ai-nas.lifeos.tazabbas.com https://ai-pc.lifeos.tazabbas.com http://localhost:* http://127.0.0.1:* 'self'; font-src data:; img-src data: 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2742">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="lifeos-shell" content="2.10.0">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAE3RFWHRsaWZlb3Mtc2hlbGwAMi4xMC4wXG+tOgAAAztJREFUeNrt3T1KA0EYgOFcwHPoLQRziO1ygkBqy1QeQLD1AIKtra2VlTcQBC+x8gkrQSH+ZHec/eYZeMFK4vq4jLOZyeLo+KyXsrRwEQS0BLQEtAS0gJaAloCWgJaAFtAS0BLQEtAS0AJaAloCWgJaAlpAS0BLQEtAS0ALaAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtAshoCWgJaAPb7XZ9rd39/3zy2t/6Ijvc35x1Z+cdgABXb4AOMWIP45lt4YI6Plj3kXtTg10keLuWWJcXt+ABPT0BbRSAySgZz/dABpooAU00AIaaKCBrh90LBEOD4keHp++PPCJf4RbXxsHegagA/JvVm1ifTyeZgINdHWgA6YHP0CnAD3WzxDTFKCB/lfQY7/+VlADXSHoQ6YZ+0YL0w+gKwMd6KYasTICNNBFQX9ejht7ZF/WA7oi0FPenVu5SwNdEeip5s4tzaWBrgh0qdececUD6IpAlxpxbYAGGmiggQYaaKCBBhpoG3uBtsoBNNDWoYEG2pNCoNt8L8fU54l4LwfQad5tl3l1A+iK3w8d/7SNPVrZjgV0IztWWtkNDnTFewrHmE/HndmeQqCrAD1MP/56UHusaNj1DXRVoHfv1j+FHZBbPXAG6JmA3r1jB+74+YaP2Ri+jgczTk4CelagBTTQQAMNNNBAC2igBTTQAhpooIEGGmigBTTQAhpoAQ000EADDTTQAhpoAQ20gAYaaKCBBhpoAQ20gAZaQAMNNNBAAw20gAZaQAMNNNBAAw000EADLaCBFtBAAw108hEHoccZ0kADnWpk/kQsoKEGGugcIz7aAmigU82pgQY61QAaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaANooIEGGmiggZ602F5k7B92rMyoZbcm9puR8UiDtKBNO/aP2PXtGAOo02B2LseMW22277DjF9nyiGvg5CQJaAloCWgJaAEtAS0BLQEtAS2gJaAloCWgBbSLIKAloCWgJaAFtAS0BLQEtAS0gJaAloCWgJaAFtAS0BLQEtAS0AJaAloCWgJaAlpAS0BLQEtASx+9ASSR7iBKlLepAAAAAElFTkSuQmCC">
+<meta name="lifeos-shell" content="2.11.0">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAAE3RFWHRsaWZlb3Mtc2hlbGwAMi4xMS4wXa3HDQAAAztJREFUeNrt3T1KA0EYgOFcwHPoLQRziO1ygkBqy1QeQLD1AIKtra2VlTcQBC+x8gkrQSH+ZHec/eYZeMFK4vq4jLOZyeLo+KyXsrRwEQS0BLQEtAS0gJaAloCWgJaAFtAS0BLQEtAS0AJaAloCWgJaAlpAS0BLQEtAS0ALaAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAFtAshoCWgJaAPb7XZ9rd39/3zy2t/6Ijvc35x1Z+cdgABXb4AOMWIP45lt4YI6Plj3kXtTg10keLuWWJcXt+ABPT0BbRSAySgZz/dABpooAU00AIaaKCBrh90LBEOD4keHp++PPCJf4RbXxsHegagA/JvVm1ifTyeZgINdHWgA6YHP0CnAD3WzxDTFKCB/lfQY7/+VlADXSHoQ6YZ+0YL0w+gKwMd6KYasTICNNBFQX9ejht7ZF/WA7oi0FPenVu5SwNdEeip5s4tzaWBrgh0qdececUD6IpAlxpxbYAGGmiggQYaaKCBBhpoG3uBtsoBNNDWoYEG2pNCoNt8L8fU54l4LwfQad5tl3l1A+iK3w8d/7SNPVrZjgV0IztWWtkNDnTFewrHmE/HndmeQqCrAD1MP/56UHusaNj1DXRVoHfv1j+FHZBbPXAG6JmA3r1jB+74+YaP2Ri+jgczTk4CelagBTTQQAMNNNBAC2igBTTQAhpooIEGGmigBTTQAhpoAQ000EADDTTQAhpoAQ20gAYaaKCBBhpoAQ20gAZaQAMNNNBAAw20gAZaQAMNNNBAAw000EADLaCBFtBAAw108hEHoccZ0kADnWpk/kQsoKEGGugcIz7aAmigU82pgQY61QAaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBhpooIEGGmiggQYaaANooIEGGmiggZ602F5k7B92rMyoZbcm9puR8UiDtKBNO/aP2PXtGAOo02B2LseMW22277DjF9nyiGvg5CQJaAloCWgJaAEtAS0BLQEtAS2gJaAloCWgBbSLIKAloCWgJaAFtAS0BLQEtAS0gJaAloCWgJaAFtAS0BLQEtAS0AJaAloCWgJaAlpAS0BLQEtASx+9ASSR7iBKlLepAAAAAElFTkSuQmCC">
 <title>Dashboard</title>
 <style>:root{color-scheme:light dark;--bg:#f8f7f3;--card:#fff;--fg:#061325;--mut:#5b6878;--line:#e6e2d7;--acc:#1f55d6;--acc-fg:#fff;--ok:#0e7a4f;--warn:#8a5a12;--bad:#b3261e;--r:12px;--sh:0 1px 2px rgba(6,19,37,.05);--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071425;--card:#0d1e33;--fg:#f3efe6;--mut:#9aa6b4;--line:#1f3550;--acc:#7aa2ff;--acc-fg:#071425;--ok:#5fd39e;--warn:#f0c060;--bad:#ff9a91;--sh:0 1px 2px rgba(0,0,0,.35)}}
@@ -478,7 +478,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
 <body>
 <div id="app"></div>
 <script>globalThis.LifeOS = globalThis.LifeOS || {};
-globalThis.LifeOS.VERSION = "2.10.0";
+globalThis.LifeOS.VERSION = "2.11.0";
 globalThis.LifeOS.HOSTS = {"app":"dashboard.tazabbas.com","sync":"sync.lifeos.tazabbas.com","ai-nas":"ai-nas.lifeos.tazabbas.com","ai-pc":"ai-pc.lifeos.tazabbas.com"};
 Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalThis.LifeOS.HOSTS), writable: false, configurable: false, enumerable: true });
 ;
@@ -15137,7 +15137,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   'use strict';
 
   const V = 1;
-  const SOURCES = ['live', 'work', 'ppl', 'leads', 'channelvu'];
+  const SOURCES = ['live', 'work', 'ppl', 'leads', 'channelvu', 'pardesi', 'thinkers'];
   const KDF_ITERATIONS = 600000;
   const MAX_FILE = 4 * 1024 * 1024;
   const FILE_ID_RE = /^[A-Za-z0-9_-]{5,200}$/;
@@ -15316,7 +15316,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 ;
 (function () {
   'use strict';
-  // v2.9.0: the hub. Live, Work and Ppl each write a locked summary of their data (hub-feed-<app>.json) into the same hidden Google
+  // v2.9.0: the hub. Live, Work and Ppl (and from v2.11.0 the Pardesi and Thinkers command centers) each write a locked summary of their data (hub-feed-<app>.json) into the same hidden Google
   // Drive app folder this vault syncs through. Dashboard reads those files and never writes them. The format is docs/HUB-FEED.md;
   // src/core/hub-feed.js (the same file in every app) does the lock and the Drive calls.
   // - The hub code (settings.hub.code) opens the feeds. It lives in the vault, so it syncs between Dashboard devices like any setting.
@@ -15329,6 +15329,9 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     Object.freeze({ id: 'live', name: 'Live', what: 'food, drinks, sleep, workouts, steps, weight and vitals' }),
     Object.freeze({ id: 'work', name: 'Work', what: 'roles and where each application stands' }),
     Object.freeze({ id: 'ppl', name: 'Ppl', what: 'the decisions you logged and how they turned out' }),
+    // v2.11.0: the two command centers (github.com/punjabitaz-ctrl/command-centers), shown on the Podcasts screen.
+    Object.freeze({ id: 'pardesi', name: 'Pardesi Connections', what: 'the command center tasks: guests, episodes, editing, publishing and promotion' }),
+    Object.freeze({ id: 'thinkers', name: 'Thinkers Dilemma', what: 'the command center tasks: articles, podcasts and clips' }),
   ]);
   const IDS = APPS.map((a) => a.id);
   const KV = (id) => 'lifeos-hub-' + id;
@@ -15411,7 +15414,23 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     decisions.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
     return { decisions };
   }
-  const CLEAN = { live: cleanLive, work: cleanWork, ppl: cleanPpl };
+  // v2.11.0: a command center's tasks (pardesi, thinkers). No notes are ever in these feeds.
+  const CC_STATUSES = Object.freeze(['todo', 'doing', 'blocked', 'done']);
+  const CC_TYPES = Object.freeze(['Task', 'Open item']);
+  function cleanCC(d) {
+    const areas = list(d.areas, 30).map((a) => txt(a, 60)).filter(Boolean);
+    const tasks = [], seen = new Set();
+    for (const r of list(d.tasks, 1000)) {
+      if (!isObj(r) || !CC_STATUSES.includes(r.status)) continue;
+      const id = txt(r.id, 80);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const t = { id, title: txt(r.title, 160) || 'Untitled', type: CC_TYPES.includes(r.type) ? r.type : 'Task', status: r.status, due: day(r.due), area: txt(r.area, 60), updated: day(r.updated) };
+      tasks.push(t);
+    }
+    return { board: txt(d.board, 80), areas, tasks };
+  }
+  const CLEAN = { live: cleanLive, work: cleanWork, ppl: cleanPpl, pardesi: cleanCC, thinkers: cleanCC };
   function clean(id, data) { if (!CLEAN[id] || !isObj(data)) throw new Error('INVALID'); return CLEAN[id](data); }
 
   // ---- state: in memory only, from unlock to lock ----
@@ -15539,6 +15558,24 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       recent: data.decisions.slice(0, 5),
     };
   }
+  // A command center's open work as of today: counts, what is overdue or due in the next 7 days, and open tasks by area.
+  function ccCounts(data, today) {
+    const open = data.tasks.filter((x) => x.status !== 'done');
+    const week = addDays(today, 7), from = addDays(today, -6);
+    const byDue = (a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.title.localeCompare(b.title));
+    const overdue = open.filter((x) => x.due && x.due < today).sort(byDue);
+    const dueSoon = open.filter((x) => x.due && x.due >= today && x.due <= week).sort(byDue);
+    const areas = data.areas.slice();
+    for (const x of open) if (x.area && areas.indexOf(x.area) < 0) areas.push(x.area);
+    const byArea = areas.map((a) => ({ area: a, open: open.filter((x) => x.area === a).length })).filter((a) => a.open > 0);
+    const none = open.filter((x) => !x.area).length;
+    if (none) byArea.push({ area: 'No area', open: none });
+    return {
+      open: open.length, overdue, dueSoon, blocked: open.filter((x) => x.status === 'blocked'),
+      doneWeek: data.tasks.filter((x) => x.status === 'done' && x.updated && x.updated >= from && x.updated <= today).length,
+      byArea,
+    };
+  }
   function ago(ms, now) {
     if (!ms) return 'unknown';
     const m = Math.round(((now || Date.now()) - ms) / 60000);
@@ -15550,7 +15587,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
   }
 
   L.hub = {
-    APPS, WORK_STATUSES, clean, cleanLive, cleanWork, cleanPpl, loadCached, refresh, clear, status, feed, liveWeek, workCounts, pplCounts, ago,
+    APPS, WORK_STATUSES, CC_STATUSES, clean, cleanLive, cleanWork, cleanPpl, cleanCC, ccCounts, loadCached, refresh, clear, status, feed, liveWeek, workCounts, pplCounts, ago,
     newCode: () => HF().newCode(), codeProblem: (c) => HF().codeProblem(c), _openInto: openInto, _gen: () => gen,
   };
 })();
@@ -23696,6 +23733,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       f.nodes, h('p', { class: 'mut small', text: 'A new show starts with these platforms, which you can rename, remove or add to: ' + M.DEFAULT_PLATFORMS.join(', ') + '.' }), h('button', { type: 'submit', class: 'btn pri', id: 'sa-add', text: 'Add show' }));
     return h('div', { id: 'podcasts' }, btn('Back to overview', function () { go('dashboard'); }, 'sm back'), h('div', { class: 'row sp' }, h('h1', { text: 'Podcasts' }), lockMark(['shows', 'episodes', 'platformStats', 'people'])),
       mediaLinks(), h('p', { class: 'mut small', text: 'Shows, episodes and the numbers you type per platform. Titles, platform names and numbers stay in this vault.' }),
+      hubCard('pardesiCard', s, t), hubCard('thinkersCard', s, t),
       shows.length ? shows.map(function (sh) { return showCard(s, sh, t); }) : h('p', { class: 'mut', id: 'pc-none', text: 'No shows yet. Add one below.' }),
       details('pc-new', 'Add a show', form, !shows.length));
   }
@@ -24351,12 +24389,18 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
 (function () {
   'use strict';
   // v2.9.0: the hub on screen. Settings, Connected apps: the hub code and how each app's feed stands. Health shows From Live, Job
-  // search shows From Work, People shows From Ppl. Everything here is read only: it is logged in the app it came from.
+  // search shows From Work, People shows From Ppl, and (v2.11.0) Podcasts shows From Pardesi Connections and From Thinkers Dilemma. Everything here is read only: it is logged in the app it came from.
   // c is the context app.js passes in: { h, btn, field, openDialog, commit, setNotice, render, stat, chipEl, act, today }
   var L = globalThis.LifeOS;
   var H = function () { return L.hub; };
-  var NAMES = { live: 'Live', work: 'Work', ppl: 'Ppl' };
-  var WHERE = { live: 'More, Feed Dashboard', work: 'Settings, Feed Dashboard', ppl: 'Settings, Feed Dashboard' };
+  var NAMES = { live: 'Live', work: 'Work', ppl: 'Ppl', pardesi: 'Pardesi Connections', thinkers: 'Thinkers Dilemma' };
+  var HOW = {
+    live: 'In Live, open More, Feed Dashboard, paste the hub code and turn it on.',
+    work: 'In Work, open Settings, Feed Dashboard, paste the hub code and turn it on.',
+    ppl: 'In Ppl, open Settings, Feed Dashboard, paste the hub code and turn it on.',
+    pardesi: 'On the Pardesi Connections command center, press Dashboard feed, paste the hub code and turn it on.',
+    thinkers: 'On the Thinkers Dilemma command center, press Dashboard feed, paste the hub code and turn it on.',
+  };
 
   function hasCode() { var st = L.store.getState(); return !!(st.settings.hub && st.settings.hub.code); }
   function r0(x) { return String(Math.round(x)); }
@@ -24367,7 +24411,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
     var st = H().status(id), ago = H().ago;
     if (st.state === 'off') return 'Make a hub code first.';
     if (st.state === 'ok') return 'Updated ' + ago(st.written) + (st.appVersion ? ' (' + NAMES[id] + ' ' + st.appVersion + ')' : '') + '.' + (st.error ? ' ' + st.error : '');
-    if (st.state === 'none') return 'No feed yet. In ' + NAMES[id] + ', open ' + WHERE[id] + ', paste the hub code and turn it on.' + (st.error ? ' ' + st.error : '');
+    if (st.state === 'none') return 'No feed yet. ' + HOW[id] + (st.error ? ' ' + st.error : '');
     if (st.state === 'code' || st.state === 'invalid') return st.message + (st.error ? ' ' + st.error : '');
     return st.error || 'Not read yet. Sync with Google Drive to read it.';
   }
@@ -24385,7 +24429,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       c.openDialog({
         title: first ? 'Make a hub code' : 'Change the hub code?', yes: 'Save code',
         body: [
-          h('p', { class: 'mut', text: first ? 'This code locks what Live, Work and Ppl send to Dashboard. Keep the one made here, or type your own (12 characters or more). It is not your Dashboard passphrase.' : 'Each app keeps sending with the old code until you paste the new one there. Until then Dashboard cannot open their feeds.' }),
+          h('p', { class: 'mut', text: first ? 'This code locks what Live, Work, Ppl and the command centers send to Dashboard. Keep the one made here, or type your own (12 characters or more). It is not your Dashboard passphrase.' : 'Each app keeps sending with the old code until you paste the new one there. Until then Dashboard cannot open their feeds.' }),
           c.field('Hub code', inp, 'Saved in your vault, so your other Dashboard devices get it when they sync.'),
         ],
         onYes: function () {
@@ -24400,7 +24444,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
         h('div', { class: 'small hub-line', text: lineFor(a.id) })));
     });
     return h('div', { class: 'card', id: 'hub-card' }, h('h2', { text: 'Connected apps' }),
-      h('p', { class: 'mut small', text: 'Live, Work and Ppl each send Dashboard a locked summary through the same hidden Google Drive folder your sync uses. Dashboard only reads them, and shows them in Health, Job search and People. No notes are sent.' }),
+      h('p', { class: 'mut small', text: 'Live, Work, Ppl and the Pardesi Connections and Thinkers Dilemma command centers each send Dashboard a locked summary through the same hidden Google Drive folder your sync uses. Dashboard only reads them, and shows them in Health, Job search, People and Podcasts. No notes are sent.' }),
       code ? [
         h('div', { class: 'row' }, h('span', { class: 'lbl', text: 'Hub code ' }), codeEl,
           c.btn('Show', function (e) { shown = !shown; codeEl.textContent = shown ? code : '•••• •••• ••••'; e.target.textContent = shown ? 'Hide' : 'Show'; }, 'sm', { id: 'hub-show' }),
@@ -24410,7 +24454,7 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
             else c.setNotice('err', 'Could not copy. Press Show and type it instead.');
           }, 'sm', { id: 'hub-copy' }),
           c.btn('Change', function () { changeDialog(false); }, 'sm', { id: 'hub-change' })),
-        h('p', { class: 'mut small', text: 'In each app, open Feed Dashboard (Live: More; Work and Ppl: Settings), paste this code and turn it on. The app sends after each of its syncs.' }),
+        h('p', { class: 'mut small', text: 'In each app, open Feed Dashboard (Live: More; Work and Ppl: Settings; command centers: the Dashboard feed button), paste this code and turn it on. Each app sends when its data changes.' }),
         rows,
         c.btn('Read the feeds now', function () {
           c.act(function () {
@@ -24506,11 +24550,43 @@ Object.defineProperty(globalThis.LifeOS, 'HOSTS', { value: Object.freeze(globalT
       h('p', { class: 'mut small', id: 'pp-updated', text: 'Ppl sent this ' + H().ago(f.written) + '.' }));
   }
 
+  // ---- v2.11.0: From the command centers, on Podcasts ----
+  var CC_LABEL = { todo: 'To do', doing: 'Doing', blocked: 'Blocked', done: 'Done' };
+  function ccCard(id) {
+    return function (c, s, t) {
+      if (!hasCode()) return null;
+      var h = c.h, f = H().feed(id), name = NAMES[id], cid = 'pc-from-' + id;
+      if (!f) {
+        var st = H().status(id);
+        if (st.state === 'unknown' || st.state === 'off') return null;
+        return h('div', { class: 'card', id: cid }, h('h2', null, 'From ' + name + ' ', c.chipEl('from ' + name, 'act-from')), h('p', { class: 'mut small', text: lineFor(id) }));
+      }
+      var k = H().ccCounts(f.data, t);
+      var line = function (x, cls) {
+        return h('div', { class: 'item ' + cls }, h('div', null, h('span', { class: 'entry-t', text: x.title }),
+          h('span', { class: 'mut small', text: ' ' + CC_LABEL[x.status] + (x.due ? ', due ' + x.due : '') + (x.area ? ', ' + x.area : '') })));
+      };
+      return h('div', { class: 'card', id: cid }, h('h2', null, 'From ' + name + ' ', c.chipEl('from ' + name, 'act-from')),
+        h('p', { class: 'mut small', text: 'The tasks on the ' + name + ' command center. Read only: change them there.' }),
+        h('div', { class: 'stats' },
+          c.stat('Open', String(k.open), id + '-open'),
+          c.stat('Overdue', String(k.overdue.length), id + '-overdue', k.overdue.length ? 'bad-t' : ''),
+          c.stat('Due in the next 7 days', String(k.dueSoon.length), id + '-soon'),
+          c.stat('Blocked', String(k.blocked.length), id + '-blocked', k.blocked.length ? 'bad-t' : ''),
+          c.stat('Done in the last 7 days', String(k.doneWeek), id + '-doneweek')),
+        k.byArea.length ? h('p', { class: 'small', id: id + '-areas', text: 'Open by area: ' + k.byArea.map(function (a) { return a.area + ' ' + a.open; }).join(', ') + '.' }) : null,
+        k.overdue.length ? [h('h3', { text: 'Overdue' }), k.overdue.slice(0, 5).map(function (x) { return line(x, id + '-od'); })] : null,
+        k.dueSoon.length ? [h('h3', { text: 'Due in the next 7 days' }), k.dueSoon.slice(0, 5).map(function (x) { return line(x, id + '-due'); })] : null,
+        k.blocked.length ? [h('h3', { text: 'Blocked' }), k.blocked.slice(0, 5).map(function (x) { return line(x, id + '-bl'); })] : null,
+        h('p', { class: 'mut small', id: id + '-updated', text: name + ' sent this ' + H().ago(f.written) + '.' }));
+    };
+  }
+
   function afterUnlock(c) { H().loadCached().then(function (ch) { if (ch && !editing()) c.render(); }, function () {}); }
   function afterSync(c) { return H().refresh(false).then(function (ch) { if (ch && !editing()) c.render(); }, function () {}); }
   function onLock() { H().clear(); }
 
-  L.hubUI = { section: section, liveCard: liveCard, workCard: workCard, pplCard: pplCard, afterUnlock: afterUnlock, afterSync: afterSync, onLock: onLock };
+  L.hubUI = { section: section, liveCard: liveCard, workCard: workCard, pplCard: pplCard, pardesiCard: ccCard('pardesi'), thinkersCard: ccCard('thinkers'), afterUnlock: afterUnlock, afterSync: afterSync, onLock: onLock };
 })();
 
 ;

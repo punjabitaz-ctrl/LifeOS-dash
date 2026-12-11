@@ -1,12 +1,18 @@
 (function () {
   'use strict';
   // v2.9.0: the hub on screen. Settings, Connected apps: the hub code and how each app's feed stands. Health shows From Live, Job
-  // search shows From Work, People shows From Ppl. Everything here is read only: it is logged in the app it came from.
+  // search shows From Work, People shows From Ppl, and (v2.11.0) Podcasts shows From Pardesi Connections and From Thinkers Dilemma. Everything here is read only: it is logged in the app it came from.
   // c is the context app.js passes in: { h, btn, field, openDialog, commit, setNotice, render, stat, chipEl, act, today }
   var L = globalThis.LifeOS;
   var H = function () { return L.hub; };
-  var NAMES = { live: 'Live', work: 'Work', ppl: 'Ppl' };
-  var WHERE = { live: 'More, Feed Dashboard', work: 'Settings, Feed Dashboard', ppl: 'Settings, Feed Dashboard' };
+  var NAMES = { live: 'Live', work: 'Work', ppl: 'Ppl', pardesi: 'Pardesi Connections', thinkers: 'Thinkers Dilemma' };
+  var HOW = {
+    live: 'In Live, open More, Feed Dashboard, paste the hub code and turn it on.',
+    work: 'In Work, open Settings, Feed Dashboard, paste the hub code and turn it on.',
+    ppl: 'In Ppl, open Settings, Feed Dashboard, paste the hub code and turn it on.',
+    pardesi: 'On the Pardesi Connections command center, press Dashboard feed, paste the hub code and turn it on.',
+    thinkers: 'On the Thinkers Dilemma command center, press Dashboard feed, paste the hub code and turn it on.',
+  };
 
   function hasCode() { var st = L.store.getState(); return !!(st.settings.hub && st.settings.hub.code); }
   function r0(x) { return String(Math.round(x)); }
@@ -17,7 +23,7 @@
     var st = H().status(id), ago = H().ago;
     if (st.state === 'off') return 'Make a hub code first.';
     if (st.state === 'ok') return 'Updated ' + ago(st.written) + (st.appVersion ? ' (' + NAMES[id] + ' ' + st.appVersion + ')' : '') + '.' + (st.error ? ' ' + st.error : '');
-    if (st.state === 'none') return 'No feed yet. In ' + NAMES[id] + ', open ' + WHERE[id] + ', paste the hub code and turn it on.' + (st.error ? ' ' + st.error : '');
+    if (st.state === 'none') return 'No feed yet. ' + HOW[id] + (st.error ? ' ' + st.error : '');
     if (st.state === 'code' || st.state === 'invalid') return st.message + (st.error ? ' ' + st.error : '');
     return st.error || 'Not read yet. Sync with Google Drive to read it.';
   }
@@ -35,7 +41,7 @@
       c.openDialog({
         title: first ? 'Make a hub code' : 'Change the hub code?', yes: 'Save code',
         body: [
-          h('p', { class: 'mut', text: first ? 'This code locks what Live, Work and Ppl send to Dashboard. Keep the one made here, or type your own (12 characters or more). It is not your Dashboard passphrase.' : 'Each app keeps sending with the old code until you paste the new one there. Until then Dashboard cannot open their feeds.' }),
+          h('p', { class: 'mut', text: first ? 'This code locks what Live, Work, Ppl and the command centers send to Dashboard. Keep the one made here, or type your own (12 characters or more). It is not your Dashboard passphrase.' : 'Each app keeps sending with the old code until you paste the new one there. Until then Dashboard cannot open their feeds.' }),
           c.field('Hub code', inp, 'Saved in your vault, so your other Dashboard devices get it when they sync.'),
         ],
         onYes: function () {
@@ -50,7 +56,7 @@
         h('div', { class: 'small hub-line', text: lineFor(a.id) })));
     });
     return h('div', { class: 'card', id: 'hub-card' }, h('h2', { text: 'Connected apps' }),
-      h('p', { class: 'mut small', text: 'Live, Work and Ppl each send Dashboard a locked summary through the same hidden Google Drive folder your sync uses. Dashboard only reads them, and shows them in Health, Job search and People. No notes are sent.' }),
+      h('p', { class: 'mut small', text: 'Live, Work, Ppl and the Pardesi Connections and Thinkers Dilemma command centers each send Dashboard a locked summary through the same hidden Google Drive folder your sync uses. Dashboard only reads them, and shows them in Health, Job search, People and Podcasts. No notes are sent.' }),
       code ? [
         h('div', { class: 'row' }, h('span', { class: 'lbl', text: 'Hub code ' }), codeEl,
           c.btn('Show', function (e) { shown = !shown; codeEl.textContent = shown ? code : '•••• •••• ••••'; e.target.textContent = shown ? 'Hide' : 'Show'; }, 'sm', { id: 'hub-show' }),
@@ -60,7 +66,7 @@
             else c.setNotice('err', 'Could not copy. Press Show and type it instead.');
           }, 'sm', { id: 'hub-copy' }),
           c.btn('Change', function () { changeDialog(false); }, 'sm', { id: 'hub-change' })),
-        h('p', { class: 'mut small', text: 'In each app, open Feed Dashboard (Live: More; Work and Ppl: Settings), paste this code and turn it on. The app sends after each of its syncs.' }),
+        h('p', { class: 'mut small', text: 'In each app, open Feed Dashboard (Live: More; Work and Ppl: Settings; command centers: the Dashboard feed button), paste this code and turn it on. Each app sends when its data changes.' }),
         rows,
         c.btn('Read the feeds now', function () {
           c.act(function () {
@@ -156,9 +162,41 @@
       h('p', { class: 'mut small', id: 'pp-updated', text: 'Ppl sent this ' + H().ago(f.written) + '.' }));
   }
 
+  // ---- v2.11.0: From the command centers, on Podcasts ----
+  var CC_LABEL = { todo: 'To do', doing: 'Doing', blocked: 'Blocked', done: 'Done' };
+  function ccCard(id) {
+    return function (c, s, t) {
+      if (!hasCode()) return null;
+      var h = c.h, f = H().feed(id), name = NAMES[id], cid = 'pc-from-' + id;
+      if (!f) {
+        var st = H().status(id);
+        if (st.state === 'unknown' || st.state === 'off') return null;
+        return h('div', { class: 'card', id: cid }, h('h2', null, 'From ' + name + ' ', c.chipEl('from ' + name, 'act-from')), h('p', { class: 'mut small', text: lineFor(id) }));
+      }
+      var k = H().ccCounts(f.data, t);
+      var line = function (x, cls) {
+        return h('div', { class: 'item ' + cls }, h('div', null, h('span', { class: 'entry-t', text: x.title }),
+          h('span', { class: 'mut small', text: ' ' + CC_LABEL[x.status] + (x.due ? ', due ' + x.due : '') + (x.area ? ', ' + x.area : '') })));
+      };
+      return h('div', { class: 'card', id: cid }, h('h2', null, 'From ' + name + ' ', c.chipEl('from ' + name, 'act-from')),
+        h('p', { class: 'mut small', text: 'The tasks on the ' + name + ' command center. Read only: change them there.' }),
+        h('div', { class: 'stats' },
+          c.stat('Open', String(k.open), id + '-open'),
+          c.stat('Overdue', String(k.overdue.length), id + '-overdue', k.overdue.length ? 'bad-t' : ''),
+          c.stat('Due in the next 7 days', String(k.dueSoon.length), id + '-soon'),
+          c.stat('Blocked', String(k.blocked.length), id + '-blocked', k.blocked.length ? 'bad-t' : ''),
+          c.stat('Done in the last 7 days', String(k.doneWeek), id + '-doneweek')),
+        k.byArea.length ? h('p', { class: 'small', id: id + '-areas', text: 'Open by area: ' + k.byArea.map(function (a) { return a.area + ' ' + a.open; }).join(', ') + '.' }) : null,
+        k.overdue.length ? [h('h3', { text: 'Overdue' }), k.overdue.slice(0, 5).map(function (x) { return line(x, id + '-od'); })] : null,
+        k.dueSoon.length ? [h('h3', { text: 'Due in the next 7 days' }), k.dueSoon.slice(0, 5).map(function (x) { return line(x, id + '-due'); })] : null,
+        k.blocked.length ? [h('h3', { text: 'Blocked' }), k.blocked.slice(0, 5).map(function (x) { return line(x, id + '-bl'); })] : null,
+        h('p', { class: 'mut small', id: id + '-updated', text: name + ' sent this ' + H().ago(f.written) + '.' }));
+    };
+  }
+
   function afterUnlock(c) { H().loadCached().then(function (ch) { if (ch && !editing()) c.render(); }, function () {}); }
   function afterSync(c) { return H().refresh(false).then(function (ch) { if (ch && !editing()) c.render(); }, function () {}); }
   function onLock() { H().clear(); }
 
-  L.hubUI = { section: section, liveCard: liveCard, workCard: workCard, pplCard: pplCard, afterUnlock: afterUnlock, afterSync: afterSync, onLock: onLock };
+  L.hubUI = { section: section, liveCard: liveCard, workCard: workCard, pplCard: pplCard, pardesiCard: ccCard('pardesi'), thinkersCard: ccCard('thinkers'), afterUnlock: afterUnlock, afterSync: afterSync, onLock: onLock };
 })();

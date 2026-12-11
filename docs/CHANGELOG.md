@@ -2,6 +2,11 @@
 
 Newest first. One line per change. Versions come from package.json (see docs/RUNBOOK.md); fixes by number are described in docs/SECURITY.md.
 
+## 2.11.0 (schema 28): The command centers feed Dashboard
+- Owner request (11 Dec 2026): "Add the hub feed" for the Pardesi Connections and Thinkers Dilemma command centers (github.com/punjabitaz-ctrl/command-centers, 1.1.0). Each board writes `hub-feed-pardesi.json` or `hub-feed-thinkers.json` into the same hidden Drive app folder, locked with the hub code; Dashboard only reads them.
+- Podcasts shows From Pardesi Connections and From Thinkers Dilemma: open, overdue, due in the next 7 days, blocked, done in the last 7 days, open by area, and the overdue, due-soon and blocked tasks. Read only, never copied into the vault. Settings, Connected apps lists both boards.
+- src/core/hub-feed.js: `pardesi` and `thinkers` added to the list of apps (the only change; the other copies can take it on their next change). No schema change.
+
 ## 2.10.0 (schema 28): Follow-through
 - Owner request (10 Dec 2026): "start with client mode and build each of the others as well". Five tools on a new Follow-through screen (Work group) for following through on your own work the way you do for clients and partners.
 - Client mode: write your own work as a client brief (deliverable, why it matters, a two-minute first step, what done looks like, an optional due date). A Client: Taz card on the Overview shows the next brief with a coaching line in the third person ("Taz, what would you tell a partner stuck on this?"), Start with a witness, Delivered and a quick Save win box. A brief past its date asks for a fresh date, with no count of days missed. The name is set in Follow-through settings.
